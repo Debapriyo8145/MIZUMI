@@ -195,6 +195,17 @@ function renderProduct(product) {
 
     $("productStockPill").classList.toggle("is-unavailable", !available);
 
+    // Show a low-stock warning only when 5 or fewer units remain.
+    const stockCount = Math.max(0, Number(product.stock) || 0);
+    const lowStockNotice = $("productLowStock");
+
+    lowStockNotice.hidden = stockCount > 5 || stockCount <= 0;
+    lowStockNotice.textContent = stockCount > 0 && stockCount <= 5
+        ? `Only ${stockCount} left!`
+        : "";
+    lowStockNotice.classList.toggle("is-critical", stockCount <= 2);
+    lowStockNotice.classList.toggle("is-warning", stockCount >= 3 && stockCount <= 5);
+
     // Product tag
     const tag = $("productTag");
 
