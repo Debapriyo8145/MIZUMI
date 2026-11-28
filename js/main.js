@@ -255,6 +255,62 @@ function loadStoredCart() {
 
 let cart = loadStoredCart();
 
+/* -------------------- SHARED WISHLIST -------------------- */
+
+const WISHLIST_STORAGE_KEY = "mizumi_wishlist";
+
+function loadStoredWishlist() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(WISHLIST_STORAGE_KEY) || "[]"
+        );
+        return Array.isArray(saved) ? saved.map(String) : [];
+    } catch (error) {
+        console.warn("Could not read saved wishlist:", error);
+        return [];
+    }
+}
+
+let wishlist = loadStoredWishlist();
+
+function updateWishlistCount() {
+    const count = wishlist.length;
+    $(".wishlist-nav-count").forEach(badge => {
+        badge.textContent = count;
+        badge.classList.toggle("d-none", count === 0);
+    });
+}
+
+function toggleHomepageWishlist(productId) {
+    const id = String(productId);
+    const product = allProducts.find(item => item.id === id);
+    if (!product) return;
+
+    const alreadySaved = wishlist.includes(id);
+    wishlist = alreadySaved
+        ? wishlist.filter(item => item !== id)
+        : [...wishlist, id];
+
+    localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
+    updateWishlistCount();
+    renderHomepageSections();
+
+    showCartToast(
+        alreadySaved
+            ? `${product.name} removed from your wishlist`
+            : `${product.name} saved to your wishlist`
+    );
+}
+
+window.addEventListener("storage", event => {
+    if (event.key === WISHLIST_STORAGE_KEY) {
+        wishlist = loadStoredWishlist();
+        updateWishlistCount();
+        renderHomepageSections();
+    }
+});
+
+
 /* -------------------- PRODUCT NORMALIZATION -------------------- */
 
 
@@ -395,6 +451,16 @@ function createProductCard(product) {
                     aria-label="View ${escapeHTML(product.name)} details"
                 >
                     <div class="product-image">
+
+                        <button
+                            class="homepage-wishlist-button ${wishlist.includes(product.id) ? "is-saved" : ""}"
+                            type="button"
+                            data-home-wishlist="${escapeHTML(product.id)}"
+                            aria-label="${wishlist.includes(product.id) ? "Remove from" : "Add to"} wishlist"
+                            aria-pressed="${wishlist.includes(product.id)}"
+                        >
+                            <i class="${wishlist.includes(product.id) ? "fa-solid" : "fa-regular"} fa-heart"></i>
+                        </button>
 
                         <img
                             src="${escapeHTML(image)}"
@@ -771,6 +837,13 @@ function updateCart() {
 function setupCartEvents() {
     document.addEventListener("click", event => {
 
+        const wishlistButton = event.target.closest("[data-home-wishlist]");
+
+        if (wishlistButton) {
+            toggleHomepageWishlist(wishlistButton.dataset.homeWishlist);
+            return;
+        }
+
         const addButton = event.target.closest("[data-add-to-cart]");
 
         if (addButton) {
@@ -960,6 +1033,7 @@ function updateFooterYear() {
 
 function initializeHomepage() {
     updateFooterYear();
+    updateWishlistCount();
 
     // Dynamic homepage content
     loadAnnouncement();
