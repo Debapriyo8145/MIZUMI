@@ -1,6 +1,7 @@
 
 import "dotenv/config";
-
+console.log("FRONTEND_URL loaded:", process.env.FRONTEND_URL);
+console.log("Working directory:", process.cwd());
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
