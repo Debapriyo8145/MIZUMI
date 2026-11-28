@@ -275,7 +275,7 @@ let wishlist = loadStoredWishlist();
 
 function updateWishlistCount() {
     const count = wishlist.length;
-    $(".wishlist-nav-count").forEach(badge => {
+    $$(".wishlist-nav-count").forEach(badge => {
         badge.textContent = count;
         badge.classList.toggle("d-none", count === 0);
     });
