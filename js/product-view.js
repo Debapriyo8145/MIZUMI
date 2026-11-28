@@ -157,6 +157,7 @@ async function loadProduct() {
     currentProduct = result.product;
 
     renderProduct(currentProduct);
+    renderWishlistState();
     loadRelatedProducts(currentProduct);
 }
 
@@ -413,6 +414,68 @@ function renderCartCount() {
         0
     );
 }
+
+/* ---------------- WISHLIST ---------------- */
+
+const WISHLIST_KEY = "mizumi_wishlist";
+
+function readWishlist() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(WISHLIST_KEY) || "[]");
+        return Array.isArray(saved) ? saved.map(String) : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveWishlist(items) {
+    localStorage.setItem(WISHLIST_KEY, JSON.stringify(items));
+}
+
+function renderWishlistState() {
+    const wishlist = readWishlist();
+    const productId = String(currentProduct?._id || "");
+    const isSaved = Boolean(productId && wishlist.includes(productId));
+    const button = $("productWishlistButton");
+
+    if (button) {
+        button.classList.toggle("is-saved", isSaved);
+        button.setAttribute("aria-pressed", String(isSaved));
+        button.setAttribute(
+            "aria-label",
+            isSaved ? "Remove this product from your wishlist" : "Add this product to your wishlist"
+        );
+        button.innerHTML = isSaved
+            ? '<i class="fa-solid fa-heart"></i><span>Saved</span>'
+            : '<i class="fa-regular fa-heart"></i><span>Wishlist</span>';
+    }
+
+    document.querySelectorAll(".wishlist-nav-count").forEach(badge => {
+        badge.textContent = wishlist.length;
+        badge.classList.toggle("d-none", wishlist.length === 0);
+    });
+}
+
+function toggleProductWishlist() {
+    if (!currentProduct?._id) return;
+
+    const productId = String(currentProduct._id);
+    const wishlist = readWishlist();
+    const alreadySaved = wishlist.includes(productId);
+    const updated = alreadySaved
+        ? wishlist.filter(id => id !== productId)
+        : [...wishlist, productId];
+
+    saveWishlist(updated);
+    renderWishlistState();
+    showToast(alreadySaved ? "Removed from your wishlist." : "Saved to your wishlist.");
+}
+
+$("productWishlistButton").addEventListener("click", toggleProductWishlist);
+
+window.addEventListener("storage", event => {
+    if (event.key === WISHLIST_KEY) renderWishlistState();
+});
 
 function addProductToCart() {
     if (!currentProduct || Number(currentProduct.stock) <= 0) return;
