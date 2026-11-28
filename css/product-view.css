@@ -31,3 +31,20 @@
 .product-low-stock.is-warning{background:#fff3d9;color:#9a6500}
 .product-low-stock.is-critical{background:#fde8e7;color:#b42318}
 @media(max-width:420px){.product-stock-indicators{align-items:flex-start}.product-low-stock{font-size:9px}}
+
+
+/* Related product cards — visual treatment */
+.related-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.related-product-card{min-width:0;overflow:hidden;border:1px solid var(--border);background:#fff;transition:transform .22s ease,box-shadow .22s ease}
+.related-product-card:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(23,61,53,.11)}
+.related-product-card>a{height:100%;display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.related-product-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--ivory);transition:transform .35s ease}
+.related-product-card:hover img{transform:scale(1.035)}
+.related-product-card>a>span{display:block;margin:14px 14px 3px;color:var(--sage);font-size:8px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.related-product-card h3{margin:3px 14px 7px;color:var(--forest);font-size:14px;line-height:1.4;font-weight:700}
+.related-product-card strong{display:block;margin:0 14px 16px;color:var(--forest);font-size:14px;font-weight:800}
+.product-view-page .nav-icon.wishlist-nav-button{position:relative}
+.product-view-page .wishlist-nav-count{position:absolute;top:-5px;right:-7px;display:grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:20px;background:#173d35;color:#fff;font-size:9px;line-height:1}
+@media(max-width:900px){.related-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.related-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.related-product-card>a>span{margin:11px 11px 3px}.related-product-card h3{margin:3px 11px 6px;font-size:12px}.related-product-card strong{margin:0 11px 13px;font-size:13px}}
+@media(max-width:380px){.related-product-grid{grid-template-columns:1fr 1fr;gap:8px}}
