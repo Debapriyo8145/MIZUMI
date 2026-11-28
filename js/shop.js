@@ -562,6 +562,15 @@ function addShopToCart(productId) {
 }
 
 
+function updateShopWishlistCount() {
+    const count = shopState.wishlist.length;
+    document.querySelectorAll(".wishlist-nav-count").forEach(badge => {
+        badge.textContent = count;
+        badge.classList.toggle("d-none", count === 0);
+    });
+}
+
+
 function renderShopCart() {
     try {
         const savedCart = JSON.parse(
@@ -628,6 +637,7 @@ function resetShopFilters() {
 // =========================================================
 
 function initShopPage() {
+    updateShopWishlistCount();
     renderShopCart();
 
     window.addEventListener("storage", event => {
@@ -918,6 +928,7 @@ function initShopPage() {
                 JSON.stringify(shopState.wishlist)
             );
 
+            updateShopWishlistCount();
             renderShop();
 
             showShopToast(
