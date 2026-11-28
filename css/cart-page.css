@@ -99,3 +99,21 @@
 @media (max-width: 991px) { .cart-layout { grid-template-columns:1fr; } .cart-summary-card { max-width:none; } .cart-table-head,.cart-item-row { grid-template-columns:minmax(200px,1fr) 75px 115px 75px; } }
 @media (max-width: 650px) { .cart-hero { padding:23px 0 48px; } .cart-hero-copy { padding-top:38px; } .cart-main-section { padding:25px 0 48px; } .cart-step-line { margin-bottom:38px; } .cart-step { gap:7px; } .cart-step>span { width:29px; height:29px; font-size:9px; } .cart-step strong { font-size:8px; } .cart-step small { font-size:7px; } .cart-step-rule { min-width:10px; margin:0 7px; } .cart-page-heading { align-items:flex-start; flex-direction:column; gap:12px; } .cart-page-heading h2 { font-size:34px; } .cart-items-panel { padding:0 14px; } .cart-table-head { display:none; } .cart-item-row { position:relative; grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:17px 0; } .cart-product-cell { grid-column:1/-1; align-items:flex-start; } .cart-product-image { width:82px; height:85px; flex-basis:82px; } .cart-product-copy h3 { font-size:20px; } .cart-item-price { display:none; } .cart-quantity-control { justify-content:flex-start; } .cart-item-total { text-align:right; align-self:center; } .cart-item-total::before { content:'Line total '; display:block; margin-bottom:3px; color:#9aa198; font-size:8px; font-weight:400; } .cart-live-note { align-items:flex-start; flex-wrap:wrap; padding:16px; } .cart-live-note>div:nth-child(2) { flex:1; min-width:calc(100% - 60px); } .cart-live-note>a { margin-left:56px; } .cart-reassurance-grid { grid-template-columns:1fr; gap:17px; } .cart-reassurance-grid>div { justify-content:flex-start; } .cart-empty-state { padding:50px 18px; } .cart-step-line { max-width:100%; } }
 @media (max-width: 390px) { .cart-step { gap:5px; } .cart-step-rule { margin:0 5px; } .cart-step small { display:none; } .cart-product-image { width:72px; height:78px; flex-basis:72px; } }
+
+/* Wishlist navigation count */
+.nav-icon:has(.wishlist-nav-count) { position: relative; }
+.wishlist-nav-count {
+    position: absolute;
+    top: -5px;
+    right: -7px;
+    display: grid;
+    place-items: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 20px;
+    background: #173d35;
+    color: #fff;
+    font-size: 9px;
+    line-height: 1;
+}
