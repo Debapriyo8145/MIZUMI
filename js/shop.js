@@ -1103,39 +1103,35 @@ function initShopPage() {
     // CHECKOUT PLACEHOLDER
     // -----------------------------------------------------
 
-    document.getElementById("shopCheckoutBtn").addEventListener("click", () => {
+    const checkoutButton = document.getElementById("shopCheckoutBtn");
 
-        if (!shopState.cart.length) {
+    // The shop page currently has no checkout button in its markup.
+    // Keep this optional so a missing optional control cannot stop
+    // the initial product catalogue from loading.
+    if (checkoutButton) {
+        checkoutButton.addEventListener("click", () => {
 
-            showShopToast("Your shopping bag is empty");
+            if (!shopState.cart.length) {
+                showShopToast("Your shopping bag is empty");
+                return;
+            }
 
-            return;
+            const payload = {
+                items: shopState.cart.map(item => ({
+                    productId: item.productId,
+                    sku: item.sku,
+                    quantity: item.quantity
+                })),
+                currency: MIZUMI_SHOP_CONFIG.currency
+            };
 
-        }
+            console.log("MIZUMI checkout payload (demo):", payload);
 
-        const payload = {
-
-            items: shopState.cart.map(item => ({
-
-                productId: item.productId,
-
-                sku: item.sku,
-
-                quantity: item.quantity
-
-            })),
-
-            currency: MIZUMI_SHOP_CONFIG.currency
-
-        };
-
-        console.log("MIZUMI checkout payload (demo):", payload);
-
-        alert(
-            "This is a frontend demo. Connect your backend order API and payment gateway to enable checkout. Live fish orders should be availability-checked before payment."
-        );
-
-    });
+            alert(
+                "This is a frontend demo. Connect your backend order API and payment gateway to enable checkout. Live fish orders should be availability-checked before payment."
+            );
+        });
+    }
 
 
     // -----------------------------------------------------
