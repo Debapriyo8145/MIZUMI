@@ -116,7 +116,7 @@ const MIZUMI_CONTACT_CONFIG = {
                 topic: String(formData.get("topic") || "").trim(),
                 message: String(formData.get("message") || "").trim(),
                 // Honeypot — stays empty for real users.
-                website: String(formData.get("website") || "").trim()
+                website: String(formData.get("company_website") || "").trim()
             };
 
             submitButton.disabled = true;
