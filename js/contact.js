@@ -4,7 +4,7 @@
    ========================================================= */
 
 const MIZUMI_CONTACT_CONFIG = {
-    apiBaseUrl: "http://localhost:5000/api/v1"
+    apiBaseUrl: `${window.location.protocol}//${window.location.hostname}:5000/api/v1`
 };
 
 (() => {
