@@ -679,5 +679,15 @@
     aria-live="polite"
 ></div>
 
+
+<script>
+document.querySelectorAll(".sidebar-group-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+        const group = button.closest(".sidebar-group");
+        const isOpen = group.classList.toggle("is-open");
+        button.setAttribute("aria-expanded", String(isOpen));
+    });
+});
+</script>
 </body>
 </html>
