@@ -1125,6 +1125,106 @@ if (document.readyState === "loading") {
     }
 })();
 
+let customerStoryPhotos = [];
+let customerStoryIndex = 0;
+let customerStoryTimer = null;
+let customerStoryProgressFrame = null;
+let customerStoryStartedAt = 0;
+const CUSTOMER_STORY_DURATION = 7000;
+
+function ensureCustomerStoryViewer() {
+    if (document.getElementById("customerStoryViewer")) return;
+
+    document.body.insertAdjacentHTML("beforeend", `
+        <div class="customer-story-viewer" id="customerStoryViewer" aria-hidden="true">
+            <div class="customer-story-backdrop" data-story-close></div>
+            <section class="customer-story-dialog" role="dialog" aria-modal="true"
+                     aria-label="Customer aquarium photos">
+                <div class="customer-story-progress" id="customerStoryProgress"></div>
+                <button class="customer-story-close" type="button" aria-label="Close stories" data-story-close>&times;</button>
+                <button class="customer-story-nav customer-story-prev" type="button" aria-label="Previous photo">&#8249;</button>
+                <img class="customer-story-image" id="customerStoryImage" alt="Customer aquarium">
+                <button class="customer-story-nav customer-story-next" type="button" aria-label="Next photo">&#8250;</button>
+                <div class="customer-story-counter" id="customerStoryCounter"></div>
+            </section>
+        </div>
+    `);
+
+    const viewer = document.getElementById("customerStoryViewer");
+    viewer.addEventListener("click", event => {
+        if (event.target.closest("[data-story-close]")) closeCustomerStories();
+        if (event.target.closest(".customer-story-prev")) showCustomerStory(customerStoryIndex - 1);
+        if (event.target.closest(".customer-story-next")) showCustomerStory(customerStoryIndex + 1);
+    });
+
+    document.addEventListener("keydown", event => {
+        if (!viewer.classList.contains("is-open")) return;
+        if (event.key === "Escape") closeCustomerStories();
+        if (event.key === "ArrowRight") showCustomerStory(customerStoryIndex + 1);
+        if (event.key === "ArrowLeft") showCustomerStory(customerStoryIndex - 1);
+    });
+}
+
+function stopCustomerStoryTimer() {
+    clearTimeout(customerStoryTimer);
+    cancelAnimationFrame(customerStoryProgressFrame);
+    customerStoryTimer = null;
+}
+
+function closeCustomerStories() {
+    const viewer = document.getElementById("customerStoryViewer");
+    if (!viewer) return;
+    stopCustomerStoryTimer();
+    viewer.classList.remove("is-open");
+    viewer.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("customer-story-open");
+}
+
+function showCustomerStory(index) {
+    if (!customerStoryPhotos.length) return;
+    if (index >= customerStoryPhotos.length) {
+        closeCustomerStories();
+        return;
+    }
+    customerStoryIndex = Math.max(0, index);
+    stopCustomerStoryTimer();
+
+    const image = document.getElementById("customerStoryImage");
+    const progress = document.getElementById("customerStoryProgress");
+    const counter = document.getElementById("customerStoryCounter");
+
+    image.src = customerStoryPhotos[customerStoryIndex];
+    image.alt = "Customer aquarium photo " + (customerStoryIndex + 1);
+    counter.textContent = (customerStoryIndex + 1) + " / " + customerStoryPhotos.length;
+
+    progress.innerHTML = customerStoryPhotos.map((_, i) =>
+        '<span class="customer-story-progress-track"><span class="customer-story-progress-fill" style="width:' +
+        (i < customerStoryIndex ? "100%" : "0%") + '"></span></span>'
+    ).join("");
+
+    const activeFill = progress.children[customerStoryIndex].firstElementChild;
+    customerStoryStartedAt = performance.now();
+
+    const animateProgress = now => {
+        const elapsed = now - customerStoryStartedAt;
+        activeFill.style.width = Math.min(100, elapsed / CUSTOMER_STORY_DURATION * 100) + "%";
+        if (elapsed < CUSTOMER_STORY_DURATION) {
+            customerStoryProgressFrame = requestAnimationFrame(animateProgress);
+        }
+    };
+    customerStoryProgressFrame = requestAnimationFrame(animateProgress);
+    customerStoryTimer = setTimeout(() => showCustomerStory(customerStoryIndex + 1), CUSTOMER_STORY_DURATION);
+}
+
+function openCustomerStories(index) {
+    ensureCustomerStoryViewer();
+    const viewer = document.getElementById("customerStoryViewer");
+    viewer.classList.add("is-open");
+    viewer.setAttribute("aria-hidden", "false");
+    document.body.classList.add("customer-story-open");
+    showCustomerStory(index);
+}
+
 async function loadCustomerReviewPhotos() {
     const section = document.getElementById("customerReviews");
     const gallery = document.getElementById("customerReviewGallery");
@@ -1136,10 +1236,20 @@ async function loadCustomerReviewPhotos() {
         const reviews = Array.isArray(result.reviews) ? result.reviews : [];
         if (!reviews.length) return;
         const base = MIZUMI_CONFIG.apiBaseUrl.replace(/\/api\/v1\/?$/, "");
-        gallery.innerHTML = reviews.map((review, index) => {
-            const src = new URL(review.imageUrl, base).href;
-            return '<figure class="customer-review-photo"><img src="' + src + '" alt="Customer aquarium photo ' + (index + 1) + '" loading="lazy"></figure>';
-        }).join("");
+        customerStoryPhotos = reviews.map(review => new URL(review.imageUrl, base).href);
+
+        gallery.innerHTML = customerStoryPhotos.map((src, index) =>
+            '<button class="customer-review-photo" type="button" data-customer-story="' + index +
+            '" aria-label="View customer aquarium photo ' + (index + 1) + '">' +
+            '<img src="' + src + '" alt="Customer aquarium photo ' + (index + 1) +
+            '" loading="lazy"></button>'
+        ).join("");
+
+        gallery.addEventListener("click", event => {
+            const tile = event.target.closest("[data-customer-story]");
+            if (tile) openCustomerStories(Number(tile.dataset.customerStory));
+        });
+
         section.hidden = false;
     } catch (error) {
         console.warn("Could not load customer review photos:", error);
