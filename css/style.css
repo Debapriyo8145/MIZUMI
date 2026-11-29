@@ -1526,3 +1526,9 @@
 .homepage-wishlist-button:hover{transform:scale(1.08);background:#fff}
 .homepage-wishlist-button.is-saved{color:#b42318;border-color:#f0c8c5}
 .homepage-wishlist-button.is-saved i{font-weight:900}
+
+
+/* Separate homepage category collections */
+.homepage-category-section{padding-top:clamp(42px,6vw,76px);padding-bottom:clamp(42px,6vw,76px)}
+.homepage-category-section .section-topline{margin-bottom:26px}
+.homepage-category-section .section-topline h2{margin-bottom:8px}
