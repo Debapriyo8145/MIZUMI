@@ -1067,6 +1067,7 @@ function initializeHomepage() {
     loadProducts();
 
     // User interactions
+    loadCustomerReviewPhotos();
     setupMobileNavigation();
     setupSearch();
     setupCategoryFilters();
@@ -1123,3 +1124,24 @@ if (document.readyState === "loading") {
         });
     }
 })();
+
+async function loadCustomerReviewPhotos() {
+    const section = document.getElementById("customerReviews");
+    const gallery = document.getElementById("customerReviewGallery");
+    if (!section || !gallery) return;
+    try {
+        const response = await fetch(MIZUMI_CONFIG.apiBaseUrl + "/reviews", { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error("Review photos unavailable");
+        const result = await response.json();
+        const reviews = Array.isArray(result.reviews) ? result.reviews : [];
+        if (!reviews.length) return;
+        const base = MIZUMI_CONFIG.apiBaseUrl.replace(/\/api\/v1\/?$/, "");
+        gallery.innerHTML = reviews.map((review, index) => {
+            const src = new URL(review.imageUrl, base).href;
+            return '<figure class="customer-review-photo"><img src="' + src + '" alt="Customer aquarium photo ' + (index + 1) + '" loading="lazy"></figure>';
+        }).join("");
+        section.hidden = false;
+    } catch (error) {
+        console.warn("Could not load customer review photos:", error);
+    }
+}

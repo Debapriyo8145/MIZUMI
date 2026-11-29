@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow">
+<title>Review Manager | MIZUMI Aquatics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/reviews.css"><script src="js/reviews.js" defer></script></head>
+<body class="admin-body"><div class="admin-layout">
+<aside class="admin-sidebar" id="adminSidebar">
+<a href="index.html" class="brand" aria-label="MIZUMI Aquatics home"><img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo"></a>
+<div class="sidebar-divider"></div><div class="sidebar-label">STORE MANAGEMENT</div>
+<nav class="sidebar-nav">
+<a href="index.html" class="sidebar-link"><span class="nav-symbol">◈</span><span>Overview</span></a>
+<a href="products.html" class="sidebar-link"><span class="nav-symbol">▦</span><span>Products</span></a>
+<a href="orders.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Orders</span></a>
+<a href="messages.html" class="sidebar-link"><span class="nav-symbol">✉</span><span>Messages</span><span class="messages-nav-count" id="sidebarNewMessages">0</span></a>
+<div class="sidebar-group is-open"><button type="button" class="sidebar-group-toggle active" aria-expanded="true"><span class="nav-symbol">✎</span><span>Update content</span><span class="sidebar-group-chevron">⌄</span></button><div class="sidebar-subnav">
+<a href="announcement.html" class="sidebar-sublink">Announcement</a><a href="hero.html" class="sidebar-sublink">Hero Manager</a><a href="reviews.html" class="sidebar-sublink active">Review Manager</a>
+</div></div>
+<a href="#" class="sidebar-link disabled" aria-disabled="true"><span class="nav-symbol">♙</span><span>Customers</span><small>SOON</small></a></nav>
+<div class="sidebar-label sidebar-label-secondary">BUSINESS</div><nav class="sidebar-nav"><a href="#" class="sidebar-link disabled" aria-disabled="true"><span class="nav-symbol">▥</span><span>Analytics</span><small>SOON</small></a></nav>
+<div class="sidebar-bottom"><div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div><a href="../index.html" class="sidebar-website-link"><span>↗</span> View storefront</a></div></aside>
+<main class="admin-main"><header class="admin-topbar"><div class="topbar-left"><button type="button" class="mobile-menu-button" id="mobileMenuButton" aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumb"><span>Administration</span><span class="breadcrumb-separator">/</span><strong>Review Manager</strong></div></div><div class="topbar-right"><div class="admin-user"><div class="admin-avatar">A</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store Admin</small></div></div><button type="button" class="logout-button" id="logoutButton">Sign out <span>↗</span></button></div></header>
+<div class="reviews-content"><section class="reviews-heading"><div><span class="section-eyebrow">STOREFRONT CONTENT</span><h1>Review Manager<span>.</span></h1><p>Upload customer aquarium photos and aquatic setups to display on your website.</p></div><span id="reviewCount" class="review-count">0 photos</span></section>
+<section class="review-upload-card"><div><span class="review-eyebrow">ADD CUSTOMER PHOTO</span><h2>Upload a photo</h2><p>JPG, PNG or WebP · Maximum 8 MB. Images are automatically optimized.</p></div><form id="reviewUploadForm"><label for="reviewImage" class="review-file-label"><span>＋</span><strong id="reviewFileName">Choose a photo</strong></label><input id="reviewImage" type="file" accept="image/jpeg,image/png,image/webp" required><button id="reviewUploadButton" type="submit">Upload photo</button></form><p id="reviewMessage" class="review-message" role="status" hidden></p></section>
+<section class="review-library"><div class="review-library-heading"><div><span class="review-eyebrow">PHOTO LIBRARY</span><h2>Uploaded photos</h2><p>Photos appear on the homepage. Delete any photo whenever you need.</p></div><button type="button" id="refreshReviews">↻ Refresh</button></div><div id="reviewGrid" class="review-grid"><p class="review-empty">Loading photos…</p></div></section></div>
+</main></div></body></html>

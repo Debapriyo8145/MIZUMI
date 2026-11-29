@@ -40,43 +40,31 @@
         <nav class="sidebar-nav">
 
                 <a href="index.html" class="sidebar-link ">
-                    <span class="nav-symbol">◈</span>
-                    <span>Overview</span>
+                    <span class="nav-symbol">◈</span><span>Overview</span>
                 </a>
-
-                <a href="products.html" class="sidebar-link">
-                    <span class="nav-symbol">▦</span>
-                    <span>Products</span>
+                <a href="products.html" class="sidebar-link ">
+                    <span class="nav-symbol">▦</span><span>Products</span>
                 </a>
-
-                <a href="orders.html" class="sidebar-link">
-                    <span class="nav-symbol">▤</span>
-                    <span>Orders</span>
+                <a href="orders.html" class="sidebar-link ">
+                    <span class="nav-symbol">▤</span><span>Orders</span>
                 </a>
-
-                <!-- CUSTOMER MESSAGES -->
-                <a href="messages.html" class="sidebar-link">
-                    <span class="nav-symbol">✉</span>
-                    <span>Messages</span>
+                <a href="messages.html" class="sidebar-link ">
+                    <span class="nav-symbol">✉</span><span>Messages</span>
                     <span class="messages-nav-count" id="sidebarNewMessages">0</span>
                 </a>
-                <!-- Announcement -->
-                <a href="announcement.html" class="sidebar-link active">
-                    <span class="nav-symbol">▰</span>
-                    <span>Announcement</span>
-                </a>
-                <!-- Hero Manager -->
-                <a href="hero.html" class="sidebar-link">
-                    <span class="nav-symbol">▧</span>
-                    <span>Hero Manager</span>
-                </a>
-
+                <div class="sidebar-group is-open">
+                    <button type="button" class="sidebar-group-toggle active" aria-expanded="true">
+                        <span class="nav-symbol">✎</span><span>Update content</span><span class="sidebar-group-chevron">⌄</span>
+                    </button>
+                    <div class="sidebar-subnav">
+                        <a href="announcement.html" class="sidebar-sublink active">Announcement</a>
+                        <a href="hero.html" class="sidebar-sublink ">Hero Manager</a>
+                        <a href="reviews.html" class="sidebar-sublink ">Review Manager</a>
+                    </div>
+                </div>
                 <a href="#" class="sidebar-link disabled" aria-disabled="true">
-                    <span class="nav-symbol">♙</span>
-                    <span>Customers</span>
-                    <small>SOON</small>
+                    <span class="nav-symbol">♙</span><span>Customers</span><small>SOON</small>
                 </a>
-
             </nav>
 
         <div class="sidebar-label sidebar-label-secondary">BUSINESS</div>
@@ -253,5 +241,15 @@
 
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
+
+<script>
+document.querySelectorAll(".sidebar-group-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+        const group = button.closest(".sidebar-group");
+        const isOpen = group.classList.toggle("is-open");
+        button.setAttribute("aria-expanded", String(isOpen));
+    });
+});
+</script>
 </body>
 </html>
