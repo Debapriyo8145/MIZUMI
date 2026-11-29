@@ -17,6 +17,7 @@ import announcementRoutes from "./routes/announcementRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
 import heroRoutes from "./routes/heroRoutes.js";
 import reviewRoutes from "./routes/reviewRoutes.js";
+import reviewRoutes from "./routes/reviewRoutes.js";
 import {
     uploadDirectory,
     ensureUploadDirectory
@@ -91,6 +92,7 @@ app.use("/api/v1/customer-addresses", customerAddressRoutes);
 app.use("/api/v1/contact", contactRoutes);
 app.use("/api/v1/announcement", announcementRoutes);
 app.use("/api/v1/hero", heroRoutes);
+app.use("/api/v1/reviews", reviewRoutes);
 app.use("/api/v1/reviews", reviewRoutes);
 // =====================================================
 // WELCOME ROUTE
