@@ -362,7 +362,9 @@ function showSectionMessage(containerId, message) {
 
 async function loadProducts() {
     showSectionMessage("fishProducts", "Loading fish...");
-    showSectionMessage("essentialProducts", "Loading products...");
+    showSectionMessage("essentialProducts", "Loading equipment and fish food...");
+    showSectionMessage("plantProducts", "Loading aquatic plants...");
+    showSectionMessage("hardscapeProducts", "Loading hardscape products...");
 
     try {
         const response = await fetch(
@@ -403,25 +405,47 @@ async function loadProducts() {
 
 /* -------------------- PRODUCT CATEGORIES -------------------- */
 
+function hasCategory(product, values) {
+    const category = String(product.category || "").trim().toLowerCase();
+    const subcategory = String(product.subcategory || "").trim().toLowerCase();
+    return values.includes(category) || values.includes(subcategory);
+}
+
 function isFishProduct(product) {
-    return ["fish", "cichlid", "goldfish"].includes(product.category);
+    return hasCategory(product, ["fish", "cichlid", "goldfish", "ornamental fish"]);
+}
+
+function isPlantProduct(product) {
+    return hasCategory(product, ["plant", "plants", "aquatic plant", "aquatic plants"]);
+}
+
+function isHardscapeProduct(product) {
+    return hasCategory(product, ["hardscape", "rock", "rocks", "driftwood"]);
+}
+
+function isEssentialProduct(product) {
+    return hasCategory(product, ["equipment", "fish food", "food", "aquarium equipment", "accessories"]);
 }
 
 function renderHomepageSections() {
-    const activeProducts = allProducts.filter(
-        product => product.isActive
-    );
+    const activeProducts = allProducts.filter(product => product.isActive);
 
-    const fish = activeProducts
-        .filter(isFishProduct)
+    const fish = activeProducts.filter(isFishProduct)
         .slice(0, MIZUMI_CONFIG.productsPerSection);
 
-    const essentials = activeProducts
-        .filter(product => !isFishProduct(product))
+    const essentials = activeProducts.filter(isEssentialProduct)
+        .slice(0, MIZUMI_CONFIG.productsPerSection);
+
+    const plants = activeProducts.filter(isPlantProduct)
+        .slice(0, MIZUMI_CONFIG.productsPerSection);
+
+    const hardscape = activeProducts.filter(isHardscapeProduct)
         .slice(0, MIZUMI_CONFIG.productsPerSection);
 
     renderProducts(fish, "fishProducts");
     renderProducts(essentials, "essentialProducts");
+    renderProducts(plants, "plantProducts");
+    renderProducts(hardscape, "hardscapeProducts");
 }
 
 /* -------------------- PRODUCT CARD -------------------- */
