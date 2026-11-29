@@ -292,6 +292,7 @@ function toggleHomepageWishlist(productId) {
         : [...wishlist, id];
 
     localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
+    if (!alreadySaved) window.mizumiAnalytics?.trackAddToWishlist(product);
     updateWishlistCount();
     renderHomepageSections();
 
@@ -747,6 +748,7 @@ function addToCart(productId) {
     }
 
     updateCart();
+    window.mizumiAnalytics?.trackAddToCart(product, 1);
 
     showCartToast(
         `${product.name} added to your cart successfully`
