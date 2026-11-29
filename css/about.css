@@ -585,3 +585,5 @@
 .about-carousel-arrow.next{right:14px}
 .about-carousel-count{position:absolute;top:14px;right:14px;z-index:2;padding:6px 10px;border-radius:20px;background:rgba(16,46,40,.75);color:#fff;font-size:11px;letter-spacing:.5px}
 @media(max-width:767px){.about-carousel-arrow{width:36px;height:36px}.about-carousel-arrow.prev{left:10px}.about-carousel-arrow.next{right:10px}}
+
+.about-dynamic-image>.about-carousel-count{top:14px;right:14px;bottom:auto;left:auto;width:auto;padding:6px 10px;background:rgba(16,46,40,.75);font-size:11px;letter-spacing:.5px}
