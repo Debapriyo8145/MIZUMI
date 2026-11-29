@@ -6,6 +6,7 @@ const aboutSectionSchema = new mongoose.Schema({
     heading: { type: String, default: "" },
     description: { type: String, default: "" },
     imageUrl: { type: String, default: "" },
+    images: { type: [String], default: [] },
     imageAlt: { type: String, default: "" },
     caption: { type: String, default: "" },
     buttonText: { type: String, default: "" },
