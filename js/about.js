@@ -5,8 +5,8 @@ const escapeAbout = value => String(value || "").replace(/[&<>"']/g,c=>({"&":"&a
 function aboutImage(url){ if(!url)return ""; try{return new URL(url,"http://localhost:5000").href;}catch{return "";} }
 function aboutButton(section, extra=""){ if(!section.buttonText || !section.buttonUrl)return ""; const external=/^https?:\/\//i.test(section.buttonUrl); return '<a class="'+extra+'" href="'+escapeAbout(section.buttonUrl)+'" '+(external?'target="_blank" rel="noopener"':'')+'>'+escapeAbout(section.buttonText)+' <i class="fa-solid fa-arrow-right"></i></a>'; }
 function renderAboutSection(s){
- const img=aboutImage(s.imageUrl);
- const image=img?'<div class="about-dynamic-image"><img src="'+escapeAbout(img)+'" alt="'+escapeAbout(s.imageAlt)+'" loading="lazy"><span>'+escapeAbout(s.caption)+'</span></div>':'<div class="about-dynamic-image about-image-empty"><span>MIZUMI AQUATICS</span></div>';
+ const imageList=Array.isArray(s.images)&&s.images.length?s.images:(s.imageUrl?[s.imageUrl]:[]);
+ const image=imageList.length?'<div class="about-dynamic-image about-image-carousel" data-about-carousel><div class="about-carousel-track">'+imageList.map((url,index)=>'<div class="about-carousel-slide '+(index===0?'is-active':'')+'"><img src="'+escapeAbout(aboutImage(url))+'" alt="'+escapeAbout(s.imageAlt)+'" loading="lazy"></div>').join('')+'</div>'+(imageList.length>1?'<button class="about-carousel-arrow prev" type="button" data-carousel-prev aria-label="Previous image"><i class="fa-solid fa-chevron-left"></i></button><button class="about-carousel-arrow next" type="button" data-carousel-next aria-label="Next image"><i class="fa-solid fa-chevron-right"></i></button><span class="about-carousel-count">1 / '+imageList.length+'</span>':'')+'<span>'+escapeAbout(s.caption)+'</span></div>':'<div class="about-dynamic-image about-image-empty"><span>MIZUMI AQUATICS</span></div>';
  if(s.key==="meet") return '<section class="about-dynamic-section about-meet"><div class="container-custom about-dynamic-grid">'+image+'<div><span class="about-eyebrow dark">'+escapeAbout(s.eyebrow)+'</span><h2>'+escapeAbout(s.heading)+'</h2><p>'+escapeAbout(s.description)+'</p>'+aboutButton(s,"about-text-link")+'</div></div></section>';
  if(s.key==="care") return '<section class="about-dynamic-section about-care"><div class="container-custom about-dynamic-grid reverse"><div><span class="about-eyebrow dark">'+escapeAbout(s.eyebrow)+'</span><h2>'+escapeAbout(s.heading)+'</h2><p>'+escapeAbout(s.description)+'</p>'+aboutButton(s,"about-text-link")+'</div>'+image+'</div></section>';
  if(s.key==="support") return '<section class="about-dynamic-section about-support"><div class="container-custom about-centered"><span class="about-eyebrow dark">'+escapeAbout(s.eyebrow)+'</span><h2>'+escapeAbout(s.heading)+'</h2><p>'+escapeAbout(s.description)+'</p>'+aboutButton(s,"about-dynamic-button")+'</div></section>';
@@ -24,7 +24,15 @@ async function loadAboutCustomerPhotos(){
 }
 async function loadAboutPage(){
  if(!aboutRoot)return;
- try{const response=await fetch(ABOUT_API+"/about");if(!response.ok)throw new Error("About page unavailable");const data=await response.json();const sections=(data.sections||[]).filter(s=>s.isActive!==false);aboutRoot.innerHTML=sections.map(renderAboutSection).join("");await loadAboutCustomerPhotos();}
+ try{const response=await fetch(ABOUT_API+"/about");if(!response.ok)throw new Error("About page unavailable");const data=await response.json();const sections=(data.sections||[]).filter(s=>s.isActive!==false);aboutRoot.innerHTML=sections.map(renderAboutSection).join("");
+ aboutRoot.querySelectorAll("[data-about-carousel]").forEach(carousel=>{
+  const slides=Array.from(carousel.querySelectorAll(".about-carousel-slide"));if(slides.length<2)return;
+  let index=0;const count=carousel.querySelector(".about-carousel-count");
+  const show=next=>{index=(next+slides.length)%slides.length;slides.forEach((slide,i)=>slide.classList.toggle("is-active",i===index));count.textContent=(index+1)+" / "+slides.length;};
+  carousel.querySelector("[data-carousel-prev]").addEventListener("click",()=>show(index-1));
+  carousel.querySelector("[data-carousel-next]").addEventListener("click",()=>show(index+1));
+ });
+ await loadAboutCustomerPhotos();}
  catch(error){console.error(error);aboutRoot.innerHTML='<section class="about-dynamic-section"><div class="container-custom"><p>We could not load this page right now. Please try again shortly.</p></div></section>';}
 }
 loadAboutPage();
