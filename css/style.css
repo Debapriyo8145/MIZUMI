@@ -1540,3 +1540,23 @@
 .customer-review-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
 .customer-review-photo:hover img{transform:scale(1.035)}
 @media(max-width:576px){.customer-reviews-section{padding:55px 0}.customer-review-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+
+
+/* Customer aquarium story viewer */
+.customer-review-photo{display:block;width:100%;padding:0;border:0;cursor:pointer;text-align:left}
+.customer-review-photo:focus-visible{outline:3px solid var(--deep-green,#174b3d);outline-offset:4px}
+.customer-story-open{overflow:hidden}
+.customer-story-viewer{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}
+.customer-story-viewer.is-open{display:flex}
+.customer-story-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(8px)}
+.customer-story-dialog{position:relative;z-index:1;width:min( min(100%, 440px), calc((100vh - 40px) * .62));height:min( min( calc(100vh - 40px), 760px), calc(100vw * 1.62));min-height:280px;display:flex;align-items:center;justify-content:center;background:#101714;border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+.customer-story-image{display:block;width:100%;height:100%;object-fit:contain}
+.customer-story-progress{position:absolute;z-index:3;top:12px;left:12px;right:52px;display:flex;gap:4px}
+.customer-story-progress-track{height:3px;flex:1;background:rgba(255,255,255,.35);border-radius:10px;overflow:hidden}
+.customer-story-progress-fill{display:block;height:100%;background:#fff;border-radius:10px}
+.customer-story-close{position:absolute;z-index:4;top:18px;right:12px;width:34px;height:34px;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:30px;line-height:1;border-radius:50%;cursor:pointer}
+.customer-story-nav{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:42px;height:64px;border:0;background:rgba(0,0,0,.18);color:#fff;font-size:42px;line-height:1;cursor:pointer;opacity:.8}
+.customer-story-prev{left:0}
+.customer-story-next{right:0}
+.customer-story-counter{position:absolute;bottom:12px;right:14px;color:#fff;font-size:12px;text-shadow:0 1px 4px #000}
+@media(max-width:576px){.customer-story-viewer{padding:0}.customer-story-dialog{width:100%;height:100%;max-height:none;border-radius:0}.customer-story-image{object-fit:contain}.customer-story-nav{height:90px}}
