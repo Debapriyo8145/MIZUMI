@@ -699,3 +699,13 @@
     .about-visit .about-map{height:250px}
     .about-visit .about-eyebrow{font-size:9px;letter-spacing:2px}
 }
+
+/* Keep the Visit section's dark background above the generic alternating-section rule.
+   The generic :nth-child(even) selector otherwise overrides .about-visit. */
+.about-dynamic-section.about-visit {
+    background:
+        radial-gradient(ellipse at 12% 12%, rgba(197,214,182,.12), transparent 38%),
+        radial-gradient(ellipse at 88% 85%, rgba(120,148,123,.16), transparent 34%),
+        #173d35;
+    color: #fff;
+}
