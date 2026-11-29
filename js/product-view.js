@@ -157,6 +157,7 @@ async function loadProduct() {
     currentProduct = result.product;
 
     renderProduct(currentProduct);
+    window.mizumiAnalytics?.trackProductView(currentProduct);
     renderWishlistState();
     loadRelatedProducts(currentProduct);
 }
@@ -467,6 +468,7 @@ function toggleProductWishlist() {
         : [...wishlist, productId];
 
     saveWishlist(updated);
+    if (!alreadySaved) window.mizumiAnalytics?.trackAddToWishlist(currentProduct);
     renderWishlistState();
     showToast(alreadySaved ? "Removed from your wishlist." : "Saved to your wishlist.");
 }
@@ -510,6 +512,7 @@ function addProductToCart() {
     }
 
     saveCart(cart);
+    window.mizumiAnalytics?.trackAddToCart(currentProduct, productQuantity);
     renderCartCount();
     showToast(`${currentProduct.name} added to your bag.`);
 }

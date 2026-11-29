@@ -576,6 +576,9 @@
               );
           }
         
+          // Record purchase only after the backend confirms the order.
+          window.mizumiAnalytics?.trackPurchase(result.order);
+
           // Clear cart only after successful order creation.
           localStorage.removeItem(CART_KEY);
           cart = [];
@@ -659,6 +662,8 @@
 
   function initialize() {
     cart = readCart();
+
+    window.mizumiAnalytics?.trackBeginCheckout(cart);
 
     renderCart();
     setupMobileNavigation();

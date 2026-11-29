@@ -38,6 +38,17 @@ const MIZUMI_CONTACT_CONFIG = {
         });
     }
 
+    // Track genuine contact actions (phone, email and WhatsApp links).
+    document.addEventListener("click", event => {
+        const link = event.target.closest('a[href^="tel:"], a[href^="mailto:"], a[href*="wa.me"], a[href*="whatsapp"]');
+        if (!link) return;
+
+        const href = link.href || "";
+        const method = href.startsWith("tel:") ? "phone"
+            : href.startsWith("mailto:") ? "email" : "whatsapp";
+        window.mizumiAnalytics?.trackContactClick(method, href);
+    });
+
     // -----------------------------------------------------
     // FAQ ACCORDION
     // -----------------------------------------------------

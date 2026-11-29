@@ -556,6 +556,8 @@ function addShopToCart(productId) {
 
     persistShopCart();
 
+    window.mizumiAnalytics?.trackAddToCart(product, 1);
+
     renderShopCart();
 
     showShopToast(`${product.name} added to your bag`);
@@ -927,6 +929,11 @@ function initShopPage() {
                 MIZUMI_SHOP_CONFIG.wishlistStorageKey,
                 JSON.stringify(shopState.wishlist)
             );
+
+            if (shopState.wishlist.includes(id)) {
+                const wishProduct = shopProducts.find(item => item.id === id);
+                if (wishProduct) window.mizumiAnalytics?.trackAddToWishlist(wishProduct);
+            }
 
             updateShopWishlistCount();
             renderShop();
