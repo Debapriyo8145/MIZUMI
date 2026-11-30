@@ -1,0 +1,123 @@
+import { randomUUID } from "node:crypto";
+import ShippingSettings from "../models/ShippingSettings.js";
+
+const SETTINGS_ID = "shipping-settings";
+
+const getOrCreateShippingSettings = async () => {
+    let settings = await ShippingSettings.findById(SETTINGS_ID).lean();
+    if (!settings) {
+        await ShippingSettings.create({ _id: SETTINGS_ID });
+        settings = await ShippingSettings.findById(SETTINGS_ID).lean();
+    }
+    return settings;
+};
+
+const asNumber = (value, field, minimum = 0) => {
+    const number = Number(value);
+    if (value === "" || value === null || value === undefined || !Number.isFinite(number) || number < minimum || number > 1000000) {
+        throw new Error(`Invalid ${field}.`);
+    }
+    return number;
+};
+
+const asText = (value, field, max = 80) => {
+    if (typeof value !== "string" || !value.trim() || value.trim().length > max) {
+        throw new Error(`Enter a valid ${field}.`);
+    }
+    return value.trim();
+};
+
+const normalizeProfiles = input => {
+    if (!Array.isArray(input) || input.length > 100) throw new Error("Packaging profiles must be a list of up to 100 entries.");
+    return input.map((profile, index) => {
+        const profileType = String(profile.profileType || "standard");
+        if (!["standard", "fragile", "live_aquatic", "oversized"].includes(profileType)) {
+            throw new Error(`Invalid type for packaging profile ${index + 1}.`);
+        }
+        return {
+            profileId: typeof profile.profileId === "string" && profile.profileId.trim() ? profile.profileId.trim().slice(0, 80) : randomUUID(),
+            name: asText(profile.name, "packaging profile name"),
+            profileType,
+            lengthCm: asNumber(profile.lengthCm, "package length", 0.1),
+            widthCm: asNumber(profile.widthCm, "package width", 0.1),
+            heightCm: asNumber(profile.heightCm, "package height", 0.1),
+            tareWeightKg: asNumber(profile.tareWeightKg ?? 0, "tare weight"),
+            materialCost: asNumber(profile.materialCost ?? 0, "packaging material cost"),
+            maxGrossWeightKg: asNumber(profile.maxGrossWeightKg ?? 0, "maximum gross weight"),
+            enabled: profile.enabled !== false
+        };
+    });
+};
+
+const normalizeServices = input => {
+    if (!Array.isArray(input) || input.length > 100) throw new Error("Courier services must be a list of up to 100 entries.");
+    return input.map((service, index) => {
+        const roundingMode = String(service.roundingMode || "ceil");
+        if (!["ceil", "nearest", "exact"].includes(roundingMode)) throw new Error(`Invalid rounding mode for courier service ${index + 1}.`);
+        const zoneRates = Array.isArray(service.zoneRates) ? service.zoneRates : [];
+        if (zoneRates.length > 100) throw new Error("A courier service can have up to 100 zone rates.");
+        const normalizedRates = zoneRates.map(rate => ({
+            zoneCode: asText(rate.zoneCode, `zone code in service ${index + 1}`, 24).toUpperCase(),
+            zoneName: asText(rate.zoneName, `zone name in service ${index + 1}`),
+            baseWeightKg: asNumber(rate.baseWeightKg ?? 0, "base weight"),
+            baseRate: asNumber(rate.baseRate ?? 0, "base rate"),
+            additionalRatePerKg: asNumber(rate.additionalRatePerKg ?? 0, "additional per-kg rate")
+        }));
+        const codes = new Set();
+        for (const rate of normalizedRates) {
+            if (codes.has(rate.zoneCode)) throw new Error(`Duplicate zone code ${rate.zoneCode} in service ${index + 1}.`);
+            codes.add(rate.zoneCode);
+        }
+        return {
+            serviceId: typeof service.serviceId === "string" && service.serviceId.trim() ? service.serviceId.trim().slice(0, 80) : randomUUID(),
+            carrierName: asText(service.carrierName, "courier company"),
+            serviceName: asText(service.serviceName, "courier service name"),
+            volumetricDivisor: asNumber(service.volumetricDivisor ?? 5000, "volumetric divisor", 1),
+            minimumChargeableWeightKg: asNumber(service.minimumChargeableWeightKg ?? 0, "minimum chargeable weight"),
+            billingIncrementKg: asNumber(service.billingIncrementKg ?? 0.5, "billing increment", 0.001),
+            roundingMode,
+            acceptsStandardShipments: service.acceptsStandardShipments !== false,
+            acceptsLiveAquatic: service.acceptsLiveAquatic === true,
+            enabled: service.enabled !== false,
+            zoneRates: normalizedRates
+        };
+    });
+};
+
+export const getShippingSettings = async (req, res) => {
+    try {
+        const settings = await getOrCreateShippingSettings();
+        return res.json({ success: true, settings });
+    } catch (error) {
+        console.error("Get shipping settings error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load shipping settings." });
+    }
+};
+
+export const updateShippingSettings = async (req, res) => {
+    try {
+        const body = req.body || {};
+        const updates = {};
+        if (body.liveAquatic !== undefined) {
+            if (!body.liveAquatic || typeof body.liveAquatic !== "object" || Array.isArray(body.liveAquatic)) {
+                return res.status(400).json({ success: false, message: "Invalid live aquatic shipping settings." });
+            }
+            updates.liveAquatic = {
+                specialHandlingFee: asNumber(body.liveAquatic.specialHandlingFee ?? 0, "live aquatic special handling fee"),
+                adminPackingConfirmationRequired: body.liveAquatic.adminPackingConfirmationRequired !== false
+            };
+        }
+        if (body.packagingProfiles !== undefined) updates.packagingProfiles = normalizeProfiles(body.packagingProfiles);
+        if (body.carrierServices !== undefined) updates.carrierServices = normalizeServices(body.carrierServices);
+        if (!Object.keys(updates).length) return res.status(400).json({ success: false, message: "No shipping settings were provided." });
+
+        const settings = await ShippingSettings.findByIdAndUpdate(
+            SETTINGS_ID,
+            { $set: updates, $setOnInsert: { _id: SETTINGS_ID } },
+            { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+        ).lean();
+        return res.json({ success: true, message: "Shipping settings saved successfully.", settings });
+    } catch (error) {
+        return res.status(400).json({ success: false, message: error.message || "Unable to save shipping settings." });
+    }
+};
