@@ -32,6 +32,8 @@
       const whatsappUrl = s.socialLinks?.whatsapp || (s.whatsapp ? "https://wa.me/" + String(s.whatsapp).replace(/\\D/g, "") : "");
       safeText("[data-store-field='name']", s.storeName);
       safeText("[data-store-field='tagline']", s.tagline);
+      const footerTagline = document.querySelector(".footer-about");
+      if (footerTagline && s.tagline) footerTagline.textContent = s.tagline;
       safeText("[data-store-field='email']", s.email);
       safeText("[data-store-field='phone']", s.phone);
       safeText("[data-store-field='address']", address);
