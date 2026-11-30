@@ -1185,17 +1185,19 @@ function buildShippingPackageRow(packageData = {}) {
 
 function renderShippingPackagesEditor(order) {
     const settings = ordersState.shippingSettings || {};
-    const profiles = (settings.packagingProfiles || []).filter(item => item.enabled !== false);
     const hasLive = (order.items || []).some(item => item.shippingType === "live_aquatic");
+    const hasStandard = (order.items || []).some(item => ["standard", "fragile", "oversized"].includes(item.shippingType));
     const hasManual = (order.items || []).some(item => item.shippingType === "manual_quote");
     const onlyServices = (order.items || []).every(item => item.shippingType === "service");
+    const hasPackageItems = hasLive || hasStandard;
     const packages = Array.isArray(order.shippingPackages) ? order.shippingPackages : [];
     const fee = Number(order.shippingFee || 0);
     const breakdown = order.shippingBreakdown || {};
+    const hasSavedQuote = order.shippingStatus === "quoted" || order.shippingStatus === "confirmed" || order.shippingStatus === "dispatched";
 
     const packageSummary = packages.map((item, index) => `
         <div class="shipping-quote-parcel">
-            <strong>Parcel ${index + 1}: ${ordersEscape(item.profileName || "Custom package")}</strong>
+            <strong>Parcel ${index + 1}: ${ordersEscape(item.profileName || "Custom package")} (${ordersEscape(item.packageType || "standard")})</strong>
             <span>${ordersEscape(item.lengthCm)} × ${ordersEscape(item.widthCm)} × ${ordersEscape(item.heightCm)} cm · ${ordersEscape(item.actualWeightKg)} kg actual · ${ordersEscape(item.billableWeightKg)} kg billable</span>
             <span>${ordersEscape(item.carrierName)} — ${ordersEscape(item.serviceName)} · ${ordersEscape(item.zoneCode)} · ${ordersMoney(item.courierCharge)}</span>
         </div>
@@ -1207,36 +1209,49 @@ function renderShippingPackagesEditor(order) {
             <div class="order-shipping-heading">
                 <div>
                     <h3 class="order-detail-heading">Shipping &amp; packing</h3>
-                    <p class="order-shipping-note">${hasLive ? "Live aquatic items: weigh the complete water-filled bags and finished thermocol parcel. Use the outer carton dimensions." : "Use the final packed parcel weight and external dimensions. You can split the order into multiple parcels."}</p>
+                    <p class="order-shipping-note">${hasLive ? "Live aquatic items: weigh the complete water-filled bags and finished thermocol parcel. Use the external dimensions of the outermost carton." : "Use the final packed gross weight and external dimensions. An order can be split into multiple parcels."}</p>
                 </div>
                 <span class="order-shipping-status">${ordersEscape(ordersStatusLabel(order.shippingStatus || "pending"))}</span>
             </div>
-            ${hasManual ? `<p class="order-shipping-warning">This order contains an item requiring a manual shipping quotation. Do not use the automatic quote for this order.</p>` : ""}
             ${onlyServices ? `<p>This order contains services only and does not require parcel shipping.</p>` : ""}
-            ${!onlyServices && !hasManual ? `
+            ${hasManual ? `
+                <div class="shipping-manual-quote">
+                    <strong>Manual shipping quotation</strong>
+                    <p>Use this for oversized aquariums, custom-built items or deliveries priced outside the configured courier rate cards.</p>
+                    <div class="shipping-manual-quote-fields">
+                        <div><label for="manualShippingQuoteAmount">Manual shipping amount (₹)</label><input id="manualShippingQuoteAmount" type="number" min="0" step="0.01" value="${breakdown.manualQuoteAmount ?? ""}" placeholder="Enter quoted amount"></div>
+                        <div><label for="manualShippingQuoteNote">Quotation note</label><input id="manualShippingQuoteNote" maxlength="300" value="${ordersEscape(breakdown.manualQuoteNote || "")}" placeholder="e.g. Dedicated vehicle and protective crating"></div>
+                    </div>
+                </div>
+            ` : ""}
+            ${hasPackageItems ? `
                 <div class="shipping-package-editor-list" id="shippingPackageEditorList"></div>
+                <button type="button" class="shipping-package-add" id="addShippingPackage">＋ Add another parcel</button>
+            ` : ""}
+            ${!onlyServices ? `
                 <div class="shipping-package-actions">
-                    <button type="button" class="shipping-package-add" id="addShippingPackage">＋ Add another parcel</button>
                     <button type="button" class="shipping-package-calculate" id="calculateShippingQuote">Calculate and save quote</button>
                 </div>
-                <small class="order-shipping-note">Courier charge is calculated on the server using the selected service's divisor, minimum chargeable weight, rounding rule and destination rate card. The live-stock handling fee is added once per order. This is an admin quote; customer approval is not yet recorded by the website.</small>
+                <small class="order-shipping-note">Courier charges are calculated by the backend from the selected service's divisor, minimum weight, rounding rule and destination rate. Live-stock handling is added once per order. Customer approval is recorded separately.</small>
             ` : ""}
-            ${packages.length ? `
+            ${hasSavedQuote ? `
                 <div class="shipping-quote-result">
                     <h4>Saved shipping quote</h4>
-                    ${packageSummary}
+                    ${packageSummary || ""}
                     <div class="shipping-quote-totals">
                         <div><span>Courier cost</span><strong>${ordersMoney(breakdown.courierCost)}</strong></div>
                         <div><span>Packaging materials</span><strong>${ordersMoney(breakdown.packagingMaterialCost)}</strong></div>
                         <div><span>Live special handling</span><strong>${ordersMoney(breakdown.specialHandlingFee)}</strong></div>
+                        ${hasManual ? `<div><span>Manual shipping quote</span><strong>${ordersMoney(breakdown.manualQuoteAmount)}</strong></div><p>${ordersEscape(breakdown.manualQuoteNote || "")}</p>` : ""}
                         <div class="total"><span>Shipping fee added to order</span><strong>${ordersMoney(fee)}</strong></div>
                     </div>
                     <p class="order-shipping-note">Confirm this revised total with the customer before dispatch. The quote does not automatically notify or charge the customer.</p>
-                    ${order.shippingStatus === "quoted" ? `<button type="button" class="shipping-confirm-customer" id="confirmShippingWithCustomer">Record customer approval</button><small class="order-shipping-note">Only use this after the customer has explicitly agreed to the quoted total through your chosen contact method.</small>` : ""}
+                    ${order.shippingStatus === "quoted" ? `<button type="button" class="shipping-confirm-customer" id="confirmShippingWithCustomer">Record customer approval</button><small class="order-shipping-note">Only use this after the customer has explicitly agreed to the quoted total.</small>` : ""}
                     ${order.shippingStatus === "confirmed" ? `<p class="shipping-customer-confirmed">Customer approval recorded. You may now mark the order as shipped.</p>` : ""}
+                    ${order.shippingStatus === "dispatched" ? `<p class="shipping-customer-confirmed">Shipment marked as dispatched.</p>` : ""}
                 </div>
             ` : ""}
-            ${!onlyServices && !hasManual && !(settings.carrierServices || []).length ? `<p class="order-shipping-warning">No courier services are configured yet. Add approved courier services and rate zones in Shipping Manager.</p>` : ""}
+            ${hasPackageItems && !(settings.carrierServices || []).length ? `<p class="order-shipping-warning">No courier services are configured yet. Add approved courier services and destination rate zones in Shipping Manager.</p>` : ""}
         </section>
     `;
     return editor.firstElementChild.outerHTML;
@@ -1262,13 +1277,9 @@ async function confirmShippingWithCustomer() {
 async function saveOrderShippingQuote() {
     const order = ordersState.selectedOrder;
     const list = $("#shippingPackageEditorList");
-    if (!order || !list) return;
+    if (!order) return;
 
-    const rows = Array.from(list.querySelectorAll("[data-shipping-package]"));
-    if (!rows.length) {
-        showOrdersToast("Add at least one parcel.", "error");
-        return;
-    }
+    const rows = list ? Array.from(list.querySelectorAll("[data-shipping-package]")) : [];
     const packages = rows.map(row => ({
         profileId: row.querySelector("[data-package-profile]").value,
         packageType: row.querySelector("[data-package-type]").value,
@@ -1280,12 +1291,24 @@ async function saveOrderShippingQuote() {
         heightCm: row.querySelector("[data-package-height]").value
     }));
 
+    const manualAmountInput = $("#manualShippingQuoteAmount");
+    const manualNoteInput = $("#manualShippingQuoteNote");
+    const manualQuote = manualAmountInput ? {
+        amount: manualAmountInput.value,
+        note: manualNoteInput?.value.trim() || ""
+    } : undefined;
+
+    if (!packages.length && (!manualQuote || manualQuote.amount === "")) {
+        showOrdersToast("Add a parcel or enter a manual shipping quotation.", "error");
+        return;
+    }
+
     const button = $("#calculateShippingQuote");
     if (button) { button.disabled = true; button.textContent = "Calculating…"; }
     try {
         const result = await ordersApi(`/orders/${encodeURIComponent(getOrderId(order))}/shipping`, {
             method: "PATCH",
-            body: JSON.stringify({ packages })
+            body: JSON.stringify({ packages, manualQuote })
         });
         ordersState.selectedOrder = result.order;
         renderOrderDetails(result.order);
@@ -1567,8 +1590,8 @@ function renderOrderDetails(order) {
                 else showOrdersToast("An order quote must contain at least one parcel.", "error");
             }
         });
-        $("#calculateShippingQuote")?.addEventListener("click", saveOrderShippingQuote);
     }
+    $("#calculateShippingQuote")?.addEventListener("click", saveOrderShippingQuote);
 
     $("#confirmShippingWithCustomer")?.addEventListener("click", confirmShippingWithCustomer);
 
