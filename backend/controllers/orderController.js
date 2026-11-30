@@ -817,8 +817,8 @@ export const updateOrderShipping = async (req, res) => {
             : await Order.findOne({ orderNumber: identifier });
 
         if (!order) return sendError(res, 404, "Order not found.");
-        if (["shipped", "delivered", "cancelled"].includes(order.orderStatus)) {
-            return sendError(res, 409, "Shipping cannot be changed after an order is shipped, delivered or cancelled.");
+        if (["shipped", "delivered", "cancelled"].includes(order.orderStatus) || ["confirmed", "dispatched"].includes(order.shippingStatus)) {
+            return sendError(res, 409, "Shipping cannot be changed after customer confirmation or dispatch.");
         }
 
         const packagesInput = req.body?.packages;
@@ -968,7 +968,42 @@ export const updateOrderShipping = async (req, res) => {
 
 
 /* =====================================================
-   7. UPDATE ORDER STATUS
+   7. CONFIRM CUSTOMER ACCEPTANCE OF SHIPPING QUOTE
+   Admin only. Customer agreement must be obtained outside this action.
+   ===================================================== */
+
+export const confirmOrderShipping = async (req, res) => {
+    try {
+        const identifier = String(req.params.id || "");
+        const order = mongoose.isValidObjectId(identifier)
+            ? await Order.findById(identifier)
+            : await Order.findOne({ orderNumber: identifier });
+
+        if (!order) return sendError(res, 404, "Order not found.");
+        if (!["quoted"].includes(order.shippingStatus) || !order.shippingPackages?.length) {
+            return sendError(res, 409, "Calculate and save a shipping quote before recording customer confirmation.");
+        }
+        if (["shipped", "delivered", "cancelled"].includes(order.orderStatus)) {
+            return sendError(res, 409, "Shipping confirmation cannot be changed after dispatch or order closure.");
+        }
+
+        order.shippingStatus = "confirmed";
+        await order.save();
+
+        return res.json({
+            success: true,
+            message: "Customer confirmation recorded. The order can now be marked as shipped.",
+            order
+        });
+    } catch (error) {
+        console.error("Confirm order shipping error:", error);
+        return sendError(res, 500, "Unable to record shipping confirmation.");
+    }
+};
+
+
+/* =====================================================
+   8. UPDATE ORDER STATUS
    Admin only
    ===================================================== */
 
@@ -1024,6 +1059,12 @@ export const updateOrderStatus = async (req, res) => {
                 return;
             }
 
+            const needsParcelShipping = order.items.some(item => item.shippingType !== "service");
+            if (orderStatus === "shipped" && needsParcelShipping && order.shippingStatus !== "confirmed") {
+                transitionError = "SHIPPING_NOT_CONFIRMED";
+                return;
+            }
+
             const allowedTransitions =
                 STATUS_TRANSITIONS[order.orderStatus] || [];
 
@@ -1054,6 +1095,9 @@ export const updateOrderStatus = async (req, res) => {
             }
 
             order.orderStatus = orderStatus;
+            if (orderStatus === "shipped" && needsParcelShipping) {
+                order.shippingStatus = "dispatched";
+            }
 
             order.statusHistory.push({
                 status: orderStatus,
@@ -1074,6 +1118,14 @@ export const updateOrderStatus = async (req, res) => {
                 res,
                 400,
                 "This order status change is not allowed."
+            );
+        }
+
+        if (transitionError === "SHIPPING_NOT_CONFIRMED") {
+            return sendError(
+                res,
+                409,
+                "Record customer approval of the shipping quote before marking this order as shipped."
             );
         }
 
