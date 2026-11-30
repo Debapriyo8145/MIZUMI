@@ -1578,9 +1578,29 @@ function renderOrderDetails(order) {
 
     const packageList = $("#shippingPackageEditorList");
     if (packageList) {
+        const defaultProduct = (order.items || []).length === 1 &&
+            Number(order.items[0].quantity) === 1 &&
+            ["standard", "fragile", "oversized"].includes(order.items[0].shippingType)
+            ? order.items[0]
+            : null;
+        const defaultPackage = defaultProduct && [
+            defaultProduct.packageWeightKg,
+            defaultProduct.packageLengthCm,
+            defaultProduct.packageWidthCm,
+            defaultProduct.packageHeightCm
+        ].every(value => Number(value) > 0)
+            ? {
+                profileId: defaultProduct.packagingProfileId || "",
+                actualWeightKg: defaultProduct.packageWeightKg,
+                lengthCm: defaultProduct.packageLengthCm,
+                widthCm: defaultProduct.packageWidthCm,
+                heightCm: defaultProduct.packageHeightCm,
+                packageType: "standard"
+            }
+            : {};
         const existingPackages = Array.isArray(order.shippingPackages) && order.shippingPackages.length
             ? order.shippingPackages
-            : [{}];
+            : [defaultPackage];
         existingPackages.forEach(item => packageList.appendChild(buildShippingPackageRow(item)));
         $("#addShippingPackage")?.addEventListener("click", () => packageList.appendChild(buildShippingPackageRow()));
         packageList.addEventListener("click", event => {
