@@ -6,7 +6,12 @@ const SETTINGS_ID = "shipping-settings";
 const getOrCreateShippingSettings = async () => {
     let settings = await ShippingSettings.findById(SETTINGS_ID).lean();
     if (!settings) {
-        await ShippingSettings.create({ _id: SETTINGS_ID });
+        try {
+            await ShippingSettings.create({ _id: SETTINGS_ID });
+        } catch (error) {
+            // Another storefront/admin request may have created the singleton first.
+            if (error.code !== 11000) throw error;
+        }
         settings = await ShippingSettings.findById(SETTINGS_ID).lean();
     }
     return settings;
