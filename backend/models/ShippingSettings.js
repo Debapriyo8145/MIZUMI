@@ -35,7 +35,7 @@ const carrierServiceSchema = new mongoose.Schema({
     zoneRates: { type: [zoneRateSchema], default: [] }
 }, { _id: false });
 
-const deliveryPolicyBlockSchema = new mongoose.Schema({
+const deliveryPolicyFields = {
     enabled: { type: Boolean, default: false },
     processingDaysMin: { type: Number, min: 0, max: 90, default: 0 },
     processingDaysMax: { type: Number, min: 0, max: 90, default: 0 },
@@ -44,19 +44,19 @@ const deliveryPolicyBlockSchema = new mongoose.Schema({
     dispatchDays: { type: [String], default: [] },
     coverageNote: { type: String, default: "", maxlength: 500 },
     policyText: { type: String, default: "", maxlength: 2000 }
+};
+
+const deliveryPolicyBlockSchema = new mongoose.Schema(deliveryPolicyFields, { _id: false });
+const liveDeliveryPolicySchema = new mongoose.Schema({
+    ...deliveryPolicyFields,
+    weatherHoldEnabled: { type: Boolean, default: true },
+    weatherDelayNotice: { type: String, default: "", maxlength: 1000 },
+    liveArrivalPolicy: { type: String, default: "", maxlength: 1500 }
 }, { _id: false });
 
 const deliveryPoliciesSchema = new mongoose.Schema({
     standard: { type: deliveryPolicyBlockSchema, default: () => ({}) },
-    liveAquatic: {
-        type: new mongoose.Schema({
-            ...deliveryPolicyBlockSchema.obj,
-            weatherHoldEnabled: { type: Boolean, default: true },
-            weatherDelayNotice: { type: String, default: "", maxlength: 1000 },
-            liveArrivalPolicy: { type: String, default: "", maxlength: 1500 }
-        }, { _id: false }),
-        default: () => ({})
-    }
+    liveAquatic: { type: liveDeliveryPolicySchema, default: () => ({}) }
 }, { _id: false });
 
 const shippingSettingsSchema = new mongoose.Schema({
