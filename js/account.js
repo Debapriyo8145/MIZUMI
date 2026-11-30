@@ -1248,12 +1248,15 @@ function renderOrderDetails(order) {
         "order-summary-row"
     );
 
+    const shippingIsPending = !order.shippingStatus || order.shippingStatus === "pending";
     shippingRow.append(
         createOrderElement("span", "", "Shipping"),
         createOrderElement(
             "span",
             "",
-            formatOrderCurrency(order.shippingFee)
+            shippingIsPending
+                ? "To be confirmed after packing"
+                : formatOrderCurrency(order.shippingFee)
         )
     );
 
@@ -1291,6 +1294,15 @@ function renderOrderDetails(order) {
         discountRow,
         totalRow
     );
+
+    const shippingNotice = createOrderElement(
+        "p",
+        "order-shipping-customer-note",
+        shippingIsPending
+            ? "MIZUMI will calculate the final delivery charge after packing your order and confirm it with you before dispatch."
+            : "The shipping amount shown is MIZUMI's current calculated quote. Please contact the store if you need clarification before dispatch."
+    );
+    summary.appendChild(shippingNotice);
 
     /* PAYMENT */
 
