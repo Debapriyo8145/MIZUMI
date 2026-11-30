@@ -41,5 +41,26 @@
   });
   document.getElementById("logoutButton")?.addEventListener("click", () => { sessionStorage.removeItem("mizumiAdminToken"); sessionStorage.removeItem("mizumiAdminEmail"); window.location.href = "login.html"; });
   const email = sessionStorage.getItem("mizumiAdminEmail"); if (email) document.getElementById("adminEmail").textContent = email;
+  const sidebar = document.getElementById("adminSidebar");
+  const backdrop = document.getElementById("sidebarBackdrop");
+  const menuButton = document.getElementById("mobileMenuButton");
+  const closeSidebar = () => {
+    sidebar?.classList.remove("open");
+    backdrop?.classList.remove("show");
+    menuButton?.setAttribute("aria-expanded", "false");
+  };
+  menuButton?.addEventListener("click", () => {
+    const open = sidebar?.classList.toggle("open");
+    backdrop?.classList.toggle("show", Boolean(open));
+    menuButton.setAttribute("aria-expanded", String(Boolean(open)));
+  });
+  backdrop?.addEventListener("click", closeSidebar);
+  document.querySelectorAll(".sidebar-group-toggle").forEach(button => {
+    button.addEventListener("click", () => {
+      const group = button.closest(".sidebar-group");
+      const open = group.classList.toggle("is-open");
+      button.setAttribute("aria-expanded", String(open));
+    });
+  });
   load();
 })();
