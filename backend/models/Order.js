@@ -43,6 +43,11 @@ const orderItemSchema = new mongoose.Schema({
         type: Number,
         required: true,
         min: 0
+    },
+    shippingType: {
+        type: String,
+        enum: ["standard", "fragile", "oversized", "live_aquatic", "manual_quote", "service"],
+        default: "standard"
     }
 }, { _id: false });
 
@@ -112,6 +117,25 @@ const addressSchema = new mongoose.Schema({
 }, { _id: false });
 
 
+const shippingPackageSchema = new mongoose.Schema({
+    packageId: { type: String, required: true },
+    profileId: { type: String, default: "" },
+    profileName: { type: String, default: "" },
+    carrierServiceId: { type: String, required: true },
+    carrierName: { type: String, required: true },
+    serviceName: { type: String, required: true },
+    zoneCode: { type: String, required: true },
+    lengthCm: { type: Number, required: true, min: 0 },
+    widthCm: { type: Number, required: true, min: 0 },
+    heightCm: { type: Number, required: true, min: 0 },
+    actualWeightKg: { type: Number, required: true, min: 0 },
+    volumetricWeightKg: { type: Number, required: true, min: 0 },
+    rawChargeableWeightKg: { type: Number, required: true, min: 0 },
+    billableWeightKg: { type: Number, required: true, min: 0 },
+    courierCharge: { type: Number, required: true, min: 0 },
+    packagingMaterialCost: { type: Number, default: 0, min: 0 }
+}, { _id: false });
+
 /* -------------------- ORDER SCHEMA -------------------- */
 
 const orderSchema = new mongoose.Schema({
@@ -160,6 +184,24 @@ const orderSchema = new mongoose.Schema({
         type: Number,
         default: 0,
         min: 0
+    },
+
+    shippingStatus: {
+        type: String,
+        enum: ["pending", "quoted", "confirmed", "dispatched"],
+        default: "pending"
+    },
+
+    shippingPackages: {
+        type: [shippingPackageSchema],
+        default: []
+    },
+
+    shippingBreakdown: {
+        courierCost: { type: Number, default: 0, min: 0 },
+        packagingMaterialCost: { type: Number, default: 0, min: 0 },
+        specialHandlingFee: { type: Number, default: 0, min: 0 },
+        quotedAt: { type: Date, default: null }
     },
 
     discount: {
