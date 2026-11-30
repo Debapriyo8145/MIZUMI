@@ -1233,6 +1233,8 @@ function renderShippingPackagesEditor(order) {
     const hasManual = (order.items || []).some(item => item.shippingType === "manual_quote");
     const onlyServices = (order.items || []).every(item => item.shippingType === "service");
     const hasPackageItems = hasLive || hasStandard;
+    const shippingLocked = ["confirmed", "dispatched"].includes(order.shippingStatus) ||
+        ["shipped", "delivered", "cancelled"].includes(order.orderStatus);
     const packages = Array.isArray(order.shippingPackages) ? order.shippingPackages : [];
     const fee = Number(order.shippingFee || 0);
     const breakdown = order.shippingBreakdown || {};
@@ -1262,21 +1264,23 @@ function renderShippingPackagesEditor(order) {
                     <strong>Manual shipping quotation</strong>
                     <p>Use this for oversized aquariums, custom-built items or deliveries priced outside the configured courier rate cards.</p>
                     <div class="shipping-manual-quote-fields">
-                        <div><label for="manualShippingQuoteAmount">Manual shipping amount (₹)</label><input id="manualShippingQuoteAmount" type="number" min="0" step="0.01" value="${breakdown.manualQuoteAmount ?? ""}" placeholder="Enter quoted amount"></div>
-                        <div><label for="manualShippingQuoteNote">Quotation note</label><input id="manualShippingQuoteNote" maxlength="300" value="${ordersEscape(breakdown.manualQuoteNote || "")}" placeholder="e.g. Dedicated vehicle and protective crating"></div>
+                        <div><label for="manualShippingQuoteAmount">Manual shipping amount (₹)</label><input id="manualShippingQuoteAmount" type="number" min="0" step="0.01" ${hasSavedQuote ? `value="${breakdown.manualQuoteAmount ?? ""}"` : ""} placeholder="Enter quoted amount" ${order.shippingStatus === "confirmed" || order.shippingStatus === "dispatched" ? "disabled" : ""}></div>
+                        <div><label for="manualShippingQuoteNote">Quotation note</label><input id="manualShippingQuoteNote" maxlength="300" value="${ordersEscape(breakdown.manualQuoteNote || "")}" placeholder="e.g. Dedicated vehicle and protective crating" ${order.shippingStatus === "confirmed" || order.shippingStatus === "dispatched" ? "disabled" : ""}></div>
                     </div>
                 </div>
             ` : ""}
-            ${hasPackageItems ? `
+            ${hasPackageItems && !shippingLocked ? `
                 <div class="shipping-package-editor-list" id="shippingPackageEditorList"></div>
                 <button type="button" class="shipping-package-add" id="addShippingPackage">＋ Add another parcel</button>
             ` : ""}
-            ${!onlyServices ? `
+            ${!onlyServices && !shippingLocked ? `
                 <div class="shipping-package-actions">
                     <button type="button" class="shipping-package-calculate" id="calculateShippingQuote">Calculate and save quote</button>
                 </div>
                 <small class="order-shipping-note">Courier charges are calculated by the backend from the selected service's divisor, minimum weight, rounding rule and destination rate. Live-stock handling is added once per order. Customer approval is recorded separately.</small>
             ` : ""}
+            ${shippingLocked && order.shippingStatus === "confirmed" ? `<p class="shipping-customer-confirmed">Quote locked after customer approval. The order may now proceed to dispatch.</p>` : ""}
+            ${shippingLocked && order.shippingStatus === "dispatched" ? `<p class="shipping-customer-confirmed">Shipment is dispatched. Shipping details are locked.</p>` : ""}
             ${hasSavedQuote ? `
                 <div class="shipping-quote-result">
                     <h4>Saved shipping quote</h4>
@@ -1384,10 +1388,11 @@ function renderOrderDetails(order) {
     const items = Array.isArray(order.items) ? order.items : [];
 
     const currentStatus = order.orderStatus;
-
-    const allowedStatuses =
-        ORDER_TRANSITIONS[currentStatus] || [];
-
+    const needsParcelShipping = items.some(item => item.shippingType !== "service");
+    const shippingApproved = order.shippingStatus === "confirmed" || order.shippingStatus === "dispatched";
+    const allowedStatuses = (ORDER_TRANSITIONS[currentStatus] || []).filter(status =>
+        status !== "shipped" || !needsParcelShipping || shippingApproved
+    );
     const canUpdate = allowedStatuses.length > 0;
 
     const itemHTML = items.map(item => `
