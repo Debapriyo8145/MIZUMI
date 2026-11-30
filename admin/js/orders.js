@@ -1232,12 +1232,31 @@ function renderShippingPackagesEditor(order) {
                         <div class="total"><span>Shipping fee added to order</span><strong>${ordersMoney(fee)}</strong></div>
                     </div>
                     <p class="order-shipping-note">Confirm this revised total with the customer before dispatch. The quote does not automatically notify or charge the customer.</p>
+                    ${order.shippingStatus === "quoted" ? `<button type="button" class="shipping-confirm-customer" id="confirmShippingWithCustomer">Record customer approval</button><small class="order-shipping-note">Only use this after the customer has explicitly agreed to the quoted total through your chosen contact method.</small>` : ""}
+                    ${order.shippingStatus === "confirmed" ? `<p class="shipping-customer-confirmed">Customer approval recorded. You may now mark the order as shipped.</p>` : ""}
                 </div>
             ` : ""}
             ${!onlyServices && !hasManual && !(settings.carrierServices || []).length ? `<p class="order-shipping-warning">No courier services are configured yet. Add approved courier services and rate zones in Shipping Manager.</p>` : ""}
         </section>
     `;
     return editor.firstElementChild.outerHTML;
+}
+
+async function confirmShippingWithCustomer() {
+    const order = ordersState.selectedOrder;
+    if (!order) return;
+    const button = $("#confirmShippingWithCustomer");
+    if (!window.confirm("Have you received the customer's explicit approval for the quoted shipping amount?")) return;
+    if (button) { button.disabled = true; button.textContent = "Recording approval…"; }
+    try {
+        const result = await ordersApi(`/orders/${encodeURIComponent(getOrderId(order))}/shipping/confirm`, { method: "PATCH", body: JSON.stringify({}) });
+        ordersState.selectedOrder = result.order;
+        renderOrderDetails(result.order);
+        showOrdersToast(result.message || "Customer shipping approval recorded.");
+    } catch (error) {
+        showOrdersToast(error.message || "Unable to record approval.", "error");
+        if (button) { button.disabled = false; button.textContent = "Record customer approval"; }
+    }
 }
 
 async function saveOrderShippingQuote() {
@@ -1550,6 +1569,8 @@ function renderOrderDetails(order) {
         });
         $("#calculateShippingQuote")?.addEventListener("click", saveOrderShippingQuote);
     }
+
+    $("#confirmShippingWithCustomer")?.addEventListener("click", confirmShippingWithCustomer);
 
     const saveButton = $("#saveOrderStatusBtn");
 
