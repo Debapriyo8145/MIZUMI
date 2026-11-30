@@ -892,6 +892,21 @@ function renderMyOrders(orders, totalOrders) {
             formatOrderCurrency(order.total)
         );
 
+        const shippingNoteText = !order.shippingStatus || order.shippingStatus === "pending"
+            ? "Shipping to be confirmed after packing"
+            : order.shippingStatus === "quoted"
+                ? "Shipping quote awaiting your approval"
+                : order.shippingStatus === "confirmed"
+                    ? "Shipping confirmed"
+                    : "Shipment dispatched";
+        const totalWrap = createOrderElement("div", "order-card-total-wrap");
+        const shippingNote = createOrderElement(
+            "small",
+            "order-card-shipping-note",
+            shippingNoteText
+        );
+        totalWrap.append(total, shippingNote);
+
         const detailsButton = createOrderElement(
             "button",
             "order-details-button",
@@ -908,7 +923,7 @@ function renderMyOrders(orders, totalOrders) {
         });
 
         footer.append(
-            total,
+            totalWrap,
             detailsButton
         );
 
