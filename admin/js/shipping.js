@@ -110,7 +110,7 @@
                 <div><label>External length (cm)</label><input data-profile-length type="number" min="0.1" step="0.1" required value="${profile.lengthCm ?? ""}"></div>
                 <div><label>External width (cm)</label><input data-profile-width type="number" min="0.1" step="0.1" required value="${profile.widthCm ?? ""}"></div>
                 <div><label>External height (cm)</label><input data-profile-height type="number" min="0.1" step="0.1" required value="${profile.heightCm ?? ""}"></div>
-                <div><label>Empty box / tare weight (kg)</label><input data-profile-tare type="number" min="0" step="0.001" value="${profile.tareWeightKg ?? 0}"></div>
+                <div><label>Reference empty-box weight (kg)</label><input data-profile-tare type="number" min="0" step="0.001" value="${profile.tareWeightKg ?? 0}"></div>
                 <div><label>Packaging material cost (₹)</label><input data-profile-cost type="number" min="0" step="0.01" value="${profile.materialCost ?? 0}"></div>
                 <div><label>Maximum gross weight (kg, optional)</label><input data-profile-max type="number" min="0" step="0.001" value="${profile.maxGrossWeightKg ?? 0}"></div>
             </div>
