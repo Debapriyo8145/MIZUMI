@@ -48,7 +48,7 @@ function cleanString(value) {
 
 function resolveOrderItemShippingType(item) {
     const category = String(item.product?.category || "").toLowerCase();
-    const aquaticCategory = ["fish", "cichlid", "goldfish", "plants"].includes(category);
+    const aquaticCategory = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "plants"].includes(category);
     const productType = item.product?.shipping?.shippingType;
     const snapshotType = item.shippingType;
 
@@ -944,7 +944,7 @@ export const updateOrderShipping = async (req, res) => {
                 return sendError(res, 400, `${service.carrierName} — ${service.serviceName} does not accept standard parcels.`);
             }
 
-            const destinationPin = String(order.shippingAddress?.postalCode || "").replace(/\\D/g, "");
+            const destinationPin = String(order.shippingAddress?.postalCode || "").replace(/\D/g, "");
             const serviceRates = service.zoneRates || [];
             const hasPinMappings = serviceRates.some(rate =>
                 (rate.postalCodes || []).length || (rate.postalCodePrefixes || []).length
