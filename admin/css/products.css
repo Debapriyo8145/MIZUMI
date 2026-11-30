@@ -1090,3 +1090,13 @@
 .product-specifications-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .product-specifications-grid .form-field { min-width:0; }
 @media (max-width:640px) { .product-specifications-grid { grid-template-columns:1fr; } }
+
+
+/* SHIPPING & PACKAGING FIELDS */
+.product-shipping-fieldset{padding:22px;border:1px solid var(--admin-border,rgba(255,255,255,.12));border-radius:14px;background:var(--admin-surface-soft,rgba(255,255,255,.025))}
+.product-shipping-fieldset h3{margin:0 0 7px;font-size:1.05rem}
+.product-shipping-fieldset>p,.product-shipping-hint{display:block;margin:0 0 16px;color:var(--text-muted,#8b929d);font-size:.84rem;line-height:1.55}
+.product-shipping-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.product-shipping-grid[hidden]{display:none!important}
+.product-shipping-hint{margin:14px 0 0}
+@media(max-width:640px){.product-shipping-grid{grid-template-columns:1fr}.product-shipping-fieldset{padding:16px}}
