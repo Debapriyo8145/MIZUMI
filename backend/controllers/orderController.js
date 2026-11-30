@@ -944,8 +944,35 @@ export const updateOrderShipping = async (req, res) => {
                 return sendError(res, 400, `${service.carrierName} — ${service.serviceName} does not accept standard parcels.`);
             }
 
-            const zoneCode = String(input.zoneCode || "").trim().toUpperCase();
-            const rate = (service.zoneRates || []).find(item => item.zoneCode === zoneCode);
+            const destinationPin = String(order.shippingAddress?.postalCode || "").replace(/\\D/g, "");
+            const serviceRates = service.zoneRates || [];
+            const hasPinMappings = serviceRates.some(rate =>
+                (rate.postalCodes || []).length || (rate.postalCodePrefixes || []).length
+            );
+            let mappedRates = [];
+            if (hasPinMappings && destinationPin) {
+                const exactRates = serviceRates.filter(rate => (rate.postalCodes || []).includes(destinationPin));
+                if (exactRates.length) {
+                    mappedRates = exactRates;
+                } else {
+                    const prefixMatches = serviceRates.flatMap(rate =>
+                        (rate.postalCodePrefixes || [])
+                            .filter(prefix => destinationPin.startsWith(prefix))
+                            .map(prefix => ({ rate, prefix }))
+                    ).sort((a, b) => b.prefix.length - a.prefix.length);
+                    if (prefixMatches.length) mappedRates = [prefixMatches[0].rate];
+                }
+            }
+            if (hasPinMappings && !mappedRates.length) {
+                return sendError(res, 400, `No configured ${service.carrierName} rate zone covers destination PIN ${destinationPin || "code"} for package ${index + 1}.`);
+            }
+
+            const requestedZoneCode = String(input.zoneCode || "").trim().toUpperCase();
+            if (mappedRates.length && requestedZoneCode && !mappedRates.some(rate => rate.zoneCode === requestedZoneCode)) {
+                return sendError(res, 400, `The selected rate zone does not match destination PIN ${destinationPin}.`);
+            }
+            const zoneCode = requestedZoneCode || mappedRates[0]?.zoneCode || "";
+            const rate = serviceRates.find(item => item.zoneCode === zoneCode);
             if (!rate) return sendError(res, 400, `Select a valid destination rate zone for package ${index + 1}.`);
 
             const requestedProfileId = String(input.profileId || "");
