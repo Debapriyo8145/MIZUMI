@@ -21,6 +21,7 @@ import reviewRoutes from "./routes/reviewRoutes.js";
 
 import aboutRoutes from "./routes/aboutRoutes.js";
 import settingsRoutes from "./routes/settingsRoutes.js";
+import shippingRoutes from "./routes/shippingRoutes.js";
 import {
     uploadDirectory,
     ensureUploadDirectory
@@ -98,6 +99,7 @@ app.use("/api/v1/hero", heroRoutes);
 app.use("/api/v1/reviews", reviewRoutes);
 app.use("/api/v1/about", aboutRoutes);
 app.use("/api/v1/settings", settingsRoutes);
+app.use("/api/v1/shipping", shippingRoutes);
 // =====================================================
 // WELCOME ROUTE
 // =====================================================
