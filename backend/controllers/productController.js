@@ -103,6 +103,10 @@ export const getProducts = async (req, res) => {
                 filter.category = {
                     $in: ["fish", "cichlid", "goldfish"]
                 };
+            } else if (category === "invertebrates") {
+                filter.category = {
+                    $in: ["shrimp", "snail", "invertebrates"]
+                };
             } else {
                 filter.category = category.toLowerCase();
             }
