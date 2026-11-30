@@ -13,6 +13,44 @@ import {
     publicApiUrl
 } from "../config/uploads.js";
 
+const PRODUCT_SHIPPING_TYPES = new Set(["standard", "fragile", "oversized", "live_aquatic", "manual_quote", "service"]);
+
+function normalizeProductShipping(value, category = "") {
+    const input = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    const categoryValue = String(category || "").toLowerCase();
+    const defaultType = ["fish", "cichlid", "goldfish", "plants"].includes(categoryValue) ? "live_aquatic" : "standard";
+    const shippingType = String(input.shippingType || defaultType).trim();
+    if (!PRODUCT_SHIPPING_TYPES.has(shippingType)) throw new Error("Invalid product shipping type.");
+
+    const fields = ["packageWeightKg", "packageLengthCm", "packageWidthCm", "packageHeightCm"];
+    const result = {
+        shippingType,
+        packageWeightKg: null,
+        packageLengthCm: null,
+        packageWidthCm: null,
+        packageHeightCm: null,
+        packagingProfileId: typeof input.packagingProfileId === "string" ? input.packagingProfileId.trim().slice(0, 80) : ""
+    };
+    let supplied = 0;
+    for (const field of fields) {
+        const raw = input[field];
+        if (raw === "" || raw === undefined || raw === null) continue;
+        const number = Number(raw);
+        if (!Number.isFinite(number) || number < 0 || number > 100000) throw new Error(`Invalid shipping measurement: ${field}.`);
+        result[field] = number;
+        supplied++;
+    }
+
+    const usesProductPackage = !["live_aquatic", "manual_quote", "service"].includes(shippingType);
+    if (usesProductPackage && supplied > 0 && supplied !== fields.length) {
+        throw new Error("Enter packed weight and all three packed dimensions, or leave all four blank.");
+    }
+    if (usesProductPackage && supplied === fields.length && fields.some(field => !(result[field] > 0))) {
+        throw new Error("Packed weight and dimensions must all be greater than zero.");
+    }
+    return result;
+}
+
 
 /* =========================================
    GET ALL ACTIVE PRODUCTS
@@ -210,7 +248,8 @@ export const createProduct = async (req, res) => {
             image,
             size,
             care,
-            specifications
+            specifications,
+            shipping
         } = req.body;
 
         
@@ -243,6 +282,13 @@ export const createProduct = async (req, res) => {
             });
         }
 
+        let normalizedShipping;
+        try {
+            normalizedShipping = normalizeProductShipping(shipping, category);
+        } catch (shippingError) {
+            return res.status(400).json({ success: false, message: shippingError.message });
+        }
+
         const sku = await generateProductSku(name, category);
 
 
@@ -261,7 +307,8 @@ export const createProduct = async (req, res) => {
             specifications:
                 specifications && typeof specifications === "object" && !Array.isArray(specifications)
                     ? specifications
-                    : {}
+                    : {},
+            shipping: normalizedShipping
         });
 
 
@@ -373,7 +420,8 @@ export const updateProduct = async (req, res) => {
             "image",
             "specifications",
             "size",
-            "care"
+            "care",
+            "shipping"
         ];
 
         const updates = {};
@@ -389,6 +437,15 @@ export const updateProduct = async (req, res) => {
                 success: false,
                 message: "No valid fields provided for update."
             });
+        }
+
+        if ("shipping" in updates) {
+            try {
+                const currentCategory = updates.category || (await Product.findById(id).select("category").lean())?.category || "";
+                updates.shipping = normalizeProductShipping(updates.shipping, currentCategory);
+            } catch (shippingError) {
+                return res.status(400).json({ success: false, message: shippingError.message });
+            }
         }
 
         // Validate price
