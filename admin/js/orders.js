@@ -1264,7 +1264,7 @@ function renderShippingPackagesEditor(order) {
                     <strong>Manual shipping quotation</strong>
                     <p>Use this for oversized aquariums, custom-built items or deliveries priced outside the configured courier rate cards.</p>
                     <div class="shipping-manual-quote-fields">
-                        <div><label for="manualShippingQuoteAmount">Manual shipping amount (₹)</label><input id="manualShippingQuoteAmount" type="number" min="0" step="0.01" ${hasSavedQuote ? `value="${breakdown.manualQuoteAmount ?? ""}"` : ""} placeholder="Enter quoted amount" ${order.shippingStatus === "confirmed" || order.shippingStatus === "dispatched" ? "disabled" : ""}></div>
+                        <div><label for="manualShippingQuoteAmount">Manual shipping amount (₹)</label><input id="manualShippingQuoteAmount" type="number" min="0" step="0.01" ${hasSavedQuote ? `value="${breakdown.manualQuoteAmount ?? ""}"` : ""} placeholder="Enter quoted amount" ${shippingLocked ? "disabled" : ""}></div>
                         <div><label for="manualShippingQuoteNote">Quotation note</label><input id="manualShippingQuoteNote" maxlength="300" value="${ordersEscape(breakdown.manualQuoteNote || "")}" placeholder="e.g. Dedicated vehicle and protective crating" ${order.shippingStatus === "confirmed" || order.shippingStatus === "dispatched" ? "disabled" : ""}></div>
                     </div>
                 </div>
@@ -1293,7 +1293,7 @@ function renderShippingPackagesEditor(order) {
                         <div class="total"><span>Shipping fee added to order</span><strong>${ordersMoney(fee)}</strong></div>
                     </div>
                     <p class="order-shipping-note">Confirm this revised total with the customer before dispatch. The quote does not automatically notify or charge the customer.</p>
-                    ${order.shippingStatus === "quoted" ? `<button type="button" class="shipping-confirm-customer" id="confirmShippingWithCustomer">Record customer approval</button><small class="order-shipping-note">Only use this after the customer has explicitly agreed to the quoted total.</small>` : ""}
+                    ${order.shippingStatus === "quoted" && !shippingLocked ? `<button type="button" class="shipping-confirm-customer" id="confirmShippingWithCustomer">Record customer approval</button><small class="order-shipping-note">Only use this after the customer has explicitly agreed to the quoted total.</small>` : ""}
                     ${order.shippingStatus === "confirmed" ? `<p class="shipping-customer-confirmed">Customer approval recorded. You may now mark the order as shipped.</p>` : ""}
                     ${order.shippingStatus === "dispatched" ? `<p class="shipping-customer-confirmed">Shipment marked as dispatched.</p>` : ""}
                 </div>
