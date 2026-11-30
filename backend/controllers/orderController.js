@@ -46,6 +46,20 @@ function cleanString(value) {
     return typeof value === "string" ? value.trim() : "";
 }
 
+function resolveOrderItemShippingType(item) {
+    const category = String(item.product?.category || "").toLowerCase();
+    const aquaticCategory = ["fish", "cichlid", "goldfish", "plants"].includes(category);
+    const productType = item.product?.shipping?.shippingType;
+    const snapshotType = item.shippingType;
+
+    if (snapshotType && snapshotType !== "standard") return snapshotType;
+    if (productType && productType !== "standard") return productType;
+    if (aquaticCategory) return "live_aquatic";
+    return snapshotType || productType || "standard";
+}
+
+
+
 function escapeRegex(value) {
     return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -781,16 +795,30 @@ export const getOrderById = async (req, res) => {
         let order;
 
         if (mongoose.isValidObjectId(identifier)) {
-            order = await Order.findById(identifier).lean();
+            order = await Order.findById(identifier)
+                .populate("items.product", "category shipping")
+                .lean();
         } else {
-            order = await Order.findOne({
-                orderNumber: identifier
-            }).lean();
+            order = await Order.findOne({ orderNumber: identifier })
+                .populate("items.product", "category shipping")
+                .lean();
         }
 
         if (!order) {
             return sendError(res, 404, "Order not found.");
         }
+
+        order.items = (order.items || []).map(item => {
+            const product = item.product && typeof item.product === "object" ? item.product : null;
+            const normalized = { ...item, product: product?._id || item.product };
+            normalized.shippingType = resolveOrderItemShippingType({ ...normalized, product });
+            normalized.packageWeightKg = normalized.packageWeightKg ?? product?.shipping?.packageWeightKg ?? null;
+            normalized.packageLengthCm = normalized.packageLengthCm ?? product?.shipping?.packageLengthCm ?? null;
+            normalized.packageWidthCm = normalized.packageWidthCm ?? product?.shipping?.packageWidthCm ?? null;
+            normalized.packageHeightCm = normalized.packageHeightCm ?? product?.shipping?.packageHeightCm ?? null;
+            normalized.packagingProfileId = normalized.packagingProfileId || product?.shipping?.packagingProfileId || "";
+            return normalized;
+        });
 
         return res.status(200).json({
             success: true,
@@ -817,11 +845,22 @@ export const getOrderById = async (req, res) => {
 export const updateOrderShipping = async (req, res) => {
     try {
         const identifier = String(req.params.id || "");
-        const order = mongoose.isValidObjectId(identifier)
-            ? await Order.findById(identifier)
-            : await Order.findOne({ orderNumber: identifier });
+        const orderQuery = mongoose.isValidObjectId(identifier)
+            ? Order.findById(identifier)
+            : Order.findOne({ orderNumber: identifier });
+        const order = await orderQuery.populate("items.product", "category shipping");
 
         if (!order) return sendError(res, 404, "Order not found.");
+        order.items.forEach(item => {
+            item.shippingType = resolveOrderItemShippingType(item);
+            if (item.product?.shipping) {
+                item.packageWeightKg = item.packageWeightKg ?? item.product.shipping.packageWeightKg ?? null;
+                item.packageLengthCm = item.packageLengthCm ?? item.product.shipping.packageLengthCm ?? null;
+                item.packageWidthCm = item.packageWidthCm ?? item.product.shipping.packageWidthCm ?? null;
+                item.packageHeightCm = item.packageHeightCm ?? item.product.shipping.packageHeightCm ?? null;
+                item.packagingProfileId = item.packagingProfileId || item.product.shipping.packagingProfileId || "";
+            }
+        });
         if (["shipped", "delivered", "cancelled"].includes(order.orderStatus) || ["confirmed", "dispatched"].includes(order.shippingStatus)) {
             return sendError(res, 409, "Shipping cannot be changed after customer confirmation or dispatch.");
         }
