@@ -172,8 +172,7 @@ export const updateShippingSettings = async (req, res) => {
                 return res.status(400).json({ success: false, message: "Invalid live aquatic shipping settings." });
             }
             updates.liveAquatic = {
-                specialHandlingFee: asNumber(body.liveAquatic.specialHandlingFee ?? 0, "live aquatic special handling fee"),
-                adminPackingConfirmationRequired: body.liveAquatic.adminPackingConfirmationRequired !== false
+                specialHandlingFee: asNumber(body.liveAquatic.specialHandlingFee ?? 0, "live aquatic special handling fee")
             };
         }
         if (body.packagingProfiles !== undefined) updates.packagingProfiles = normalizeProfiles(body.packagingProfiles);
