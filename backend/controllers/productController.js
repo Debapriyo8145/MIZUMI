@@ -18,7 +18,7 @@ const PRODUCT_SHIPPING_TYPES = new Set(["standard", "fragile", "oversized", "liv
 function normalizeProductShipping(value, category = "") {
     const input = value && typeof value === "object" && !Array.isArray(value) ? value : {};
     const categoryValue = String(category || "").toLowerCase();
-    const defaultType = ["fish", "cichlid", "goldfish", "plants"].includes(categoryValue) ? "live_aquatic" : "standard";
+    const defaultType = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "plants"].includes(categoryValue) ? "live_aquatic" : "standard";
     const requestedType = String(input.shippingType || defaultType).trim();
     const shippingType = defaultType === "live_aquatic" && requestedType === "standard"
         ? "live_aquatic"
