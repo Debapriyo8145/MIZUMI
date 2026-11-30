@@ -24,6 +24,61 @@
     };
     const makeId = prefix => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;
 
+    function setPolicyDays(group, selected = []) {
+        document.querySelectorAll(`[data-day-group="${group}"] input[type="checkbox"]`).forEach(input => {
+            input.checked = selected.includes(input.value);
+        });
+    }
+
+    function getPolicyDays(group) {
+        return Array.from(document.querySelectorAll(`[data-day-group="${group}"] input[type="checkbox"]:checked`))
+            .map(input => input.value);
+    }
+
+    function loadPolicyBlock(prefix, group, policy = {}, isLive = false) {
+        const ids = {
+            enabled: prefix + "PolicyEnabled",
+            processingDaysMin: prefix + "ProcessingMin",
+            processingDaysMax: prefix + "ProcessingMax",
+            transitDaysMin: prefix + "TransitMin",
+            transitDaysMax: prefix + "TransitMax",
+            coverageNote: prefix + "Coverage",
+            policyText: prefix + "Policy"
+        };
+        $(ids.enabled).checked = policy.enabled === true;
+        $(ids.processingDaysMin).value = policy.processingDaysMin ?? 0;
+        $(ids.processingDaysMax).value = policy.processingDaysMax ?? 0;
+        $(ids.transitDaysMin).value = policy.transitDaysMin ?? 0;
+        $(ids.transitDaysMax).value = policy.transitDaysMax ?? 0;
+        $(ids.coverageNote).value = policy.coverageNote || "";
+        $(ids.policyText).value = policy.policyText || "";
+        setPolicyDays(group, policy.dispatchDays || []);
+        if (isLive) {
+            $("liveWeatherHold").checked = policy.weatherHoldEnabled !== false;
+            $("liveWeatherNotice").value = policy.weatherDelayNotice || "";
+            $("liveArrivalPolicy").value = policy.liveArrivalPolicy || "";
+        }
+    }
+
+    function collectPolicyBlock(prefix, group, isLive = false) {
+        const policy = {
+            enabled: $(prefix + "PolicyEnabled").checked,
+            processingDaysMin: numberValue($(prefix + "ProcessingMin").value || 0, "minimum processing days"),
+            processingDaysMax: numberValue($(prefix + "ProcessingMax").value || 0, "maximum processing days"),
+            transitDaysMin: numberValue($(prefix + "TransitMin").value || 0, "minimum transit days"),
+            transitDaysMax: numberValue($(prefix + "TransitMax").value || 0, "maximum transit days"),
+            dispatchDays: getPolicyDays(group),
+            coverageNote: $(prefix + "Coverage").value.trim(),
+            policyText: $(prefix + "Policy").value.trim()
+        };
+        if (isLive) {
+            policy.weatherHoldEnabled = $("liveWeatherHold").checked;
+            policy.weatherDelayNotice = $("liveWeatherNotice").value.trim();
+            policy.liveArrivalPolicy = $("liveArrivalPolicy").value.trim();
+        }
+        return policy;
+    }
+
     async function apiRequest(path, options = {}) {
         const response = await fetch(`${API_URL}${path}`, {
             ...options,
@@ -160,6 +215,9 @@
         const data = await apiRequest("/shipping");
         $("liveHandlingFee").value = data.settings?.liveAquatic?.specialHandlingFee ?? 0;
         $("adminPackingConfirmationRequired").checked = data.settings?.liveAquatic?.adminPackingConfirmationRequired !== false;
+        const deliveryPolicies = data.settings?.deliveryPolicies || {};
+        loadPolicyBlock("std", "standard", deliveryPolicies.standard || {});
+        loadPolicyBlock("live", "liveAquatic", deliveryPolicies.liveAquatic || {}, true);
         renderProfiles(data.settings?.packagingProfiles || []);
         renderServices(data.settings?.carrierServices || []);
     }
@@ -169,6 +227,10 @@
         try {
             payload = {
                 liveAquatic: { specialHandlingFee: numberValue($("liveHandlingFee").value || 0, "live aquatic handling fee"), adminPackingConfirmationRequired: $("adminPackingConfirmationRequired").checked },
+                deliveryPolicies: {
+                    standard: collectPolicyBlock("std", "standard"),
+                    liveAquatic: collectPolicyBlock("live", "liveAquatic", true)
+                },
                 packagingProfiles: collectProfiles(), carrierServices: collectServices()
             };
             if (payload.carrierServices.some(item => !item.carrierName || !item.serviceName)) throw new Error("Enter both the courier company and service name for every courier card.");
