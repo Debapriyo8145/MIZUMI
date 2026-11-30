@@ -9,6 +9,7 @@ import {
     getOrderById,
     updateOrderStatus,
     updateOrderShipping,
+    confirmOrderShipping,
     getOrderStats
 } from "../controllers/orderController.js";
 
@@ -44,6 +45,7 @@ router.get("/stats", protectAdmin, getOrderStats);
 router.get("/", protectAdmin, getOrders);
 
 router.patch("/:id/shipping", protectAdmin, updateOrderShipping);
+router.patch("/:id/shipping/confirm", protectAdmin, confirmOrderShipping);
 
 router.get("/:id", protectAdmin, getOrderById);
 
