@@ -1229,9 +1229,7 @@ function buildShippingPackageRow(packageData = {}) {
         ];
         dimensionFields.forEach(([field, selector]) => {
             if (packageData[field] === undefined || packageData[field] === null || packageData[field] === "") {
-                row.querySelector(selector).value = selectedProfile[
-                    field === "lengthCm" ? "lengthCm" : field === "widthCm" ? "widthCm" : "heightCm"
-                ];
+                row.querySelector(selector).value = selectedProfile[field];
             }
         });
     }
