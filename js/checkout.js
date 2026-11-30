@@ -612,7 +612,7 @@
       formatPrice(order.total);
 
     elements.confirmationMessage.textContent =
-      "Your order has been successfully placed. Thank you for shopping with MIZUMI Aquatics.";
+      "Your order has been placed. Shipping will be calculated after packing, and the final delivery charge will be confirmed with you before dispatch. Thank you for shopping with MIZUMI Aquatics.";
 
     document.querySelector(".checkout-hero").hidden = true;
 
