@@ -16,8 +16,9 @@
   const hoursText = hours => {
     const labels = [["monday","Mon"],["tuesday","Tue"],["wednesday","Wed"],["thursday","Thu"],["friday","Fri"],["saturday","Sat"],["sunday","Sun"]];
     const entries = labels.map(([key,label]) => hours?.[key] ? `${label}: ${hours[key]}` : "").filter(Boolean);
-    return entries.every(entry => entry.split(": ").slice(1).join(": ") === entries[0]?.split(": ").slice(1).join(": "))
-      ? (entries.length ? `Mon – Sun: ${entries[0].split(": ").slice(1).join(": ")}` : "")
+    const values = labels.map(([key]) => hours?.[key] || "").filter(Boolean);
+    return values.length && values.every(value => value === values[0])
+      ? `Mon – Sun: ${values[0]}`
       : entries.join(" · ");
   };
   async function applySettings() {
