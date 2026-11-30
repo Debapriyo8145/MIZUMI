@@ -982,6 +982,12 @@ export const updateOrderShipping = async (req, res) => {
             if (requestedProfileId && !profile) {
                 return sendError(res, 400, `The selected packaging profile for package ${index + 1} is no longer available.`);
             }
+            if (profile && (
+                (packageType === "live_aquatic" && profile.profileType !== "live_aquatic") ||
+                (packageType === "standard" && profile.profileType === "live_aquatic")
+            )) {
+                return sendError(res, 400, `The selected packaging profile is not compatible with parcel ${index + 1}.`);
+            }
             const lengthCm = Number(input.lengthCm ?? profile?.lengthCm);
             const widthCm = Number(input.widthCm ?? profile?.widthCm);
             const heightCm = Number(input.heightCm ?? profile?.heightCm);
