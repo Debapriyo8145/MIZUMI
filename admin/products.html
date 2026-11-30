@@ -586,6 +586,31 @@
                 </div>
 
 
+                <div class="form-field form-field-full product-shipping-fieldset">
+                    <h3>Shipping &amp; packaging</h3>
+                    <p>For equipment, enter the measurements of the complete parcel after packing. Live fish, shrimp and plants are measured after packing each order.</p>
+                    <div class="product-shipping-grid">
+                        <div class="form-field">
+                            <label for="productShippingType">Shipping type *</label>
+                            <select id="productShippingType" required>
+                                <option value="standard">Standard parcel</option>
+                                <option value="fragile">Fragile parcel</option>
+                                <option value="oversized">Heavy / oversized parcel</option>
+                                <option value="live_aquatic">Live aquatic stock (pack per order)</option>
+                                <option value="manual_quote">Manual shipping quotation</option>
+                                <option value="service">Service / no parcel</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="productPackageFields" class="product-shipping-grid">
+                        <div class="form-field"><label for="productPackageWeightKg">Packed gross weight (kg)</label><input type="number" id="productPackageWeightKg" min="0.001" step="0.001" placeholder="e.g. 2.250"></div>
+                        <div class="form-field"><label for="productPackageLengthCm">Packed length (cm)</label><input type="number" id="productPackageLengthCm" min="0.1" step="0.1" placeholder="e.g. 35"></div>
+                        <div class="form-field"><label for="productPackageWidthCm">Packed width (cm)</label><input type="number" id="productPackageWidthCm" min="0.1" step="0.1" placeholder="e.g. 25"></div>
+                        <div class="form-field"><label for="productPackageHeightCm">Packed height (cm)</label><input type="number" id="productPackageHeightCm" min="0.1" step="0.1" placeholder="e.g. 20"></div>
+                    </div>
+                    <small id="productShippingHint" class="product-shipping-hint">Enter the final outer parcel measurements, including packaging.</small>
+                </div>
+
                 <div class="form-field form-field-full">
                     <label for="productDescription">Description *</label>
                     <textarea
