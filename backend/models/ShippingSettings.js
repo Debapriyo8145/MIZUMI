@@ -1,0 +1,49 @@
+import mongoose from "mongoose";
+
+const zoneRateSchema = new mongoose.Schema({
+    zoneCode: { type: String, trim: true, uppercase: true, required: true, maxlength: 24 },
+    zoneName: { type: String, trim: true, required: true, maxlength: 80 },
+    baseWeightKg: { type: Number, min: 0, default: 0 },
+    baseRate: { type: Number, min: 0, default: 0 },
+    additionalRatePerKg: { type: Number, min: 0, default: 0 }
+}, { _id: false });
+
+const packagingProfileSchema = new mongoose.Schema({
+    profileId: { type: String, trim: true, required: true },
+    name: { type: String, trim: true, required: true, maxlength: 80 },
+    profileType: { type: String, enum: ["standard", "fragile", "live_aquatic", "oversized"], default: "standard" },
+    lengthCm: { type: Number, min: 0, required: true },
+    widthCm: { type: Number, min: 0, required: true },
+    heightCm: { type: Number, min: 0, required: true },
+    tareWeightKg: { type: Number, min: 0, default: 0 },
+    materialCost: { type: Number, min: 0, default: 0 },
+    maxGrossWeightKg: { type: Number, min: 0, default: 0 },
+    enabled: { type: Boolean, default: true }
+}, { _id: false });
+
+const carrierServiceSchema = new mongoose.Schema({
+    serviceId: { type: String, trim: true, required: true },
+    carrierName: { type: String, trim: true, required: true, maxlength: 80 },
+    serviceName: { type: String, trim: true, required: true, maxlength: 80 },
+    volumetricDivisor: { type: Number, min: 1, default: 5000 },
+    minimumChargeableWeightKg: { type: Number, min: 0, default: 0 },
+    billingIncrementKg: { type: Number, min: 0.001, default: 0.5 },
+    roundingMode: { type: String, enum: ["ceil", "nearest", "exact"], default: "ceil" },
+    acceptsStandardShipments: { type: Boolean, default: true },
+    acceptsLiveAquatic: { type: Boolean, default: false },
+    enabled: { type: Boolean, default: true },
+    zoneRates: { type: [zoneRateSchema], default: [] }
+}, { _id: false });
+
+const shippingSettingsSchema = new mongoose.Schema({
+    _id: { type: String, default: "shipping-settings" },
+    liveAquatic: {
+        specialHandlingFee: { type: Number, min: 0, default: 0 },
+        adminPackingConfirmationRequired: { type: Boolean, default: true }
+    },
+    packagingProfiles: { type: [packagingProfileSchema], default: [] },
+    carrierServices: { type: [carrierServiceSchema], default: [] }
+}, { timestamps: true, versionKey: false });
+
+export default mongoose.models.ShippingSettings ||
+    mongoose.model("ShippingSettings", shippingSettingsSchema);
