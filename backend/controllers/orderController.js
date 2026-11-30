@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import StoreSettings from "../models/StoreSettings.js";
+import ShippingSettings from "../models/ShippingSettings.js";
 
 /* =====================================================
    ORDER CONTROLLER
@@ -348,7 +349,15 @@ export const createOrder = async (req, res) => {
                     image: product.image || "",
                     price: product.price,
                     quantity,
-                    subtotal: itemSubtotal
+                    subtotal: itemSubtotal,
+                    shippingType: (() => {
+                        const category = String(product.category || "").toLowerCase();
+                        const aquaticCategory = ["fish", "cichlid", "goldfish", "plants"].includes(category);
+                        const configuredType = product.shipping?.shippingType;
+                        return aquaticCategory && (!configuredType || configuredType === "standard")
+                            ? "live_aquatic"
+                            : configuredType || "standard";
+                    })()
                 });
             }
 
@@ -796,7 +805,156 @@ export const getOrderById = async (req, res) => {
 
 
 /* =====================================================
-   6. UPDATE ORDER STATUS
+   6. CALCULATE / SAVE ORDER SHIPPING QUOTE
+   Admin only. All courier charges are calculated server-side.
+   ===================================================== */
+
+export const updateOrderShipping = async (req, res) => {
+    try {
+        const identifier = String(req.params.id || "");
+        const order = mongoose.isValidObjectId(identifier)
+            ? await Order.findById(identifier)
+            : await Order.findOne({ orderNumber: identifier });
+
+        if (!order) return sendError(res, 404, "Order not found.");
+        if (["shipped", "delivered", "cancelled"].includes(order.orderStatus)) {
+            return sendError(res, 409, "Shipping cannot be changed after an order is shipped, delivered or cancelled.");
+        }
+
+        const packagesInput = req.body?.packages;
+        if (!Array.isArray(packagesInput) || packagesInput.length < 1 || packagesInput.length > 20) {
+            return sendError(res, 400, "Add between 1 and 20 shipping packages.");
+        }
+
+        const settings = await ShippingSettings.findById("shipping-settings").lean();
+        if (!settings) return sendError(res, 400, "Configure shipping settings before quoting an order.");
+
+        const containsLiveAquatic = order.items.some(item => item.shippingType === "live_aquatic");
+        const containsStandard = order.items.some(item => ["standard", "fragile", "oversized"].includes(item.shippingType));
+        const containsManualQuote = order.items.some(item => item.shippingType === "manual_quote");
+        const onlyServices = order.items.every(item => item.shippingType === "service");
+
+        if (onlyServices) {
+            return sendError(res, 400, "This order contains services and does not require parcel shipping.");
+        }
+        if (containsManualQuote) {
+            return sendError(res, 400, "This order contains an item requiring a separate manual shipping quotation.");
+        }
+
+        const roundMoney = value => Math.round((value + Number.EPSILON) * 100) / 100;
+        const roundWeight = (weight, service) => {
+            const minimum = Number(service.minimumChargeableWeightKg || 0);
+            const increment = Number(service.billingIncrementKg || 0);
+            const adjusted = Math.max(weight, minimum);
+            if (service.roundingMode === "exact" || !increment) return adjusted;
+            const units = adjusted / increment;
+            return (service.roundingMode === "nearest" ? Math.round(units) : Math.ceil(units - 1e-10)) * increment;
+        };
+
+        const shippingPackages = [];
+        let courierCost = 0;
+        let packagingMaterialCost = 0;
+
+        for (let index = 0; index < packagesInput.length; index++) {
+            const input = packagesInput[index] || {};
+            const service = (settings.carrierServices || []).find(item =>
+                item.serviceId === String(input.carrierServiceId || "") && item.enabled !== false
+            );
+            if (!service) return sendError(res, 400, `Select an enabled courier service for package ${index + 1}.`);
+            if (containsLiveAquatic && service.acceptsLiveAquatic !== true) {
+                return sendError(res, 400, `${service.carrierName} — ${service.serviceName} is not marked as approved for live aquatic shipments.`);
+            }
+            if (containsStandard && service.acceptsStandardShipments === false) {
+                return sendError(res, 400, `${service.carrierName} — ${service.serviceName} does not accept standard parcels.`);
+            }
+
+            const zoneCode = String(input.zoneCode || "").trim().toUpperCase();
+            const rate = (service.zoneRates || []).find(item => item.zoneCode === zoneCode);
+            if (!rate) return sendError(res, 400, `Select a valid destination rate zone for package ${index + 1}.`);
+
+            const profile = (settings.packagingProfiles || []).find(item =>
+                item.profileId === String(input.profileId || "") && item.enabled !== false
+            );
+            const lengthCm = Number(input.lengthCm ?? profile?.lengthCm);
+            const widthCm = Number(input.widthCm ?? profile?.widthCm);
+            const heightCm = Number(input.heightCm ?? profile?.heightCm);
+            const actualWeightKg = Number(input.actualWeightKg);
+
+            if (![lengthCm, widthCm, heightCm, actualWeightKg].every(Number.isFinite) ||
+                lengthCm <= 0 || widthCm <= 0 || heightCm <= 0 || actualWeightKg <= 0) {
+                return sendError(res, 400, `Enter positive external dimensions and final gross weight for package ${index + 1}.`);
+            }
+            if (profile?.maxGrossWeightKg > 0 && actualWeightKg > profile.maxGrossWeightKg) {
+                return sendError(res, 400, `Package ${index + 1} exceeds the selected packaging profile's maximum gross weight.`);
+            }
+
+            const divisor = Number(service.volumetricDivisor || 5000);
+            const volumetricWeightKg = (lengthCm * widthCm * heightCm) / divisor;
+            const rawChargeableWeightKg = Math.max(actualWeightKg, volumetricWeightKg);
+            const billableWeightKg = roundWeight(rawChargeableWeightKg, service);
+            const courierCharge = roundMoney(
+                Number(rate.baseRate || 0) +
+                Math.max(0, billableWeightKg - Number(rate.baseWeightKg || 0)) * Number(rate.additionalRatePerKg || 0)
+            );
+            const materialCost = roundMoney(Number(profile?.materialCost || 0));
+
+            courierCost += courierCharge;
+            packagingMaterialCost += materialCost;
+
+            shippingPackages.push({
+                packageId: String(input.packageId || `PKG-${Date.now()}-${index + 1}`).slice(0, 100),
+                profileId: profile?.profileId || "",
+                profileName: profile?.name || String(input.profileName || "Custom package").slice(0, 80),
+                carrierServiceId: service.serviceId,
+                carrierName: service.carrierName,
+                serviceName: service.serviceName,
+                zoneCode,
+                lengthCm,
+                widthCm,
+                heightCm,
+                actualWeightKg,
+                volumetricWeightKg: roundMoney(volumetricWeightKg),
+                rawChargeableWeightKg: roundMoney(rawChargeableWeightKg),
+                billableWeightKg: roundMoney(billableWeightKg),
+                courierCharge,
+                packagingMaterialCost: materialCost
+            });
+        }
+
+        courierCost = roundMoney(courierCost);
+        packagingMaterialCost = roundMoney(packagingMaterialCost);
+        const specialHandlingFee = containsLiveAquatic
+            ? roundMoney(Number(settings.liveAquatic?.specialHandlingFee || 0))
+            : 0;
+        const shippingFee = roundMoney(courierCost + packagingMaterialCost + specialHandlingFee);
+        const discount = roundMoney(Number(order.discount || 0));
+
+        order.shippingPackages = shippingPackages;
+        order.shippingBreakdown = {
+            courierCost,
+            packagingMaterialCost,
+            specialHandlingFee,
+            quotedAt: new Date()
+        };
+        order.shippingFee = shippingFee;
+        order.total = roundMoney(Number(order.subtotal || 0) + shippingFee - discount);
+        order.shippingStatus = "quoted";
+        await order.save();
+
+        return res.json({
+            success: true,
+            message: "Shipping quote calculated and saved. Confirm the final amount with the customer before dispatch.",
+            order
+        });
+    } catch (error) {
+        console.error("Update order shipping quote error:", error);
+        return sendError(res, 500, "Unable to calculate shipping quote.");
+    }
+};
+
+
+/* =====================================================
+   7. UPDATE ORDER STATUS
    Admin only
    ===================================================== */
 
