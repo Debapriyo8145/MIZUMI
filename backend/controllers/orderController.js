@@ -2,6 +2,7 @@
 import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
+import StoreSettings from "../models/StoreSettings.js";
 
 /* =====================================================
    ORDER CONTROLLER
@@ -209,6 +210,18 @@ export const createOrder = async (req, res) => {
                 res,
                 400,
                 "Online payments are temporarily unavailable. Please select Cash on Delivery."
+            );
+        }
+
+        const storeSettings = await StoreSettings.findById("store-settings")
+            .select("checkout.cashOnDeliveryEnabled")
+            .lean();
+
+        if (storeSettings?.checkout?.cashOnDeliveryEnabled === false) {
+            return sendError(
+                res,
+                400,
+                "Cash on Delivery is currently unavailable. Please contact MIZUMI Aquatics before placing your order."
             );
         }
 
