@@ -357,7 +357,12 @@ export const createOrder = async (req, res) => {
                         return aquaticCategory && (!configuredType || configuredType === "standard")
                             ? "live_aquatic"
                             : configuredType || "standard";
-                    })()
+                    })(),
+                    packageWeightKg: product.shipping?.packageWeightKg ?? null,
+                    packageLengthCm: product.shipping?.packageLengthCm ?? null,
+                    packageWidthCm: product.shipping?.packageWidthCm ?? null,
+                    packageHeightCm: product.shipping?.packageHeightCm ?? null,
+                    packagingProfileId: product.shipping?.packagingProfileId || ""
                 });
             }
 
@@ -839,6 +844,9 @@ export const updateOrderShipping = async (req, res) => {
         let manualQuoteAmount = 0;
         let manualQuoteNote = "";
         if (containsManualQuote) {
+            if (manualQuoteInput.amount === "" || manualQuoteInput.amount === null || manualQuoteInput.amount === undefined) {
+                return sendError(res, 400, "Enter the manual shipping quotation amount.");
+            }
             manualQuoteAmount = Number(manualQuoteInput.amount);
             manualQuoteNote = cleanString(manualQuoteInput.note);
             if (!Number.isFinite(manualQuoteAmount) || manualQuoteAmount < 0 || manualQuoteAmount > 10000000) {
