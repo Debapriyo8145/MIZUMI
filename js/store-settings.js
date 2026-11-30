@@ -2,18 +2,23 @@
   "use strict";
   const API_URL = "http://localhost:5000/api/v1";
   const safeText = (selector, value) => {
-    if (!value) return;
+    if (value === undefined || value === null || value === "") return;
     document.querySelectorAll(selector).forEach(node => { node.textContent = value; });
   };
   const setLink = (selector, href) => {
-    if (!href) return;
-    document.querySelectorAll(selector).forEach(node => node.setAttribute("href", href));
+    document.querySelectorAll(selector).forEach(node => {
+      if (href) { node.href = href; node.hidden = false; }
+      else { node.hidden = true; }
+    });
   };
   const formatAddress = s => [s.addressLine, s.city, s.district, s.state, s.postalCode, s.country].filter(Boolean).join(", ");
-  const phoneHref = value => "tel:" + String(value || "").replace(/[^+\d]/g, "");
+  const phoneHref = value => "tel:" + String(value || "").replace(/[^+\\d]/g, "");
   const hoursText = hours => {
     const labels = [["monday","Mon"],["tuesday","Tue"],["wednesday","Wed"],["thursday","Thu"],["friday","Fri"],["saturday","Sat"],["sunday","Sun"]];
-    return labels.map(([key,label]) => hours?.[key] ? `${label}: ${hours[key]}` : "").filter(Boolean).join(" · ");
+    const entries = labels.map(([key,label]) => hours?.[key] ? `${label}: ${hours[key]}` : "").filter(Boolean);
+    return entries.every(entry => entry.split(": ").slice(1).join(": ") === entries[0]?.split(": ").slice(1).join(": "))
+      ? (entries.length ? `Mon – Sun: ${entries[0].split(": ").slice(1).join(": ")}` : "")
+      : entries.join(" · ");
   };
   async function applySettings() {
     try {
@@ -22,24 +27,27 @@
       const data = await response.json();
       if (!data.success || !data.settings) return;
       const s = data.settings;
+      const address = formatAddress(s);
+      const whatsappUrl = s.socialLinks?.whatsapp || (s.whatsapp ? "https://wa.me/" + String(s.whatsapp).replace(/\\D/g, "") : "");
       safeText("[data-store-field='name']", s.storeName);
       safeText("[data-store-field='tagline']", s.tagline);
       safeText("[data-store-field='email']", s.email);
       safeText("[data-store-field='phone']", s.phone);
-      safeText("[data-store-field='address']", formatAddress(s));
+      safeText("[data-store-field='address']", address);
       safeText("[data-store-field='hours']", hoursText(s.businessHours));
+      document.querySelectorAll(".brand-logo").forEach(logo => { logo.alt = s.storeName || "MIZUMI Aquatics"; });
       document.querySelectorAll("[data-store-field='email-link']").forEach(a => { if (s.email) a.href = "mailto:" + s.email; });
       document.querySelectorAll("[data-store-field='phone-link']").forEach(a => { if (s.phone) a.href = phoneHref(s.phone); });
-      document.querySelectorAll("[data-store-field='whatsapp-link']").forEach(a => { if (s.socialLinks?.whatsapp) a.href = s.socialLinks.whatsapp; });
+      setLink("[data-store-field='whatsapp-link']", whatsappUrl);
       setLink(".social-links a[aria-label='Instagram']", s.socialLinks?.instagram);
       setLink(".social-links a[aria-label='Facebook']", s.socialLinks?.facebook);
       setLink(".social-links a[aria-label='YouTube']", s.socialLinks?.youtube);
-      setLink(".social-links a[aria-label='WhatsApp']", s.socialLinks?.whatsapp);
+      setLink(".social-links a[aria-label='WhatsApp']", whatsappUrl);
       document.querySelectorAll("[data-store-field='directions-link']").forEach(a => {
-        a.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(formatAddress(s));
+        a.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(address);
       });
       document.querySelectorAll("[data-store-field='map']").forEach(frame => {
-        frame.src = "https://maps.google.com/maps?q=" + encodeURIComponent(formatAddress(s)) + "&z=16&output=embed";
+        frame.src = "https://maps.google.com/maps?q=" + encodeURIComponent(address) + "&z=16&output=embed";
       });
       window.mizumiStoreSettings = s;
       document.dispatchEvent(new CustomEvent("mizumi:settings-loaded", { detail: s }));
