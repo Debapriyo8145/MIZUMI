@@ -39,6 +39,44 @@
                 <section class="shipping-panel"><div class="shipping-panel-heading"><div><span class="panel-eyebrow">LIVE AQUATIC STOCK</span><h2>Special handling</h2><p>Applied separately from courier charges. Live stock measurements are captured after the order is packed.</p></div></div>
                     <div class="shipping-inline-fields"><div class="form-field"><label for="liveHandlingFee">Special handling fee (₹ per order)</label><input id="liveHandlingFee" type="number" min="0" step="0.01" value="0"></div><label class="shipping-check"><input id="adminPackingConfirmationRequired" type="checkbox" checked><span>Require admin to confirm final package weight and dimensions</span></label></div>
                 </section>
+                <section class="shipping-panel">
+                    <div class="shipping-panel-heading"><div><span class="panel-eyebrow">DELIVERY POLICIES</span><h2>Standard equipment delivery</h2><p>Set dispatch, processing and estimated transit times for ordinary equipment orders. These are estimates, not courier guarantees.</p></div></div>
+                    <div class="shipping-policy-fields">
+                        <label class="shipping-boolean"><input id="standardPolicyEnabled" type="checkbox"> Publish standard delivery information</label>
+                        <div class="shipping-fields-grid">
+                            <div><label>Processing days — min</label><input id="stdProcessingMin" type="number" min="0" max="90" step="1" value="0"></div>
+                            <div><label>Processing days — max</label><input id="stdProcessingMax" type="number" min="0" max="90" step="1" value="0"></div>
+                            <div><label>Transit days — min</label><input id="stdTransitMin" type="number" min="0" max="90" step="1" value="0"></div>
+                            <div><label>Transit days — max</label><input id="stdTransitMax" type="number" min="0" max="90" step="1" value="0"></div>
+                        </div>
+                        <div class="shipping-dispatch-days"><strong>Dispatch days</strong><div class="shipping-day-options" data-day-group="standard"><label><input type="checkbox" value="Monday">Monday</label><label><input type="checkbox" value="Tuesday">Tuesday</label><label><input type="checkbox" value="Wednesday">Wednesday</label><label><input type="checkbox" value="Thursday">Thursday</label><label><input type="checkbox" value="Friday">Friday</label><label><input type="checkbox" value="Saturday">Saturday</label><label><input type="checkbox" value="Sunday">Sunday</label></div></div>
+                        <div class="shipping-fields-grid two">
+                            <div><label>Delivery coverage note</label><textarea id="stdCoverage" maxlength="500" rows="2" placeholder="e.g. Delivery availability depends on destination PIN code."></textarea></div>
+                            <div><label>Standard delivery policy</label><textarea id="stdPolicy" maxlength="2000" rows="2" placeholder="Packing, tracking, delays, failed delivery, etc."></textarea></div>
+                        </div>
+                    </div>
+                </section>
+                <section class="shipping-panel">
+                    <div class="shipping-panel-heading"><div><span class="panel-eyebrow">LIVE AQUATIC DELIVERY</span><h2>Live fish, shrimp &amp; aquatic plants</h2><p>Publish separate live-stock dispatch information, weather holds and arrival instructions.</p></div></div>
+                    <div class="shipping-policy-fields">
+                        <label class="shipping-boolean"><input id="livePolicyEnabled" type="checkbox"> Publish live aquatic delivery information</label>
+                        <div class="shipping-fields-grid">
+                            <div><label>Processing days — min</label><input id="liveProcessingMin" type="number" min="0" max="90" step="1" value="0"></div>
+                            <div><label>Processing days — max</label><input id="liveProcessingMax" type="number" min="0" max="90" step="1" value="0"></div>
+                            <div><label>Transit days — min</label><input id="liveTransitMin" type="number" min="0" max="90" step="1" value="0"></div>
+                            <div><label>Transit days — max</label><input id="liveTransitMax" type="number" min="0" max="90" step="1" value="0"></div>
+                        </div>
+                        <div class="shipping-dispatch-days"><strong>Dispatch days</strong><div class="shipping-day-options" data-day-group="liveAquatic"><label><input type="checkbox" value="Monday">Monday</label><label><input type="checkbox" value="Tuesday">Tuesday</label><label><input type="checkbox" value="Wednesday">Wednesday</label><label><input type="checkbox" value="Thursday">Thursday</label><label><input type="checkbox" value="Friday">Friday</label><label><input type="checkbox" value="Saturday">Saturday</label><label><input type="checkbox" value="Sunday">Sunday</label></div></div>
+                        <div class="shipping-fields-grid two">
+                            <div><label>Delivery coverage note</label><textarea id="liveCoverage" maxlength="500" rows="2" placeholder="Enter accepted service areas or PIN-code limitations."></textarea></div>
+                            <div><label>Live aquatic delivery policy</label><textarea id="livePolicy" maxlength="2000" rows="2" placeholder="Packing, dispatch, weather and transit conditions."></textarea></div>
+                            <div><label>Weather delay notice</label><textarea id="liveWeatherNotice" maxlength="1000" rows="2" placeholder="Explain when dispatch may be postponed for fish safety."></textarea></div>
+                            <div><label>Live arrival / DOA instructions</label><textarea id="liveArrivalPolicy" maxlength="1500" rows="2" placeholder="Refer customers to your published live arrival and DOA process."></textarea></div>
+                        </div>
+                        <label class="shipping-boolean"><input id="liveWeatherHold" type="checkbox" checked> Allow dispatch to be held during unsafe weather or transit conditions</label>
+                    </div>
+                </section>
+
                 <section class="shipping-panel"><div class="shipping-panel-heading"><div><span class="panel-eyebrow">REUSABLE PACKAGING</span><h2>Package profiles</h2><p>Save the external dimensions and empty weight of standard boxes, thermocol cartons and other packaging.</p></div><button type="button" class="shipping-add-button" id="addPackagingProfile">＋ Add package profile</button></div>
                     <div id="packagingProfilesList" class="shipping-card-list"></div><div id="emptyProfiles" class="shipping-empty" hidden>No package profiles yet. Add your first box profile.</div>
                 </section>
