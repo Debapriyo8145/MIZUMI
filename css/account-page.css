@@ -2758,3 +2758,6 @@
 
 
 .order-shipping-customer-note{margin:10px 0 0;color:#78817a;font-size:11px;line-height:1.7}
+
+.order-card-total-wrap{display:grid;gap:3px;min-width:0}
+.order-card-shipping-note{display:block;color:#78817a;font-size:10px;line-height:1.4}
