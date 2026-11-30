@@ -36,3 +36,11 @@
 #shippingSaveMessage.error{color:#bd5555}#shippingSaveMessage.success{color:#27845c}
 @media(max-width:900px){.shipping-content{padding:24px 18px}.shipping-fields-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shipping-zone-row{grid-template-columns:repeat(3,minmax(0,1fr))}.shipping-zone-remove{height:38px}}
 @media(max-width:600px){.shipping-heading,.shipping-panel-heading,.shipping-form-footer{align-items:stretch;flex-direction:column}.shipping-save-top{width:100%}.shipping-inline-fields{grid-template-columns:1fr;gap:10px}.shipping-fields-grid,.shipping-fields-grid.two{grid-template-columns:1fr 1fr}.shipping-zone-row{grid-template-columns:1fr 1fr}.shipping-panel{padding:17px}.shipping-item-card{padding:13px}.shipping-add-button{width:100%}}
+
+.shipping-policy-fields{display:grid;gap:16px}
+.shipping-policy-fields textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--admin-border,#d8dde2);border-radius:7px;background:var(--admin-input,#fff);color:var(--text,#17202a);font: .88rem "DM Sans",sans-serif;resize:vertical;line-height:1.5}
+.shipping-dispatch-days{display:grid;gap:10px}
+.shipping-dispatch-days>strong{font-size:.82rem}
+.shipping-day-options{display:flex;flex-wrap:wrap;gap:8px}
+.shipping-day-options label{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--admin-border,#e1e5e8);border-radius:20px;font-size:.78rem}
+.shipping-day-options input{accent-color:var(--accent,#65a99e)}
