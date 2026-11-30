@@ -5,7 +5,9 @@ const zoneRateSchema = new mongoose.Schema({
     zoneName: { type: String, trim: true, required: true, maxlength: 80 },
     baseWeightKg: { type: Number, min: 0, default: 0 },
     baseRate: { type: Number, min: 0, default: 0 },
-    additionalRatePerKg: { type: Number, min: 0, default: 0 }
+    additionalRatePerKg: { type: Number, min: 0, default: 0 },
+    postalCodes: { type: [String], default: [] },
+    postalCodePrefixes: { type: [String], default: [] }
 }, { _id: false });
 
 const packagingProfileSchema = new mongoose.Schema({
