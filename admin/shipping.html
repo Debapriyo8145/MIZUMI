@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipping Manager | MIZUMI Aquatics</title><meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/shipping.css">
+    <script src="js/shipping.js" defer></script>
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+    <aside class="admin-sidebar" id="adminSidebar">
+        <a href="index.html" class="brand" aria-label="MIZUMI Aquatics home"><img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo"></a>
+        <div class="sidebar-divider"></div><div class="sidebar-label">STORE MANAGEMENT</div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link"><span class="nav-symbol">◈</span><span>Overview</span></a>
+            <a href="products.html" class="sidebar-link"><span class="nav-symbol">▦</span><span>Products</span></a>
+            <a href="orders.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Orders</span></a>
+            <a href="messages.html" class="sidebar-link"><span class="nav-symbol">✉</span><span>Messages</span></a>
+            <div class="sidebar-group"><button type="button" class="sidebar-group-toggle" aria-expanded="false"><span class="nav-symbol">✎</span><span>Update content</span><span class="sidebar-group-chevron">⌄</span></button>
+                <div class="sidebar-subnav"><a href="announcement.html" class="sidebar-sublink">Announcement</a><a href="hero.html" class="sidebar-sublink">Hero Manager</a><a href="reviews.html" class="sidebar-sublink">Review Manager</a><a href="about.html" class="sidebar-sublink">About Page Manager</a></div>
+            </div>
+        </nav>
+        <div class="sidebar-label sidebar-label-secondary">BUSINESS</div>
+        <nav class="sidebar-nav">
+            <a href="shipping.html" class="sidebar-link active"><span class="nav-symbol">▱</span><span>Shipping</span></a>
+            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a>
+        </nav>
+        <div class="sidebar-bottom"><div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div><a href="../index.html" class="sidebar-website-link"><span>↗</span>View storefront</a></div>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-topbar"><div class="topbar-left"><button type="button" class="mobile-menu-button" id="mobileMenuButton" aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumb"><span>Administration</span><span class="breadcrumb-separator">/</span><strong>Shipping</strong></div></div>
+            <div class="topbar-right"><div class="admin-user"><div class="admin-avatar">A</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store Admin</small></div></div><button type="button" class="logout-button" id="logoutButton">Sign out <span>↗</span></button></div>
+        </header>
+        <div class="shipping-content">
+            <section class="shipping-heading"><div><span class="section-eyebrow">FULFILMENT CONFIGURATION</span><h1>Shipping manager<span>.</span></h1><p>Manage parcel profiles, courier service rules and aquatic-stock handling charges.</p></div><button type="submit" form="shippingSettingsForm" class="shipping-save-top" id="saveShippingTop">Save shipping settings</button></section>
+            <form id="shippingSettingsForm">
+                <section class="shipping-panel"><div class="shipping-panel-heading"><div><span class="panel-eyebrow">LIVE AQUATIC STOCK</span><h2>Special handling</h2><p>Applied separately from courier charges. Live stock measurements are captured after the order is packed.</p></div></div>
+                    <div class="shipping-inline-fields"><div class="form-field"><label for="liveHandlingFee">Special handling fee (₹ per order)</label><input id="liveHandlingFee" type="number" min="0" step="0.01" value="0"></div><label class="shipping-check"><input id="adminPackingConfirmationRequired" type="checkbox" checked><span>Require admin to confirm final package weight and dimensions</span></label></div>
+                </section>
+                <section class="shipping-panel"><div class="shipping-panel-heading"><div><span class="panel-eyebrow">REUSABLE PACKAGING</span><h2>Package profiles</h2><p>Save the external dimensions and empty weight of standard boxes, thermocol cartons and other packaging.</p></div><button type="button" class="shipping-add-button" id="addPackagingProfile">＋ Add package profile</button></div>
+                    <div id="packagingProfilesList" class="shipping-card-list"></div><div id="emptyProfiles" class="shipping-empty" hidden>No package profiles yet. Add your first box profile.</div>
+                </section>
+                <section class="shipping-panel"><div class="shipping-panel-heading"><div><span class="panel-eyebrow">COURIER CONFIGURATION</span><h2>Courier services &amp; rate zones</h2><p>Each service has its own divisor, minimum billing weight, rounding rule and zone rate card. Enter rates from the courier's current official rate card.</p></div><button type="button" class="shipping-add-button" id="addCarrierService">＋ Add courier service</button></div>
+                    <div id="carrierServicesList" class="shipping-card-list"></div><div id="emptyServices" class="shipping-empty" hidden>No courier services configured yet.</div>
+                </section>
+                <div class="shipping-form-footer"><p id="shippingSaveMessage" role="status" aria-live="polite"></p><button type="submit" class="shipping-save-button" id="saveShippingButton">Save shipping settings</button></div>
+            </form>
+            <footer class="admin-footer"><span>© 2026 MIZUMI Aquatics. All rights reserved.</span><span>Made for aquatic enthusiasts.</span></footer>
+        </div>
+    </main>
+</div>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<script>
+document.querySelectorAll(".sidebar-group-toggle").forEach(button => button.addEventListener("click", () => { const group=button.closest(".sidebar-group"); const open=group.classList.toggle("is-open"); button.setAttribute("aria-expanded",String(open)); }));
+</script>
+</body></html>
