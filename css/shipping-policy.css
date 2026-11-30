@@ -1,0 +1,20 @@
+.shipping-policy-page{min-height:100vh;background:#f8f7f1;color:#25352f;padding:54px 0 80px;font-family:"DM Sans",sans-serif}
+.shipping-policy-wrap{max-width:900px;margin:0 auto;padding:0 22px}
+.shipping-policy-back{display:inline-block;margin-bottom:34px;color:#173d35;font-size:12px;font-weight:700;text-decoration:none}
+.shipping-policy-eyebrow,.shipping-policy-kicker{color:#78947b;font-size:10px;font-weight:800;letter-spacing:2.5px}
+.shipping-policy-page h1{font:600 clamp(40px,6vw,60px)/1.05 "Cormorant Garamond",serif;color:#173d35;margin:12px 0}
+.shipping-policy-lead{color:#78817a;font-size:14px;line-height:1.8;margin:0 0 28px}
+.shipping-policy-load{color:#78817a;font-size:12px}
+.shipping-policy-card{background:#fff;border:1px solid #e8e9e1;border-radius:8px;padding:clamp(22px,4vw,36px);margin:18px 0}
+.shipping-policy-card h2{font:600 28px "Cormorant Garamond",serif;color:#173d35;margin:8px 0 14px}
+.shipping-policy-card h3{font:600 21px "Cormorant Garamond",serif;color:#173d35;margin:24px 0 10px}
+.shipping-policy-card p,.shipping-policy-copy{color:#59665e;font-size:13px;line-height:1.85}
+.shipping-policy-time{font-weight:700;color:#315b42!important}
+.shipping-policy-muted{color:#78817a!important;font-size:12px!important}
+.shipping-policy-copy{white-space:pre-line}
+.shipping-policy-card a,.shipping-policy-contact{color:#173d35;text-decoration:underline;text-underline-offset:3px;font-size:12px;font-weight:700}
+.shipping-policy-alert{padding:13px 15px;border-left:3px solid #bd8b43;background:#fff7e9;color:#76501d;font-size:12px;line-height:1.7}
+.shipping-policy-footnote{margin:24px 0;color:#78817a;font-size:11px;line-height:1.8}
+.shipping-policy-contact{display:inline-block;margin-top:5px}
+[hidden]{display:none!important}
+@media(max-width:600px){.shipping-policy-page{padding:36px 0 55px}.shipping-policy-back{margin-bottom:26px}}
