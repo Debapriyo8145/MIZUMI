@@ -12,9 +12,17 @@ function renderAboutSection(s){
  if(s.key==="support") return '<section class="about-dynamic-section about-support"><div class="container-custom about-centered"><span class="about-eyebrow dark">'+escapeAbout(s.eyebrow)+'</span><h2>'+escapeAbout(s.heading)+'</h2><p>'+escapeAbout(s.description)+'</p>'+aboutButton(s,"about-dynamic-button")+'</div></section>';
  if(s.key==="customers") return '<section class="about-dynamic-section about-customers"><div class="container-custom"><div class="about-centered"><span class="about-eyebrow dark">'+escapeAbout(s.eyebrow)+'</span><h2>'+escapeAbout(s.heading)+'</h2><p>'+escapeAbout(s.description)+'</p></div>'+image+'<div id="aboutCustomerPhotos" class="about-customer-photos"></div></div></section>';
  if(s.key==="services") return '<section class="about-dynamic-section about-services-dynamic"><div class="container-custom about-dynamic-grid">'+image+'<div><span class="about-eyebrow dark">'+escapeAbout(s.eyebrow)+'</span><h2>'+escapeAbout(s.heading)+'</h2><p>'+escapeAbout(s.description)+'</p>'+aboutButton(s,"about-text-link")+'</div></div></section>';
- if(s.key==="visit") return '<section class="about-dynamic-section about-visit"><div class="container-custom about-centered"><span class="about-eyebrow">'+escapeAbout(s.eyebrow)+'</span><h2>'+escapeAbout(s.heading)+'</h2><p>'+escapeAbout(s.description)+'</p>'+aboutButton(s,"about-light-button")+'<div class="about-map"><iframe title="MIZUMI Aquatics store map" src="https://maps.google.com/maps?q=5H78%2BM59%2C%20Panthapara%2C%20Ranaghat%2C%20West%20Bengal%20741201&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div></section>';
+ if(s.key==="visit") return '<section class="about-dynamic-section about-visit"><div class="container-custom about-centered"><span class="about-eyebrow">'+escapeAbout(s.eyebrow)+'</span><h2>'+escapeAbout(s.heading)+'</h2><p>'+escapeAbout(s.description)+'</p>'+aboutButton(s,"about-light-button")+'<div class="about-map"><iframe title="MIZUMI Aquatics store map" data-store-field="map" src="https://maps.google.com/maps?q=5H78%2BM59%2C%20Panthapara%2C%20Ranaghat%2C%20West%20Bengal%20741201&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div></section>';
  return "";
 }
+function applyAboutStoreMap() {
+ const settings=window.mizumiStoreSettings;
+ const frame=aboutRoot?.querySelector("[data-store-field='map']");
+ if(!settings||!frame)return;
+ const address=[settings.addressLine,settings.city,settings.district,settings.state,settings.postalCode,settings.country].filter(Boolean).join(", ");
+ frame.src="https://maps.google.com/maps?q="+encodeURIComponent(address)+"&z=16&output=embed";
+}
+document.addEventListener("mizumi:settings-loaded",applyAboutStoreMap);
 async function loadAboutCustomerPhotos(){
  const target=document.getElementById("aboutCustomerPhotos"); if(!target)return;
  try{const r=await fetch(ABOUT_API+"/reviews");const data=await r.json();const photos=Array.isArray(data.reviews)?data.reviews:[];if(!photos.length){target.innerHTML='<p class="about-no-photos">Customer photos will appear here as they are shared.</p>';return;}
@@ -24,7 +32,7 @@ async function loadAboutCustomerPhotos(){
 }
 async function loadAboutPage(){
  if(!aboutRoot)return;
- try{const response=await fetch(ABOUT_API+"/about");if(!response.ok)throw new Error("About page unavailable");const data=await response.json();const sections=(data.sections||[]).filter(s=>s.isActive!==false);aboutRoot.innerHTML=sections.map(renderAboutSection).join("");
+ try{const response=await fetch(ABOUT_API+"/about");if(!response.ok)throw new Error("About page unavailable");const data=await response.json();const sections=(data.sections||[]).filter(s=>s.isActive!==false);aboutRoot.innerHTML=sections.map(renderAboutSection).join("");applyAboutStoreMap();
  aboutRoot.querySelectorAll("[data-about-carousel]").forEach(carousel=>{
   const slides=Array.from(carousel.querySelectorAll(".about-carousel-slide"));if(slides.length<2)return;
   let index=0;const count=carousel.querySelector(".about-carousel-count");
