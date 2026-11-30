@@ -366,7 +366,7 @@ export const createOrder = async (req, res) => {
                     subtotal: itemSubtotal,
                     shippingType: (() => {
                         const category = String(product.category || "").toLowerCase();
-                        const aquaticCategory = ["fish", "cichlid", "goldfish", "plants"].includes(category);
+                        const aquaticCategory = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "plants"].includes(category);
                         const configuredType = product.shipping?.shippingType;
                         return aquaticCategory && (!configuredType || configuredType === "standard")
                             ? "live_aquatic"
