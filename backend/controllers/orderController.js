@@ -851,6 +851,9 @@ export const updateOrderShipping = async (req, res) => {
             return sendError(res, 400, "A manual shipping quotation was supplied for an order that does not require one.");
         }
 
+        if (packagesInput.length === 0 && (containsLiveAquatic || containsStandard)) {
+            return sendError(res, 400, "Add the final measured parcel details for the physical items in this order.");
+        }
         if (packagesInput.length === 0 && !containsManualQuote) {
             return sendError(res, 400, "Add at least one shipping package.");
         }
