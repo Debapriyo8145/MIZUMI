@@ -848,3 +848,5 @@
     padding: 24px;
   }
 }
+
+#cashOnDeliveryOption[hidden]{display:none!important}
