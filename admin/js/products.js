@@ -89,6 +89,13 @@ const elements = {
     gallerySelected: document.getElementById("productGallerySelected"),  
     specificationsContainer: document.getElementById("productSpecificationsContainer"),
     specificationsTitle: document.getElementById("specificationsTitle"),
+    shippingType: document.getElementById("productShippingType"),
+    packageFields: document.getElementById("productPackageFields"),
+    packageWeightKg: document.getElementById("productPackageWeightKg"),
+    packageLengthCm: document.getElementById("productPackageLengthCm"),
+    packageWidthCm: document.getElementById("productPackageWidthCm"),
+    packageHeightCm: document.getElementById("productPackageHeightCm"),
+    shippingHint: document.getElementById("productShippingHint")
 
     };
 
@@ -457,6 +464,36 @@ function setSpecificationFields(category, specifications = {}) {
     renderSpecificationFields(category, specifications);
 }
 
+function defaultShippingType(category) {
+    return ["fish", "cichlid", "goldfish", "plants"].includes(String(category || "").toLowerCase())
+        ? "live_aquatic" : "standard";
+}
+
+function updateProductShippingFields() {
+    const type = elements.shippingType.value;
+    const isLive = type === "live_aquatic";
+    const isNoParcel = ["manual_quote", "service"].includes(type);
+    elements.packageFields.hidden = isLive || isNoParcel;
+    if (isLive) {
+        elements.shippingHint.textContent = "Live aquatic stock: do not enter product-level parcel dimensions. After packing an order, weigh the complete sealed bags and outer thermocol carton and measure the outer carton.";
+    } else if (isNoParcel) {
+        elements.shippingHint.textContent = type === "service"
+            ? "Services do not require parcel measurements."
+            : "This item requires a manual shipping quotation. Parcel details can be entered when the order is prepared.";
+    } else {
+        elements.shippingHint.textContent = "Enter the gross weight and external length, width and height of the complete packed parcel, including protective packaging.";
+    }
+}
+
+function setProductShipping(shipping = {}, category = "") {
+    elements.shippingType.value = shipping.shippingType || defaultShippingType(category);
+    elements.packageWeightKg.value = shipping.packageWeightKg ?? "";
+    elements.packageLengthCm.value = shipping.packageLengthCm ?? "";
+    elements.packageWidthCm.value = shipping.packageWidthCm ?? "";
+    elements.packageHeightCm.value = shipping.packageHeightCm ?? "";
+    updateProductShippingFields();
+}
+
 
 function renderSelectedGalleryPreviews(files) {
     elements.gallerySelected.innerHTML = "";
@@ -767,6 +804,7 @@ function openProductModal(product = null) {
             product.category,
             product.specifications || {}
         );
+        setProductShipping(product.shipping || {}, product.category);
         elements.sku.readOnly = true;
         elements.sku.placeholder = "Existing SKU";
         elements.sku.title = "SKU cannot be changed.";
@@ -775,6 +813,7 @@ function openProductModal(product = null) {
 
         elements.stock.value = 0;
         elements.care.value = "Beginner";
+        setProductShipping({}, elements.categoryInput.value);
 
         elements.sku.value = "";
         elements.sku.readOnly = true;
@@ -868,9 +907,33 @@ function getProductFormData() {
         }
     }
 
+    const shippingType = elements.shippingType.value;
+    const packageValues = [
+        elements.packageWeightKg.value.trim(),
+        elements.packageLengthCm.value.trim(),
+        elements.packageWidthCm.value.trim(),
+        elements.packageHeightCm.value.trim()
+    ];
+    const hasPackageValues = packageValues.some(value => value !== "");
+    const usesProductPackage = !["live_aquatic", "manual_quote", "service"].includes(shippingType);
+    if (usesProductPackage && hasPackageValues && packageValues.some(value => value === "")) {
+        throw new Error("Enter packed weight, length, width and height, or leave all four blank.");
+    }
+    if (usesProductPackage && hasPackageValues && packageValues.some(value => !Number.isFinite(Number(value)) || Number(value) <= 0)) {
+        throw new Error("Packed weight and dimensions must all be greater than zero.");
+    }
+    const shipping = {
+        shippingType,
+        packageWeightKg: usesProductPackage && hasPackageValues ? Number(packageValues[0]) : null,
+        packageLengthCm: usesProductPackage && hasPackageValues ? Number(packageValues[1]) : null,
+        packageWidthCm: usesProductPackage && hasPackageValues ? Number(packageValues[2]) : null,
+        packageHeightCm: usesProductPackage && hasPackageValues ? Number(packageValues[3]) : null
+    };
+
     return {
         name,
         category,
+        shipping,
         subcategory: elements.subcategory.value.trim(),
         price,
         stock,
@@ -1155,10 +1218,14 @@ elements.cancelForm.addEventListener("click", closeProductModal);
 elements.modalBackdrop.addEventListener("click", closeProductModal);
 elements.name.addEventListener("input", updateSkuPreview);
 elements.categoryInput.addEventListener("change", () => {
-    // Clear old category-specific values when category changes.
     renderSpecificationFields(elements.categoryInput.value);
+    if (!elements.productId.value) {
+        elements.shippingType.value = defaultShippingType(elements.categoryInput.value);
+        updateProductShippingFields();
+    }
     updateSkuPreview();
 });
+elements.shippingType.addEventListener("change", updateProductShippingFields);
 elements.imageFile.addEventListener("change", () => {
     const file = elements.imageFile.files[0];
 
