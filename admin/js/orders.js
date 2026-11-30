@@ -1638,7 +1638,6 @@ function renderOrderDetails(order) {
     const packageList = $("#shippingPackageEditorList");
     if (packageList) {
         const defaultProduct = (order.items || []).length === 1 &&
-            Number(order.items[0].quantity) === 1 &&
             ["standard", "fragile", "oversized", "live_aquatic"].includes(order.items[0].shippingType)
             ? order.items[0]
             : null;
