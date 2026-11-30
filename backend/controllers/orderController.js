@@ -857,14 +857,23 @@ export const updateOrderShipping = async (req, res) => {
 
         for (let index = 0; index < packagesInput.length; index++) {
             const input = packagesInput[index] || {};
+            const packageType = String(input.packageType || (containsLiveAquatic && !containsStandard ? "live_aquatic" : "standard"));
+            const permittedPackageTypes = [
+                ...(containsLiveAquatic ? ["live_aquatic"] : []),
+                ...(containsStandard ? ["standard"] : [])
+            ];
+            if (!permittedPackageTypes.includes(packageType)) {
+                return sendError(res, 400, `Choose a valid parcel type for package ${index + 1}.`);
+            }
+
             const service = (settings.carrierServices || []).find(item =>
                 item.serviceId === String(input.carrierServiceId || "") && item.enabled !== false
             );
             if (!service) return sendError(res, 400, `Select an enabled courier service for package ${index + 1}.`);
-            if (containsLiveAquatic && service.acceptsLiveAquatic !== true) {
+            if (packageType === "live_aquatic" && service.acceptsLiveAquatic !== true) {
                 return sendError(res, 400, `${service.carrierName} — ${service.serviceName} is not marked as approved for live aquatic shipments.`);
             }
-            if (containsStandard && service.acceptsStandardShipments === false) {
+            if (packageType === "standard" && service.acceptsStandardShipments === false) {
                 return sendError(res, 400, `${service.carrierName} — ${service.serviceName} does not accept standard parcels.`);
             }
 
@@ -872,9 +881,13 @@ export const updateOrderShipping = async (req, res) => {
             const rate = (service.zoneRates || []).find(item => item.zoneCode === zoneCode);
             if (!rate) return sendError(res, 400, `Select a valid destination rate zone for package ${index + 1}.`);
 
+            const requestedProfileId = String(input.profileId || "");
             const profile = (settings.packagingProfiles || []).find(item =>
-                item.profileId === String(input.profileId || "") && item.enabled !== false
+                item.profileId === requestedProfileId && item.enabled !== false
             );
+            if (requestedProfileId && !profile) {
+                return sendError(res, 400, `The selected packaging profile for package ${index + 1} is no longer available.`);
+            }
             const lengthCm = Number(input.lengthCm ?? profile?.lengthCm);
             const widthCm = Number(input.widthCm ?? profile?.widthCm);
             const heightCm = Number(input.heightCm ?? profile?.heightCm);
@@ -908,6 +921,7 @@ export const updateOrderShipping = async (req, res) => {
                 carrierServiceId: service.serviceId,
                 carrierName: service.carrierName,
                 serviceName: service.serviceName,
+                packageType,
                 zoneCode,
                 lengthCm,
                 widthCm,
