@@ -95,9 +95,13 @@ const elements = {
     packageLengthCm: document.getElementById("productPackageLengthCm"),
     packageWidthCm: document.getElementById("productPackageWidthCm"),
     packageHeightCm: document.getElementById("productPackageHeightCm"),
+    packagingProfileId: document.getElementById("productPackagingProfileId"),
     shippingHint: document.getElementById("productShippingHint")
 
     };
+
+let productPackagingProfiles = [];
+let pendingPackagingProfileId = "";
 
 const SPECIFICATION_TEMPLATES = {
     fish: {
@@ -464,6 +468,43 @@ function setSpecificationFields(category, specifications = {}) {
     renderSpecificationFields(category, specifications);
 }
 
+function renderProductPackagingProfiles(selectedId = pendingPackagingProfileId) {
+    if (!elements.packagingProfileId) return;
+    const type = elements.shippingType.value;
+    const allowedTypes = type === "live_aquatic"
+        ? ["live_aquatic"]
+        : type === "fragile"
+            ? ["standard", "fragile"]
+            : type === "oversized"
+                ? ["standard", "oversized"]
+                : ["standard"];
+    const compatible = productPackagingProfiles.filter(profile =>
+        profile.enabled !== false && allowedTypes.includes(profile.profileType)
+    );
+    elements.packagingProfileId.innerHTML = [
+        '<option value="">No default profile</option>',
+        ...compatible.map(profile =>
+            `<option value="${escapeHTML(profile.profileId)}">${escapeHTML(profile.name)} — ${Number(profile.lengthCm)} × ${Number(profile.widthCm)} × ${Number(profile.heightCm)} cm</option>`
+        )
+    ].join("");
+    elements.packagingProfileId.value = compatible.some(profile => profile.profileId === selectedId) ? selectedId : "";
+    pendingPackagingProfileId = elements.packagingProfileId.value;
+}
+
+async function loadProductPackagingProfiles() {
+    try {
+        const data = await apiRequest("/shipping");
+        productPackagingProfiles = Array.isArray(data.settings?.packagingProfiles)
+            ? data.settings.packagingProfiles
+            : [];
+        renderProductPackagingProfiles(pendingPackagingProfileId);
+    } catch (error) {
+        console.warn("Shipping packaging profiles could not be loaded:", error.message);
+        productPackagingProfiles = [];
+        renderProductPackagingProfiles("");
+    }
+}
+
 function defaultShippingType(category) {
     return ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "plants"].includes(String(category || "").toLowerCase())
         ? "live_aquatic" : "standard";
@@ -494,7 +535,9 @@ function setProductShipping(shipping = {}, category = "") {
     elements.packageLengthCm.value = shipping.packageLengthCm ?? "";
     elements.packageWidthCm.value = shipping.packageWidthCm ?? "";
     elements.packageHeightCm.value = shipping.packageHeightCm ?? "";
+    pendingPackagingProfileId = shipping.packagingProfileId || "";
     updateProductShippingFields();
+    renderProductPackagingProfiles(pendingPackagingProfileId);
 }
 
 
@@ -930,7 +973,8 @@ function getProductFormData() {
         packageWeightKg: usesProductPackage && hasPackageValues ? Number(packageValues[0]) : null,
         packageLengthCm: usesProductPackage && hasPackageValues ? Number(packageValues[1]) : null,
         packageWidthCm: usesProductPackage && hasPackageValues ? Number(packageValues[2]) : null,
-        packageHeightCm: usesProductPackage && hasPackageValues ? Number(packageValues[3]) : null
+        packageHeightCm: usesProductPackage && hasPackageValues ? Number(packageValues[3]) : null,
+        packagingProfileId: elements.packagingProfileId?.value || ""
     };
 
     return {
@@ -1037,7 +1081,8 @@ async function saveProduct(event) {
 
         await Promise.all([
             loadProducts(),
-            loadStatistics()
+            loadStatistics(),
+            loadProductPackagingProfiles()
         ]);
 
     } catch (error) {
@@ -1228,7 +1273,13 @@ elements.categoryInput.addEventListener("change", () => {
     }
     updateSkuPreview();
 });
-elements.shippingType.addEventListener("change", updateProductShippingFields);
+elements.shippingType.addEventListener("change", () => {
+    updateProductShippingFields();
+    renderProductPackagingProfiles(pendingPackagingProfileId);
+});
+elements.packagingProfileId?.addEventListener("change", () => {
+    pendingPackagingProfileId = elements.packagingProfileId.value;
+});
 elements.imageFile.addEventListener("change", () => {
     const file = elements.imageFile.files[0];
 
