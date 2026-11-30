@@ -97,8 +97,31 @@ const normalizeServices = input => {
             zoneName: asText(rate.zoneName, `zone name in service ${index + 1}`),
             baseWeightKg: asNumber(rate.baseWeightKg ?? 0, "base weight"),
             baseRate: asNumber(rate.baseRate ?? 0, "base rate"),
-            additionalRatePerKg: asNumber(rate.additionalRatePerKg ?? 0, "additional per-kg rate")
+            additionalRatePerKg: asNumber(rate.additionalRatePerKg ?? 0, "additional per-kg rate"),
+            postalCodes: [...new Set((Array.isArray(rate.postalCodes) ? rate.postalCodes : []).map(value => String(value).trim()))],
+            postalCodePrefixes: [...new Set((Array.isArray(rate.postalCodePrefixes) ? rate.postalCodePrefixes : []).map(value => String(value).trim()))]
         }));
+        for (const rate of normalizedRates) {
+            if (rate.postalCodes.some(pin => !/^[1-9]\\d{5}$/.test(pin))) {
+                throw new Error("Destination PIN codes must be valid six-digit Indian PIN codes.");
+            }
+            if (rate.postalCodePrefixes.some(prefix => !/^[1-9]\\d{1,5}$/.test(prefix))) {
+                throw new Error("PIN prefixes must contain 2–6 digits and start from 1–9.");
+            }
+        }
+        const mappedPinOwners = new Map();
+        for (const rate of normalizedRates) {
+            for (const pin of rate.postalCodes) {
+                const key = "PIN:" + pin;
+                if (mappedPinOwners.has(key)) throw new Error(`PIN code ${pin} is mapped to more than one zone.`);
+                mappedPinOwners.set(key, rate.zoneCode);
+            }
+            for (const prefix of rate.postalCodePrefixes) {
+                const key = "PREFIX:" + prefix;
+                if (mappedPinOwners.has(key)) throw new Error(`PIN prefix ${prefix} is mapped to more than one zone.`);
+                mappedPinOwners.set(key, rate.zoneCode);
+            }
+        }
         const codes = new Set();
         for (const rate of normalizedRates) {
             if (codes.has(rate.zoneCode)) throw new Error(`Duplicate zone code ${rate.zoneCode} in service ${index + 1}.`);
