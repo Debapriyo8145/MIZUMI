@@ -102,10 +102,10 @@ const normalizeServices = input => {
             postalCodePrefixes: [...new Set((Array.isArray(rate.postalCodePrefixes) ? rate.postalCodePrefixes : []).map(value => String(value).trim()))]
         }));
         for (const rate of normalizedRates) {
-            if (rate.postalCodes.some(pin => !/^[1-9]\\d{5}$/.test(pin))) {
+            if (rate.postalCodes.some(pin => !/^[1-9]\d{5}$/.test(pin))) {
                 throw new Error("Destination PIN codes must be valid six-digit Indian PIN codes.");
             }
-            if (rate.postalCodePrefixes.some(prefix => !/^[1-9]\\d{1,5}$/.test(prefix))) {
+            if (rate.postalCodePrefixes.some(prefix => !/^[1-9]\d{1,5}$/.test(prefix))) {
                 throw new Error("PIN prefixes must contain 2–6 digits and start from 1–9.");
             }
         }
