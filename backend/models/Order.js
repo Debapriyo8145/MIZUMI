@@ -48,7 +48,12 @@ const orderItemSchema = new mongoose.Schema({
         type: String,
         enum: ["standard", "fragile", "oversized", "live_aquatic", "manual_quote", "service"],
         default: "standard"
-    }
+    },
+    packageWeightKg: { type: Number, default: null, min: 0 },
+    packageLengthCm: { type: Number, default: null, min: 0 },
+    packageWidthCm: { type: Number, default: null, min: 0 },
+    packageHeightCm: { type: Number, default: null, min: 0 },
+    packagingProfileId: { type: String, default: "" }
 }, { _id: false });
 
 
