@@ -1386,6 +1386,7 @@ function renderOrderDetails(order) {
     const customer = order.customer || {};
     const address = order.shippingAddress || {};
     const items = Array.isArray(order.items) ? order.items : [];
+    const isShippingPending = !order.shippingStatus || order.shippingStatus === "pending";
 
     const currentStatus = order.orderStatus;
     const needsParcelShipping = items.some(item => item.shippingType !== "service");
@@ -1526,7 +1527,7 @@ function renderOrderDetails(order) {
 
                 <div class="order-detail-total-row">
                     <span>Shipping</span>
-                    <strong>${ordersEscape(ordersMoney(order.shippingFee))}</strong>
+                    <strong>${isShippingPending ? "To be confirmed after packing" : ordersEscape(ordersMoney(order.shippingFee))}</strong>
                 </div>
 
                 <div class="order-detail-total-row">
@@ -1535,7 +1536,7 @@ function renderOrderDetails(order) {
                 </div>
 
                 <div class="order-detail-total-row grand-total">
-                    <span>Total</span>
+                    <span>${isShippingPending ? "Subtotal before shipping" : "Total"}</span>
                     <strong>${ordersEscape(ordersMoney(order.total))}</strong>
                 </div>
             </div>
