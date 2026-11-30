@@ -486,7 +486,10 @@ function updateProductShippingFields() {
 }
 
 function setProductShipping(shipping = {}, category = "") {
-    elements.shippingType.value = shipping.shippingType || defaultShippingType(category);
+    const fallbackType = defaultShippingType(category);
+    elements.shippingType.value = fallbackType === "live_aquatic" && (!shipping.shippingType || shipping.shippingType === "standard")
+        ? "live_aquatic"
+        : shipping.shippingType || fallbackType;
     elements.packageWeightKg.value = shipping.packageWeightKg ?? "";
     elements.packageLengthCm.value = shipping.packageLengthCm ?? "";
     elements.packageWidthCm.value = shipping.packageWidthCm ?? "";
