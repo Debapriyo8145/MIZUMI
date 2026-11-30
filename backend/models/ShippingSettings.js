@@ -64,8 +64,7 @@ const deliveryPoliciesSchema = new mongoose.Schema({
 const shippingSettingsSchema = new mongoose.Schema({
     _id: { type: String, default: "shipping-settings" },
     liveAquatic: {
-        specialHandlingFee: { type: Number, min: 0, default: 0 },
-        adminPackingConfirmationRequired: { type: Boolean, default: true }
+        specialHandlingFee: { type: Number, min: 0, default: 0 }
     },
     deliveryPolicies: { type: deliveryPoliciesSchema, default: () => ({}) },
     packagingProfiles: { type: [packagingProfileSchema], default: [] },
