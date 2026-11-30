@@ -81,6 +81,20 @@ const productSchema = new mongoose.Schema(
             }
         },
 
+        // Shipping defaults for physical products. Live aquatic stock is measured per order.
+        shipping: {
+            shippingType: {
+                type: String,
+                enum: ["standard", "fragile", "oversized", "live_aquatic", "manual_quote", "service"],
+                default: "standard"
+            },
+            packageWeightKg: { type: Number, default: null, min: 0 },
+            packageLengthCm: { type: Number, default: null, min: 0 },
+            packageWidthCm: { type: Number, default: null, min: 0 },
+            packageHeightCm: { type: Number, default: null, min: 0 },
+            packagingProfileId: { type: String, trim: true, default: "" }
+        },
+
         // Flexible category-specific specifications.
         specifications: {
             type: mongoose.Schema.Types.Mixed,
