@@ -202,6 +202,8 @@ const orderSchema = new mongoose.Schema({
         courierCost: { type: Number, default: 0, min: 0 },
         packagingMaterialCost: { type: Number, default: 0, min: 0 },
         specialHandlingFee: { type: Number, default: 0, min: 0 },
+        manualQuoteAmount: { type: Number, default: 0, min: 0 },
+        manualQuoteNote: { type: String, default: "", maxlength: 300 },
         quotedAt: { type: Date, default: null }
     },
 
