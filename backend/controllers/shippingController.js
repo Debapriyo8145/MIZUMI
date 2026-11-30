@@ -70,7 +70,7 @@ const normalizeDeliveryPolicies = input => {
 
 const normalizeProfiles = input => {
     if (!Array.isArray(input) || input.length > 100) throw new Error("Packaging profiles must be a list of up to 100 entries.");
-    return input.map((profile, index) => {
+    const normalizedProfiles = input.map((profile, index) => {
         const profileType = String(profile.profileType || "standard");
         if (!["standard", "fragile", "live_aquatic", "oversized"].includes(profileType)) {
             throw new Error(`Invalid type for packaging profile ${index + 1}.`);
@@ -88,11 +88,17 @@ const normalizeProfiles = input => {
             enabled: profile.enabled !== false
         };
     });
+    const profileIds = new Set();
+    for (const profile of normalizedProfiles) {
+        if (profileIds.has(profile.profileId)) throw new Error(`Duplicate packaging profile ID: ${profile.profileId}.`);
+        profileIds.add(profile.profileId);
+    }
+    return normalizedProfiles;
 };
 
 const normalizeServices = input => {
     if (!Array.isArray(input) || input.length > 100) throw new Error("Courier services must be a list of up to 100 entries.");
-    return input.map((service, index) => {
+    const normalizedServices = input.map((service, index) => {
         const roundingMode = String(service.roundingMode || "ceil");
         if (!["ceil", "nearest", "exact"].includes(roundingMode)) throw new Error(`Invalid rounding mode for courier service ${index + 1}.`);
         const zoneRates = Array.isArray(service.zoneRates) ? service.zoneRates : [];
@@ -146,6 +152,12 @@ const normalizeServices = input => {
             zoneRates: normalizedRates
         };
     });
+    const serviceIds = new Set();
+    for (const service of normalizedServices) {
+        if (serviceIds.has(service.serviceId)) throw new Error(`Duplicate courier service ID: ${service.serviceId}.`);
+        serviceIds.add(service.serviceId);
+    }
+    return normalizedServices;
 };
 
 export const getPublicShippingPolicies = async (req, res) => {
