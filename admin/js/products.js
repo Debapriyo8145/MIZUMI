@@ -96,6 +96,7 @@ const elements = {
     packageWidthCm: document.getElementById("productPackageWidthCm"),
     packageHeightCm: document.getElementById("productPackageHeightCm"),
     packagingProfileId: document.getElementById("productPackagingProfileId"),
+    packagingProfileField: document.getElementById("productPackagingProfileField"),
     shippingHint: document.getElementById("productShippingHint")
 
     };
@@ -515,6 +516,11 @@ function updateProductShippingFields() {
     const isLive = type === "live_aquatic";
     const isNoParcel = ["manual_quote", "service"].includes(type);
     elements.packageFields.hidden = isLive || isNoParcel;
+    if (elements.packagingProfileField) elements.packagingProfileField.hidden = isNoParcel;
+    if (isNoParcel) {
+        pendingPackagingProfileId = "";
+        if (elements.packagingProfileId) elements.packagingProfileId.value = "";
+    }
     if (isLive) {
         elements.shippingHint.textContent = "Live aquatic stock: do not enter product-level parcel dimensions. After packing an order, weigh the complete sealed bags and outer thermocol carton and measure the outer carton.";
     } else if (isNoParcel) {
