@@ -662,6 +662,7 @@
   ========================================= */
 
   async function loadCheckoutSettings() {
+    if (elements.placeOrder) elements.placeOrder.disabled = true;
     const option = document.getElementById("cashOnDeliveryOption");
     const note = document.getElementById("cashOnDeliveryNote");
     try {
@@ -680,8 +681,8 @@
         note.textContent = "Cash on Delivery is temporarily unavailable. Please contact MIZUMI Aquatics for assistance.";
         note.hidden = false;
       }
-      if (elements.placeOrder) elements.placeOrder.disabled = true;
     }
+    if (elements.placeOrder) elements.placeOrder.disabled = !cashOnDeliveryEnabled;
   }
 
   function initialize() {
@@ -729,7 +730,5 @@
 
   initialize();
   loadSavedAddresses();
-  loadCheckoutSettings().then(() => {
-    if (cashOnDeliveryEnabled) elements.placeOrder.disabled = false;
-  });
+  loadCheckoutSettings();
 })();
