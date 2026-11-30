@@ -124,6 +124,7 @@ const shippingPackageSchema = new mongoose.Schema({
     carrierServiceId: { type: String, required: true },
     carrierName: { type: String, required: true },
     serviceName: { type: String, required: true },
+    packageType: { type: String, enum: ["standard", "live_aquatic"], default: "standard" },
     zoneCode: { type: String, required: true },
     lengthCm: { type: Number, required: true, min: 0 },
     widthCm: { type: Number, required: true, min: 0 },
