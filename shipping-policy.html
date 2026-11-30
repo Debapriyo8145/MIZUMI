@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173d35">
+<title>Shipping &amp; Delivery Policy | MIZUMI Aquatics</title>
+<meta name="description" content="Read MIZUMI Aquatics shipping, delivery, live aquatic packing and dispatch information.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/shipping-policy.css">
+<script src="js/shipping-policy.js" defer></script>
+<script src="js/store-settings.js" defer></script>
+</head>
+<body>
+<main class="shipping-policy-page">
+    <div class="shipping-policy-wrap">
+        <a class="shipping-policy-back" href="index.html">← Back to MIZUMI Aquatics</a>
+        <div class="shipping-policy-eyebrow">MIZUMI AQUATICS</div>
+        <h1>Shipping &amp; Delivery</h1>
+        <p class="shipping-policy-lead">Delivery information for aquarium equipment, live fish, shrimp and aquatic plants.</p>
+        <p id="shippingPolicyLoadStatus" class="shipping-policy-load">Loading current delivery information…</p>
+
+        <section class="shipping-policy-card" id="standardDeliveryPolicy" hidden>
+            <span class="shipping-policy-kicker">EQUIPMENT &amp; ACCESSORIES</span>
+            <h2>Standard delivery</h2>
+            <p id="standardDeliveryTime" class="shipping-policy-time"></p>
+            <p id="standardDispatchDays" class="shipping-policy-muted"></p>
+            <p id="standardCoverage"></p>
+            <div id="standardPolicyText" class="shipping-policy-copy"></div>
+        </section>
+
+        <section class="shipping-policy-card shipping-policy-live" id="liveAquaticDeliveryPolicy" hidden>
+            <span class="shipping-policy-kicker">LIVE AQUATIC STOCK</span>
+            <h2>Fish, shrimp &amp; aquatic plants</h2>
+            <p id="liveDeliveryTime" class="shipping-policy-time"></p>
+            <p id="liveDispatchDays" class="shipping-policy-muted"></p>
+            <p id="liveCoverage"></p>
+            <div id="livePolicyText" class="shipping-policy-copy"></div>
+            <div id="liveWeatherNotice" class="shipping-policy-alert" hidden></div>
+            <h3>Live arrival instructions</h3>
+            <div id="liveArrivalPolicy" class="shipping-policy-copy"></div>
+        </section>
+
+        <section class="shipping-policy-card" id="shippingPolicyFallback">
+            <h2>Need a delivery estimate?</h2>
+            <p>Delivery availability, courier acceptance and shipping charges depend on the products, final packed parcel measurements and destination PIN code. Contact MIZUMI before dispatch for confirmation.</p>
+            <a href="contact.html">Contact MIZUMI Aquatics →</a>
+        </section>
+
+        <p class="shipping-policy-footnote">Delivery ranges are estimates, not guaranteed courier commitments. Orders may be delayed or held where courier serviceability, weather or safe transport conditions require it. Shipping charges are confirmed after packing and before dispatch.</p>
+        <a class="shipping-policy-contact" href="contact.html">Questions about an order? Contact us.</a>
+    </div>
+</main>
+</body>
+</html>
