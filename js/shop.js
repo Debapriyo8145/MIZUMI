@@ -1163,6 +1163,7 @@ function initShopPage() {
       
     const validCategories = [
       "all", "fish", "goldfish", "cichlid",
+      "shrimp", "snail", "invertebrates",
       "plants", "equipment", "food", "hardscape"
     ];
     
