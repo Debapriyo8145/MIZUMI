@@ -48,3 +48,466 @@
 .shipping-zone-row{grid-template-columns:repeat(4,minmax(130px,1fr))}
 @media(max-width:1100px){.shipping-zone-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.shipping-zone-row{grid-template-columns:1fr}}
+
+
+/* =====================================================
+   MIZUMI DESIGN SYSTEM — SHIPPING MANAGER
+   Aligns this page with the Products, Settings and Dashboard UI.
+===================================================== */
+
+.shipping-content {
+    width: min(1450px, 100%);
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 42px 4.2% 25px;
+    color: var(--ink);
+}
+
+.shipping-heading {
+    align-items: flex-end;
+    margin-bottom: 28px;
+}
+
+.shipping-heading h1 {
+    margin: 10px 0 7px;
+    color: var(--forest);
+    font-family: var(--heading);
+    font-size: 57px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.shipping-heading h1 span {
+    color: var(--gold);
+}
+
+.shipping-heading p,
+.shipping-panel-heading p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.shipping-panel {
+    padding: 23px;
+    margin-bottom: 18px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.shipping-panel-heading {
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.shipping-panel-heading h2 {
+    margin: 7px 0 7px;
+    color: var(--forest);
+    font-family: var(--heading);
+    font-size: 29px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.shipping-panel-heading p {
+    max-width: 760px;
+    margin: 0;
+}
+
+.shipping-panel .panel-eyebrow {
+    color: var(--sage);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+}
+
+.shipping-save-top,
+.shipping-save-button,
+.shipping-add-button {
+    min-height: 39px;
+    padding: 0 16px;
+    border-radius: 0;
+    font-family: var(--body);
+    font-size: 10px;
+    font-weight: 700;
+    transition: background .2s, border-color .2s, color .2s;
+}
+
+.shipping-save-top,
+.shipping-save-button {
+    background: var(--forest);
+    border: 1px solid var(--forest);
+    color: var(--white);
+}
+
+.shipping-save-top:hover,
+.shipping-save-button:hover {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: var(--white);
+}
+
+.shipping-add-button {
+    background: var(--sage-light);
+    border: 1px solid var(--sage-light);
+    color: var(--forest);
+}
+
+.shipping-add-button:hover {
+    background: var(--cream);
+    border-color: var(--cream);
+}
+
+.shipping-inline-fields {
+    grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+    gap: 24px;
+}
+
+.shipping-content .form-field label,
+.shipping-policy-fields > div > label,
+.shipping-dispatch-days > strong,
+.shipping-item-card label,
+.shipping-zone-row label {
+    color: var(--forest);
+    font-family: var(--body);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.shipping-content input:not([type="checkbox"]),
+.shipping-content select,
+.shipping-content textarea {
+    color: var(--ink);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    font-family: var(--body);
+    font-size: 11px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.shipping-content input:not([type="checkbox"]),
+.shipping-content select {
+    min-height: 40px;
+    padding: 0 11px;
+}
+
+.shipping-content textarea {
+    min-height: 76px;
+    padding: 10px 11px;
+    line-height: 1.7;
+    resize: vertical;
+}
+
+.shipping-content input:not([type="checkbox"]):focus,
+.shipping-content select:focus,
+.shipping-content textarea:focus {
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(120, 148, 123, .12);
+}
+
+.shipping-content input::placeholder,
+.shipping-content textarea::placeholder {
+    color: #a1aaa2;
+}
+
+.shipping-policy-note {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+.shipping-policy-fields {
+    gap: 17px;
+}
+
+.shipping-boolean {
+    gap: 9px;
+    padding: 3px 0;
+    color: var(--ink);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.shipping-boolean input,
+.shipping-day-options input,
+.shipping-check input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--forest);
+}
+
+.shipping-fields-grid {
+    gap: 13px;
+}
+
+.shipping-fields-grid > div {
+    min-width: 0;
+}
+
+.shipping-fields-grid > div > label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--forest);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.shipping-dispatch-days {
+    gap: 9px;
+}
+
+.shipping-day-options {
+    gap: 7px;
+}
+
+.shipping-day-options label {
+    min-height: 30px;
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--white);
+    color: var(--muted);
+    font-size: 9px;
+    transition: background .2s, border-color .2s;
+}
+
+.shipping-day-options label:has(input:checked) {
+    background: var(--sage-light);
+    border-color: #d2ddce;
+    color: var(--forest);
+}
+
+.shipping-card-list {
+    gap: 12px;
+}
+
+.shipping-item-card {
+    padding: 19px;
+    background: #fbfbf8;
+    border: 1px solid var(--border);
+    border-radius: 0;
+}
+
+.shipping-item-header {
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid var(--border);
+}
+
+.shipping-item-header strong,
+.shipping-zones-heading strong {
+    color: var(--forest);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.shipping-remove-button {
+    padding: 7px 10px;
+    border: 1px solid #eadbd6;
+    background: #fff;
+    color: #a05b4e;
+    font-size: 9px;
+}
+
+.shipping-remove-button:hover {
+    background: #f5e9e5;
+}
+
+.shipping-zones {
+    border-top-color: var(--border);
+}
+
+.shipping-zones-heading {
+    margin-bottom: 14px;
+}
+
+.shipping-small-button {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--white);
+    color: var(--forest);
+    font: 700 9px var(--body);
+}
+
+.shipping-small-button:hover {
+    background: var(--sage-light);
+    border-color: var(--sage-light);
+}
+
+.shipping-zone-row {
+    gap: 10px;
+    align-items: end;
+}
+
+.shipping-zone-row input {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 0 9px;
+}
+
+.shipping-zone-remove {
+    width: 36px;
+    height: 38px;
+    border: 1px solid #eadbd6;
+    border-radius: 0;
+    background: var(--white);
+    color: #a05b4e;
+    font-size: 17px;
+}
+
+.shipping-zone-remove:hover {
+    background: #f5e9e5;
+}
+
+.shipping-empty {
+    padding: 23px;
+    border: 1px dashed #dfe2d9;
+    border-radius: 0;
+    background: #fbfbf8;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.shipping-form-footer {
+    padding: 5px 0 25px;
+}
+
+#shippingSaveMessage {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+#shippingSaveMessage.success {
+    color: #356b46;
+}
+
+#shippingSaveMessage.error {
+    color: #a05b4e;
+}
+
+.shipping-save-button:disabled,
+.shipping-save-top:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.shipping-content .admin-footer {
+    margin-top: 4px;
+}
+
+@media (max-width: 1100px) {
+    .shipping-content {
+        padding-left: 3%;
+        padding-right: 3%;
+    }
+
+    .shipping-zone-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .shipping-content {
+        padding: 30px 20px 20px;
+    }
+
+    .shipping-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .shipping-heading h1 {
+        font-size: 48px;
+    }
+
+    .shipping-save-top {
+        width: 100%;
+    }
+
+    .shipping-panel {
+        padding: 18px;
+    }
+
+    .shipping-panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .shipping-add-button {
+        width: 100%;
+    }
+
+    .shipping-inline-fields {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .shipping-fields-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shipping-fields-grid.two {
+        grid-template-columns: 1fr;
+    }
+
+    .shipping-zone-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shipping-item-card {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .shipping-content {
+        padding: 27px 15px 18px;
+    }
+
+    .shipping-heading h1 {
+        font-size: 43px;
+    }
+
+    .shipping-panel {
+        padding: 16px;
+    }
+
+    .shipping-fields-grid,
+    .shipping-fields-grid.two,
+    .shipping-zone-row {
+        grid-template-columns: 1fr;
+    }
+
+    .shipping-form-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .shipping-save-button {
+        width: 100%;
+    }
+
+    .shipping-zones-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shipping-content *,
+    .shipping-content *::before,
+    .shipping-content *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
