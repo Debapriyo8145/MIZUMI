@@ -465,7 +465,7 @@ function setSpecificationFields(category, specifications = {}) {
 }
 
 function defaultShippingType(category) {
-    return ["fish", "cichlid", "goldfish", "plants"].includes(String(category || "").toLowerCase())
+    return ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "plants"].includes(String(category || "").toLowerCase())
         ? "live_aquatic" : "standard";
 }
 
