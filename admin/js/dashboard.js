@@ -243,6 +243,21 @@ async function loadRecentProducts() {
 // LOAD DASHBOARD
 // =====================================================
 
+async function loadStoreSettingsSummary() {
+    try {
+        const response = await fetch(`${API_URL}/settings/public`, { headers: { Accept: "application/json" } });
+        const data = await response.json();
+        if (!response.ok || !data.success) return;
+        const settings = data.settings;
+        const name = document.getElementById("dashboardStoreName");
+        const location = document.getElementById("dashboardStoreLocation");
+        if (name) name.textContent = settings.storeName || "MIZUMI Aquatics";
+        if (location) location.textContent = [settings.city, settings.state].filter(Boolean).join(", ");
+    } catch (error) {
+        console.warn("Store settings summary unavailable:", error);
+    }
+}
+
 async function loadDashboard() {
     if (productsError) {
         productsError.hidden = true;
@@ -326,4 +341,5 @@ logoutButton.addEventListener("click", () => {
 
 if (token) {
     loadDashboard();
+    loadStoreSettingsSummary();
 }
