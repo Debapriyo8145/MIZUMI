@@ -1673,3 +1673,15 @@
 .shipping-quote-totals .total{padding-top:9px;border-top:1px solid #dce4dd;color:#173d35;font-size:13px}
 .shipping-quote-totals .total span,.shipping-quote-totals .total strong{color:#173d35;font-weight:700}
 @media(max-width:640px){.order-shipping-heading{flex-direction:column}.shipping-package-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shipping-package-editor{padding:11px}.shipping-package-actions{flex-direction:column}.shipping-package-actions button{width:100%}}
+
+
+.shipping-confirm-customer{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;border:0;border-radius:7px;padding:10px 13px;background:#315b42;color:#fff;font:600 12px "DM Sans",sans-serif;cursor:pointer}
+.shipping-confirm-customer:disabled{opacity:.55;cursor:wait}
+.shipping-customer-confirmed{margin-top:10px;padding:10px 12px;border-radius:8px;background:#eaf4eb;color:#28583a;font-size:12px;line-height:1.5}
+.shipping-manual-quote{margin:12px 0;padding:13px;border:1px solid #e0e5e1;border-radius:9px;background:#fff}
+.shipping-manual-quote>strong{display:block;margin-bottom:5px;color:#233c30;font-size:13px}
+.shipping-manual-quote>p{margin:0 0 12px;color:#647168;font-size:11px;line-height:1.5}
+.shipping-manual-quote-fields{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}
+.shipping-manual-quote-fields label{display:block;margin-bottom:5px;color:#647168;font-size:11px;font-weight:700}
+.shipping-manual-quote-fields input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #d9e0da;border-radius:7px;background:#fff;color:#26382f;font:12px "DM Sans",sans-serif}
+@media(max-width:640px){.shipping-manual-quote-fields{grid-template-columns:1fr}}
