@@ -1094,14 +1094,17 @@ async function openOrderDetails(orderId) {
     content.innerHTML = `<div class="orders-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading order details...</div>`;
 
     try {
-        const [orderData, shippingData] = await Promise.all([
+        const [orderResult, shippingResult] = await Promise.all([
             ordersApi(`/orders/${encodeURIComponent(orderId)}`),
-            ordersApi("/shipping")
+            ordersApi("/shipping").catch(error => ({ settings: {}, shippingError: error }))
         ]);
-        ordersState.selectedOrder = orderData.order;
-        ordersState.pendingStatus = orderData.order.orderStatus;
-        ordersState.shippingSettings = shippingData.settings || {};
-        renderOrderDetails(orderData.order);
+        ordersState.selectedOrder = orderResult.order;
+        ordersState.pendingStatus = orderResult.order.orderStatus;
+        ordersState.shippingSettings = shippingResult.settings || {};
+        renderOrderDetails(orderResult.order);
+        if (shippingResult.shippingError) {
+            showOrdersToast("Order loaded, but shipping settings could not be loaded. Check the Shipping Manager.", "error");
+        }
     } catch (error) {
         content.innerHTML = `<p class="text-danger">${ordersEscape(error.message)}</p>`;
         showOrdersToast(error.message, "error");
