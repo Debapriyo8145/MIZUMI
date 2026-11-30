@@ -1220,8 +1220,20 @@ function buildShippingPackageRow(packageData = {}) {
         setProfileDimensions(profile);
     });
     populateZones(packageData.zoneCode || "");
-    if (!packageData.profileId) {
-        setProfileDimensions(allProfiles.find(item => item.profileId === profileSelect.value));
+    const selectedProfile = allProfiles.find(item => item.profileId === profileSelect.value);
+    if (selectedProfile) {
+        const dimensionFields = [
+            ["lengthCm", "[data-package-length]"],
+            ["widthCm", "[data-package-width]"],
+            ["heightCm", "[data-package-height]"]
+        ];
+        dimensionFields.forEach(([field, selector]) => {
+            if (packageData[field] === undefined || packageData[field] === null || packageData[field] === "") {
+                row.querySelector(selector).value = selectedProfile[
+                    field === "lengthCm" ? "lengthCm" : field === "widthCm" ? "widthCm" : "heightCm"
+                ];
+            }
+        });
     }
     return row;
 }
@@ -1629,22 +1641,24 @@ function renderOrderDetails(order) {
     if (packageList) {
         const defaultProduct = (order.items || []).length === 1 &&
             Number(order.items[0].quantity) === 1 &&
-            ["standard", "fragile", "oversized"].includes(order.items[0].shippingType)
+            ["standard", "fragile", "oversized", "live_aquatic"].includes(order.items[0].shippingType)
             ? order.items[0]
             : null;
-        const defaultPackage = defaultProduct && [
+        const hasStoredPackageMeasurements = defaultProduct && [
             defaultProduct.packageWeightKg,
             defaultProduct.packageLengthCm,
             defaultProduct.packageWidthCm,
             defaultProduct.packageHeightCm
-        ].every(value => Number(value) > 0)
+        ].every(value => Number(value) > 0);
+        const hasReusablePackagingProfile = Boolean(defaultProduct?.packagingProfileId);
+        const defaultPackage = defaultProduct && (hasStoredPackageMeasurements || hasReusablePackagingProfile)
             ? {
                 profileId: defaultProduct.packagingProfileId || "",
-                actualWeightKg: defaultProduct.packageWeightKg,
-                lengthCm: defaultProduct.packageLengthCm,
-                widthCm: defaultProduct.packageWidthCm,
-                heightCm: defaultProduct.packageHeightCm,
-                packageType: "standard"
+                actualWeightKg: defaultProduct.packageWeightKg ?? "",
+                lengthCm: defaultProduct.packageLengthCm ?? "",
+                widthCm: defaultProduct.packageWidthCm ?? "",
+                heightCm: defaultProduct.packageHeightCm ?? "",
+                packageType: defaultProduct.shippingType === "live_aquatic" ? "live_aquatic" : "standard"
             }
             : {};
         const existingPackages = Array.isArray(order.shippingPackages) && order.shippingPackages.length
