@@ -218,7 +218,6 @@
     async function loadSettings() {
         const data = await apiRequest("/shipping");
         $("liveHandlingFee").value = data.settings?.liveAquatic?.specialHandlingFee ?? 0;
-        $("adminPackingConfirmationRequired").checked = data.settings?.liveAquatic?.adminPackingConfirmationRequired !== false;
         const deliveryPolicies = data.settings?.deliveryPolicies || {};
         loadPolicyBlock("std", "standard", deliveryPolicies.standard || {});
         loadPolicyBlock("live", "liveAquatic", deliveryPolicies.liveAquatic || {}, true);
@@ -230,7 +229,7 @@
         let payload;
         try {
             payload = {
-                liveAquatic: { specialHandlingFee: numberValue($("liveHandlingFee").value || 0, "live aquatic handling fee"), adminPackingConfirmationRequired: $("adminPackingConfirmationRequired").checked },
+                liveAquatic: { specialHandlingFee: numberValue($("liveHandlingFee").value || 0, "live aquatic handling fee") },
                 deliveryPolicies: {
                     standard: collectPolicyBlock("std", "standard"),
                     liveAquatic: collectPolicyBlock("live", "liveAquatic", true)
