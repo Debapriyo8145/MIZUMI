@@ -1158,7 +1158,8 @@ async function deleteProduct() {
 
         await Promise.all([
             loadProducts(),
-            loadStatistics()
+            loadStatistics(),
+            loadProductPackagingProfiles()
         ]);
 
     } catch (error) {
