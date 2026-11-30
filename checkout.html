@@ -228,7 +228,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               </div>
             </div>
 
-            <label class="payment-option selected">
+            <label class="payment-option selected" id="cashOnDeliveryOption">
               <input type="radio" name="paymentMethod"
                      value="cash_on_delivery" checked>
               <span class="payment-icon">
@@ -241,7 +241,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               <i class="fa-solid fa-circle-check payment-check"></i>
             </label>
 
-            <div class="payment-note">
+            <div class="payment-note" id="cashOnDeliveryNote">
               <i class="fa-solid fa-circle-info"></i>
               Online payment is not available yet. Cash on Delivery is currently supported.
             </div>
@@ -480,6 +480,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="js/store-settings.js" defer></script>
   <script src="js/analytics.js" defer></script>
   <script src="js/checkout.js" defer></script>
   <script src="js/account-nav.js" defer></script>
