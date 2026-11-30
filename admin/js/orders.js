@@ -1111,7 +1111,7 @@ async function openOrderDetails(orderId) {
 function buildShippingPackageRow(packageData = {}) {
     const settings = ordersState.shippingSettings || {};
     const order = ordersState.selectedOrder;
-    const profiles = (settings.packagingProfiles || []).filter(item => item.enabled !== false);
+    const allProfiles = (settings.packagingProfiles || []).filter(item => item.enabled !== false);
     const hasLive = (order?.items || []).some(item => item.shippingType === "live_aquatic");
     const hasStandard = (order?.items || []).some(item => ["standard", "fragile", "oversized"].includes(item.shippingType));
     const allowedTypes = [
@@ -1121,6 +1121,7 @@ function buildShippingPackageRow(packageData = {}) {
     const packageType = allowedTypes.includes(packageData.packageType)
         ? packageData.packageType
         : (hasLive && !hasStandard ? "live_aquatic" : "standard");
+    const destinationPin = String(order?.shippingAddress?.postalCode || "").replace(/\D/g, "");
 
     const serviceOptionsFor = (type, selectedId = "") => {
         const services = (settings.carrierServices || []).filter(service =>
@@ -1133,10 +1134,17 @@ function buildShippingPackageRow(packageData = {}) {
             ...services.map(service => `<option value="${ordersEscape(service.serviceId)}" ${selectedId === service.serviceId ? "selected" : ""}>${ordersEscape(service.carrierName)} — ${ordersEscape(service.serviceName)}</option>`)
         ].join("");
     };
-    const profileOptions = [
-        `<option value="">Custom package</option>`,
-        ...profiles.map(profile => `<option value="${ordersEscape(profile.profileId)}" ${packageData.profileId === profile.profileId ? "selected" : ""}>${ordersEscape(profile.name)} (${ordersEscape(profile.lengthCm)} × ${ordersEscape(profile.widthCm)} × ${ordersEscape(profile.heightCm)} cm)</option>`)
-    ].join("");
+    const profileOptionsFor = (type, selectedId = "") => {
+        const compatible = allProfiles.filter(profile =>
+            type === "live_aquatic"
+                ? profile.profileType === "live_aquatic"
+                : ["standard", "fragile", "oversized"].includes(profile.profileType)
+        );
+        return [
+            `<option value="">Custom package</option>`,
+            ...compatible.map(profile => `<option value="${ordersEscape(profile.profileId)}" ${selectedId === profile.profileId ? "selected" : ""}>${ordersEscape(profile.name)} (${ordersEscape(profile.lengthCm)} × ${ordersEscape(profile.widthCm)} × ${ordersEscape(profile.heightCm)} cm)</option>`)
+        ].join("");
+    };
 
     const row = document.createElement("div");
     row.className = "shipping-package-editor";
@@ -1145,7 +1153,7 @@ function buildShippingPackageRow(packageData = {}) {
         <div class="shipping-package-editor-head"><strong>Parcel</strong><button type="button" class="shipping-package-remove" data-remove-shipping-package>Remove</button></div>
         <div class="shipping-package-grid">
             <div><label>Parcel contents</label><select data-package-type>${allowedTypes.map(type => `<option value="${type}" ${packageType === type ? "selected" : ""}>${type === "live_aquatic" ? "Live aquatic stock" : "Standard / equipment"}</option>`).join("")}</select></div>
-            <div><label>Packaging profile</label><select data-package-profile>${profileOptions}</select></div>
+            <div><label>Packaging profile</label><select data-package-profile>${profileOptionsFor(packageType, packageData.profileId || "")}</select></div>
             <div><label>Courier service</label><select data-package-service>${serviceOptionsFor(packageType, packageData.carrierServiceId || "")}</select></div>
             <div><label>Destination rate zone</label><select data-package-zone><option value="">Select destination zone</option></select></div>
             <div><label>Final gross weight (kg)</label><input data-package-weight type="number" min="0.001" step="0.001" required value="${packageData.actualWeightKg ?? ""}" placeholder="e.g. 4.250"></div>
@@ -1157,29 +1165,61 @@ function buildShippingPackageRow(packageData = {}) {
     `;
 
     const typeSelect = row.querySelector("[data-package-type]");
+    const profileSelect = row.querySelector("[data-package-profile]");
     const serviceSelect = row.querySelector("[data-package-service]");
     const zoneSelect = row.querySelector("[data-package-zone]");
+
+    const findMappedZone = service => {
+        const rates = service?.zoneRates || [];
+        const hasMappings = rates.some(rate => (rate.postalCodes || []).length || (rate.postalCodePrefixes || []).length);
+        if (!hasMappings || !destinationPin) return null;
+        const exact = rates.find(rate => (rate.postalCodes || []).includes(destinationPin));
+        if (exact) return exact;
+        const prefixMatches = rates.flatMap(rate =>
+            (rate.postalCodePrefixes || [])
+                .filter(prefix => destinationPin.startsWith(prefix))
+                .map(prefix => ({ rate, prefix }))
+        ).sort((a, b) => b.prefix.length - a.prefix.length);
+        return prefixMatches[0]?.rate || null;
+    };
+
     const populateZones = selectedZone => {
         const service = (settings.carrierServices || []).find(item => item.serviceId === serviceSelect.value);
+        const rates = service?.zoneRates || [];
+        const hasMappings = rates.some(rate => (rate.postalCodes || []).length || (rate.postalCodePrefixes || []).length);
+        const mapped = findMappedZone(service);
+        const preferredZone = mapped?.zoneCode || selectedZone || "";
+        const choices = rates.filter(rate => !hasMappings || !mapped || rate.zoneCode === mapped.zoneCode);
         zoneSelect.innerHTML = [
-            `<option value="">Select destination zone</option>`,
-            ...(service?.zoneRates || []).map(rate => `<option value="${ordersEscape(rate.zoneCode)}" ${selectedZone === rate.zoneCode ? "selected" : ""}>${ordersEscape(rate.zoneCode)} — ${ordersEscape(rate.zoneName)}</option>`)
+            `<option value="">Select destination rate zone</option>`,
+            ...choices.map(rate => `<option value="${ordersEscape(rate.zoneCode)}" ${preferredZone === rate.zoneCode ? "selected" : ""}>${ordersEscape(rate.zoneCode)} — ${ordersEscape(rate.zoneName)}</option>`)
         ].join("");
+        if (hasMappings && !mapped) {
+            zoneSelect.innerHTML = `<option value="">No zone configured for PIN ${ordersEscape(destinationPin || "—")}</option>`;
+        }
     };
-    serviceSelect.addEventListener("change", () => populateZones(""));
-    typeSelect.addEventListener("change", () => {
-        serviceSelect.innerHTML = serviceOptionsFor(typeSelect.value);
-        populateZones("");
-    });
-    populateZones(packageData.zoneCode || "");
 
-    row.querySelector("[data-package-profile]").addEventListener("change", event => {
-        const profile = profiles.find(item => item.profileId === event.target.value);
+    const setProfileDimensions = profile => {
         if (!profile) return;
         row.querySelector("[data-package-length]").value = profile.lengthCm;
         row.querySelector("[data-package-width]").value = profile.widthCm;
         row.querySelector("[data-package-height]").value = profile.heightCm;
+    };
+
+    serviceSelect.addEventListener("change", () => populateZones(""));
+    typeSelect.addEventListener("change", () => {
+        profileSelect.innerHTML = profileOptionsFor(typeSelect.value);
+        serviceSelect.innerHTML = serviceOptionsFor(typeSelect.value);
+        populateZones("");
     });
+    profileSelect.addEventListener("change", () => {
+        const profile = allProfiles.find(item => item.profileId === profileSelect.value);
+        setProfileDimensions(profile);
+    });
+    populateZones(packageData.zoneCode || "");
+    if (!packageData.profileId) {
+        setProfileDimensions(allProfiles.find(item => item.profileId === profileSelect.value));
+    }
     return row;
 }
 
