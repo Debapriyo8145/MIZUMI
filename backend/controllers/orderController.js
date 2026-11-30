@@ -822,8 +822,8 @@ export const updateOrderShipping = async (req, res) => {
         }
 
         const packagesInput = req.body?.packages;
-        if (!Array.isArray(packagesInput) || packagesInput.length < 1 || packagesInput.length > 20) {
-            return sendError(res, 400, "Add between 1 and 20 shipping packages.");
+        if (!Array.isArray(packagesInput) || packagesInput.length > 20) {
+            return sendError(res, 400, "Shipping packages must be a list of up to 20 parcels.");
         }
 
         const settings = await ShippingSettings.findById("shipping-settings").lean();
@@ -833,12 +833,29 @@ export const updateOrderShipping = async (req, res) => {
         const containsStandard = order.items.some(item => ["standard", "fragile", "oversized"].includes(item.shippingType));
         const containsManualQuote = order.items.some(item => item.shippingType === "manual_quote");
         const onlyServices = order.items.every(item => item.shippingType === "service");
+        if (onlyServices) return sendError(res, 400, "This order contains services only and does not require parcel shipping.");
 
-        if (onlyServices) {
-            return sendError(res, 400, "This order contains services and does not require parcel shipping.");
-        }
+        const manualQuoteInput = req.body?.manualQuote || {};
+        let manualQuoteAmount = 0;
+        let manualQuoteNote = "";
         if (containsManualQuote) {
-            return sendError(res, 400, "This order contains an item requiring a separate manual shipping quotation.");
+            manualQuoteAmount = Number(manualQuoteInput.amount);
+            manualQuoteNote = cleanString(manualQuoteInput.note);
+            if (!Number.isFinite(manualQuoteAmount) || manualQuoteAmount < 0 || manualQuoteAmount > 10000000) {
+                return sendError(res, 400, "Enter a valid manual shipping quotation amount.");
+            }
+            if (!manualQuoteNote || manualQuoteNote.length > 300) {
+                return sendError(res, 400, "Add a short note describing the manual shipping quotation.");
+            }
+        } else if (manualQuoteInput.amount !== undefined || manualQuoteInput.note) {
+            return sendError(res, 400, "A manual shipping quotation was supplied for an order that does not require one.");
+        }
+
+        if (packagesInput.length === 0 && !containsManualQuote) {
+            return sendError(res, 400, "Add at least one shipping package.");
+        }
+        if (packagesInput.length > 0 && !containsLiveAquatic && !containsStandard) {
+            return sendError(res, 400, "This order does not contain physical parcel items.");
         }
 
         const roundMoney = value => Math.round((value + Number.EPSILON) * 100) / 100;
@@ -940,7 +957,8 @@ export const updateOrderShipping = async (req, res) => {
         const specialHandlingFee = containsLiveAquatic
             ? roundMoney(Number(settings.liveAquatic?.specialHandlingFee || 0))
             : 0;
-        const shippingFee = roundMoney(courierCost + packagingMaterialCost + specialHandlingFee);
+        manualQuoteAmount = roundMoney(manualQuoteAmount);
+        const shippingFee = roundMoney(courierCost + packagingMaterialCost + specialHandlingFee + manualQuoteAmount);
         const discount = roundMoney(Number(order.discount || 0));
 
         order.shippingPackages = shippingPackages;
@@ -948,6 +966,8 @@ export const updateOrderShipping = async (req, res) => {
             courierCost,
             packagingMaterialCost,
             specialHandlingFee,
+            manualQuoteAmount,
+            manualQuoteNote,
             quotedAt: new Date()
         };
         order.shippingFee = shippingFee;
@@ -980,8 +1000,10 @@ export const confirmOrderShipping = async (req, res) => {
             : await Order.findOne({ orderNumber: identifier });
 
         if (!order) return sendError(res, 404, "Order not found.");
-        if (!["quoted"].includes(order.shippingStatus) || !order.shippingPackages?.length) {
-            return sendError(res, 409, "Calculate and save a shipping quote before recording customer confirmation.");
+        const hasManualQuote = Number(order.shippingBreakdown?.manualQuoteAmount || 0) >= 0 &&
+            Boolean(order.shippingBreakdown?.manualQuoteNote);
+        if (order.shippingStatus !== "quoted" || (!order.shippingPackages?.length && !hasManualQuote)) {
+            return sendError(res, 409, "Calculate or save a manual shipping quote before recording customer confirmation.");
         }
         if (["shipped", "delivered", "cancelled"].includes(order.orderStatus)) {
             return sendError(res, 409, "Shipping confirmation cannot be changed after dispatch or order closure.");
