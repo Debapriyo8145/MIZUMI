@@ -54,6 +54,7 @@ const ordersState = {
 
     selectedOrder: null,
     pendingStatus: null,
+    shippingSettings: null,
 
     selectedOrderIds: new Set(),
 
@@ -1079,51 +1080,193 @@ async function cancelAllPendingOrders() {
 async function openOrderDetails(orderId) {
     const modal = $("#orderDetailsModal");
     const content = $("#orderDetailsContent");
-
     if (!modal || !content) return;
 
     modal.classList.remove("d-none");
     modal.setAttribute("aria-hidden", "false");
-
     document.body.style.overflow = "hidden";
 
     const numberElement = $("#orderDetailsNumber");
-
-    if (numberElement) {
-        numberElement.textContent = "Loading...";
-    }
-
+    if (numberElement) numberElement.textContent = "Loading...";
     const saveButton = $("#saveOrderStatusBtn");
+    if (saveButton) saveButton.disabled = true;
 
-    if (saveButton) {
-        saveButton.disabled = true;
-    }
-
-    content.innerHTML = `
-        <div class="orders-loading">
-            <i class="fa-solid fa-spinner fa-spin"></i>
-            Loading order details...
-        </div>
-    `;
+    content.innerHTML = `<div class="orders-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading order details...</div>`;
 
     try {
-        const data = await ordersApi(
-            `/orders/${encodeURIComponent(orderId)}`
-        );
-
-        ordersState.selectedOrder = data.order;
-        ordersState.pendingStatus = data.order.orderStatus;
-
-        renderOrderDetails(data.order);
-
+        const [orderData, shippingData] = await Promise.all([
+            ordersApi(`/orders/${encodeURIComponent(orderId)}`),
+            ordersApi("/shipping")
+        ]);
+        ordersState.selectedOrder = orderData.order;
+        ordersState.pendingStatus = orderData.order.orderStatus;
+        ordersState.shippingSettings = shippingData.settings || {};
+        renderOrderDetails(orderData.order);
     } catch (error) {
-        content.innerHTML = `
-            <p class="text-danger">
-                ${ordersEscape(error.message)}
-            </p>
-        `;
-
+        content.innerHTML = `<p class="text-danger">${ordersEscape(error.message)}</p>`;
         showOrdersToast(error.message, "error");
+    }
+}
+
+function buildShippingPackageRow(packageData = {}) {
+    const settings = ordersState.shippingSettings || {};
+    const profiles = (settings.packagingProfiles || []).filter(item => item.enabled !== false);
+    const services = (settings.carrierServices || []).filter(item => {
+        if (item.enabled === false) return false;
+        const order = ordersState.selectedOrder;
+        const hasLive = (order?.items || []).some(line => line.shippingType === "live_aquatic");
+        const hasStandard = (order?.items || []).some(line => ["standard", "fragile", "oversized"].includes(line.shippingType));
+        return (!hasLive || item.acceptsLiveAquatic === true) &&
+            (!hasStandard || item.acceptsStandardShipments !== false);
+    });
+
+    const profileOptions = [
+        `<option value="">Custom package</option>`,
+        ...profiles.map(profile => `<option value="${ordersEscape(profile.profileId)}" ${packageData.profileId === profile.profileId ? "selected" : ""}>${ordersEscape(profile.name)} (${ordersEscape(profile.lengthCm)} × ${ordersEscape(profile.widthCm)} × ${ordersEscape(profile.heightCm)} cm)</option>`)
+    ].join("");
+    const serviceOptions = [
+        `<option value="">Select courier service</option>`,
+        ...services.map(service => `<option value="${ordersEscape(service.serviceId)}" ${packageData.carrierServiceId === service.serviceId ? "selected" : ""}>${ordersEscape(service.carrierName)} — ${ordersEscape(service.serviceName)}</option>`)
+    ].join("");
+
+    const selectedService = services.find(item => item.serviceId === packageData.carrierServiceId) || services[0];
+    const selectedZone = packageData.zoneCode || "";
+    const zoneOptions = [
+        `<option value="">Select destination zone</option>`,
+        ...(selectedService?.zoneRates || []).map(rate => `<option value="${ordersEscape(rate.zoneCode)}" ${selectedZone === rate.zoneCode ? "selected" : ""}>${ordersEscape(rate.zoneCode)} — ${ordersEscape(rate.zoneName)}</option>`)
+    ].join("");
+
+    const row = document.createElement("div");
+    row.className = "shipping-package-editor";
+    row.dataset.shippingPackage = "";
+    row.innerHTML = `
+        <div class="shipping-package-editor-head">
+            <strong>Parcel</strong>
+            <button type="button" class="shipping-package-remove" data-remove-shipping-package>Remove</button>
+        </div>
+        <div class="shipping-package-grid">
+            <div><label>Packaging profile</label><select data-package-profile>${profileOptions}</select></div>
+            <div><label>Courier service</label><select data-package-service>${serviceOptions}</select></div>
+            <div><label>Destination rate zone</label><select data-package-zone>${zoneOptions}</select></div>
+            <div><label>Final gross weight (kg)</label><input data-package-weight type="number" min="0.001" step="0.001" required value="${packageData.actualWeightKg ?? ""}" placeholder="e.g. 4.250"></div>
+            <div><label>External length (cm)</label><input data-package-length type="number" min="0.1" step="0.1" required value="${packageData.lengthCm ?? ""}"></div>
+            <div><label>External width (cm)</label><input data-package-width type="number" min="0.1" step="0.1" required value="${packageData.widthCm ?? ""}"></div>
+            <div><label>External height (cm)</label><input data-package-height type="number" min="0.1" step="0.1" required value="${packageData.heightCm ?? ""}"></div>
+        </div>
+        <small class="shipping-package-help">Enter the final weight of the complete sealed parcel and measure its outermost dimensions.</small>
+    `;
+
+    const serviceSelect = row.querySelector("[data-package-service]");
+    const zoneSelect = row.querySelector("[data-package-zone]");
+    serviceSelect.addEventListener("change", () => {
+        const service = services.find(item => item.serviceId === serviceSelect.value);
+        zoneSelect.innerHTML = [
+            `<option value="">Select destination zone</option>`,
+            ...(service?.zoneRates || []).map(rate => `<option value="${ordersEscape(rate.zoneCode)}">${ordersEscape(rate.zoneCode)} — ${ordersEscape(rate.zoneName)}</option>`)
+        ].join("");
+    });
+
+    row.querySelector("[data-package-profile]").addEventListener("change", event => {
+        const profile = profiles.find(item => item.profileId === event.target.value);
+        if (!profile) return;
+        row.querySelector("[data-package-length]").value = profile.lengthCm;
+        row.querySelector("[data-package-width]").value = profile.widthCm;
+        row.querySelector("[data-package-height]").value = profile.heightCm;
+    });
+    return row;
+}
+
+function renderShippingPackagesEditor(order) {
+    const settings = ordersState.shippingSettings || {};
+    const profiles = (settings.packagingProfiles || []).filter(item => item.enabled !== false);
+    const hasLive = (order.items || []).some(item => item.shippingType === "live_aquatic");
+    const hasManual = (order.items || []).some(item => item.shippingType === "manual_quote");
+    const onlyServices = (order.items || []).every(item => item.shippingType === "service");
+    const packages = Array.isArray(order.shippingPackages) ? order.shippingPackages : [];
+    const fee = Number(order.shippingFee || 0);
+    const breakdown = order.shippingBreakdown || {};
+
+    const packageSummary = packages.map((item, index) => `
+        <div class="shipping-quote-parcel">
+            <strong>Parcel ${index + 1}: ${ordersEscape(item.profileName || "Custom package")}</strong>
+            <span>${ordersEscape(item.lengthCm)} × ${ordersEscape(item.widthCm)} × ${ordersEscape(item.heightCm)} cm · ${ordersEscape(item.actualWeightKg)} kg actual · ${ordersEscape(item.billableWeightKg)} kg billable</span>
+            <span>${ordersEscape(item.carrierName)} — ${ordersEscape(item.serviceName)} · ${ordersEscape(item.zoneCode)} · ${ordersMoney(item.courierCharge)}</span>
+        </div>
+    `).join("");
+
+    const editor = document.createElement("div");
+    editor.innerHTML = `
+        <section class="order-detail-section order-shipping-section">
+            <div class="order-shipping-heading">
+                <div>
+                    <h3 class="order-detail-heading">Shipping &amp; packing</h3>
+                    <p class="order-shipping-note">${hasLive ? "Live aquatic items: weigh the complete water-filled bags and finished thermocol parcel. Use the outer carton dimensions." : "Use the final packed parcel weight and external dimensions. You can split the order into multiple parcels."}</p>
+                </div>
+                <span class="order-shipping-status">${ordersEscape(ordersStatusLabel(order.shippingStatus || "pending"))}</span>
+            </div>
+            ${hasManual ? `<p class="order-shipping-warning">This order contains an item requiring a manual shipping quotation. Do not use the automatic quote for this order.</p>` : ""}
+            ${onlyServices ? `<p>This order contains services only and does not require parcel shipping.</p>` : ""}
+            ${!onlyServices && !hasManual ? `
+                <div class="shipping-package-editor-list" id="shippingPackageEditorList"></div>
+                <div class="shipping-package-actions">
+                    <button type="button" class="shipping-package-add" id="addShippingPackage">＋ Add another parcel</button>
+                    <button type="button" class="shipping-package-calculate" id="calculateShippingQuote">Calculate and save quote</button>
+                </div>
+                <small class="order-shipping-note">Courier charge is calculated on the server using the selected service's divisor, minimum chargeable weight, rounding rule and destination rate card. The live-stock handling fee is added once per order. This is an admin quote; customer approval is not yet recorded by the website.</small>
+            ` : ""}
+            ${packages.length ? `
+                <div class="shipping-quote-result">
+                    <h4>Saved shipping quote</h4>
+                    ${packageSummary}
+                    <div class="shipping-quote-totals">
+                        <div><span>Courier cost</span><strong>${ordersMoney(breakdown.courierCost)}</strong></div>
+                        <div><span>Packaging materials</span><strong>${ordersMoney(breakdown.packagingMaterialCost)}</strong></div>
+                        <div><span>Live special handling</span><strong>${ordersMoney(breakdown.specialHandlingFee)}</strong></div>
+                        <div class="total"><span>Shipping fee added to order</span><strong>${ordersMoney(fee)}</strong></div>
+                    </div>
+                    <p class="order-shipping-note">Confirm this revised total with the customer before dispatch. The quote does not automatically notify or charge the customer.</p>
+                </div>
+            ` : ""}
+            ${!onlyServices && !hasManual && !(settings.carrierServices || []).length ? `<p class="order-shipping-warning">No courier services are configured yet. Add approved courier services and rate zones in Shipping Manager.</p>` : ""}
+        </section>
+    `;
+    return editor.firstElementChild.outerHTML;
+}
+
+async function saveOrderShippingQuote() {
+    const order = ordersState.selectedOrder;
+    const list = $("#shippingPackageEditorList");
+    if (!order || !list) return;
+
+    const rows = Array.from(list.querySelectorAll("[data-shipping-package]"));
+    if (!rows.length) {
+        showOrdersToast("Add at least one parcel.", "error");
+        return;
+    }
+    const packages = rows.map(row => ({
+        profileId: row.querySelector("[data-package-profile]").value,
+        carrierServiceId: row.querySelector("[data-package-service]").value,
+        zoneCode: row.querySelector("[data-package-zone]").value,
+        actualWeightKg: row.querySelector("[data-package-weight]").value,
+        lengthCm: row.querySelector("[data-package-length]").value,
+        widthCm: row.querySelector("[data-package-width]").value,
+        heightCm: row.querySelector("[data-package-height]").value
+    }));
+
+    const button = $("#calculateShippingQuote");
+    if (button) { button.disabled = true; button.textContent = "Calculating…"; }
+    try {
+        const result = await ordersApi(`/orders/${encodeURIComponent(getOrderId(order))}/shipping`, {
+            method: "PATCH",
+            body: JSON.stringify({ packages })
+        });
+        ordersState.selectedOrder = result.order;
+        renderOrderDetails(result.order);
+        await fetchOrders();
+        showOrdersToast(result.message || "Shipping quote saved.");
+    } catch (error) {
+        showOrdersToast(error.message || "Unable to calculate shipping.", "error");
+        if (button) { button.disabled = false; button.textContent = "Calculate and save quote"; }
     }
 }
 
@@ -1270,6 +1413,8 @@ function renderOrderDetails(order) {
             </div>
         </section>
 
+        ${renderShippingPackagesEditor(order)}
+
         <section class="order-detail-section">
             <h3 class="order-detail-heading">
                 Order Summary
@@ -1381,6 +1526,23 @@ function renderOrderDetails(order) {
         </section>
     `;
 
+    const packageList = $("#shippingPackageEditorList");
+    if (packageList) {
+        const existingPackages = Array.isArray(order.shippingPackages) && order.shippingPackages.length
+            ? order.shippingPackages
+            : [{}];
+        existingPackages.forEach(item => packageList.appendChild(buildShippingPackageRow(item)));
+        $("#addShippingPackage")?.addEventListener("click", () => packageList.appendChild(buildShippingPackageRow()));
+        packageList.addEventListener("click", event => {
+            if (event.target.closest("[data-remove-shipping-package]")) {
+                const row = event.target.closest("[data-shipping-package]");
+                if (packageList.children.length > 1) row.remove();
+                else showOrdersToast("An order quote must contain at least one parcel.", "error");
+            }
+        });
+        $("#calculateShippingQuote")?.addEventListener("click", saveOrderShippingQuote);
+    }
+
     const saveButton = $("#saveOrderStatusBtn");
 
     if (saveButton) {
@@ -1484,6 +1646,7 @@ function closeOrderDetails() {
 
     ordersState.selectedOrder = null;
     ordersState.pendingStatus = null;
+    ordersState.shippingSettings = null;
 
     const saveButton = $("#saveOrderStatusBtn");
 
