@@ -1277,6 +1277,7 @@ elements.categoryInput.addEventListener("change", () => {
     if (!elements.productId.value) {
         elements.shippingType.value = defaultShippingType(elements.categoryInput.value);
         updateProductShippingFields();
+        renderProductPackagingProfiles(pendingPackagingProfileId);
     }
     updateSkuPreview();
 });
@@ -1423,7 +1424,8 @@ async function initializeProductsPage() {
     try {
         await Promise.all([
             loadProducts(),
-            loadStatistics()
+            loadStatistics(),
+            loadProductPackagingProfiles()
         ]);
     } catch (error) {
         console.error("Product page initialization error:", error);
