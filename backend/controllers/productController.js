@@ -19,7 +19,10 @@ function normalizeProductShipping(value, category = "") {
     const input = value && typeof value === "object" && !Array.isArray(value) ? value : {};
     const categoryValue = String(category || "").toLowerCase();
     const defaultType = ["fish", "cichlid", "goldfish", "plants"].includes(categoryValue) ? "live_aquatic" : "standard";
-    const shippingType = String(input.shippingType || defaultType).trim();
+    const requestedType = String(input.shippingType || defaultType).trim();
+    const shippingType = defaultType === "live_aquatic" && requestedType === "standard"
+        ? "live_aquatic"
+        : requestedType;
     if (!PRODUCT_SHIPPING_TYPES.has(shippingType)) throw new Error("Invalid product shipping type.");
 
     const fields = ["packageWeightKg", "packageLengthCm", "packageWidthCm", "packageHeightCm"];
