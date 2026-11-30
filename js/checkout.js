@@ -61,6 +61,7 @@
   let savedAddresses = [];
   let addressPromptHandled = false;
   let savingAddress = false;
+  let cashOnDeliveryEnabled = true;
 
   /* =========================================
      HELPERS
@@ -660,6 +661,29 @@
      INITIALIZATION
   ========================================= */
 
+  async function loadCheckoutSettings() {
+    const option = document.getElementById("cashOnDeliveryOption");
+    const note = document.getElementById("cashOnDeliveryNote");
+    try {
+      const response = await fetch(`${API_URL}/settings/public`, { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("Unable to load payment availability.");
+      const data = await response.json();
+      cashOnDeliveryEnabled = data.success && data.settings?.checkout?.cashOnDeliveryEnabled !== false;
+    } catch (error) {
+      // Fail closed only if the backend explicitly reports COD disabled; retain current checkout fallback on network failure.
+      console.warn("Checkout settings unavailable:", error);
+      cashOnDeliveryEnabled = true;
+    }
+    if (!cashOnDeliveryEnabled) {
+      if (option) option.hidden = true;
+      if (note) {
+        note.textContent = "Cash on Delivery is temporarily unavailable. Please contact MIZUMI Aquatics for assistance.";
+        note.hidden = false;
+      }
+      if (elements.placeOrder) elements.placeOrder.disabled = true;
+    }
+  }
+
   function initialize() {
     cart = readCart();
 
@@ -705,4 +729,7 @@
 
   initialize();
   loadSavedAddresses();
+  loadCheckoutSettings().then(() => {
+    if (cashOnDeliveryEnabled) elements.placeOrder.disabled = false;
+  });
 })();
