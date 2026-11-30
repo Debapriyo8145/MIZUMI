@@ -127,6 +127,8 @@
             <div><label>Base weight (kg)</label><input data-zone-base-weight type="number" min="0" step="0.001" value="${rate.baseWeightKg ?? 0}"></div>
             <div><label>Base rate (₹)</label><input data-zone-base-rate type="number" min="0" step="0.01" value="${rate.baseRate ?? 0}"></div>
             <div><label>Additional ₹ / kg</label><input data-zone-additional type="number" min="0" step="0.01" value="${rate.additionalRatePerKg ?? 0}"></div>
+            <div><label>Exact PIN codes (comma-separated)</label><input data-zone-pins value="${escapeHTML((rate.postalCodes || []).join(", "))}" placeholder="741201, 741202"></div>
+            <div><label>PIN prefixes (comma-separated)</label><input data-zone-prefixes value="${escapeHTML((rate.postalCodePrefixes || []).join(", "))}" placeholder="700, 741"></div>
             <button type="button" class="shipping-zone-remove" data-remove-zone aria-label="Remove rate zone">×</button>`;
         return row;
     }
@@ -201,7 +203,9 @@
                 zoneName: row.querySelector("[data-zone-name]").value.trim(),
                 baseWeightKg: numberValue(row.querySelector("[data-zone-base-weight]").value || 0, "base weight"),
                 baseRate: numberValue(row.querySelector("[data-zone-base-rate]").value || 0, "base rate"),
-                additionalRatePerKg: numberValue(row.querySelector("[data-zone-additional]").value || 0, "additional per-kg rate")
+                additionalRatePerKg: numberValue(row.querySelector("[data-zone-additional]").value || 0, "additional per-kg rate"),
+                postalCodes: row.querySelector("[data-zone-pins]").value.split(",").map(value => value.trim()).filter(Boolean),
+                postalCodePrefixes: row.querySelector("[data-zone-prefixes]").value.split(",").map(value => value.trim()).filter(Boolean)
             }))
         }));
     }
