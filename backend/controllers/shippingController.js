@@ -27,6 +27,42 @@ const asText = (value, field, max = 80) => {
     return value.trim();
 };
 
+const VALID_DISPATCH_DAYS = new Set(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
+
+const normalizeDeliveryBlock = (input, isLive = false) => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid delivery policy block.");
+    const days = Array.isArray(input.dispatchDays) ? [...new Set(input.dispatchDays)] : [];
+    if (days.some(day => !VALID_DISPATCH_DAYS.has(day))) throw new Error("Delivery dispatch days contain an invalid weekday.");
+    const block = {
+        enabled: input.enabled === true,
+        processingDaysMin: asNumber(input.processingDaysMin ?? 0, "minimum processing days"),
+        processingDaysMax: asNumber(input.processingDaysMax ?? 0, "maximum processing days"),
+        transitDaysMin: asNumber(input.transitDaysMin ?? 0, "minimum transit days"),
+        transitDaysMax: asNumber(input.transitDaysMax ?? 0, "maximum transit days"),
+        dispatchDays: days,
+        coverageNote: typeof input.coverageNote === "string" ? input.coverageNote.trim().slice(0, 500) : "",
+        policyText: typeof input.policyText === "string" ? input.policyText.trim().slice(0, 2000) : ""
+    };
+    if ((block.processingDaysMax && block.processingDaysMin > block.processingDaysMax) ||
+        (block.transitDaysMax && block.transitDaysMin > block.transitDaysMax)) {
+        throw new Error("Minimum delivery days cannot exceed maximum delivery days.");
+    }
+    if (isLive) {
+        block.weatherHoldEnabled = input.weatherHoldEnabled !== false;
+        block.weatherDelayNotice = typeof input.weatherDelayNotice === "string" ? input.weatherDelayNotice.trim().slice(0, 1000) : "";
+        block.liveArrivalPolicy = typeof input.liveArrivalPolicy === "string" ? input.liveArrivalPolicy.trim().slice(0, 1500) : "";
+    }
+    return block;
+};
+
+const normalizeDeliveryPolicies = input => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid delivery policies.");
+    return {
+        standard: normalizeDeliveryBlock(input.standard || {}),
+        liveAquatic: normalizeDeliveryBlock(input.liveAquatic || {}, true)
+    };
+};
+
 const normalizeProfiles = input => {
     if (!Array.isArray(input) || input.length > 100) throw new Error("Packaging profiles must be a list of up to 100 entries.");
     return input.map((profile, index) => {
@@ -84,6 +120,16 @@ const normalizeServices = input => {
     });
 };
 
+export const getPublicShippingPolicies = async (req, res) => {
+    try {
+        const settings = await getOrCreateShippingSettings();
+        return res.json({ success: true, deliveryPolicies: settings.deliveryPolicies || null });
+    } catch (error) {
+        console.error("Get public delivery policies error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load delivery policies." });
+    }
+};
+
 export const getShippingSettings = async (req, res) => {
     try {
         const settings = await getOrCreateShippingSettings();
@@ -109,6 +155,7 @@ export const updateShippingSettings = async (req, res) => {
         }
         if (body.packagingProfiles !== undefined) updates.packagingProfiles = normalizeProfiles(body.packagingProfiles);
         if (body.carrierServices !== undefined) updates.carrierServices = normalizeServices(body.carrierServices);
+        if (body.deliveryPolicies !== undefined) updates.deliveryPolicies = normalizeDeliveryPolicies(body.deliveryPolicies);
         if (!Object.keys(updates).length) return res.status(400).json({ success: false, message: "No shipping settings were provided." });
 
         const settings = await ShippingSettings.findByIdAndUpdate(
