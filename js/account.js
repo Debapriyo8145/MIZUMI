@@ -1295,12 +1295,17 @@ function renderOrderDetails(order) {
         totalRow
     );
 
+    const shippingNoticeText = shippingIsPending
+        ? "MIZUMI will calculate the final delivery charge after packing your order and confirm it with you before dispatch."
+        : order.shippingStatus === "quoted"
+            ? "MIZUMI has added a shipping quote. Please confirm the revised total with the store before dispatch."
+            : order.shippingStatus === "confirmed"
+                ? "Your shipping amount has been confirmed with MIZUMI."
+                : "Your shipment has been marked as dispatched.";
     const shippingNotice = createOrderElement(
         "p",
         "order-shipping-customer-note",
-        shippingIsPending
-            ? "MIZUMI will calculate the final delivery charge after packing your order and confirm it with you before dispatch."
-            : "The shipping amount shown is MIZUMI's current calculated quote. Please contact the store if you need clarification before dispatch."
+        shippingNoticeText
     );
     summary.appendChild(shippingNotice);
 
