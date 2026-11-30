@@ -1243,7 +1243,7 @@ function renderShippingPackagesEditor(order) {
     const packageSummary = packages.map((item, index) => `
         <div class="shipping-quote-parcel">
             <strong>Parcel ${index + 1}: ${ordersEscape(item.profileName || "Custom package")} (${ordersEscape(item.packageType || "standard")})</strong>
-            <span>${ordersEscape(item.lengthCm)} × ${ordersEscape(item.widthCm)} × ${ordersEscape(item.heightCm)} cm · ${ordersEscape(item.actualWeightKg)} kg actual · ${ordersEscape(item.billableWeightKg)} kg billable</span>
+            <span>${ordersEscape(item.lengthCm)} × ${ordersEscape(item.widthCm)} × ${ordersEscape(item.heightCm)} cm · ${ordersEscape(item.actualWeightKg)} kg actual · ${ordersEscape(item.volumetricWeightKg)} kg volumetric · ${ordersEscape(item.billableWeightKg)} kg billable</span>
             <span>${ordersEscape(item.carrierName)} — ${ordersEscape(item.serviceName)} · ${ordersEscape(item.zoneCode)} · ${ordersMoney(item.courierCharge)}</span>
         </div>
     `).join("");
