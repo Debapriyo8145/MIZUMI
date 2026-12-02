@@ -70,7 +70,7 @@ const paymentTransactionSchema = new mongoose.Schema({
 paymentTransactionSchema.index({ status: 1, createdAt: -1 });
 paymentTransactionSchema.index({ providerTransactionId: 1 }, {
     unique: true,
-    partialFilterExpression: { providerTransactionId: { $type: "string", $ne: "" } }
+    partialFilterExpression: { providerTransactionId: { $type: "string", $gt: "" } }
 });
 
 const PaymentTransaction = mongoose.model("PaymentTransaction", paymentTransactionSchema);
