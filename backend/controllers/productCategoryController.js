@@ -91,7 +91,7 @@ export const PRODUCT_CATEGORIES = [
     { slug:"gravel-pebbles", parentSlug:"hardscape", name:"Gravel & Pebbles", description:"Natural gravel and decorative pebbles.", skuCode:"GRV", icon:"", sortOrder:50, fields:hardscapeFields() },
     { slug:"caves-hides", parentSlug:"hardscape", name:"Caves & Hides", description:"Ceramic caves, shrimp hides and shelters.", skuCode:"CAV", icon:"", sortOrder:60, fields:hardscapeFields() },
     { slug:"aquarium-decorations", parentSlug:"hardscape", name:"Aquarium Decorations", description:"Artificial rocks, ornaments and decor.", skuCode:"DEC", icon:"", sortOrder:70, fields:hardscapeFields() },
-    { slug:"backgrounds", parentSlug:"hardscape", name:"Backgrounds", description:"3D and decorative aquarium backgrounds.", skuCode:"BKG", icon:"", sortOrder:80, fields:hardscapeFields() },
+    { slug:"backgrounds", parentSlug:"hardscape", name:"Backgrounds", description:"3D and decorative aquarium backgrounds.", skuCode:"BGD", icon:"", sortOrder:80, fields:hardscapeFields() },
     { slug:"other-hardscape", parentSlug:"hardscape", name:"Other Hardscape", description:"Other aquascaping materials.", skuCode:"OHS", icon:"", sortOrder:90, fields:hardscapeFields() }
 ].map(category => ({ ...category, isActive:true }));
 
