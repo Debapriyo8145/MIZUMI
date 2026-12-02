@@ -48,7 +48,7 @@ function cleanString(value) {
 
 function resolveOrderItemShippingType(item) {
     const category = String(item.product?.category || "").toLowerCase();
-    const aquaticCategory = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "plants"].includes(category);
+    const aquaticCategory = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "other-invertebrates", "plants", "oscars"].includes(category);
     const productType = item.product?.shipping?.shippingType;
     const snapshotType = item.shippingType;
 
@@ -366,7 +366,7 @@ export const createOrder = async (req, res) => {
                     subtotal: itemSubtotal,
                     shippingType: (() => {
                         const category = String(product.category || "").toLowerCase();
-                        const aquaticCategory = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "plants"].includes(category);
+                        const aquaticCategory = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "other-invertebrates", "plants", "oscars"].includes(category);
                         const configuredType = product.shipping?.shippingType;
                         return aquaticCategory && (!configuredType || configuredType === "standard")
                             ? "live_aquatic"
