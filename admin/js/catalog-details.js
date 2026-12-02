@@ -584,7 +584,7 @@ function getProductPayload() {
     return {
         name: elements.name.value.trim(),
         category: state.category.slug,
-        subcategory: state.category.name || "",
+        subcategory: state.product?.subcategory || state.category.name || "",
         price: Math.round((websiteItemPrice + Number.EPSILON) * 100) / 100,
         stock: Number(elements.stock.value),
         tag: elements.tag.value.trim(),
