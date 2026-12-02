@@ -193,6 +193,89 @@ export async function findActiveProductCategory(slug) {
     ) || null;
 }
 
+export async function normalizeCategorySpecifications(slug, input = {}) {
+    const category = await findActiveProductCategory(slug);
+    if (!category) throw new Error("This product category is inactive or does not exist.");
+
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+        throw new Error("Product specifications must be an object.");
+    }
+
+    const normalized = { ...input };
+    const fields = Array.isArray(category.fields) ? category.fields : [];
+
+    for (const field of fields) {
+        if (field.visible === false) continue;
+
+        const value = input[field.key];
+        const hasValue = value !== undefined && value !== null &&
+            !(typeof value === "string" && value.trim() === "");
+
+        if (!hasValue) {
+            if (field.required === true) {
+                throw new Error(`${field.label} is required for ${category.name}.`);
+            }
+            delete normalized[field.key];
+            continue;
+        }
+
+        switch (field.type) {
+            case "text":
+            case "textarea": {
+                if (typeof value !== "string" || value.trim().length > 2000) {
+                    throw new Error(`${field.label} must be text (maximum 2000 characters).`);
+                }
+                normalized[field.key] = value.trim();
+                break;
+            }
+            case "number": {
+                const number = Number(value);
+                if (!Number.isFinite(number)) {
+                    throw new Error(`${field.label} must be a valid number.`);
+                }
+                if (field.minValue !== null && field.minValue !== undefined && number < field.minValue) {
+                    throw new Error(`${field.label} must be at least ${field.minValue}.`);
+                }
+                if (field.maxValue !== null && field.maxValue !== undefined && number > field.maxValue) {
+                    throw new Error(`${field.label} must be no more than ${field.maxValue}.`);
+                }
+                normalized[field.key] = number;
+                break;
+            }
+            case "select": {
+                const selected = String(value);
+                if (!Array.isArray(field.options) || !field.options.includes(selected)) {
+                    throw new Error(`Choose a valid option for ${field.label}.`);
+                }
+                normalized[field.key] = selected;
+                break;
+            }
+            case "checkbox": {
+                if (typeof value !== "boolean") {
+                    throw new Error(`${field.label} must be checked or unchecked.`);
+                }
+                if (field.required === true && value !== true) {
+                    throw new Error(`${field.label} must be checked.`);
+                }
+                normalized[field.key] = value;
+                break;
+            }
+            case "date": {
+                const date = String(value);
+                if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) {
+                    throw new Error(`${field.label} must be a valid date.`);
+                }
+                normalized[field.key] = date;
+                break;
+            }
+            default:
+                throw new Error(`Unsupported field type for ${field.label}.`);
+        }
+    }
+
+    return normalized;
+}
+
 export async function getProductCategories(req, res) {
     try {
         const config = await getOrCreateCategoryConfig();
