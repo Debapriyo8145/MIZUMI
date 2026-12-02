@@ -109,7 +109,16 @@ function validateExpenseInput(body, allowDefaults = false) {
     const paymentStatus = String(body.paymentStatus || (allowDefaults ? (paidDate ? "paid" : "unpaid") : "paid")).toLowerCase();
     const permittedStatuses = ["paid", "unpaid", "partially_paid"];
     if (!permittedStatuses.includes(paymentStatus)) throw new Error("Payment status must be paid, unpaid or partially_paid.");
-    if (paymentStatus === "paid" && !paidDate) throw new Error("Paid date is required when payment status is paid.");
+    const paidAmount = body.paidAmount === undefined || body.paidAmount === "" 
+        ? (paymentStatus === "paid" ? roundMoney(amount) : 0)
+        : roundMoney(Number(body.paidAmount));
+    if (!Number.isFinite(paidAmount) || paidAmount < 0 || paidAmount > roundMoney(amount)) {
+        throw new Error("Paid amount must be between zero and the total expense amount.");
+    }
+    if (paymentStatus === "paid" && paidAmount !== roundMoney(amount)) throw new Error("Paid amount must equal the full expense amount when status is paid.");
+    if (paymentStatus === "unpaid" && paidAmount !== 0) throw new Error("Paid amount must be zero when status is unpaid.");
+    if (paymentStatus === "partially_paid" && (paidAmount <= 0 || paidAmount >= roundMoney(amount))) throw new Error("Enter a paid amount lower than the full expense amount for a partial payment.");
+    if (paymentStatus !== "unpaid" && !paidDate) throw new Error("Paid date is required when some payment has been made.");
     if (paidDate && paidDate < incurredDate) throw new Error("Paid date cannot be earlier than incurred date.");
 
     const paymentMethod = String(body.paymentMethod || "").trim().toLowerCase();
@@ -121,6 +130,7 @@ function validateExpenseInput(body, allowDefaults = false) {
         category,
         description,
         amount: roundMoney(amount),
+        paidAmount,
         incurredDate,
         paidDate,
         paymentStatus,
@@ -152,8 +162,8 @@ export const getExpenses = async (req, res) => {
                 { $group: {
                     _id: null,
                     totalExpense: { $sum: "$amount" },
-                    paidExpense: { $sum: { $cond: [{ $eq: ["$paymentStatus", "paid"] }, "$amount", 0] } },
-                    unpaidExpense: { $sum: { $cond: [{ $eq: ["$paymentStatus", "unpaid"] }, "$amount", 0] } }
+                    paidExpense: { $sum: "$paidAmount" },
+                    unpaidExpense: { $sum: { $subtract: ["$amount", "$paidAmount"] } }
                 } }
             ])
         ]);
@@ -217,7 +227,8 @@ export const importExpensesCsv = async (req, res) => {
                     incurredDate: raw.incurred_date,
                     paidDate: raw.paid_date,
                     paymentStatus: raw.payment_status,
-                    paymentMethod: raw.payment_method
+                    paymentMethod: raw.payment_method,
+                    paidAmount: raw.paid_amount
                 }, true);
                 const dedupeKey = makeDedupeKey(values);
                 if (seen.has(dedupeKey)) {
