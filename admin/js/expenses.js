@@ -93,7 +93,10 @@ expense$("#expenseForm").addEventListener("submit", async event => {
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form).entries());
     values.amount = Number(values.amount);
-    if (values.paymentStatus === "unpaid") values.paidDate = "";
+    if (values.paymentStatus === "unpaid") {
+        values.paidDate = "";
+        values.paidAmount = 0;
+    }
     if (values.paymentStatus === "paid" && !values.paidDate) {
         expense$("#expenseFormMessage").textContent = "Enter the paid date for a paid expense.";
         return;
