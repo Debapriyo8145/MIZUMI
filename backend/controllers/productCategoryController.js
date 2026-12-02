@@ -119,7 +119,7 @@ function normalizeFields(input) {
     return input.map((field, index) => {
         const label = cleanText(field.label, "field label", 80, true);
         const key = toFieldKey(field.key || label);
-        if (!/^[a-z][A-Za-z0-9_]{0,39}$/.test(key) || RESERVED_FIELD_KEYS.has(key)) {
+        if (!/^[a-z][A-Za-z0-9_]{0,39}$/.test(key) || RESERVED_FIELD_KEYS.has(key.toLowerCase())) {
             throw new Error(`"${label}" has an invalid or reserved field key.`);
         }
         if (usedKeys.has(key)) throw new Error(`Duplicate field key: ${key}.`);
