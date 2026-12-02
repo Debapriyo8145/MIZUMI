@@ -40,6 +40,33 @@ const productSchema = new mongoose.Schema(
             min: 0
         },
 
+        // price remains the customer-facing website item price, inclusive of product GST.
+        pricing: {
+            productCost: { type: Number, min: 0, default: 0 },
+            packagingCost: { type: Number, min: 0, default: 0 },
+            gstPercent: { type: Number, min: 0, max: 100, default: 0 },
+            website: {
+                sellingPriceBeforeGst: { type: Number, min: 0, default: 0 },
+                shippingCharge: { type: Number, min: 0, default: 0 },
+                handlingFee: { type: Number, min: 0, default: 0 },
+                paymentFeePercent: { type: Number, min: 0, max: 100, default: 0 },
+                paymentFixedFee: { type: Number, min: 0, default: 0 },
+                actualShippingCost: { type: Number, min: 0, default: 0 },
+                otherCosts: { type: Number, min: 0, default: 0 }
+            },
+            marketplace: {
+                sellingPriceBeforeGst: { type: Number, min: 0, default: 0 },
+                shippingCharge: { type: Number, min: 0, default: 0 },
+                handlingFee: { type: Number, min: 0, default: 0 },
+                commissionPercent: { type: Number, min: 0, max: 100, default: 0 },
+                fixedFee: { type: Number, min: 0, default: 0 },
+                shippingDeduction: { type: Number, min: 0, default: 0 },
+                collectionFeePercent: { type: Number, min: 0, max: 100, default: 0 },
+                otherDeductions: { type: Number, min: 0, default: 0 },
+                taxWithheld: { type: Number, min: 0, default: 0 }
+            }
+        },
+
         stock: {
             type: Number,
             default: 0,
