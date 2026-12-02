@@ -10,6 +10,16 @@ const SKU_CONFIG = {
 
     categoryCodes: {
         fish: "FSH",
+        "betta": "BET",
+        "goldfish": "GLD",
+        "arowana": "ARO",
+        "discus": "DSC",
+        "cichlids": "CIC",
+        "tetra": "TET",
+        "angel": "ANG",
+        "barbs": "BRB",
+        "monster": "MON",
+        "other-fish": "OTH",
         invertebrates: "INV",
         shrimp: "SHP",
         snail: "SNL",
