@@ -291,6 +291,52 @@ export async function findActiveProductCategory(slug) {
     return category;
 }
 
+export async function findActiveLeafProductCategory(slug) {
+    const config = await getOrCreateCategoryConfig();
+    const category = config.categories.find(item =>
+        item.slug === String(slug || "").trim().toLowerCase()
+    );
+    if (!category || !isCategoryPathActive(category, config.categories)) return null;
+    const hasChildren = config.categories.some(item => item.parentSlug === category.slug);
+    return hasChildren ? null : category;
+}
+
+export async function getProductCategoryBranchSlugs(slug) {
+    const rootSlug = String(slug || "").trim().toLowerCase();
+    if (!rootSlug) return [];
+    const config = await getOrCreateCategoryConfig();
+    const known = config.categories.some(item => item.slug === rootSlug);
+    if (!known) return [rootSlug];
+
+    const result = [];
+    const queue = [rootSlug];
+    const visited = new Set();
+    while (queue.length) {
+        const current = queue.shift();
+        if (visited.has(current)) continue;
+        visited.add(current);
+        result.push(current);
+        config.categories
+            .filter(item => item.parentSlug === current)
+            .forEach(child => queue.push(child.slug));
+    }
+    return result;
+}
+
+export async function isLiveAquaticProductCategory(slug) {
+    const categorySlug = String(slug || "").trim().toLowerCase();
+    const config = await getOrCreateCategoryConfig();
+    const bySlug = new Map(config.categories.map(item => [item.slug, item]));
+    const visited = new Set();
+    let current = bySlug.get(categorySlug);
+    while (current && !visited.has(current.slug)) {
+        visited.add(current.slug);
+        if (["fish", "plants"].includes(current.slug)) return true;
+        current = current.parentSlug ? bySlug.get(current.parentSlug) : null;
+    }
+    return ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "plants", "oscars"].includes(categorySlug);
+}
+
 export async function normalizeCategorySpecifications(slug, input = {}) {
     const category = await findActiveProductCategory(slug);
     if (!category) throw new Error("This product category is inactive or does not exist.");
@@ -393,6 +439,7 @@ export async function getProductCategories(req, res) {
 
         const enrichedCategories = categories.map(category => {
             const path = [];
+            const pathSlugs = [];
             const visited = new Set();
             let current = category;
             let ancestorsActive = true;
@@ -400,6 +447,7 @@ export async function getProductCategories(req, res) {
             while (current && !visited.has(current.slug)) {
                 visited.add(current.slug);
                 path.unshift(current.name);
+                pathSlugs.unshift(current.slug);
                 if (current.slug !== category.slug && current.isActive === false) ancestorsActive = false;
                 current = current.parentSlug ? bySlug.get(current.parentSlug) : null;
             }
@@ -408,6 +456,7 @@ export async function getProductCategories(req, res) {
             return {
                 ...category,
                 path,
+                pathSlugs,
                 depth: Math.max(0, path.length - 1),
                 hasChildren,
                 isLeaf: !hasChildren,
