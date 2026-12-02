@@ -2,7 +2,13 @@
 import Product from "../models/Product.js";
 import mongoose from "mongoose";
 import { generateProductSku } from "../utils/skuGenerator.js";
-import { findActiveProductCategory, normalizeCategorySpecifications } from "./productCategoryController.js";
+import {
+    findActiveProductCategory,
+    findActiveLeafProductCategory,
+    getProductCategoryBranchSlugs,
+    isLiveAquaticProductCategory,
+    normalizeCategorySpecifications
+} from "./productCategoryController.js";
 
 import sharp from "sharp";
 import path from "node:path";
@@ -16,10 +22,9 @@ import {
 
 const PRODUCT_SHIPPING_TYPES = new Set(["standard", "fragile", "oversized", "live_aquatic", "manual_quote", "service"]);
 
-function normalizeProductShipping(value, category = "") {
+async function normalizeProductShipping(value, category = "") {
     const input = value && typeof value === "object" && !Array.isArray(value) ? value : {};
-    const categoryValue = String(category || "").toLowerCase();
-    const defaultType = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "plants"].includes(categoryValue) ? "live_aquatic" : "standard";
+    const defaultType = await isLiveAquaticProductCategory(category) ? "live_aquatic" : "standard";
     const requestedType = String(input.shippingType || defaultType).trim();
     const shippingType = defaultType === "live_aquatic" && requestedType === "standard"
         ? "live_aquatic"
@@ -53,6 +58,75 @@ function normalizeProductShipping(value, category = "") {
         throw new Error("Packed weight and dimensions must all be greater than zero.");
     }
     return result;
+}
+
+function moneyValue(value, field, fallback = 0, maximum = 10000000) {
+    const raw = value === undefined || value === null ? fallback : value;
+    if (raw === "" || !Number.isFinite(Number(raw)) || Number(raw) < 0 || Number(raw) > maximum) {
+        throw new Error(`Enter a valid non-negative ${field}.`);
+    }
+    return Math.round((Number(raw) + Number.EPSILON) * 100) / 100;
+}
+
+function percentValue(value, field, fallback = 0) {
+    const number = moneyValue(value, field, fallback, 100);
+    if (number > 100) throw new Error(`${field} cannot exceed 100%.`);
+    return number;
+}
+
+function normalizeProductPricing(value, shippingType = "standard") {
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+        throw new Error("Enter the product pricing details.");
+    }
+
+    const websiteInput = value.website && typeof value.website === "object" ? value.website : {};
+    const marketplaceInput = value.marketplace && typeof value.marketplace === "object" ? value.marketplace : {};
+    const websiteBaseRaw = websiteInput.sellingPriceBeforeGst;
+    if (websiteBaseRaw === "" || websiteBaseRaw === undefined || websiteBaseRaw === null) {
+        throw new Error("Website selling price before GST is required.");
+    }
+
+    const gstPercent = percentValue(value.gstPercent, "GST percentage");
+    const websiteBase = moneyValue(websiteBaseRaw, "website selling price");
+    const liveAquatic = shippingType === "live_aquatic";
+
+    const website = {
+        sellingPriceBeforeGst: websiteBase,
+        shippingCharge: moneyValue(websiteInput.shippingCharge, "website customer shipping charge"),
+        handlingFee: liveAquatic ? moneyValue(websiteInput.handlingFee, "website live handling fee") : 0,
+        paymentFeePercent: percentValue(websiteInput.paymentFeePercent, "website payment fee percentage"),
+        paymentFixedFee: moneyValue(websiteInput.paymentFixedFee, "website fixed payment fee"),
+        actualShippingCost: moneyValue(websiteInput.actualShippingCost, "website actual shipping expense"),
+        otherCosts: moneyValue(websiteInput.otherCosts, "website other selling costs")
+    };
+
+    const marketplaceBaseRaw = marketplaceInput.sellingPriceBeforeGst === "" ||
+        marketplaceInput.sellingPriceBeforeGst === undefined ||
+        marketplaceInput.sellingPriceBeforeGst === null
+            ? websiteBase
+            : marketplaceInput.sellingPriceBeforeGst;
+    const marketplace = {
+        sellingPriceBeforeGst: moneyValue(marketplaceBaseRaw, "marketplace selling price"),
+        shippingCharge: moneyValue(marketplaceInput.shippingCharge, "marketplace customer shipping charge"),
+        handlingFee: liveAquatic ? moneyValue(marketplaceInput.handlingFee, "marketplace live handling fee") : 0,
+        commissionPercent: percentValue(marketplaceInput.commissionPercent, "marketplace commission percentage"),
+        fixedFee: moneyValue(marketplaceInput.fixedFee, "marketplace fixed fee"),
+        shippingDeduction: moneyValue(marketplaceInput.shippingDeduction, "marketplace shipping deduction"),
+        collectionFeePercent: percentValue(marketplaceInput.collectionFeePercent, "marketplace collection fee percentage"),
+        otherDeductions: moneyValue(marketplaceInput.otherDeductions, "marketplace other deductions"),
+        taxWithheld: moneyValue(marketplaceInput.taxWithheld, "marketplace tax withheld")
+    };
+
+    return {
+        price: Math.round((websiteBase * (1 + gstPercent / 100) + Number.EPSILON) * 100) / 100,
+        pricing: {
+            productCost: moneyValue(value.productCost, "product purchase cost"),
+            packagingCost: moneyValue(value.packagingCost, "packaging cost"),
+            gstPercent,
+            website,
+            marketplace
+        }
+    };
 }
 
 
@@ -98,32 +172,20 @@ export const getProducts = async (req, res) => {
             ];
         }
 
-        // Category
+        // Preserve the existing customer-facing navigation while including new child categories.
         if (category && category !== "all") {
-            if (category === "fish") {
-                filter.category = {
-                    $in: ["fish", "cichlid", "goldfish"]
-                };
-            } else if (category === "invertebrates") {
-                filter.category = {
-                    $in: ["shrimp", "snail", "invertebrates"]
-                };
-            } else {
-                filter.category = category.toLowerCase();
-            }
+            const branchSlugs = await getProductCategoryBranchSlugs(category);
+            filter.category = { $in: branchSlugs.length ? branchSlugs : [category.toLowerCase()] };
         }
 
-        // Multiple product types
+        // Multiple product types may also point to parent categories.
         if (types) {
-            const selectedTypes = types
-                .split(",")
+            const selectedTypes = types.split(",")
                 .map(type => type.trim().toLowerCase())
                 .filter(Boolean);
-
             if (selectedTypes.length) {
-                filter.category = {
-                    $in: selectedTypes
-                };
+                const expandedTypes = await Promise.all(selectedTypes.map(getProductCategoryBranchSlugs));
+                filter.category = { $in: [...new Set(expandedTypes.flat())] };
             }
         }
 
@@ -257,7 +319,8 @@ export const createProduct = async (req, res) => {
             size,
             care,
             specifications,
-            shipping
+            shipping,
+            pricing
         } = req.body;
 
         
@@ -279,9 +342,9 @@ export const createProduct = async (req, res) => {
         if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(categorySlug)) {
             return res.status(400).json({ success: false, message: "Select a valid product category." });
         }
-        const configuredCategory = await findActiveProductCategory(categorySlug);
+        const configuredCategory = await findActiveProductLeafCategory(categorySlug);
         if (!configuredCategory) {
-            return res.status(400).json({ success: false, message: "This product category is inactive or does not exist." });
+            return res.status(400).json({ success: false, message: "Select an active final-level (leaf) product category." });
         }
 
         let normalizedSpecifications;
@@ -313,9 +376,20 @@ export const createProduct = async (req, res) => {
 
         let normalizedShipping;
         try {
-            normalizedShipping = normalizeProductShipping(shipping, categorySlug);
+            normalizedShipping = await normalizeProductShipping(shipping, categorySlug);
         } catch (shippingError) {
             return res.status(400).json({ success: false, message: shippingError.message });
+        }
+
+        let normalizedPricing = null;
+        let finalPrice = numericPrice;
+        if (pricing !== undefined) {
+            try {
+                normalizedPricing = normalizeProductPricing(pricing, normalizedShipping.shippingType);
+                finalPrice = normalizedPricing.price;
+            } catch (pricingError) {
+                return res.status(400).json({ success: false, message: pricingError.message });
+            }
         }
 
         const sku = await generateProductSku(name, categorySlug);
@@ -326,7 +400,8 @@ export const createProduct = async (req, res) => {
             name: name.trim(),
             category: categorySlug,
             subcategory: subcategory?.trim() || "",
-            price: numericPrice,
+            price: finalPrice,
+            ...(normalizedPricing ? { pricing: normalizedPricing.pricing } : {}),
             stock: numericStock,
             tag: tag?.trim() || "",
             description: description?.trim() || "",
@@ -444,6 +519,7 @@ export const updateProduct = async (req, res) => {
             "category",
             "subcategory",
             "price",
+            "pricing",
             "stock",
             "tag",
             "description",
@@ -469,21 +545,18 @@ export const updateProduct = async (req, res) => {
             });
         }
 
+        const existingProduct = await Product.findById(id).select("category shipping pricing price").lean();
+        if (!existingProduct) return res.status(404).json({ success: false, message: "Product not found." });
+
         if ("category" in updates) {
             const requestedCategory = String(updates.category || "").trim().toLowerCase();
             if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedCategory)) {
                 return res.status(400).json({ success: false, message: "Select a valid product category." });
             }
-
-            const existingCategoryProduct = await Product.findById(id).select("category").lean();
-            if (!existingCategoryProduct) {
-                return res.status(404).json({ success: false, message: "Product not found." });
-            }
-
-            if (requestedCategory !== existingCategoryProduct.category) {
-                const configuredCategory = await findActiveProductCategory(requestedCategory);
+            if (requestedCategory !== existingProduct.category) {
+                const configuredCategory = await findActiveLeafProductCategory(requestedCategory);
                 if (!configuredCategory) {
-                    return res.status(400).json({ success: false, message: "This product category is inactive or does not exist." });
+                    return res.status(400).json({ success: false, message: "Choose an active final-level (leaf) product category." });
                 }
             }
             updates.category = requestedCategory;
@@ -492,9 +565,23 @@ export const updateProduct = async (req, res) => {
         if ("shipping" in updates) {
             try {
                 const currentCategory = updates.category || (await Product.findById(id).select("category").lean())?.category || "";
-                updates.shipping = normalizeProductShipping(updates.shipping, currentCategory);
+                updates.shipping = await normalizeProductShipping(updates.shipping, currentCategory);
             } catch (shippingError) {
                 return res.status(400).json({ success: false, message: shippingError.message });
+            }
+        }
+
+        if ("pricing" in updates) {
+            try {
+                const effectiveShipping = updates.shipping || existingProduct.shipping || {};
+                const normalizedPricing = normalizeProductPricing(
+                    updates.pricing,
+                    effectiveShipping.shippingType || "standard"
+                );
+                updates.pricing = normalizedPricing.pricing;
+                updates.price = normalizedPricing.price;
+            } catch (pricingError) {
+                return res.status(400).json({ success: false, message: pricingError.message });
             }
         }
 
