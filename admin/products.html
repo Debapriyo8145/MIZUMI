@@ -162,90 +162,85 @@
         <!-- PAGE -->
         <div class="products-content">
 
-            <!-- HEADING -->
             <section class="products-page-heading">
-
                 <div>
-                    <span class="section-eyebrow">
-                        CATALOGUE MANAGEMENT
-                    </span>
-
-                    <h1>Your products<span>.</span></h1>
-
-                    <p>
-                        Manage your aquatic collection, pricing and inventory.
-                    </p>
+                    <span class="section-eyebrow">STORE MANAGEMENT</span>
+                    <h1>Product catalogue<span>.</span></h1>
+                    <p>Manage your products, pricing, stock and catalogue visibility from one place.</p>
                 </div>
 
-                <button
-                    type="button"
-                    class="add-product-button"
-                    id="addProductButton"
-                >
-                    <span>＋</span>
-                    Add new product
+                <div class="products-heading-actions">
+                    <button type="button" class="add-product-button" id="addProductButton">
+                        <span aria-hidden="true">＋</span>
+                        Add product
+                    </button>
+                </div>
+            </section>
+
+            <nav class="product-workflow-tabs" aria-label="Product management sections">
+                <a class="product-workflow-tab active" href="products.html" aria-current="page">
+                    Product catalogue
+                </a>
+                <button type="button" class="product-workflow-tab upcoming" disabled aria-disabled="true">
+                    Category &amp; fields <small>PART 2</small>
                 </button>
+                <button type="button" class="product-workflow-tab upcoming" disabled aria-disabled="true">
+                    Catalog upload <small>PART 3</small>
+                </button>
+            </nav>
 
-            </section>
-
-
-            <!-- PRODUCT SUMMARY -->
-            <section class="product-summary-grid">
-
+            <section class="product-summary-grid" aria-label="Product overview">
                 <article class="product-summary-card">
-                    <span>Total products</span>
+                    <div class="summary-card-top">
+                        <span>Total products</span>
+                        <span class="summary-card-icon" aria-hidden="true">▦</span>
+                    </div>
                     <strong id="summaryTotal">—</strong>
+                    <small>Products in your catalogue</small>
                 </article>
 
                 <article class="product-summary-card">
-                    <span>In stock</span>
+                    <div class="summary-card-top">
+                        <span>In stock</span>
+                        <span class="summary-card-icon" aria-hidden="true">✓</span>
+                    </div>
                     <strong id="summaryInStock">—</strong>
+                    <small>Available for customers</small>
                 </article>
 
                 <article class="product-summary-card">
-                    <span>Out of stock</span>
+                    <div class="summary-card-top">
+                        <span>Out of stock</span>
+                        <span class="summary-card-icon muted" aria-hidden="true">−</span>
+                    </div>
                     <strong id="summaryOutOfStock">—</strong>
+                    <small>Need inventory attention</small>
                 </article>
-
             </section>
 
-
-            <!-- CATALOGUE PANEL -->
-            <section class="catalogue-panel">
-
+            <section class="catalogue-panel" aria-labelledby="catalogueTitle">
                 <div class="catalogue-heading">
-
                     <div>
                         <span class="panel-eyebrow">YOUR INVENTORY</span>
-                        <h2>Product catalogue</h2>
+                        <h2 id="catalogueTitle">All products</h2>
+                        <p>Search, filter and manage the items listed in your store.</p>
                     </div>
-
-                    <span id="productResultCount" class="result-count">
-                        Loading products...
-                    </span>
-
+                    <span id="productResultCount" class="result-count">Loading products...</span>
                 </div>
 
-
-                <!-- SEARCH AND FILTERS -->
-                <div class="product-toolbar">
-
-                    <div class="product-search">
-
-                        <span>⌕</span>
-
+                <div class="product-toolbar" role="search">
+                    <label class="product-search" for="productSearch">
+                        <span aria-hidden="true">⌕</span>
                         <input
                             type="search"
                             id="productSearch"
-                            placeholder="Search product name or SKU..."
+                            placeholder="Search by product name or SKU"
                             autocomplete="off"
+                            aria-label="Search products by name or SKU"
                         >
-
-                    </div>
-
+                    </label>
 
                     <select id="categoryFilter" aria-label="Filter by category">
-
                         <option value="">All categories</option>
                         <option value="fish">Fish</option>
                         <option value="cichlid">Cichlids</option>
@@ -257,114 +252,63 @@
                         <option value="equipment">Equipment</option>
                         <option value="food">Fish food</option>
                         <option value="hardscape">Hardscape</option>
-
                     </select>
 
-
-                    <select id="availabilityFilter" aria-label="Filter by stock">
-
+                    <select id="availabilityFilter" aria-label="Filter by stock availability">
                         <option value="">All availability</option>
                         <option value="in-stock">In stock</option>
                         <option value="out-of-stock">Out of stock</option>
-
                     </select>
 
-
                     <select id="sortFilter" aria-label="Sort products">
-
                         <option value="newest">Newest first</option>
                         <option value="featured">Featured</option>
                         <option value="price-low">Price: Low to high</option>
                         <option value="price-high">Price: High to low</option>
                         <option value="name">Name: A to Z</option>
-
                     </select>
-
                 </div>
 
-
-                <!-- TABLE -->
                 <div class="catalogue-table-wrapper">
-
                     <table class="catalogue-table">
-
                         <thead>
                             <tr>
-                                <th>PRODUCT</th>
-                                <th>SKU</th>
-                                <th>CATEGORY</th>
-                                <th>PRICE</th>
-                                <th>STOCK</th>
-                                <th>STATUS</th>
-                                <th>ACTIONS</th>
+                                <th scope="col">PRODUCT</th>
+                                <th scope="col">CATEGORY</th>
+                                <th scope="col">SELLING PRICE</th>
+                                <th scope="col">INVENTORY</th>
+                                <th scope="col">AVAILABILITY</th>
+                                <th scope="col">LISTING</th>
+                                <th scope="col">ACTIONS</th>
                             </tr>
                         </thead>
-
                         <tbody id="productTableBody">
-
                             <tr>
-                                <td colspan="7" class="catalogue-loading">
-                                    Loading your catalogue...
-                                </td>
+                                <td colspan="7" class="catalogue-loading">Loading your catalogue...</td>
                             </tr>
-
                         </tbody>
-
                     </table>
-
                 </div>
 
-
-                <!-- EMPTY STATE -->
                 <div class="catalogue-empty" id="emptyState" hidden>
-
-                    <div class="empty-icon">▦</div>
-
+                    <div class="empty-icon" aria-hidden="true">▦</div>
                     <h3>No products found</h3>
-
-                    <p>
-                        Try changing your search or filters,
-                        or add a new product.
-                    </p>
-
-                    <button
-                        type="button"
-                        id="emptyAddButton"
-                        class="empty-add-button"
-                    >
+                    <p>Try changing your search or filters, or add a new product to your catalogue.</p>
+                    <button type="button" id="emptyAddButton" class="empty-add-button">
                         Add your first product
                     </button>
-
                 </div>
 
-
-                <!-- PAGINATION -->
                 <div class="catalogue-pagination">
-
-                    <span id="paginationInfo">
-                        Showing products
-                    </span>
-
+                    <span id="paginationInfo">Showing products</span>
                     <div class="pagination-buttons" id="paginationButtons">
-
-                        <button type="button" id="previousPage" disabled>
-                            ←
-                        </button>
-
-                        <span id="currentPage">1</span>
-
-                        <button type="button" id="nextPage" disabled>
-                            →
-                        </button>
-
+                        <button type="button" id="previousPage" disabled aria-label="Previous page">←</button>
+                        <span id="currentPage" aria-live="polite">1</span>
+                        <button type="button" id="nextPage" disabled aria-label="Next page">→</button>
                     </div>
-
                 </div>
-
             </section>
 
-
-            <!-- FOOTER -->
             <footer class="admin-footer">
 
                 <span>
@@ -376,6 +320,8 @@
                 </span>
 
             </footer>
+
+        </div>
 
         </div>
 
