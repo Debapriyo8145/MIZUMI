@@ -134,7 +134,6 @@ function renderColumns() {
                                 class="catalog-category-option ${selected ? "selected" : ""} ${active ? "" : "inactive"}"
                                 data-category-slug="${escapeHTML(category.slug)}"
                                 ${active ? "" : "disabled"}>
-                                <span class="catalog-category-option-icon">${escapeHTML(category.icon || "▦")}</span>
                                 <span class="catalog-category-option-copy">
                                     <strong>${escapeHTML(category.name)}</strong>
                                     <small>${hasChildren ? "Choose a subcategory" : "Final category"}</small>
