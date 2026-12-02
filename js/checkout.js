@@ -524,13 +524,13 @@
 
   /* SERVER-SIDE SHIPPING ESTIMATE */
   async function loadShippingQuote() {
-    const pin = getField("postalCode").replace(/\\D/g, "");
+    const pin = getField("postalCode").replace(/\D/g, "");
     const requestId = ++shippingQuoteRequest;
     shippingQuote = null;
     if (elements.shipping) elements.shipping.textContent = "Calculating...";
     elements.total.textContent = formatPrice(getCartSubtotal());
 
-    if (!/^[1-9]\\d{5}$/.test(pin) || !cart.length) {
+    if (!/^[1-9]\d{5}$/.test(pin) || !cart.length) {
       if (elements.shipping) elements.shipping.textContent = "Enter 6-digit PIN";
       return;
     }
