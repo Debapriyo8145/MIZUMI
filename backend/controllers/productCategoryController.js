@@ -56,8 +56,13 @@ const defaultCategories = [
         fields: animalFields()
     },
     {
-        slug: "invertebrates", parentSlug: null, name: "Other invertebrates",
-        description: "Other aquarium invertebrates.", skuCode: "INV", icon: "🪸", sortOrder: 60,
+        slug: "invertebrates", parentSlug: null, name: "Invertebrates",
+        description: "Freshwater ornamental invertebrates.", skuCode: "INV", icon: "🪸", sortOrder: 60,
+        fields: animalFields()
+    },
+    {
+        slug: "other-invertebrates", parentSlug: "invertebrates", name: "Other invertebrates",
+        description: "Other freshwater aquarium invertebrates.", skuCode: "OIN", icon: "🪸", sortOrder: 30,
         fields: animalFields()
     },
     {
@@ -208,7 +213,7 @@ async function getOrCreateCategoryConfig() {
         try {
             return await ProductCategoryConfig.create({
                 _id: CONFIG_ID,
-                hierarchyVersion: 2,
+                hierarchyVersion: 4,
                 categories: defaultCategories
             });
         } catch (error) {
@@ -219,13 +224,14 @@ async function getOrCreateCategoryConfig() {
     }
 
     // One-time migration: retain the existing slugs so current products stay linked.
-    if (Number(config.hierarchyVersion || 1) < 3) {
+    if (Number(config.hierarchyVersion || 1) < 4) {
         const parentBySlug = {
             cichlid: "fish",
             goldfish: "fish",
             shrimp: "invertebrates",
             snail: "invertebrates",
             invertebrates: null,
+            "other-invertebrates": "invertebrates",
             oscars: "cichlid"
         };
 
@@ -235,6 +241,31 @@ async function getOrCreateCategoryConfig() {
             } else if (category.parentSlug === undefined) {
                 category.parentSlug = null;
             }
+        }
+
+        const invertebratesCategory = config.categories.find(category => category.slug === "invertebrates");
+        if (invertebratesCategory && invertebratesCategory.name === "Other invertebrates") {
+            invertebratesCategory.name = "Invertebrates";
+            invertebratesCategory.description = "Freshwater ornamental invertebrates.";
+        }
+
+        const hasOtherInvertebrates = config.categories.some(category => category.slug === "other-invertebrates");
+        if (!hasOtherInvertebrates && invertebratesCategory) {
+            const usedCodes = new Set(config.categories.map(category => String(category.skuCode || "").toUpperCase()));
+            let skuCode = "OIN";
+            let suffix = 1;
+            while (usedCodes.has(skuCode)) skuCode = `OI${suffix++}`;
+            config.categories.push({
+                slug: "other-invertebrates",
+                parentSlug: "invertebrates",
+                name: "Other invertebrates",
+                description: "Other freshwater aquarium invertebrates.",
+                skuCode,
+                icon: "🪸",
+                isActive: true,
+                sortOrder: 30,
+                fields: animalFields()
+            });
         }
 
         // Add the predefined Oscars branch without overwriting any custom category.
@@ -260,7 +291,7 @@ async function getOrCreateCategoryConfig() {
             });
         }
 
-        config.hierarchyVersion = 3;
+        config.hierarchyVersion = 4;
         await config.save();
     }
 
@@ -334,10 +365,10 @@ export async function isLiveAquaticProductCategory(slug) {
     let current = bySlug.get(categorySlug);
     while (current && !visited.has(current.slug)) {
         visited.add(current.slug);
-        if (["fish", "plants"].includes(current.slug)) return true;
+        if (["fish", "invertebrates", "plants"].includes(current.slug)) return true;
         current = current.parentSlug ? bySlug.get(current.parentSlug) : null;
     }
-    return ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "plants", "oscars"].includes(categorySlug);
+    return ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "other-invertebrates", "plants", "oscars"].includes(categorySlug);
 }
 
 export async function normalizeCategorySpecifications(slug, input = {}) {
