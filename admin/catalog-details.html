@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | MIZUMI Aquatics</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/catalog-details.css">
+    <script src="js/catalog-details.js" defer></script>
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+    <aside class="admin-sidebar" id="adminSidebar">
+        <a href="index.html" class="brand" aria-label="MIZUMI Aquatics home">
+            <img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo">
+        </a>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-label">STORE MANAGEMENT</div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link"><span class="nav-symbol">◈</span><span>Overview</span></a>
+            <a href="products.html" class="sidebar-link active"><span class="nav-symbol">▦</span><span>Products</span></a>
+            <a href="orders.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Orders</span></a>
+            <a href="messages.html" class="sidebar-link"><span class="nav-symbol">✉</span><span>Messages</span></a>
+            <div class="sidebar-group">
+                <button type="button" class="sidebar-group-toggle" aria-expanded="false"><span class="nav-symbol">✎</span><span>Update content</span><span class="sidebar-group-chevron">⌄</span></button>
+                <div class="sidebar-subnav">
+                    <a href="announcement.html" class="sidebar-sublink">Announcement</a>
+                    <a href="hero.html" class="sidebar-sublink">Hero Manager</a>
+                    <a href="reviews.html" class="sidebar-sublink">Review Manager</a>
+                    <a href="about.html" class="sidebar-sublink">About Page Manager</a>
+                </div>
+            </div>
+        </nav>
+        <div class="sidebar-label sidebar-label-secondary">BUSINESS</div>
+        <nav class="sidebar-nav">
+            <a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a>
+            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div>
+            <a href="../index.html" class="sidebar-website-link"><span>↗</span>View storefront</a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <button type="button" class="mobile-menu-button" id="mobileMenuButton" aria-label="Open navigation" aria-expanded="false">☰</button>
+                <div class="breadcrumb"><span>Administration</span><span class="breadcrumb-separator">/</span><a href="products.html">Products</a><span class="breadcrumb-separator">/</span><strong>Product details</strong></div>
+            </div>
+            <div class="topbar-right">
+                <div class="admin-user"><div class="admin-avatar">A</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store Admin</small></div></div>
+                <button type="button" class="logout-button" id="logoutButton">Sign out <span>↗</span></button>
+            </div>
+        </header>
+
+        <div class="product-details-content">
+            <section class="product-details-heading">
+                <div>
+                    <span class="section-eyebrow">PRODUCT SETUP · DETAILS &amp; PRICING</span>
+                    <h1 id="pageTitle">Product details<span>.</span></h1>
+                    <p>Enter product information, add photographs and check the estimated settlement and profit without leaving this page.</p>
+                </div>
+                <a href="catalog-upload.html" class="product-details-back">← Change category</a>
+            </section>
+
+            <nav class="product-workflow-tabs" aria-label="Product management sections">
+                <a class="product-workflow-tab" href="products.html">Product catalogue</a>
+                <a class="product-workflow-tab" href="category-manager.html">Category manager</a>
+                <a class="product-workflow-tab active" href="catalog-upload.html" aria-current="page">Add product</a>
+            </nav>
+
+            <div id="formAlert" class="product-form-alert" role="alert" aria-live="assertive" hidden></div>
+
+            <form id="productForm" novalidate>
+                <input type="hidden" id="productId">
+                <input type="hidden" id="productCategory">
+
+                <div class="product-builder-grid">
+                    <main class="product-builder-main">
+                        <section class="product-card">
+                            <div class="product-card-heading">
+                                <div><span class="panel-eyebrow">PRODUCT INFORMATION</span><h2>Basic details</h2></div>
+                                <span class="product-category-pill" id="selectedCategoryPath">Loading category...</span>
+                            </div>
+                            <div class="product-form-grid">
+                                <label class="product-form-field field-wide">
+                                    <span>Product name / variety <b>*</b></span>
+                                    <input type="text" id="productName" maxlength="120" required placeholder="e.g. Tiger Oscar">
+                                    <small>Enter the actual product or variety name here. Varieties are not separate categories.</small>
+                                </label>
+                                <label class="product-form-field">
+                                    <span>SKU</span>
+                                    <input type="text" id="productSku" readonly placeholder="Generated automatically after saving">
+                                </label>
+                                <label class="product-form-field">
+                                    <span>Available stock <b>*</b></span>
+                                    <input type="number" id="productStock" min="0" step="1" value="0" required>
+                                </label>
+                                <label class="product-form-field">
+                                    <span>Product tag</span>
+                                    <input type="text" id="productTag" maxlength="40" placeholder="e.g. New arrival">
+                                </label>
+                                <label class="product-form-field field-wide">
+                                    <span>Product description <b>*</b></span>
+                                    <textarea id="productDescription" maxlength="2000" rows="4" required placeholder="Describe the product, what is included and important buying information..."></textarea>
+                                </label>
+                            </div>
+                        </section>
+
+                        <section class="product-card">
+                            <div class="product-card-heading">
+                                <div><span class="panel-eyebrow">CATEGORY-BASED FIELDS</span><h2 id="specificationTitle">Product specifications</h2><p>These fields are loaded from the selected category.</p></div>
+                            </div>
+                            <div id="specificationFields" class="product-form-grid">
+                                <p class="product-loading">Loading category fields...</p>
+                            </div>
+                            <p id="noSpecificationFields" class="product-muted-note" hidden>No additional fields are configured for this category.</p>
+                        </section>
+
+                        <section class="product-card">
+                            <div class="product-card-heading">
+                                <div><span class="panel-eyebrow">FULFILMENT</span><h2>Shipping &amp; packaging</h2></div>
+                            </div>
+                            <div class="product-form-grid">
+                                <label class="product-form-field">
+                                    <span>Shipping type <b>*</b></span>
+                                    <select id="shippingType" required>
+                                        <option value="standard">Standard parcel</option>
+                                        <option value="fragile">Fragile parcel</option>
+                                        <option value="oversized">Heavy / oversized parcel</option>
+                                        <option value="live_aquatic">Live aquatic stock</option>
+                                        <option value="manual_quote">Manual shipping quotation</option>
+                                        <option value="service">Service / no parcel</option>
+                                    </select>
+                                </label>
+                                <label class="product-form-field" id="packagingProfileWrap">
+                                    <span>Default packaging profile</span>
+                                    <select id="packagingProfile"><option value="">No default profile</option></select>
+                                </label>
+                                <div class="product-package-fields field-wide" id="packageMeasurements">
+                                    <label class="product-form-field">
+                                        <span>Packed weight (kg)</span>
+                                        <input type="number" id="packageWeightKg" min="0.001" step="0.001" placeholder="Leave blank if unknown">
+                                    </label>
+                                    <label class="product-form-field">
+                                        <span>Length (cm)</span>
+                                        <input type="number" id="packageLengthCm" min="0.1" step="0.1">
+                                    </label>
+                                    <label class="product-form-field">
+                                        <span>Width (cm)</span>
+                                        <input type="number" id="packageWidthCm" min="0.1" step="0.1">
+                                    </label>
+                                    <label class="product-form-field">
+                                        <span>Height (cm)</span>
+                                        <input type="number" id="packageHeightCm" min="0.1" step="0.1">
+                                    </label>
+                                </div>
+                            </div>
+                            <p class="product-shipping-hint" id="shippingHint">Shipping details can be confirmed while packing an order.</p>
+                        </section>
+                    </main>
+
+                    <aside class="product-builder-aside">
+                        <section class="product-card product-image-card">
+                            <div class="product-card-heading">
+                                <div><span class="panel-eyebrow">PRODUCT PHOTOGRAPHS</span><h2>Images</h2><p>Upload images here; there is no separate image step.</p></div>
+                            </div>
+                            <div class="product-image-section">
+                                <div class="product-image-label"><strong>Main product image</strong><small>Shown in catalogue and product pages</small></div>
+                                <label class="product-image-drop" for="mainImageInput">
+                                    <span aria-hidden="true">↑</span><strong>Choose main image</strong><small>JPG, PNG or WEBP · Up to 5 MB</small>
+                                    <input type="file" id="mainImageInput" accept="image/jpeg,image/png,image/webp">
+                                </label>
+                                <div id="mainImagePreview" class="product-main-image-preview" hidden></div>
+                                <button type="button" id="removeMainImage" class="product-image-remove-link" hidden>Remove current image</button>
+                            </div>
+                            <div class="product-image-section">
+                                <div class="product-image-label"><strong>Additional images</strong><small id="galleryCount">0 / 8 images</small></div>
+                                <label class="product-image-drop product-image-drop-small" for="galleryImagesInput">
+                                    <span aria-hidden="true">＋</span><strong>Add gallery images</strong><small>Up to 8 images · 5 MB each</small>
+                                    <input type="file" id="galleryImagesInput" accept="image/jpeg,image/png,image/webp" multiple>
+                                </label>
+                                <div id="existingGallery" class="product-existing-gallery"></div>
+                                <div id="newGalleryPreview" class="product-new-gallery"></div>
+                            </div>
+                        </section>
+
+                        <section class="product-card product-aside-note">
+                            <span class="panel-eyebrow">MIZUMI SHIPPING RULE</span>
+                            <h3>Live aquatic products</h3>
+                            <p>For live fish and other live aquatic stock, do not enter product-level package weight or dimensions. Weigh all sealed water-filled bags together with the outer parcel after packing the order.</p>
+                        </section>
+                    </aside>
+                </div>
+
+                <section class="product-card product-pricing-card">
+                    <div class="product-card-heading product-pricing-heading">
+                        <div><span class="panel-eyebrow">PRICE, DEDUCTIONS &amp; PROFIT</span><h2>Pricing calculator</h2><p>Enter your costs and channel fees. The figures below update as you type.</p></div>
+                        <span class="pricing-live-indicator">LIVE CALCULATION</span>
+                    </div>
+
+                    <div class="pricing-shared-costs">
+                        <h3>Your product costs</h3>
+                        <div class="pricing-input-grid">
+                            <label class="product-form-field"><span>Product purchase / production cost (₹)</span><input type="number" id="productCost" min="0" step="0.01" value="0"></label>
+                            <label class="product-form-field"><span>Packaging material cost (₹)</span><input type="number" id="packagingCost" min="0" step="0.01" value="0"></label>
+                            <label class="product-form-field pricing-gst-field"><span>GST (%)</span><input type="number" id="gstPercent" min="0" max="100" step="0.01" value="0"></label>
+                        </div>
+                        <p class="pricing-tax-note">For this estimate, GST is calculated on the product selling price only. Freight and handling tax treatment can depend on how the supply is invoiced; confirm the correct treatment for your business with your tax professional.</p>
+                    </div>
+
+                    <div class="pricing-channel-grid">
+                        <section class="pricing-channel-card">
+                            <div class="pricing-channel-heading"><span class="pricing-channel-mark website-mark">W</span><div><h3>My website</h3><p>Bank settlement includes the GST collected, minus payment fees.</p></div></div>
+                            <div class="pricing-input-grid">
+                                <label class="product-form-field"><span>Product selling price before GST (₹) <b>*</b></span><input type="number" id="websitePrice" min="0" step="0.01" required placeholder="e.g. 500"></label>
+                                <label class="product-form-field"><span>Shipping charged to customer (₹)</span><input type="number" id="websiteShippingCharge" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field live-handling-field" id="websiteHandlingWrap"><span>Live handling fee charged (₹)</span><input type="number" id="websiteHandlingFee" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Payment gateway fee (%)</span><input type="number" id="websitePaymentFeePercent" min="0" max="100" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Payment gateway fixed fee (₹)</span><input type="number" id="websitePaymentFixedFee" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Actual courier / shipping expense (₹)</span><input type="number" id="websiteActualShippingCost" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Other selling costs (₹)</span><input type="number" id="websiteOtherCosts" min="0" step="0.01" value="0"></label>
+                            </div>
+                            <div class="pricing-result-list" id="websitePricingResults"></div>
+                        </section>
+
+                        <section class="pricing-channel-card">
+                            <div class="pricing-channel-heading"><span class="pricing-channel-mark marketplace-mark">M</span><div><h3>Marketplace</h3><p>Enter the fee rates shown in the marketplace seller settlement report.</p></div></div>
+                            <div class="pricing-input-grid">
+                                <label class="product-form-field"><span>Marketplace selling price before GST (₹)</span><input type="number" id="marketplacePrice" min="0" step="0.01" placeholder="Defaults to website price"></label>
+                                <label class="product-form-field"><span>Shipping charged to customer (₹)</span><input type="number" id="marketplaceShippingCharge" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field live-handling-field" id="marketplaceHandlingWrap"><span>Live handling fee charged (₹)</span><input type="number" id="marketplaceHandlingFee" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Marketplace commission (%)</span><input type="number" id="marketplaceCommissionPercent" min="0" max="100" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Fixed / closing fee (₹)</span><input type="number" id="marketplaceFixedFee" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Shipping deduction (₹)</span><input type="number" id="marketplaceShippingDeduction" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Collection / payment fee (%)</span><input type="number" id="marketplaceCollectionFeePercent" min="0" max="100" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Other fee deductions, including fee GST if applicable (₹)</span><input type="number" id="marketplaceOtherDeductions" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>TCS / TDS or other tax withheld (₹)</span><input type="number" id="marketplaceTaxWithheld" min="0" step="0.01" value="0"></label>
+                            </div>
+                            <div class="pricing-result-list" id="marketplacePricingResults"></div>
+                        </section>
+                    </div>
+                    <p class="pricing-estimate-note">These are per-product planning estimates. Marketplace fees and actual courier charges vary by category, weight, destination and seller plan. Tax withheld is deducted from the estimated payout but is not treated as a business expense in the profit calculation.</p>
+                </section>
+
+                <div class="product-save-bar">
+                    <p id="saveStatus" role="status" aria-live="polite">Changes are saved only when you click Save product.</p>
+                    <div><a href="products.html" class="product-cancel-button">Cancel</a><button type="submit" class="product-save-button" id="saveProductButton">Save product</button></div>
+                </div>
+            </form>
+
+            <footer class="admin-footer">
+                <span>© 2026 MIZUMI Aquatics. All rights reserved.</span>
+                <span>Made for aquatic enthusiasts.</span>
+            </footer>
+        </div>
+    </main>
+</div>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="product-details-toast" id="productToast" role="status" aria-live="polite"></div>
+
+<script>
+document.querySelectorAll(".sidebar-group-toggle").forEach(button => {
+    button.addEventListener("click", () => {
+        const group = button.closest(".sidebar-group");
+        const isOpen = group.classList.toggle("is-open");
+        button.setAttribute("aria-expanded", String(isOpen));
+    });
+});
+</script>
+</body>
+</html>
