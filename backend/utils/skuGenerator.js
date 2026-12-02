@@ -53,7 +53,7 @@ const SKU_CONFIG = {
         "gravel-pebbles": "GRV",
         "caves-hides": "CAV",
         "aquarium-decorations": "DEC",
-        backgrounds: "BKG",
+        backgrounds: "BGD",
         "other-hardscape": "OHS"
     },
 
