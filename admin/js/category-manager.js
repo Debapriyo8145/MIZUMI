@@ -33,6 +33,7 @@ const elements = {
     description: $("categoryDescription"),
     active: $("categoryActive"),
     detailsStatus: $("categoryDetailsStatus"),
+    saveCategoryDetails: $("saveCategoryDetails"),
 
     fieldsList: $("categoryFieldsList"),
     fieldsEmpty: $("categoryFieldsEmpty"),
