@@ -39,6 +39,17 @@ const orderItemSchema = new mongoose.Schema({
         min: 1
     },
 
+    // Captured from Product.pricing when the order is created.
+    // Historical orders keep these values even if product costs change later.
+    costSnapshot: {
+        productCostPerUnit: { type: Number, default: null, min: 0 },
+        packagingCostPerUnit: { type: Number, default: null, min: 0 },
+        otherCostPerUnit: { type: Number, default: null, min: 0 },
+        totalUnitCost: { type: Number, default: null, min: 0 },
+        totalLineCost: { type: Number, default: null, min: 0 },
+        capturedAt: { type: Date, default: null }
+    },
+
     subtotal: {
         type: Number,
         required: true,
