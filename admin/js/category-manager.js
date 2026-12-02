@@ -21,12 +21,14 @@ const elements = {
 
     categoryCount: $("categoryCount"),
     categoryList: $("categoryList"),
+    categoryBreadcrumb: $("categoryBreadcrumb"),
     editorEmpty: $("categoryEditorEmpty"),
     editor: $("categoryEditor"),
 
     detailsForm: $("categoryDetailsForm"),
     slug: $("categorySlug"),
     slugDisplay: $("categorySlugDisplay"),
+    parent: $("categoryParent"),
     name: $("categoryName"),
     skuCode: $("categorySkuCode"),
     icon: $("categoryIcon"),
@@ -48,6 +50,7 @@ const elements = {
     createBackdrop: $("createCategoryBackdrop"),
     createForm: $("createCategoryForm"),
     newName: $("newCategoryName"),
+    newParent: $("newCategoryParent"),
     newSkuCode: $("newCategorySkuCode"),
     newIcon: $("newCategoryIcon"),
     newDescription: $("newCategoryDescription"),
@@ -132,33 +135,107 @@ function selectedCategory() {
     return state.categories.find(category => category.slug === state.selectedSlug) || null;
 }
 
-function renderCategoryList() {
-    const activeCount = state.categories.filter(category => category.isActive !== false).length;
-    elements.categoryCount.textContent = `${activeCount} active`;
+function categoryChildren(parentSlug = null) {
+    return state.categories
+        .filter(category => (category.parentSlug || null) === (parentSlug || null))
+        .sort((a, b) =>
+            (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||
+            String(a.name).localeCompare(String(b.name))
+        );
+}
 
-    if (!state.categories.length) {
-        elements.categoryList.innerHTML = '<div class="category-list-empty">No categories found. Add your first product category.</div>';
-        return;
+function categoryAncestors(slug) {
+    const bySlug = new Map(state.categories.map(category => [category.slug, category]));
+    const path = [];
+    const visited = new Set();
+    let current = bySlug.get(slug);
+
+    while (current && !visited.has(current.slug)) {
+        visited.add(current.slug);
+        path.unshift(current);
+        current = current.parentSlug ? bySlug.get(current.parentSlug) : null;
     }
 
-    elements.categoryList.innerHTML = state.categories.map(category => {
-        const active = category.slug === state.selectedSlug;
-        const fieldCount = Array.isArray(category.fields) ? category.fields.length : 0;
-        const inactive = category.isActive === false;
-        return `
-            <button type="button"
-                class="category-list-item ${active ? "active" : ""}"
-                data-category-slug="${escapeHTML(category.slug)}"
-                aria-pressed="${active ? "true" : "false"}">
-                <span class="category-list-icon">${escapeHTML(category.icon || "▦")}</span>
-                <span class="category-list-copy">
-                    <strong>${escapeHTML(category.name)}</strong>
-                    <small>${fieldCount} field${fieldCount === 1 ? "" : "s"} · ${escapeHTML(category.skuCode)}</small>
-                </span>
-                ${inactive ? '<span class="category-list-state">INACTIVE</span>' : ""}
-            </button>
-        `;
+    return path;
+}
+
+function categoryPathLabel(category) {
+    return category ? categoryAncestors(category.slug).map(item => item.name).join(" / ") : "";
+}
+
+function renderCategoryList() {
+    const activeCount = state.categories.filter(category => category.isAvailable !== false && category.isActive !== false).length;
+    elements.categoryCount.textContent = `${activeCount} active`;
+
+    const path = categoryAncestors(state.selectedSlug);
+    const columns = Math.max(1, path.length + (state.selectedSlug ? 1 : 0));
+    const columnHTML = [];
+
+    for (let level = 0; level < columns; level++) {
+        const parent = level === 0 ? null : path[level - 1];
+        const selectedAtLevel = path[level]?.slug || "";
+        const children = categoryChildren(parent?.slug || null);
+        const heading = parent ? parent.name : "Top level";
+
+        columnHTML.push(`
+            <section class="category-tree-column" aria-label="${escapeHTML(heading)} categories">
+                <div class="category-tree-column-heading">
+                    <span>${escapeHTML(heading)}</span>
+                    <small>${children.length}</small>
+                </div>
+                <div class="category-tree-column-items">
+                    ${children.length ? children.map(category => {
+                        const selected = category.slug === selectedAtLevel;
+                        const childCount = categoryChildren(category.slug).length;
+                        const inactive = category.isActive === false || category.isAvailable === false;
+                        return `
+                            <button type="button"
+                                class="category-list-item ${selected ? "active" : ""} ${inactive ? "inactive" : ""}"
+                                data-category-slug="${escapeHTML(category.slug)}"
+                                aria-pressed="${selected ? "true" : "false"}">
+                                <span class="category-list-icon">${escapeHTML(category.icon || "▦")}</span>
+                                <span class="category-list-copy">
+                                    <strong>${escapeHTML(category.name)}</strong>
+                                    <small>${childCount ? `${childCount} subcategor${childCount === 1 ? "y" : "ies"}` : "Product category"} · ${escapeHTML(category.skuCode)}</small>
+                                </span>
+                                ${childCount ? '<span class="category-tree-next" aria-hidden="true">›</span>' : ""}
+                                ${inactive ? '<span class="category-list-state">INACTIVE</span>' : ""}
+                            </button>
+                        `;
+                    }).join("") : '<div class="category-tree-empty">No child categories yet.</div>'}
+                </div>
+            </section>
+        `);
+    }
+
+    elements.categoryList.innerHTML = columnHTML.join("");
+    const selected = selectedCategory();
+    elements.categoryBreadcrumb.innerHTML = selected
+        ? `<span class="category-tree-breadcrumb-label">SELECTED PATH</span><strong>${escapeHTML(categoryPathLabel(selected))}</strong>`
+        : '<span class="category-tree-breadcrumb-label">CATEGORY PATH</span><strong>Select a category to explore its hierarchy.</strong>';
+}
+
+function isCategoryDescendant(candidateSlug, ancestorSlug) {
+    let current = state.categories.find(category => category.slug === candidateSlug);
+    const visited = new Set();
+    while (current?.parentSlug && !visited.has(current.slug)) {
+        if (current.parentSlug === ancestorSlug) return true;
+        visited.add(current.slug);
+        current = state.categories.find(category => category.slug === current.parentSlug);
+    }
+    return false;
+}
+
+function populateParentSelect(select, selectedParentSlug = "", excludedSlug = "") {
+    const options = state.categories
+        .filter(category => category.slug !== excludedSlug && !isCategoryDescendant(category.slug, excludedSlug))
+        .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+
+    select.innerHTML = '<option value="">No parent (top level)</option>' + options.map(category => {
+        const path = categoryPathLabel(category);
+        return `<option value="${escapeHTML(category.slug)}">${escapeHTML(path)}</option>`;
     }).join("");
+    select.value = selectedParentSlug || "";
 }
 
 function renderCategoryDetails(category) {
@@ -166,6 +243,7 @@ function renderCategoryDetails(category) {
     elements.editorEmpty.hidden = true;
     elements.slug.value = category.slug;
     elements.slugDisplay.value = category.slug;
+    populateParentSelect(elements.parent, category.parentSlug || "", category.slug);
     elements.name.value = category.name || "";
     elements.skuCode.value = category.skuCode || "";
     elements.icon.value = category.icon || "";
@@ -373,6 +451,7 @@ async function saveCategoryDetails(event) {
             method: "PUT",
             body: JSON.stringify({
                 name,
+                parentSlug: elements.parent.value || null,
                 skuCode,
                 icon: elements.icon.value.trim(),
                 description: elements.description.value.trim(),
@@ -430,6 +509,7 @@ async function saveCategoryFields() {
 
 function openCreateModal() {
     elements.createForm.reset();
+    populateParentSelect(elements.newParent, state.selectedSlug || "");
     elements.createError.hidden = true;
     elements.createModal.classList.add("show");
     elements.createModal.setAttribute("aria-hidden", "false");
@@ -470,6 +550,7 @@ async function createCategory(event) {
             method: "POST",
             body: JSON.stringify({
                 name,
+                parentSlug: elements.newParent.value || null,
                 skuCode,
                 icon: elements.newIcon.value.trim(),
                 description: elements.newDescription.value.trim()
