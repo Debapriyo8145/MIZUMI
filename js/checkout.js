@@ -661,10 +661,14 @@
       continueWithoutSavingAddress
     );
 
-    elements.placeOrder.addEventListener("click", placeOrder);\n    const postalCodeField = document.getElementById("postalCode");\n    postalCodeField.addEventListener("change", loadShippingQuote);\n    postalCodeField.addEventListener("blur", loadShippingQuote);
+    elements.placeOrder.addEventListener("click", placeOrder);
+    const postalCodeField = document.getElementById("postalCode");
+    postalCodeField.addEventListener("change", loadShippingQuote);
+    postalCodeField.addEventListener("blur", loadShippingQuote);
   }
 
   initialize();
   loadSavedAddresses();
-  const initialPinField = document.getElementById("postalCode");\n  if (initialPinField.value.trim()) loadShippingQuote();
+  const initialPinField = document.getElementById("postalCode");
+  if (initialPinField.value.trim()) loadShippingQuote();
 })();
