@@ -631,7 +631,7 @@ async function loadProductPackagingProfiles() {
 }
 
 function defaultShippingType(category) {
-    return ["fish", "shrimp", "snail", "invertebrates", "plants"].includes(String(category || "").toLowerCase())
+    return ["fish", "betta", "goldfish", "arowana", "discus", "cichlids", "tetra", "angel", "barbs", "monster", "other-fish", "shrimp", "snail", "invertebrates", "plants"].includes(String(category || "").toLowerCase())
         ? "live_aquatic" : "standard";
 }
 
