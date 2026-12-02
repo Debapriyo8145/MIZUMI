@@ -646,6 +646,41 @@ async function loadStatistics() {
 // PRODUCT TABLE
 // =====================================================
 
+function getProductCategoryLabel(category) {
+    const labels = {
+        fish: "Fish",
+        cichlid: "Cichlids",
+        goldfish: "Goldfish",
+        shrimp: "Shrimp",
+        snail: "Snails",
+        invertebrates: "Other invertebrates",
+        plants: "Aquatic plants",
+        equipment: "Equipment",
+        food: "Fish food",
+        hardscape: "Hardscape"
+    };
+
+    const key = String(category || "").toLowerCase();
+    return labels[key] || key.replace(/[_-]+/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase()) || "Uncategorised";
+}
+
+function getProductCategoryIcon(category) {
+    const icons = {
+        fish: "🐠",
+        cichlid: "🐟",
+        goldfish: "🐠",
+        shrimp: "🦐",
+        snail: "🐚",
+        invertebrates: "🪸",
+        plants: "🌿",
+        equipment: "🫧",
+        food: "🥣",
+        hardscape: "🪨"
+    };
+
+    return icons[String(category || "").toLowerCase()] || "▦";
+}
+
 function renderProducts(products) {
     if (!products.length) {
         elements.tableBody.innerHTML = "";
@@ -658,61 +693,65 @@ function renderProducts(products) {
     elements.tableBody.innerHTML = products.map(product => {
         const stock = Number(product.stock) || 0;
         const available = stock > 0;
+        const category = String(product.category || "").toLowerCase();
+        const categoryLabel = getProductCategoryLabel(category);
+        const listingIsActive = product.isActive !== false;
+        const imageMarkup = product.image
+            ? `<img src="${escapeHTML(product.image)}" alt="" loading="lazy">`
+            : "";
 
         return `
             <tr>
                 <td>
-                    <span class="catalogue-product-name">
-                        ${escapeHTML(product.name)}
-                    </span>
-
-                    <span class="catalogue-product-category">
-                        ${escapeHTML(product.subcategory)}
-                    </span>
+                    <div class="catalogue-product-cell">
+                        <div class="catalogue-product-thumb">
+                            <span class="catalogue-product-thumb-fallback" aria-hidden="true">${getProductCategoryIcon(category)}</span>
+                            ${imageMarkup}
+                        </div>
+                        <div class="catalogue-product-copy">
+                            <strong class="catalogue-product-name">${escapeHTML(product.name)}</strong>
+                            <span class="catalogue-product-sku">SKU: ${escapeHTML(product.sku || "Not assigned")}</span>
+                            ${product.subcategory ? `<span class="catalogue-product-subcategory">${escapeHTML(product.subcategory)}</span>` : ""}
+                        </div>
+                    </div>
                 </td>
 
                 <td>
-                    <span class="catalogue-sku">
-                        ${escapeHTML(product.sku)}
-                    </span>
+                    <span class="catalogue-category-pill">${escapeHTML(categoryLabel)}</span>
                 </td>
 
                 <td>
-                    <span class="catalogue-category">
-                        ${escapeHTML(product.category)}
-                    </span>
+                    <span class="catalogue-price">${formatPrice(product.price)}</span>
                 </td>
 
                 <td>
-                    <span class="catalogue-price">
-                        ${formatPrice(product.price)}
-                    </span>
+                    <span class="catalogue-inventory-value">${stock}</span>
+                    <small class="catalogue-inventory-unit">${stock === 1 ? "unit" : "units"}</small>
                 </td>
 
                 <td>
-                    <span class="catalogue-stock">
-                        ${stock}
-                    </span>
-                </td>
-
-                <td>
-                    <span class="catalogue-status ${available ? "" : "out"}">
+                    <span class="catalogue-status ${available ? "in-stock" : "out"}">
+                        <span aria-hidden="true"></span>
                         ${available ? "In stock" : "Out of stock"}
                     </span>
                 </td>
 
                 <td>
-                    <div class="catalogue-actions">
+                    <span class="catalogue-listing-status ${listingIsActive ? "active" : "hidden"}">
+                        <span aria-hidden="true"></span>
+                        ${listingIsActive ? "Active" : "Hidden"}
+                    </span>
+                </td>
 
+                <td>
+                    <div class="catalogue-actions">
                         <button
                             type="button"
                             class="catalogue-action edit-product"
                             data-id="${escapeHTML(product._id)}"
                             aria-label="Edit ${escapeHTML(product.name)}"
                             title="Edit product"
-                        >
-                            ✎
-                        </button>
+                        >✎</button>
 
                         <button
                             type="button"
@@ -720,10 +759,7 @@ function renderProducts(products) {
                             data-id="${escapeHTML(product._id)}"
                             aria-label="Delete ${escapeHTML(product.name)}"
                             title="Delete product"
-                        >
-                            ×
-                        </button>
-
+                        >×</button>
                     </div>
                 </td>
             </tr>
@@ -1239,6 +1275,10 @@ elements.nextPage.addEventListener("click", () => {
 // =====================================================
 // TABLE ACTIONS
 // =====================================================
+
+elements.tableBody.addEventListener("error", event => {
+    if (event.target.matches(".catalogue-product-thumb img")) event.target.remove();
+}, true);
 
 elements.tableBody.addEventListener("click", event => {
     const editButton = event.target.closest(".edit-product");
