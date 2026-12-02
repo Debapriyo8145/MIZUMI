@@ -72,7 +72,7 @@ async function loadExpenses() {
                 <td>${expenseEscape(item.category)}</td>
                 <td>${expenseDate(item.incurredDate)}</td>
                 <td>${expenseDate(item.paidDate)}</td>
-                <td><strong>${expenseMoney(item.amount)}</strong></td>
+                <td><strong>${expenseMoney(item.amount)}</strong><span class="expense-subtext">Paid: ${expenseMoney(item.paidAmount)}</span></td>
                 <td><span class="expense-status ${expenseEscape(item.paymentStatus)}">${expenseEscape(item.paymentStatus.replaceAll("_"," "))}</span></td>
                 <td>${expenseEscape(item.source === "csv_import" ? "CSV import" : "Manual")}</td>
             </tr>`).join("");
