@@ -225,7 +225,8 @@ async function getOrCreateCategoryConfig() {
             goldfish: "fish",
             shrimp: "fish",
             snail: "fish",
-            invertebrates: "fish"
+            invertebrates: "fish",
+            oscars: "cichlid"
         };
 
         for (const category of config.categories) {
@@ -501,7 +502,7 @@ export async function updateProductCategory(req, res) {
         if (parentSlug) {
             const parent = config.categories.find(item => item.slug === parentSlug);
             if (!parent) return res.status(400).json({ success: false, message: "Choose an existing parent category." });
-            if (parent.isActive === false) return res.status(400).json({ success: false, message: "The parent category is inactive. Activate it first." });
+            if (parent.isActive === false && parentSlug !== (current.parentSlug || null)) return res.status(400).json({ success: false, message: "The parent category is inactive. Activate it first." });
 
             const visited = new Set();
             let ancestor = parent;
