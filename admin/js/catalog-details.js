@@ -651,10 +651,18 @@ async function saveProduct(event) {
                 await apiRequest("/products/" + encodeURIComponent(savedId) + "/gallery/" + originalIndex, { method:"DELETE" });
             } catch (error) { uploadErrors.push("Removing a saved gallery photo: " + error.message); }
         }
-        if (removeIndices.length && !uploadErrors.some(message => message.startsWith("Removing a saved"))) {
-            state.existingGallery = state.existingGallery.map(item => ({ url:item.url, originalIndex:undefined }));
-        }
         state.removedGalleryIndices.clear();
+
+        // Re-read the saved gallery so failed deletions remain visible and later retries use current indexes.
+        if (removeIndices.length) {
+            try {
+                const latestProduct = await apiRequest("/products/" + encodeURIComponent(savedId));
+                state.existingGallery = (latestProduct.product?.gallery || []).map((url,index)=>({url,originalIndex:index}));
+                renderGallery();
+            } catch (error) {
+                uploadErrors.push("Refreshing saved gallery: " + error.message);
+            }
+        }
 
         if (state.newGalleryFiles.length) {
             try {
