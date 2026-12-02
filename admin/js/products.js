@@ -760,9 +760,7 @@ function categoryLabel(category) {
     if (configured) return configured.name;
 
     const fallback = {
-        fish: "Fish",
-        cichlid: "Cichlids",
-        goldfish: "Goldfish",
+        fish: "Live Fish",
         shrimp: "Shrimp",
         snail: "Snails",
         invertebrates: "Other invertebrates",
@@ -840,7 +838,7 @@ function getProductCategoryIcon(category) {
     if (configured?.icon) return configured.icon;
 
     const icons = {
-        fish: "🐠", cichlid: "🐟", goldfish: "🐠", shrimp: "🦐",
+        fish: "🐠", shrimp: "🦐",
         snail: "🐚", invertebrates: "🪸", plants: "🌿",
         equipment: "🫧", food: "🥣", hardscape: "🪨"
     };
