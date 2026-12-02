@@ -86,6 +86,13 @@ function normalizeProductPricing(value, shippingType = "standard") {
         throw new Error("Website selling price before GST is required.");
     }
 
+    if (value.gstPercent === "" || value.gstPercent === null || value.gstPercent === undefined) {
+        throw new Error("GST percentage is required. Enter 0 if GST does not apply.");
+    }
+    if (value.productCost === "" || value.productCost === null || value.productCost === undefined) {
+        throw new Error("Product purchase / production cost is required. Enter 0 if there is no purchase cost.");
+    }
+
     const gstPercent = percentValue(value.gstPercent, "GST percentage");
     const websiteBase = moneyValue(websiteBaseRaw, "website selling price");
     const liveAquatic = shippingType === "live_aquatic";
