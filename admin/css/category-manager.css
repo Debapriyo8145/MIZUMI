@@ -900,3 +900,22 @@
         transition-duration: .01ms !important;
     }
 }
+
+
+#categoryDetailsStatus.error,
+#categoryFieldsStatus.error {
+    color: #a05b4e;
+}
+
+#categoryDetailsStatus.success,
+#categoryFieldsStatus.success {
+    color: #356b46;
+}
+
+.category-field-grid > label > small,
+.category-field-options small {
+    color: var(--muted);
+    font-size: 8px;
+    font-weight: 400;
+    line-height: 1.6;
+}
