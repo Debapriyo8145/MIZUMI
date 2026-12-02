@@ -14,6 +14,9 @@ function roundMoney(value) {
 }
 
 function parseDate(value, fieldName, required = false) {
+    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+        return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate(), 12));
+    }
     const raw = String(value || "").trim();
     if (!raw) {
         if (required) throw new Error(`${fieldName} is required.`);
