@@ -85,6 +85,11 @@
                         <div><span class="panel-eyebrow">YOUR CATALOGUE</span><h2 id="categoryHierarchyTitle">Category hierarchy</h2></div>
                         <span id="categoryCount" class="category-count">—</span>
                     </div>
+                    <div class="category-tree-search">
+                        <span aria-hidden="true">⌕</span>
+                        <input id="categorySearchInput" type="search" autocomplete="off" placeholder="Search categories...">
+                        <button type="button" id="clearCategorySearch" hidden>Clear</button>
+                    </div>
                     <div id="categoryBreadcrumb" class="category-tree-breadcrumb">Select a category to explore its hierarchy.</div>
                     <div id="categoryList" class="category-list category-tree-columns" aria-label="Product category levels">
                         <div class="category-list-loading">Loading categories...</div>
