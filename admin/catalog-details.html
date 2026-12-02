@@ -221,7 +221,7 @@
                                 <label class="product-form-field"><span>Product selling price before GST (₹) <b>*</b></span><input type="number" id="websitePrice" min="0" step="0.01" required placeholder="e.g. 500"></label>
                                 <label class="product-form-field"><span>Shipping charged to customer (₹)</span><input type="number" id="websiteShippingCharge" min="0" step="0.01" value="0"></label>
                                 <label class="product-form-field live-handling-field" id="websiteHandlingWrap"><span>Live handling fee charged (₹)</span><input type="number" id="websiteHandlingFee" min="0" step="0.01" value="0"></label>
-                                <label class="product-form-field"><span>Payment gateway fee (%)</span><input type="number" id="websitePaymentFeePercent" min="0" max="100" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Payment gateway fee (% of customer payment)</span><input type="number" id="websitePaymentFeePercent" min="0" max="100" step="0.01" value="0"></label>
                                 <label class="product-form-field"><span>Payment gateway fixed fee (₹)</span><input type="number" id="websitePaymentFixedFee" min="0" step="0.01" value="0"></label>
                                 <label class="product-form-field"><span>Actual courier / shipping expense (₹)</span><input type="number" id="websiteActualShippingCost" min="0" step="0.01" value="0"></label>
                                 <label class="product-form-field"><span>Other selling costs (₹)</span><input type="number" id="websiteOtherCosts" min="0" step="0.01" value="0"></label>
@@ -235,17 +235,17 @@
                                 <label class="product-form-field"><span>Marketplace selling price before GST (₹)</span><input type="number" id="marketplacePrice" min="0" step="0.01" placeholder="Defaults to website price"></label>
                                 <label class="product-form-field"><span>Shipping charged to customer (₹)</span><input type="number" id="marketplaceShippingCharge" min="0" step="0.01" value="0"></label>
                                 <label class="product-form-field live-handling-field" id="marketplaceHandlingWrap"><span>Live handling fee charged (₹)</span><input type="number" id="marketplaceHandlingFee" min="0" step="0.01" value="0"></label>
-                                <label class="product-form-field"><span>Marketplace commission (%)</span><input type="number" id="marketplaceCommissionPercent" min="0" max="100" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Marketplace commission (% of product price before GST)</span><input type="number" id="marketplaceCommissionPercent" min="0" max="100" step="0.01" value="0"></label>
                                 <label class="product-form-field"><span>Fixed / closing fee (₹)</span><input type="number" id="marketplaceFixedFee" min="0" step="0.01" value="0"></label>
                                 <label class="product-form-field"><span>Shipping deduction (₹)</span><input type="number" id="marketplaceShippingDeduction" min="0" step="0.01" value="0"></label>
-                                <label class="product-form-field"><span>Collection / payment fee (%)</span><input type="number" id="marketplaceCollectionFeePercent" min="0" max="100" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Collection / payment fee (% of customer payment)</span><input type="number" id="marketplaceCollectionFeePercent" min="0" max="100" step="0.01" value="0"></label>
                                 <label class="product-form-field"><span>Other fee deductions, including fee GST if applicable (₹)</span><input type="number" id="marketplaceOtherDeductions" min="0" step="0.01" value="0"></label>
                                 <label class="product-form-field"><span>TCS / TDS or other tax withheld (₹)</span><input type="number" id="marketplaceTaxWithheld" min="0" step="0.01" value="0"></label>
                             </div>
                             <div class="pricing-result-list" id="marketplacePricingResults"></div>
                         </section>
                     </div>
-                    <p class="pricing-estimate-note">These are per-product planning estimates. Marketplace fees and actual courier charges vary by category, weight, destination and seller plan. Tax withheld is deducted from the estimated payout but is not treated as a business expense in the profit calculation.</p>
+                    <p class="pricing-estimate-note">These are per-product planning estimates. On the MIZUMI website, checkout still confirms delivery charges after the parcel is packed; the shipping and handling values here do not change checkout totals yet. Marketplace fees and actual courier charges vary by category, weight, destination and seller plan. Tax withheld is deducted from the estimated payout but is not treated as a business expense in the profit calculation.</p>
                 </section>
 
                 <div class="product-save-bar">
