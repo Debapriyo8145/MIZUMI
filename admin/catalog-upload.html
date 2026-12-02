@@ -67,214 +67,46 @@
         <div class="catalog-upload-content">
             <section class="catalog-upload-heading">
                 <div>
-                    <span class="section-eyebrow">PRODUCT SETUP · PART 3</span>
-                    <h1>Upload a product<span>.</span></h1>
-                    <p>Create a new catalogue listing with category-specific information and product photos.</p>
+                    <span class="section-eyebrow">PRODUCT SETUP · CATEGORY SELECTION</span>
+                    <h1>Select a category<span>.</span></h1>
+                    <p>Choose the final category where this product belongs. Product varieties will be entered as product names on the next page.</p>
                 </div>
                 <a href="products.html" class="catalog-back-link">← Back to catalogue</a>
             </section>
 
             <nav class="product-workflow-tabs" aria-label="Product management sections">
                 <a class="product-workflow-tab" href="products.html">Product catalogue</a>
-                <a class="product-workflow-tab" href="category-manager.html">Category &amp; fields</a>
-                <a class="product-workflow-tab active" href="catalog-upload.html" aria-current="page">Catalog upload</a>
+                <a class="product-workflow-tab" href="category-manager.html">Category manager</a>
+                <a class="product-workflow-tab active" href="catalog-upload.html" aria-current="page">Add product</a>
             </nav>
 
-            <section class="catalog-stepper" aria-label="Upload progress">
-                <div class="catalog-step active" data-step-indicator="1">
-                    <span>1</span><div><strong>Category</strong><small>Choose product type</small></div>
+            <section class="catalog-category-picker-card">
+                <div class="catalog-picker-toolbar">
+                    <div>
+                        <span class="panel-eyebrow">YOUR PRODUCT CATEGORIES</span>
+                        <h2>Browse category levels</h2>
+                    </div>
+                    <label class="catalog-picker-search">
+                        <span aria-hidden="true">⌕</span>
+                        <input type="search" id="categorySearch" placeholder="Search categories..." autocomplete="off">
+                        <button type="button" id="clearCategorySearch" hidden>Clear</button>
+                    </label>
                 </div>
-                <div class="catalog-step-line"></div>
-                <div class="catalog-step" data-step-indicator="2">
-                    <span>2</span><div><strong>Details</strong><small>Product information</small></div>
+                <div class="catalog-category-breadcrumb" id="categoryBreadcrumb">
+                    <span>SELECTED PATH</span>
+                    <strong>Select a category to begin.</strong>
                 </div>
-                <div class="catalog-step-line"></div>
-                <div class="catalog-step" data-step-indicator="3">
-                    <span>3</span><div><strong>Images</strong><small>Product photographs</small></div>
+                <div class="catalog-category-columns" id="categoryColumns" aria-label="Cascading product categories">
+                    <div class="catalog-loading">Loading categories...</div>
                 </div>
-                <div class="catalog-step-line"></div>
-                <div class="catalog-step" data-step-indicator="4">
-                    <span>4</span><div><strong>Review</strong><small>Check and publish</small></div>
+                <div class="catalog-picker-footer">
+                    <p id="categorySelectionHint">Select a category. Categories with children open another level; only final-level categories can be used for products.</p>
+                    <div class="catalog-picker-actions">
+                        <a href="category-manager.html" class="catalog-button-plain">Manage categories</a>
+                        <button type="button" class="catalog-button-primary" id="continueToDetails" disabled>Continue to product details →</button>
+                    </div>
                 </div>
             </section>
-
-            <div class="catalog-upload-layout">
-                <section class="catalog-wizard-panel">
-                    <div id="wizardAlert" class="catalog-wizard-alert" role="alert" aria-live="assertive" hidden></div>
-
-                    <section class="catalog-wizard-step active" data-step="1">
-                        <div class="catalog-step-heading">
-                            <span class="panel-eyebrow">STEP 01 · CATEGORY</span>
-                            <h2>What are you listing?</h2>
-                            <p>Select a category. The next step will load the fields configured for that category.</p>
-                        </div>
-                        <div id="categoryCards" class="catalog-category-grid">
-                            <div class="catalog-loading">Loading available categories...</div>
-                        </div>
-                        <div class="catalog-selection-note" id="categorySelectionNote" hidden></div>
-                    </section>
-
-                    <section class="catalog-wizard-step" data-step="2" hidden>
-                        <div class="catalog-step-heading">
-                            <span class="panel-eyebrow">STEP 02 · PRODUCT DETAILS</span>
-                            <h2>Tell customers about it.</h2>
-                            <p>Complete the basic information and the category-specific fields configured in Category &amp; Fields.</p>
-                        </div>
-
-                        <div class="catalog-form-section">
-                            <h3>Basic information</h3>
-                            <div class="catalog-form-grid">
-                                <label class="catalog-form-field">
-                                    <span>Product name <b>*</b></span>
-                                    <input id="uploadName" type="text" maxlength="120" required placeholder="e.g. Red Cap Guppy">
-                                </label>
-                                <label class="catalog-form-field">
-                                    <span>Subcategory</span>
-                                    <input id="uploadSubcategory" type="text" maxlength="80" placeholder="e.g. Guppy">
-                                </label>
-                                <label class="catalog-form-field">
-                                    <span>Selling price (₹) <b>*</b></span>
-                                    <input id="uploadPrice" type="number" min="0" step="0.01" required placeholder="150">
-                                </label>
-                                <label class="catalog-form-field">
-                                    <span>Available stock</span>
-                                    <input id="uploadStock" type="number" min="0" step="1" value="0">
-                                </label>
-                                <label class="catalog-form-field">
-                                    <span>Product tag</span>
-                                    <input id="uploadTag" type="text" maxlength="40" placeholder="e.g. Popular, Best Seller">
-                                </label>
-                            </div>
-                            <label class="catalog-form-field catalog-form-field-full catalog-description-field">
-                                <span>Product description <b>*</b></span>
-                                <textarea id="uploadDescription" maxlength="2000" rows="4" required placeholder="Describe the product, what is included and any important buying information..."></textarea>
-                            </label>
-                        </div>
-
-                        <div class="catalog-form-section category-specifications-section">
-                            <div class="catalog-spec-heading">
-                                <div><h3 id="categorySpecTitle">Category specifications</h3><p>Fields marked with * are required.</p></div>
-                                <span id="categoryFieldCount" class="catalog-field-count"></span>
-                            </div>
-                            <div id="categorySpecFields" class="catalog-form-grid">
-                                <p class="catalog-loading">Choose a category to load its fields.</p>
-                            </div>
-                            <div id="noCategoryFields" class="catalog-no-fields" hidden>No additional fields are configured for this category.</div>
-                        </div>
-
-                        <div class="catalog-form-section">
-                            <div class="catalog-spec-heading">
-                                <div><h3>Shipping &amp; packaging</h3><p>Choose how this product is normally shipped. Final parcel measurements can be confirmed when an order is packed.</p></div>
-                            </div>
-                            <div class="catalog-form-grid">
-                                <label class="catalog-form-field">
-                                    <span>Shipping type <b>*</b></span>
-                                    <select id="uploadShippingType" required>
-                                        <option value="standard">Standard parcel</option>
-                                        <option value="fragile">Fragile parcel</option>
-                                        <option value="oversized">Heavy / oversized parcel</option>
-                                        <option value="live_aquatic">Live aquatic stock (pack per order)</option>
-                                        <option value="manual_quote">Manual shipping quotation</option>
-                                        <option value="service">Service / no parcel</option>
-                                    </select>
-                                </label>
-                                <label class="catalog-form-field" id="uploadPackagingProfileWrap">
-                                    <span>Default packaging profile (optional)</span>
-                                    <select id="uploadPackagingProfile"><option value="">No default profile</option></select>
-                                </label>
-                            </div>
-                            <p class="catalog-shipping-hint" id="uploadShippingHint">Select a shipping type to view its handling note.</p>
-                        </div>
-                    </section>
-
-                    <section class="catalog-wizard-step" data-step="3" hidden>
-                        <div class="catalog-step-heading">
-                            <span class="panel-eyebrow">STEP 03 · PRODUCT PHOTOS</span>
-                            <h2>Show your product.</h2>
-                            <p>Use clear, accurate photographs. The first image will be the main catalogue image.</p>
-                        </div>
-
-                        <div class="catalog-image-upload-card">
-                            <div class="catalog-upload-card-heading">
-                                <div><h3>Main product photo</h3><p>Used as the product's primary image across the store.</p></div>
-                                <span class="catalog-image-recommended">RECOMMENDED</span>
-                            </div>
-                            <label class="catalog-file-drop" for="uploadMainImage">
-                                <span class="catalog-file-icon" aria-hidden="true">↑</span>
-                                <strong>Choose main product photo</strong>
-                                <small>JPG, PNG or WEBP · Maximum 5 MB</small>
-                                <input id="uploadMainImage" type="file" accept="image/jpeg,image/png,image/webp">
-                            </label>
-                            <div id="mainImagePreview" class="catalog-image-preview" hidden></div>
-                        </div>
-
-                        <div class="catalog-image-upload-card">
-                            <div class="catalog-upload-card-heading">
-                                <div><h3>Additional photographs</h3><p>Add up to 8 extra images to show different angles or details.</p></div>
-                                <span id="galleryCount" class="catalog-image-count">0 / 8</span>
-                            </div>
-                            <label class="catalog-file-drop catalog-file-drop-compact" for="uploadGalleryImages">
-                                <span class="catalog-file-icon" aria-hidden="true">＋</span>
-                                <strong>Add gallery photographs</strong>
-                                <small>JPG, PNG or WEBP · Maximum 5 MB each</small>
-                                <input id="uploadGalleryImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-                            </label>
-                            <div id="galleryImagePreview" class="catalog-gallery-preview"></div>
-                        </div>
-
-                        <div class="catalog-photo-note">
-                            <strong>Photo guidance</strong>
-                            <span>Upload genuine photographs of the item you are selling. Avoid misleading or unrelated images. Uploaded photos are automatically optimized by the server.</span>
-                        </div>
-                    </section>
-
-                    <section class="catalog-wizard-step" data-step="4" hidden>
-                        <div class="catalog-step-heading">
-                            <span class="panel-eyebrow">STEP 04 · FINAL REVIEW</span>
-                            <h2>Review before publishing.</h2>
-                            <p>Check the details and photographs below. You can go back to any step to make changes.</p>
-                        </div>
-                        <div id="reviewProduct" class="catalog-review-product"></div>
-                        <div class="catalog-review-confirmation">
-                            <span aria-hidden="true">✓</span>
-                            <p>Publishing will create this product in your MIZUMI catalogue. It will be available according to your storefront's existing product visibility rules.</p>
-                        </div>
-                    </section>
-
-                    <div class="catalog-wizard-footer">
-                        <button type="button" class="catalog-button-plain" id="wizardBack" disabled>← Back</button>
-                        <div class="catalog-footer-right">
-                            <span id="wizardStepCount">Step 1 of 4</span>
-                            <button type="button" class="catalog-button-primary" id="wizardNext">Continue →</button>
-                            <button type="button" class="catalog-button-primary" id="publishProduct" hidden>Publish product</button>
-                        </div>
-                    </div>
-                </section>
-
-                <aside class="catalog-side-panel">
-                    <div class="catalog-side-card">
-                        <span class="panel-eyebrow">UPLOAD CHECKLIST</span>
-                        <h3>What you'll need</h3>
-                        <ul>
-                            <li data-check="category"><span>1</span> Product category</li>
-                            <li data-check="details"><span>2</span> Product information</li>
-                            <li data-check="images"><span>3</span> Product photographs</li>
-                            <li data-check="review"><span>4</span> Final review</li>
-                        </ul>
-                    </div>
-                    <div class="catalog-side-card catalog-side-tip">
-                        <span class="panel-eyebrow">MIZUMI NOTE</span>
-                        <h3>Live aquatic products</h3>
-                        <p>Fish, shrimp, snails and aquatic plants use live-aquatic shipping by default. Do not enter per-product parcel weight for live stock. The complete sealed bags and outer parcel are weighed after packing each order.</p>
-                    </div>
-                    <div class="catalog-side-card">
-                        <span class="panel-eyebrow">NEED TO CHANGE A FIELD?</span>
-                        <h3>Category settings</h3>
-                        <p>Configure visible, required and optional fields before uploading products.</p>
-                        <a href="category-manager.html">Open Category &amp; Fields →</a>
-                    </div>
-                </aside>
-            </div>
 
             <footer class="admin-footer">
                 <span>© 2026 MIZUMI Aquatics. All rights reserved.</span>
