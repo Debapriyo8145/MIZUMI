@@ -181,49 +181,173 @@ function getSpecificationTemplate(category) {
     return SPECIFICATION_TEMPLATES[category] || null;
 }
 
+let baseSpecificationValues = {};
+
 function renderSpecificationFields(category, values = {}) {
-    const template = getSpecificationTemplate(category);
+    baseSpecificationValues = values && typeof values === "object" && !Array.isArray(values)
+        ? { ...values }
+        : {};
+
+    const categoryConfig = productCategoryConfigs.find(item => item.slug === String(category || "").toLowerCase());
+    const configuredFields = Array.isArray(categoryConfig?.fields)
+        ? categoryConfig.fields.filter(field => field.visible !== false)
+        : null;
 
     elements.specificationsContainer.innerHTML = "";
 
+    if (categoryConfig) {
+        elements.specificationsTitle.textContent = `${categoryConfig.name} specifications`;
+
+        if (!configuredFields.length) {
+            elements.specificationsContainer.innerHTML = '<p class="specifications-placeholder">No additional fields are configured for this category.</p>';
+            return;
+        }
+
+        elements.specificationsContainer.innerHTML = configuredFields.map(field => {
+            const key = escapeHTML(field.key);
+            const label = escapeHTML(field.label);
+            const value = baseSpecificationValues[field.key] ?? "";
+            const required = field.required === true;
+            const requiredAttr = required ? "required data-spec-required=\"true\"" : 'data-spec-required="false"';
+            const help = field.helpText
+                ? `<small class="specification-field-help">${escapeHTML(field.helpText)}</small>`
+                : "";
+            const unit = field.unit
+                ? `<small class="specification-field-unit">${escapeHTML(field.unit)}</small>`
+                : "";
+
+            if (field.type === "checkbox") {
+                return `
+                    <div class="form-field">
+                        <label class="specification-checkbox-label">
+                            <input type="checkbox" id="spec_${key}" data-spec-key="${key}" data-spec-type="checkbox" ${requiredAttr} ${value === true ? "checked" : ""}>
+                            <span>${label}${required ? " *" : ""}</span>
+                        </label>
+                        ${help}
+                    </div>
+                `;
+            }
+
+            if (field.type === "textarea") {
+                return `
+                    <div class="form-field">
+                        <label for="spec_${key}">${label}${required ? " *" : ""}</label>
+                        <textarea id="spec_${key}" data-spec-key="${key}" data-spec-type="textarea" ${requiredAttr} maxlength="2000" placeholder="${escapeHTML(field.placeholder || "")}">${escapeHTML(value)}</textarea>
+                        ${help}
+                    </div>
+                `;
+            }
+
+            if (field.type === "select") {
+                const options = Array.isArray(field.options) ? field.options : [];
+                return `
+                    <div class="form-field">
+                        <label for="spec_${key}">${label}${required ? " *" : ""}</label>
+                        <select id="spec_${key}" data-spec-key="${key}" data-spec-type="select" ${requiredAttr}>
+                            <option value="">Choose an option</option>
+                            ${options.map(option => `<option value="${escapeHTML(option)}" ${String(value) === String(option) ? "selected" : ""}>${escapeHTML(option)}</option>`).join("")}
+                        </select>
+                        ${help}
+                    </div>
+                `;
+            }
+
+            const type = ["number", "date"].includes(field.type) ? field.type : "text";
+            const min = type === "number" && field.minValue !== null && field.minValue !== undefined
+                ? `min="${Number(field.minValue)}"` : "";
+            const max = type === "number" && field.maxValue !== null && field.maxValue !== undefined
+                ? `max="${Number(field.maxValue)}"` : "";
+            const step = type === "number" ? 'step="any"' : "";
+            const displayValue = value === null || value === undefined ? "" : value;
+
+            return `
+                <div class="form-field">
+                    <label for="spec_${key}">${label}${required ? " *" : ""}</label>
+                    <input type="${type}" id="spec_${key}" data-spec-key="${key}" data-spec-type="${type}" ${requiredAttr} ${min} ${max} ${step} maxlength="${type === "text" ? 2000 : 40}" value="${escapeHTML(displayValue)}" placeholder="${escapeHTML(field.placeholder || "")}">
+                    ${unit}
+                    ${help}
+                </div>
+            `;
+        }).join("");
+
+        return;
+    }
+
+    // Compatibility fallback for older installations whose category settings
+    // have not yet been initialized in MongoDB.
+    const template = getSpecificationTemplate(category);
     if (!template) {
         elements.specificationsTitle.textContent = "Product specifications";
-
-        elements.specificationsContainer.innerHTML = `
-            <p class="specifications-placeholder">
-                Select a category to see its specifications.
-            </p>
-        `;
+        elements.specificationsContainer.innerHTML = '<p class="specifications-placeholder">Select a category to see its specifications.</p>';
         return;
     }
 
     elements.specificationsTitle.textContent = template.title;
-
     elements.specificationsContainer.innerHTML = template.fields.map(
         ([key, label, maxLength]) => `
             <div class="form-field">
                 <label for="spec_${key}">${label}</label>
-                <input
-                    type="text"
-                    id="spec_${key}"
-                    data-spec-key="${key}"
-                    maxlength="${maxLength}"
-                    value="${escapeHTML(values[key] || "")}"
-                >
+                <input type="text" id="spec_${key}" data-spec-key="${key}" data-spec-type="text" maxlength="${maxLength}" value="${escapeHTML(baseSpecificationValues[key] ?? "")}">
             </div>
         `
     ).join("");
 }
 
 function getSpecificationValues() {
+    const result = { ...baseSpecificationValues };
     const fields = elements.specificationsContainer.querySelectorAll("[data-spec-key]");
 
-    return Object.fromEntries(
-        Array.from(fields).map(input => [
-            input.dataset.specKey,
-            input.value.trim()
-        ])
-    );
+    Array.from(fields).forEach(input => {
+        result[input.dataset.specKey] = input.dataset.specType === "checkbox"
+            ? input.checked
+            : input.value.trim();
+    });
+
+    return result;
+}
+
+function validateCategorySpecificationFields() {
+    const fields = elements.specificationsContainer.querySelectorAll("[data-spec-key]");
+
+    for (const input of fields) {
+        const key = input.dataset.specKey;
+        const metadata = productCategoryConfigs
+            .find(item => item.slug === elements.categoryInput.value)
+            ?.fields?.find(field => field.key === key);
+        if (!metadata || metadata.visible === false) continue;
+
+        const label = metadata.label || key;
+        const required = metadata.required === true;
+        const type = input.dataset.specType;
+
+        if (type === "checkbox") {
+            if (required && !input.checked) {
+                throw new Error(`${label} must be checked.`);
+            }
+            continue;
+        }
+
+        const value = input.value.trim();
+        if (!value) {
+            if (required) throw new Error(`${label} is required.`);
+            continue;
+        }
+
+        if (type === "number") {
+            const number = Number(value);
+            if (!Number.isFinite(number)) throw new Error(`${label} must be a valid number.`);
+            if (metadata.minValue !== null && metadata.minValue !== undefined && number < metadata.minValue) {
+                throw new Error(`${label} must be at least ${metadata.minValue}.`);
+            }
+            if (metadata.maxValue !== null && metadata.maxValue !== undefined && number > metadata.maxValue) {
+                throw new Error(`${label} must be no more than ${metadata.maxValue}.`);
+            }
+        }
+
+        if (type === "select" && !(metadata.options || []).includes(value)) {
+            throw new Error(`Choose a valid option for ${label}.`);
+        }
+    }
 }
 
 
@@ -904,6 +1028,7 @@ function updatePagination() {
 
 
 function openProductModal(product = null) {
+    baseSpecificationValues = {};
     elements.form.reset();
     hideFormMessage();
     elements.imageFile.value = "";
@@ -1036,6 +1161,8 @@ function getProductFormData() {
             throw new Error("Image URL must use HTTP or HTTPS.");
         }
     }
+
+    validateCategorySpecificationFields();
 
     const shippingType = elements.shippingType.value;
     const packageValues = [
