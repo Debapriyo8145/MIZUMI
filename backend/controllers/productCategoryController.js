@@ -1,0 +1,303 @@
+import ProductCategoryConfig from "../models/ProductCategoryConfig.js";
+
+const CONFIG_ID = "product-category-config";
+const FIELD_TYPES = new Set(["text", "textarea", "number", "select", "checkbox", "date"]);
+const RESERVED_FIELD_KEYS = new Set([
+    "name", "sku", "category", "subcategory", "price", "stock", "tag",
+    "description", "image", "gallery", "shipping", "isactive"
+]);
+
+const makeField = (key, label, type = "text", options = []) => ({
+    key, label, type, visible: true, required: false,
+    placeholder: "", helpText: "", unit: "", options, sortOrder: 0
+});
+
+const animalFields = () => [
+    makeField("scientific_name", "Scientific name"),
+    makeField("origin", "Origin"),
+    makeField("size", "Size", "text", []),
+    makeField("temperament", "Temperament"),
+    makeField("diet", "Diet"),
+    makeField("water_temperature", "Water temperature", "text", []),
+    makeField("ph_range", "pH range"),
+    makeField("minimum_tank_size", "Minimum tank size"),
+    makeField("care_level", "Care level", "select", ["Beginner", "Intermediate", "Advanced"])
+];
+
+const defaultCategories = [
+    { slug: "fish", name: "Fish", description: "Freshwater ornamental fish.", skuCode: "FSH", icon: "🐠", sortOrder: 10, fields: animalFields() },
+    { slug: "cichlid", name: "Cichlids", description: "Cichlid varieties and related freshwater fish.", skuCode: "CIC", icon: "🐟", sortOrder: 20, fields: animalFields() },
+    { slug: "goldfish", name: "Goldfish", description: "Goldfish varieties and care information.", skuCode: "GLD", icon: "🐠", sortOrder: 30, fields: animalFields() },
+    { slug: "shrimp", name: "Shrimp", description: "Freshwater ornamental shrimp.", skuCode: "SHP", icon: "🦐", sortOrder: 40, fields: animalFields() },
+    { slug: "snail", name: "Snails", description: "Freshwater aquarium snails.", skuCode: "SNL", icon: "🐚", sortOrder: 50, fields: animalFields() },
+    { slug: "invertebrates", name: "Other invertebrates", description: "Other aquarium invertebrates.", skuCode: "INV", icon: "🪸", sortOrder: 60, fields: animalFields() },
+    {
+        slug: "plants", name: "Aquatic plants", description: "Live aquatic plants and plant bundles.", skuCode: "PLT", icon: "🌿", sortOrder: 70,
+        fields: [
+            makeField("scientific_name", "Scientific name"),
+            makeField("origin", "Origin"),
+            makeField("growth_rate", "Growth rate"),
+            makeField("light_requirement", "Light requirement"),
+            makeField("co2_requirement", "CO₂ requirement"),
+            makeField("placement", "Placement"),
+            makeField("temperature", "Temperature"),
+            makeField("ph_range", "pH range")
+        ]
+    },
+    {
+        slug: "equipment", name: "Equipment", description: "Aquariums, filters, pumps, lighting and accessories.", skuCode: "EQP", icon: "🫧", sortOrder: 80,
+        fields: [
+            makeField("brand", "Brand"),
+            makeField("model_name", "Model name"),
+            makeField("equipment_type", "Equipment type"),
+            makeField("power_consumption", "Power consumption"),
+            makeField("voltage", "Voltage"),
+            makeField("dimensions", "Dimensions"),
+            makeField("compatibility", "Compatibility")
+        ]
+    },
+    {
+        slug: "food", name: "Fish food", description: "Food, supplements and feeding products.", skuCode: "FOD", icon: "🥣", sortOrder: 90,
+        fields: [
+            makeField("brand", "Brand"),
+            makeField("food_type", "Food type"),
+            makeField("suitable_species", "Suitable species"),
+            makeField("pellet_size", "Pellet size"),
+            makeField("feeding_instructions", "Feeding instructions"),
+            makeField("net_weight", "Net weight"),
+            makeField("expiry_information", "Expiry information")
+        ]
+    },
+    {
+        slug: "hardscape", name: "Hardscape", description: "Aquascaping rocks, wood and decorative materials.", skuCode: "HDS", icon: "🪨", sortOrder: 100,
+        fields: [
+            makeField("material", "Material"),
+            makeField("type_name", "Type name"),
+            makeField("weight", "Weight"),
+            makeField("colour", "Colour"),
+            makeField("suitable_aquarium_type", "Suitable aquarium type")
+        ]
+    }
+].map(category => ({
+    ...category,
+    isActive: true
+}));
+
+function toSlug(value) {
+    return String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 60);
+}
+
+function toFieldKey(value) {
+    return String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 40);
+}
+
+function cleanText(value, label, maxLength, required = false) {
+    if (typeof value !== "string") throw new Error(`${label} must be text.`);
+    const cleaned = value.trim();
+    if ((required && !cleaned) || cleaned.length > maxLength) {
+        throw new Error(`Enter a valid ${label} (maximum ${maxLength} characters).`);
+    }
+    return cleaned;
+}
+
+function normalizeFields(input) {
+    if (!Array.isArray(input) || input.length > 50) {
+        throw new Error("A category can have up to 50 custom fields.");
+    }
+
+    const usedKeys = new Set();
+    return input.map((field, index) => {
+        const label = cleanText(field.label, "field label", 80, true);
+        const key = toFieldKey(field.key || label);
+        if (!/^[a-z][a-z0-9_]{0,39}$/.test(key) || RESERVED_FIELD_KEYS.has(key)) {
+            throw new Error(`"${label}" has an invalid or reserved field key.`);
+        }
+        if (usedKeys.has(key)) throw new Error(`Duplicate field key: ${key}.`);
+        usedKeys.add(key);
+
+        const type = String(field.type || "text");
+        if (!FIELD_TYPES.has(type)) throw new Error(`Invalid field type for "${label}".`);
+
+        const visible = field.visible !== false;
+        const required = field.required === true;
+        if (required && !visible) {
+            throw new Error(`"${label}" cannot be required while hidden.`);
+        }
+
+        const options = Array.isArray(field.options)
+            ? [...new Set(field.options.map(value => String(value).trim()).filter(Boolean))].slice(0, 40)
+            : [];
+        if (type === "select" && options.length === 0) {
+            throw new Error(`Add at least one option for the "${label}" dropdown.`);
+        }
+
+        const minValue = field.minValue === "" || field.minValue === null || field.minValue === undefined
+            ? null : Number(field.minValue);
+        const maxValue = field.maxValue === "" || field.maxValue === null || field.maxValue === undefined
+            ? null : Number(field.maxValue);
+        if ((minValue !== null && !Number.isFinite(minValue)) ||
+            (maxValue !== null && !Number.isFinite(maxValue)) ||
+            (minValue !== null && maxValue !== null && minValue > maxValue)) {
+            throw new Error(`Check the minimum and maximum values for "${label}".`);
+        }
+
+        return {
+            key,
+            label,
+            type,
+            visible,
+            required,
+            placeholder: field.placeholder ? cleanText(field.placeholder, "placeholder", 120) : "",
+            helpText: field.helpText ? cleanText(field.helpText, "help text", 240) : "",
+            unit: field.unit ? cleanText(field.unit, "unit", 24) : "",
+            options: type === "select" ? options : [],
+            minValue,
+            maxValue,
+            sortOrder: index
+        };
+    });
+}
+
+async function getOrCreateCategoryConfig() {
+    let config = await ProductCategoryConfig.findById(CONFIG_ID);
+    if (config) return config;
+
+    try {
+        return await ProductCategoryConfig.create({
+            _id: CONFIG_ID,
+            categories: defaultCategories
+        });
+    } catch (error) {
+        if (error.code !== 11000) throw error;
+        config = await ProductCategoryConfig.findById(CONFIG_ID);
+        if (!config) throw error;
+        return config;
+    }
+}
+
+export async function findActiveProductCategory(slug) {
+    const config = await getOrCreateCategoryConfig();
+    return config.categories.find(category =>
+        category.slug === String(slug || "").trim().toLowerCase() &&
+        category.isActive !== false
+    ) || null;
+}
+
+export async function getProductCategories(req, res) {
+    try {
+        const config = await getOrCreateCategoryConfig();
+        const categories = config.categories
+            .map(category => category.toObject())
+            .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+        return res.json({ success: true, categories });
+    } catch (error) {
+        console.error("Get product categories error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load product categories." });
+    }
+}
+
+export async function createProductCategory(req, res) {
+    try {
+        const config = await getOrCreateCategoryConfig();
+        const name = cleanText(req.body.name, "category name", 60, true);
+        const slug = toSlug(req.body.slug || name);
+        const skuCode = String(req.body.skuCode || "").trim().toUpperCase();
+
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+            return res.status(400).json({ success: false, message: "Use letters or numbers separated by hyphens for the category URL key." });
+        }
+        if (!/^[A-Z0-9]{2,5}$/.test(skuCode)) {
+            return res.status(400).json({ success: false, message: "SKU code must contain 2–5 letters or numbers." });
+        }
+        if (config.categories.some(item => item.slug === slug)) {
+            return res.status(409).json({ success: false, message: "A category with that URL key already exists." });
+        }
+        if (config.categories.some(item => item.skuCode === skuCode)) {
+            return res.status(409).json({ success: false, message: "That SKU code is already used by another category." });
+        }
+        if (config.categories.length >= 100) {
+            return res.status(400).json({ success: false, message: "You can create up to 100 categories." });
+        }
+
+        const category = {
+            slug,
+            name,
+            description: req.body.description ? cleanText(req.body.description, "description", 240) : "",
+            skuCode,
+            icon: req.body.icon ? cleanText(req.body.icon, "category icon", 8) : "▦",
+            isActive: true,
+            sortOrder: Math.max(0, ...config.categories.map(item => Number(item.sortOrder) || 0)) + 10,
+            fields: []
+        };
+        config.categories.push(category);
+        await config.save();
+
+        return res.status(201).json({ success: true, message: "Category created.", category });
+    } catch (error) {
+        console.error("Create product category error:", error);
+        return res.status(400).json({ success: false, message: error.message || "Unable to create category." });
+    }
+}
+
+export async function updateProductCategory(req, res) {
+    try {
+        const config = await getOrCreateCategoryConfig();
+        const slug = String(req.params.slug || "").trim().toLowerCase();
+        const index = config.categories.findIndex(item => item.slug === slug);
+        if (index < 0) return res.status(404).json({ success: false, message: "Category not found." });
+
+        const current = config.categories[index].toObject();
+        const name = req.body.name === undefined
+            ? current.name
+            : cleanText(req.body.name, "category name", 60, true);
+        const description = req.body.description === undefined
+            ? current.description
+            : cleanText(req.body.description, "description", 240);
+        const skuCode = req.body.skuCode === undefined
+            ? current.skuCode
+            : String(req.body.skuCode).trim().toUpperCase();
+        const icon = req.body.icon === undefined
+            ? current.icon
+            : cleanText(req.body.icon, "category icon", 8);
+
+        if (!/^[A-Z0-9]{2,5}$/.test(skuCode)) {
+            return res.status(400).json({ success: false, message: "SKU code must contain 2–5 letters or numbers." });
+        }
+        if (config.categories.some(item => item.slug !== slug && item.skuCode === skuCode)) {
+            return res.status(409).json({ success: false, message: "That SKU code is already used by another category." });
+        }
+
+        const fields = req.body.fields === undefined ? current.fields : normalizeFields(req.body.fields);
+        const updated = {
+            ...current,
+            name,
+            description,
+            skuCode,
+            icon,
+            isActive: req.body.isActive === undefined ? current.isActive : req.body.isActive === true,
+            fields
+        };
+
+        config.categories[index] = updated;
+        await config.save();
+
+        return res.json({
+            success: true,
+            message: "Category settings saved.",
+            category: config.categories[index]
+        });
+    } catch (error) {
+        console.error("Update product category error:", error);
+        return res.status(400).json({ success: false, message: error.message || "Unable to save category settings." });
+    }
+}
