@@ -53,7 +53,7 @@ export const estimateCheckoutShipping = async (req, res) => {
         const products = await Product.find({
             _id: { $in: [...quantities.keys()] },
             isActive: true
-        }).select("name category shipping").lean();
+        }).select("name category price shipping").lean();
 
         if (products.length !== quantities.size) {
             return res.status(409).json({ success: false, message: "One or more products in your cart are no longer available." });
@@ -66,9 +66,14 @@ export const estimateCheckoutShipping = async (req, res) => {
 
         const profiles = settings.packagingProfiles || [];
         const groups = new Map();
+        let subtotal = 0;
 
         for (const product of products) {
             const quantity = quantities.get(String(product._id));
+            if (!Number.isFinite(Number(product.price)) || Number(product.price) < 0) {
+                return res.status(422).json({ success: false, message: `Invalid price for "${product.name}".` });
+            }
+            subtotal += Number(product.price) * quantity;
             const category = String(product.category || "").toLowerCase();
             const aquaticCategories = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "other-invertebrates", "plants", "oscars"];
             const configuredType = product.shipping?.shippingType || "standard";
@@ -113,7 +118,7 @@ export const estimateCheckoutShipping = async (req, res) => {
         }
 
         if (!groups.size) {
-            return res.json({ success: true, shippingFee: 0, packages: [], note: "No parcel shipping is required for these items." });
+            return res.json({ success: true, subtotal: roundMoney(subtotal), shippingFee: 0, total: roundMoney(subtotal), packages: [], note: "No parcel shipping is required for these items." });
         }
 
         const packages = [];
@@ -173,7 +178,9 @@ export const estimateCheckoutShipping = async (req, res) => {
 
         return res.json({
             success: true,
+            subtotal: roundMoney(subtotal),
             shippingFee,
+            total: roundMoney(subtotal + shippingFee),
             breakdown: { courierCost, packagingMaterialCost, specialHandlingFee },
             packages,
             estimateOnly: true,
