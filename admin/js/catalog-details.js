@@ -191,7 +191,8 @@ function categoryPath(category) {
 function isLiveCategory(category) {
     if (!category) return false;
     const pathSlugs = Array.isArray(category.pathSlugs) ? category.pathSlugs : [category.slug];
-    return pathSlugs.includes("fish") || pathSlugs.includes("plants") || category.slug === "oscars";
+    return pathSlugs.includes("fish") || pathSlugs.includes("invertebrates") ||
+        pathSlugs.includes("plants") || category.slug === "oscars";
 }
 function defaultShippingType(category) {
     return isLiveCategory(category) ? "live_aquatic" : "standard";
