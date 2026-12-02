@@ -22,6 +22,7 @@
     itemCount: document.getElementById("summaryItemCount"),
     subtotal: document.getElementById("checkoutSubtotal"),
     total: document.getElementById("checkoutTotal"),
+    shipping: document.getElementById("checkoutShipping"),
 
     placeOrder: document.getElementById("placeOrderBtn"),
     placeOrderText: document.getElementById("placeOrderText"),
@@ -61,7 +62,8 @@
   let savedAddresses = [];
   let addressPromptHandled = false;
   let savingAddress = false;
-  let cashOnDeliveryEnabled = true;
+  let shippingQuote = null;
+  let shippingQuoteRequest = 0;
 
   /* =========================================
      HELPERS
@@ -397,7 +399,8 @@
       `${getTotalQuantity()} item${getTotalQuantity() === 1 ? "" : "s"}`;
 
     elements.subtotal.textContent = formatPrice(subtotal);
-    elements.total.textContent = formatPrice(subtotal);
+    elements.total.textContent = formatPrice(shippingQuote?.total ?? subtotal);
+    if (!shippingQuote && elements.shipping) elements.shipping.textContent = "Enter PIN code";
   }
 
   /* =========================================
@@ -500,7 +503,7 @@
         quantity: Number(item.quantity)
       })),
 
-      paymentMethod: "cash_on_delivery",
+      paymentMethod: "phonepe",
 
       customerNote: getField("customerNote"),
       policyAcceptance: {
@@ -516,89 +519,46 @@
 
 
   async function placeOrder() {
-      if (submitting) return;
-  
-      hideAlert();
-  
-      if (!cart.length) {
-          showAlert("Your shopping cart is empty.");
-          return;
-      }
-    
-      
-      if (!validateCheckout()) {
-          return;
-        }
-
-      // Ask signed-in customers to save their first address.
-      if (
-          isCustomerLoggedIn &&
-          savedAddresses.length === 0 &&
-          !addressPromptHandled
-        ) {
-          showAddressSaveModal();
-          return;
-        }
-
-      setLoading(true);
-
-    
-      try {
-          // Build the order data from the checkout form.
-          const payload = buildOrderPayload();
-      
-          const response = await fetch(`${API_URL}/orders`, {
-              method: "POST",
-              credentials: "include",
-              headers: {
-                  "Content-Type": "application/json",
-                  Accept: "application/json"
-              },
-              body: JSON.stringify(payload)
-          });
-        
-          let result;
-        
-          try {
-              result = await response.json();
-          } catch {
-              throw new Error("The server returned an invalid response.");
-          }
-        
-          if (!response.ok) {
-              throw new Error(
-                  result.message || "Unable to place your order."
-              );
-          }
-        
-          if (!result.order || !result.order.orderNumber) {
-              throw new Error(
-                  "The server did not return a valid order confirmation."
-              );
-          }
-        
-          // Record purchase only after the backend confirms the order.
-          window.mizumiAnalytics?.trackPurchase(result.order);
-
-          // Clear cart only after successful order creation.
-          localStorage.removeItem(CART_KEY);
-          cart = [];
-        
-          // Display confirmation.
-          showConfirmation(result.order);
-        
-      } catch (error) {
-          console.error("Checkout error:", error);
-          showAlert(error.message || "Something went wrong.");
-      } finally {
-          setLoading(false);
-      }
+    showAlert("Secure online payments are not connected yet. Your order has not been placed. Please try again after MIZUMI enables prepaid checkout.");
   }
 
+  /* SERVER-SIDE SHIPPING ESTIMATE */
+  async function loadShippingQuote() {
+    const pin = getField("postalCode").replace(/\\D/g, "");
+    const requestId = ++shippingQuoteRequest;
+    shippingQuote = null;
+    if (elements.shipping) elements.shipping.textContent = "Calculating...";
+    elements.total.textContent = formatPrice(getCartSubtotal());
 
-  /* =========================================
-     ORDER CONFIRMATION
-  ========================================= */
+    if (!/^[1-9]\\d{5}$/.test(pin) || !cart.length) {
+      if (elements.shipping) elements.shipping.textContent = "Enter 6-digit PIN";
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/shipping/estimate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          postalCode: pin,
+          items: cart.map(item => ({ productId: item.productId, quantity: Number(item.quantity) }))
+        })
+      });
+      const result = await response.json();
+      if (requestId !== shippingQuoteRequest) return;
+      if (!response.ok || result.success !== true) throw new Error(result.message || "Unable to estimate shipping.");
+      shippingQuote = result;
+      elements.subtotal.textContent = formatPrice(result.subtotal);
+      elements.shipping.textContent = formatPrice(result.shippingFee);
+      elements.total.textContent = formatPrice(result.total);
+    } catch (error) {
+      if (requestId !== shippingQuoteRequest) return;
+      shippingQuote = null;
+      if (elements.shipping) elements.shipping.textContent = "Unavailable";
+      elements.total.textContent = formatPrice(getCartSubtotal());
+      showAlert(error.message || "Shipping estimate unavailable. Check the PIN and try again.");
+    }
+  }
 
   function showConfirmation(order) {
     elements.layout.hidden = true;
@@ -661,30 +621,6 @@
      INITIALIZATION
   ========================================= */
 
-  async function loadCheckoutSettings() {
-    if (elements.placeOrder) elements.placeOrder.disabled = true;
-    const option = document.getElementById("cashOnDeliveryOption");
-    const note = document.getElementById("cashOnDeliveryNote");
-    try {
-      const response = await fetch(`${API_URL}/settings/public`, { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Unable to load payment availability.");
-      const data = await response.json();
-      cashOnDeliveryEnabled = data.success && data.settings?.checkout?.cashOnDeliveryEnabled !== false;
-    } catch (error) {
-      // Fail closed only if the backend explicitly reports COD disabled; retain current checkout fallback on network failure.
-      console.warn("Checkout settings unavailable:", error);
-      cashOnDeliveryEnabled = true;
-    }
-    if (!cashOnDeliveryEnabled) {
-      if (option) option.hidden = true;
-      if (note) {
-        note.textContent = "Cash on Delivery is temporarily unavailable. Please contact MIZUMI Aquatics for assistance.";
-        note.hidden = false;
-      }
-    }
-    if (elements.placeOrder) elements.placeOrder.disabled = !cashOnDeliveryEnabled;
-  }
-
   function initialize() {
     cart = readCart();
 
@@ -725,10 +661,10 @@
       continueWithoutSavingAddress
     );
 
-    elements.placeOrder.addEventListener("click", placeOrder);
+    elements.placeOrder.addEventListener("click", placeOrder);\n    const postalCodeField = document.getElementById("postalCode");\n    postalCodeField.addEventListener("change", loadShippingQuote);\n    postalCodeField.addEventListener("blur", loadShippingQuote);
   }
 
   initialize();
   loadSavedAddresses();
-  loadCheckoutSettings();
+  const initialPinField = document.getElementById("postalCode");\n  if (initialPinField.value.trim()) loadShippingQuote();
 })();
