@@ -659,7 +659,13 @@ elements.clearCategorySearch.addEventListener("click", () => {
 
 elements.categoryList.addEventListener("click", event => {
     const button = event.target.closest("[data-category-slug]");
-    if (button) selectCategory(button.dataset.categorySlug);
+    if (!button) return;
+    if (state.searchTerm) {
+        state.searchTerm = "";
+        elements.categorySearch.value = "";
+        elements.clearCategorySearch.hidden = true;
+    }
+    selectCategory(button.dataset.categorySlug);
 });
 
 elements.fieldsList.addEventListener("click", event => {
