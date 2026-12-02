@@ -111,7 +111,8 @@ function renderColumns() {
     }
 
     const path = ancestorsOf(state.selectedSlug);
-    const columnCount = Math.max(1, path.length + (state.selectedSlug ? 1 : 0));
+    const selected = selectedCategory();
+    const columnCount = Math.max(1, path.length + (selected && selected.isLeaf === false ? 1 : 0));
     const markup = [];
 
     for (let level = 0; level < columnCount; level++) {
