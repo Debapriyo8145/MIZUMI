@@ -33,6 +33,7 @@ const categorySchema = new mongoose.Schema({
         match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
         maxlength: 60
     },
+    parentSlug: { type: String, default: null, trim: true, lowercase: true, maxlength: 60, match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/ },
     name: { type: String, required: true, trim: true, maxlength: 60 },
     description: { type: String, default: "", trim: true, maxlength: 240 },
     skuCode: {
@@ -50,6 +51,7 @@ const categorySchema = new mongoose.Schema({
 
 const productCategoryConfigSchema = new mongoose.Schema({
     _id: { type: String, default: "product-category-config" },
+    hierarchyVersion: { type: Number, default: 1 },
     categories: { type: [categorySchema], default: [] }
 }, { timestamps: true, versionKey: false });
 
