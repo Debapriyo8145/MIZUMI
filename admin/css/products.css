@@ -1771,3 +1771,92 @@
     font-size: 10px;
     line-height: 1.6;
 }
+
+/* =====================================================
+   TYPOGRAPHY ALIGNMENT — MATCH CATALOG UPLOAD PAGE
+   Keep the product catalogue readable at the same scale.
+===================================================== */
+
+body.admin-body .admin-main .products-page-heading p,
+body.admin-body .admin-main .catalogue-heading p,
+body.admin-body .admin-main .catalogue-empty p {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+body.admin-body .admin-main .product-workflow-tab {
+    font-size: 12px;
+}
+
+body.admin-body .admin-main .add-product-button,
+body.admin-body .admin-main .empty-add-button,
+body.admin-body .admin-main .modal-cancel-button,
+body.admin-body .admin-main .modal-save-button,
+body.admin-body .admin-main .confirm-actions button {
+    font-size: 12px;
+}
+
+body.admin-body .admin-main .summary-card-top,
+body.admin-body .admin-main .product-summary-card > span {
+    font-size: 12px;
+}
+
+body.admin-body .admin-main .product-summary-card > small,
+body.admin-body .admin-main .result-count,
+body.admin-body .admin-main .catalogue-pagination > span {
+    font-size: 11px;
+}
+
+body.admin-body .admin-main .product-search input,
+body.admin-body .admin-main .product-toolbar select {
+    font-size: 12px;
+}
+
+body.admin-body .admin-main .catalogue-table th {
+    font-size: 10px;
+}
+
+body.admin-body .admin-main .catalogue-table td {
+    font-size: 12px;
+}
+
+body.admin-body .admin-main .catalogue-product-name {
+    font-size: 13px;
+}
+
+body.admin-body .admin-main .catalogue-product-category,
+body.admin-body .admin-main .catalogue-product-sku,
+body.admin-body .admin-main .catalogue-product-subcategory,
+body.admin-body .admin-main .catalogue-inventory-unit {
+    font-size: 10px;
+}
+
+body.admin-body .admin-main .catalogue-category-pill,
+body.admin-body .admin-main .catalogue-status,
+body.admin-body .admin-main .catalogue-listing-status {
+    font-size: 10px;
+}
+
+body.admin-body .admin-main .catalogue-price,
+body.admin-body .admin-main .catalogue-inventory-value {
+    font-size: 12px;
+}
+
+body.admin-body .admin-main .catalogue-loading,
+body.admin-body .admin-main .catalogue-empty-row {
+    font-size: 12px;
+}
+
+body.admin-body .admin-main .catalogue-pagination {
+    font-size: 11px;
+}
+
+body.admin-body .admin-main .pagination-buttons span {
+    font-size: 12px;
+}
+
+@media (max-width: 767px) {
+    body.admin-body .admin-main .product-workflow-tab {
+        font-size: 12px;
+    }
+}
