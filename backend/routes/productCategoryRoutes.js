@@ -1,15 +1,10 @@
 import express from "express";
-import {
-    getProductCategories,
-    createProductCategory,
-    updateProductCategory
-} from "../controllers/productCategoryController.js";
+import { getProductCategories } from "../controllers/productCategoryController.js";
 import { protectAdmin } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+// Static read-only category catalogue. Category editing is intentionally disabled.
 router.get("/", protectAdmin, getProductCategories);
-router.post("/", protectAdmin, createProductCategory);
-router.put("/:slug", protectAdmin, updateProductCategory);
 
 export default router;
