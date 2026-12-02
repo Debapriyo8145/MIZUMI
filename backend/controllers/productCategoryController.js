@@ -25,14 +25,44 @@ const animalFields = () => [
 ];
 
 const defaultCategories = [
-    { slug: "fish", name: "Fish", description: "Freshwater ornamental fish.", skuCode: "FSH", icon: "🐠", sortOrder: 10, fields: animalFields() },
-    { slug: "cichlid", name: "Cichlids", description: "Cichlid varieties and related freshwater fish.", skuCode: "CIC", icon: "🐟", sortOrder: 20, fields: animalFields() },
-    { slug: "goldfish", name: "Goldfish", description: "Goldfish varieties and care information.", skuCode: "GLD", icon: "🐠", sortOrder: 30, fields: animalFields() },
-    { slug: "shrimp", name: "Shrimp", description: "Freshwater ornamental shrimp.", skuCode: "SHP", icon: "🦐", sortOrder: 40, fields: animalFields() },
-    { slug: "snail", name: "Snails", description: "Freshwater aquarium snails.", skuCode: "SNL", icon: "🐚", sortOrder: 50, fields: animalFields() },
-    { slug: "invertebrates", name: "Other invertebrates", description: "Other aquarium invertebrates.", skuCode: "INV", icon: "🪸", sortOrder: 60, fields: animalFields() },
     {
-        slug: "plants", name: "Aquatic plants", description: "Live aquatic plants and plant bundles.", skuCode: "PLT", icon: "🌿", sortOrder: 70,
+        slug: "fish", parentSlug: null, name: "Fish",
+        description: "Freshwater ornamental fish.", skuCode: "FSH", icon: "🐠", sortOrder: 10,
+        fields: animalFields()
+    },
+    {
+        slug: "cichlid", parentSlug: "fish", name: "Cichlids",
+        description: "Cichlid varieties and related freshwater fish.", skuCode: "CIC", icon: "🐟", sortOrder: 20,
+        fields: animalFields()
+    },
+    {
+        slug: "oscars", parentSlug: "cichlid", name: "Oscars",
+        description: "Oscar cichlids. Enter the individual Oscar variety as the product name.", skuCode: "OSC", icon: "🐠", sortOrder: 10,
+        fields: animalFields()
+    },
+    {
+        slug: "goldfish", parentSlug: "fish", name: "Goldfish",
+        description: "Goldfish varieties and care information.", skuCode: "GLD", icon: "🐠", sortOrder: 30,
+        fields: animalFields()
+    },
+    {
+        slug: "shrimp", parentSlug: "fish", name: "Shrimp",
+        description: "Freshwater ornamental shrimp.", skuCode: "SHP", icon: "🦐", sortOrder: 40,
+        fields: animalFields()
+    },
+    {
+        slug: "snail", parentSlug: "fish", name: "Snails",
+        description: "Freshwater aquarium snails.", skuCode: "SNL", icon: "🐚", sortOrder: 50,
+        fields: animalFields()
+    },
+    {
+        slug: "invertebrates", parentSlug: "fish", name: "Other invertebrates",
+        description: "Other aquarium invertebrates.", skuCode: "INV", icon: "🪸", sortOrder: 60,
+        fields: animalFields()
+    },
+    {
+        slug: "plants", parentSlug: null, name: "Aquatic plants",
+        description: "Live aquatic plants and plant bundles.", skuCode: "PLT", icon: "🌿", sortOrder: 70,
         fields: [
             makeField("scientificName", "Scientific name"),
             makeField("origin", "Origin"),
@@ -45,7 +75,8 @@ const defaultCategories = [
         ]
     },
     {
-        slug: "equipment", name: "Equipment", description: "Aquariums, filters, pumps, lighting and accessories.", skuCode: "EQP", icon: "🫧", sortOrder: 80,
+        slug: "equipment", parentSlug: null, name: "Equipment",
+        description: "Aquariums, filters, pumps, lighting and accessories.", skuCode: "EQP", icon: "🫧", sortOrder: 80,
         fields: [
             makeField("brand", "Brand"),
             makeField("modelName", "Model name"),
@@ -57,7 +88,8 @@ const defaultCategories = [
         ]
     },
     {
-        slug: "food", name: "Fish food", description: "Food, supplements and feeding products.", skuCode: "FOD", icon: "🥣", sortOrder: 90,
+        slug: "food", parentSlug: null, name: "Fish food",
+        description: "Food, supplements and feeding products.", skuCode: "FOD", icon: "🥣", sortOrder: 90,
         fields: [
             makeField("brand", "Brand"),
             makeField("foodType", "Food type"),
@@ -69,7 +101,8 @@ const defaultCategories = [
         ]
     },
     {
-        slug: "hardscape", name: "Hardscape", description: "Aquascaping rocks, wood and decorative materials.", skuCode: "HDS", icon: "🪨", sortOrder: 100,
+        slug: "hardscape", parentSlug: null, name: "Hardscape",
+        description: "Aquascaping rocks, wood and decorative materials.", skuCode: "HDS", icon: "🪨", sortOrder: 100,
         fields: [
             makeField("material", "Material"),
             makeField("typeName", "Type name"),
@@ -170,27 +203,90 @@ function normalizeFields(input) {
 
 async function getOrCreateCategoryConfig() {
     let config = await ProductCategoryConfig.findById(CONFIG_ID);
-    if (config) return config;
 
-    try {
-        return await ProductCategoryConfig.create({
-            _id: CONFIG_ID,
-            categories: defaultCategories
-        });
-    } catch (error) {
-        if (error.code !== 11000) throw error;
-        config = await ProductCategoryConfig.findById(CONFIG_ID);
-        if (!config) throw error;
-        return config;
+    if (!config) {
+        try {
+            return await ProductCategoryConfig.create({
+                _id: CONFIG_ID,
+                hierarchyVersion: 2,
+                categories: defaultCategories
+            });
+        } catch (error) {
+            if (error.code !== 11000) throw error;
+            config = await ProductCategoryConfig.findById(CONFIG_ID);
+            if (!config) throw error;
+        }
     }
+
+    // One-time migration: retain the existing slugs so current products stay linked.
+    if (Number(config.hierarchyVersion || 1) < 2) {
+        const parentBySlug = {
+            cichlid: "fish",
+            goldfish: "fish",
+            shrimp: "fish",
+            snail: "fish",
+            invertebrates: "fish"
+        };
+
+        for (const category of config.categories) {
+            if (Object.prototype.hasOwnProperty.call(parentBySlug, category.slug)) {
+                category.parentSlug = parentBySlug[category.slug];
+            } else if (category.parentSlug === undefined) {
+                category.parentSlug = null;
+            }
+        }
+
+        // Add the predefined Oscars branch without overwriting any custom category.
+        const hasOscars = config.categories.some(category => category.slug === "oscars");
+        const hasCichlids = config.categories.some(category => category.slug === "cichlid");
+        if (!hasOscars && hasCichlids) {
+            const usedCodes = new Set(config.categories.map(category => String(category.skuCode || "").toUpperCase()));
+            let skuCode = "OSC";
+            let suffix = 1;
+            while (usedCodes.has(skuCode)) {
+                skuCode = `OS${suffix++}`;
+            }
+            config.categories.push({
+                slug: "oscars",
+                parentSlug: "cichlid",
+                name: "Oscars",
+                description: "Oscar cichlids. Enter the individual Oscar variety as the product name.",
+                skuCode,
+                icon: "🐠",
+                isActive: true,
+                sortOrder: 10,
+                fields: animalFields()
+            });
+        }
+
+        config.hierarchyVersion = 2;
+        await config.save();
+    }
+
+    return config;
 }
 
 export async function findActiveProductCategory(slug) {
     const config = await getOrCreateCategoryConfig();
-    return config.categories.find(category =>
-        category.slug === String(slug || "").trim().toLowerCase() &&
-        category.isActive !== false
-    ) || null;
+    const categories = config.categories;
+    const category = categories.find(item =>
+        item.slug === String(slug || "").trim().toLowerCase()
+    );
+    if (!category || category.isActive === false) return null;
+
+    // A category is available only while every parent in its path is active.
+    const bySlug = new Map(categories.map(item => [item.slug, item]));
+    const visited = new Set([category.slug]);
+    let parentSlug = category.parentSlug;
+    while (parentSlug) {
+        if (visited.has(parentSlug)) return null;
+        visited.add(parentSlug);
+        const parent = bySlug.get(parentSlug);
+        if (!parent || parent.isActive === false) return null;
+        parentSlug = parent.parentSlug;
+    }
+
+    return category;
 }
 
 export async function normalizeCategorySpecifications(slug, input = {}) {
@@ -285,7 +381,39 @@ export async function getProductCategories(req, res) {
         const categories = config.categories
             .map(category => category.toObject())
             .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
-        return res.json({ success: true, categories });
+        const bySlug = new Map(categories.map(category => [category.slug, category]));
+        const childCounts = new Map();
+
+        categories.forEach(category => {
+            const key = category.parentSlug || "";
+            childCounts.set(key, (childCounts.get(key) || 0) + 1);
+        });
+
+        const enrichedCategories = categories.map(category => {
+            const path = [];
+            const visited = new Set();
+            let current = category;
+            let ancestorsActive = true;
+
+            while (current && !visited.has(current.slug)) {
+                visited.add(current.slug);
+                path.unshift(current.name);
+                if (current.slug !== category.slug && current.isActive === false) ancestorsActive = false;
+                current = current.parentSlug ? bySlug.get(current.parentSlug) : null;
+            }
+
+            const hasChildren = (childCounts.get(category.slug) || 0) > 0;
+            return {
+                ...category,
+                path,
+                depth: Math.max(0, path.length - 1),
+                hasChildren,
+                isLeaf: !hasChildren,
+                isAvailable: category.isActive !== false && ancestorsActive
+            };
+        });
+
+        return res.json({ success: true, categories: enrichedCategories });
     } catch (error) {
         console.error("Get product categories error:", error);
         return res.status(500).json({ success: false, message: "Unable to load product categories." });
@@ -315,8 +443,16 @@ export async function createProductCategory(req, res) {
             return res.status(400).json({ success: false, message: "You can create up to 100 categories." });
         }
 
+        const parentSlug = req.body.parentSlug ? toSlug(req.body.parentSlug) : null;
+        if (parentSlug) {
+            const parent = config.categories.find(item => item.slug === parentSlug);
+            if (!parent) return res.status(400).json({ success: false, message: "Choose an existing parent category." });
+            if (parent.isActive === false) return res.status(400).json({ success: false, message: "The parent category is inactive. Activate it first." });
+        }
+
         const category = {
             slug,
+            parentSlug,
             name,
             description: req.body.description ? cleanText(req.body.description, "description", 240) : "",
             skuCode,
@@ -355,6 +491,31 @@ export async function updateProductCategory(req, res) {
         const icon = req.body.icon === undefined
             ? current.icon
             : cleanText(req.body.icon, "category icon", 8);
+        const parentSlug = req.body.parentSlug === undefined
+            ? (current.parentSlug || null)
+            : (req.body.parentSlug ? toSlug(req.body.parentSlug) : null);
+
+        if (parentSlug === slug) {
+            return res.status(400).json({ success: false, message: "A category cannot be its own parent." });
+        }
+        if (parentSlug) {
+            const parent = config.categories.find(item => item.slug === parentSlug);
+            if (!parent) return res.status(400).json({ success: false, message: "Choose an existing parent category." });
+            if (parent.isActive === false) return res.status(400).json({ success: false, message: "The parent category is inactive. Activate it first." });
+
+            const visited = new Set();
+            let ancestor = parent;
+            while (ancestor) {
+                if (ancestor.slug === slug) {
+                    return res.status(400).json({ success: false, message: "This change would create a category loop." });
+                }
+                if (visited.has(ancestor.slug)) break;
+                visited.add(ancestor.slug);
+                ancestor = ancestor.parentSlug
+                    ? config.categories.find(item => item.slug === ancestor.parentSlug)
+                    : null;
+            }
+        }
 
         if (!/^[A-Z0-9]{2,5}$/.test(skuCode)) {
             return res.status(400).json({ success: false, message: "SKU code must contain 2–5 letters or numbers." });
@@ -367,6 +528,7 @@ export async function updateProductCategory(req, res) {
         const updated = {
             ...current,
             name,
+            parentSlug,
             description,
             skuCode,
             icon,
