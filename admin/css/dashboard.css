@@ -1215,14 +1215,6 @@ body.admin-body .admin-main .category-toast {
     font-size: 12px;
 }
 
-/* Keep the compact visual preview areas representative of the storefront. */
-body.admin-body .announcement-preview,
-body.admin-body .hero-live-preview,
-body.admin-body .hero-live-preview *,
-body.admin-body .message-preview-text {
-    font-size: revert;
-}
-
 @media (max-width: 767px) {
     body.admin-body .sidebar-link,
     body.admin-body .sidebar-group-toggle {
