@@ -491,7 +491,11 @@ function validateProductForm() {
     if (elements.websitePrice.value.trim() === "" || !Number.isFinite(Number(elements.websitePrice.value)) || Number(elements.websitePrice.value) < 0) {
         elements.websitePrice.focus(); throw new Error("Enter a valid website selling price before GST.");
     }
-    if (percentValue("gstPercent") > 100) throw new Error("GST percentage cannot exceed 100.");
+    if ($("gstPercent").value.trim() !== "" &&
+        (!Number.isFinite(Number($("gstPercent").value)) || Number($("gstPercent").value) < 0 || Number($("gstPercent").value) > 100)) {
+        elements.gstPercent.focus();
+        throw new Error("GST percentage must be between 0 and 100.");
+    }
     const pctIds = ["websitePaymentFeePercent", "marketplaceCommissionPercent", "marketplaceCollectionFeePercent"];
     pctIds.forEach(id => {
         if ($(id).value.trim() !== "" && (!Number.isFinite(Number($(id).value)) || Number($(id).value) < 0 || Number($(id).value) > 100)) {
@@ -528,7 +532,7 @@ function renderMainImage() {
     if (!previewUrl || state.removeExistingImage) {
         elements.mainImagePreview.hidden = true;
         elements.mainImagePreview.innerHTML = "";
-        elements.removeMainImage.hidden = !state.existingImage && !state.mainImageFile;
+        elements.removeMainImage.hidden = true;
         return;
     }
     elements.mainImagePreview.innerHTML = '<img src="' + escapeHTML(previewUrl) + '" alt="Main product image preview"><div><strong>' +
@@ -730,7 +734,9 @@ function populateForm(product) {
     elements.productCost.value = pricing.productCost ?? 0;
     elements.packagingCost.value = pricing.packagingCost ?? 0;
     elements.gstPercent.value = pricing.gstPercent ?? 0;
-    elements.websitePrice.value = website.sellingPriceBeforeGst ?? fallbackBeforeTax;
+    elements.websitePrice.value = Number(website.sellingPriceBeforeGst) > 0 || oldDisplayedPrice === 0
+        ? website.sellingPriceBeforeGst
+        : fallbackBeforeTax;
     elements.websiteShippingCharge.value = website.shippingCharge ?? 0;
     elements.websiteHandlingFee.value = website.handlingFee ?? state.liveHandlingDefault;
     elements.websitePaymentFeePercent.value = website.paymentFeePercent ?? 0;
@@ -738,7 +744,9 @@ function populateForm(product) {
     elements.websiteActualShippingCost.value = website.actualShippingCost ?? 0;
     elements.websiteOtherCosts.value = website.otherCosts ?? 0;
 
-    elements.marketplacePrice.value = marketplace.sellingPriceBeforeGst ?? website.sellingPriceBeforeGst ?? fallbackBeforeTax;
+    elements.marketplacePrice.value = Number(marketplace.sellingPriceBeforeGst) > 0
+        ? marketplace.sellingPriceBeforeGst
+        : elements.websitePrice.value;
     elements.marketplaceShippingCharge.value = marketplace.shippingCharge ?? 0;
     elements.marketplaceHandlingFee.value = marketplace.handlingFee ?? state.liveHandlingDefault;
     elements.marketplaceCommissionPercent.value = marketplace.commissionPercent ?? 0;
