@@ -1317,16 +1317,7 @@ async function saveProduct(event) {
 // =====================================================
 
 function editProduct(productId) {
-    const product = state.products.find(
-        item => String(item._id) === String(productId)
-    );
-
-    if (!product) {
-        showToast("Product information not found. Refresh the page.", "error");
-        return;
-    }
-
-    openProductModal(product);
+    window.location.href = "catalog-details.html?id=" + encodeURIComponent(productId);
 }
 
 
