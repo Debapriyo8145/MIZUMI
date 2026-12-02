@@ -22,6 +22,8 @@ const elements = {
     categoryCount: $("categoryCount"),
     categoryList: $("categoryList"),
     categoryBreadcrumb: $("categoryBreadcrumb"),
+    categorySearch: $("categorySearchInput"),
+    clearCategorySearch: $("clearCategorySearch"),
     editorEmpty: $("categoryEditorEmpty"),
     editor: $("categoryEditor"),
 
@@ -63,6 +65,7 @@ const elements = {
 const state = {
     categories: [],
     selectedSlug: "",
+    searchTerm: "",
     savingDetails: false,
     savingFields: false,
     creating: false,
@@ -166,6 +169,38 @@ function categoryPathLabel(category) {
 function renderCategoryList() {
     const activeCount = state.categories.filter(category => category.isAvailable !== false && category.isActive !== false).length;
     elements.categoryCount.textContent = `${activeCount} active`;
+
+    if (state.searchTerm) {
+        const matches = state.categories.filter(category => {
+            const searchable = `${category.name} ${category.slug} ${categoryPathLabel(category)}`.toLowerCase();
+            return searchable.includes(state.searchTerm);
+        });
+        elements.categoryList.innerHTML = `
+            <section class="category-tree-column category-tree-search-results" aria-label="Category search results">
+                <div class="category-tree-column-heading"><span>Search results</span><small>${matches.length}</small></div>
+                <div class="category-tree-column-items">
+                    ${matches.length ? matches.map(category => {
+                        const selected = category.slug === state.selectedSlug;
+                        const inactive = category.isActive === false || category.isAvailable === false;
+                        return `
+                            <button type="button" class="category-list-item ${selected ? "active" : ""} ${inactive ? "inactive" : ""}" data-category-slug="${escapeHTML(category.slug)}" aria-pressed="${selected ? "true" : "false"}">
+                                <span class="category-list-icon">${escapeHTML(category.icon || "▦")}</span>
+                                <span class="category-list-copy">
+                                    <strong>${escapeHTML(category.name)}</strong>
+                                    <small>${escapeHTML(categoryPathLabel(category))} · ${escapeHTML(category.skuCode)}</small>
+                                </span>
+                            </button>
+                        `;
+                    }).join("") : '<div class="category-tree-empty">No matching categories found.</div>'}
+                </div>
+            </section>
+        `;
+        const selected = selectedCategory();
+        elements.categoryBreadcrumb.innerHTML = selected
+            ? `<span class="category-tree-breadcrumb-label">SELECTED PATH</span><strong>${escapeHTML(categoryPathLabel(selected))}</strong>`
+            : `<span class="category-tree-breadcrumb-label">SEARCH</span><strong>${matches.length} matching categories</strong>`;
+        return;
+    }
 
     const path = categoryAncestors(state.selectedSlug);
     const columns = Math.max(1, path.length + (state.selectedSlug ? 1 : 0));
@@ -509,7 +544,9 @@ async function saveCategoryFields() {
 
 function openCreateModal() {
     elements.createForm.reset();
-    populateParentSelect(elements.newParent, state.selectedSlug || "");
+    const selected = selectedCategory();
+    const defaultParent = selected && selected.isActive !== false && selected.isAvailable !== false ? selected.slug : "";
+    populateParentSelect(elements.newParent, defaultParent);
     elements.createError.hidden = true;
     elements.createModal.classList.add("show");
     elements.createModal.setAttribute("aria-hidden", "false");
@@ -605,6 +642,20 @@ function closeSidebar() {
     elements.sidebarBackdrop.classList.remove("show");
     elements.menuButton.setAttribute("aria-expanded", "false");
 }
+
+elements.categorySearch.addEventListener("input", () => {
+    state.searchTerm = elements.categorySearch.value.trim().toLowerCase();
+    elements.clearCategorySearch.hidden = !state.searchTerm;
+    renderCategoryList();
+});
+
+elements.clearCategorySearch.addEventListener("click", () => {
+    elements.categorySearch.value = "";
+    state.searchTerm = "";
+    elements.clearCategorySearch.hidden = true;
+    renderCategoryList();
+    elements.categorySearch.focus();
+});
 
 elements.categoryList.addEventListener("click", event => {
     const button = event.target.closest("[data-category-slug]");
