@@ -492,6 +492,14 @@ function validateProductForm() {
     if (elements.websitePrice.value.trim() === "" || !Number.isFinite(Number(elements.websitePrice.value)) || Number(elements.websitePrice.value) < 0) {
         elements.websitePrice.focus(); throw new Error("Enter a valid website selling price before GST.");
     }
+    if ($("gstPercent").value.trim() === "") {
+        elements.gstPercent.focus();
+        throw new Error("Enter the GST percentage for this product (enter 0 if GST does not apply).");
+    }
+    if ($("productCost").value.trim() === "") {
+        elements.productCost.focus();
+        throw new Error("Enter the product purchase / production cost (enter 0 if there is no purchase cost).");
+    }
     if ($("gstPercent").value.trim() !== "" &&
         (!Number.isFinite(Number($("gstPercent").value)) || Number($("gstPercent").value) < 0 || Number($("gstPercent").value) > 100)) {
         elements.gstPercent.focus();
@@ -739,9 +747,9 @@ function populateForm(product) {
     const gst = Number(pricing.gstPercent) || 0;
     const fallbackBeforeTax = gst > 0 ? oldDisplayedPrice / (1 + gst / 100) : oldDisplayedPrice;
 
-    elements.productCost.value = pricing.productCost ?? 0;
+    elements.productCost.value = product ? (pricing.productCost ?? "") : "";
     elements.packagingCost.value = pricing.packagingCost ?? 0;
-    elements.gstPercent.value = pricing.gstPercent ?? 0;
+    elements.gstPercent.value = product ? (pricing.gstPercent ?? "") : "";
     elements.websitePrice.value = Number(website.sellingPriceBeforeGst) > 0 || oldDisplayedPrice === 0
         ? website.sellingPriceBeforeGst
         : fallbackBeforeTax;
