@@ -583,7 +583,7 @@ function getProductPayload() {
     return {
         name: elements.name.value.trim(),
         category: state.category.slug,
-        subcategory: "",
+        subcategory: state.category.name || "",
         price: Math.round((websiteItemPrice + Number.EPSILON) * 100) / 100,
         stock: Number(elements.stock.value),
         tag: elements.tag.value.trim(),
@@ -710,7 +710,6 @@ function populateForm(product) {
     elements.packageWidthCm.value = shipping.packageWidthCm ?? "";
     elements.packageHeightCm.value = shipping.packageHeightCm ?? "";
     renderPackagingProfiles(shipping.packagingProfileId || "");
-    elements.existingImage = "";
     state.existingImage = product?.image || "";
     state.removeExistingImage = false;
     elements.removeMainImage.hidden = !state.existingImage;
