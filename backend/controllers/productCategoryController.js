@@ -15,6 +15,15 @@ const animalFields = () => [
     makeField("careLevel", "Care level", "select", ["Beginner", "Intermediate", "Advanced"])
 ];
 
+const equipmentFields = () => [
+    makeField("brand","Brand"), makeField("modelName","Model name"), makeField("equipmentType","Equipment type"),
+    makeField("powerConsumption","Power consumption"), makeField("voltage","Voltage"), makeField("dimensions","Dimensions"),
+    makeField("compatibility","Compatibility")
+];
+const hardscapeFields = () => [
+    makeField("material","Material"), makeField("typeName","Type name"), makeField("weight","Weight"),
+    makeField("colour","Colour"), makeField("suitableAquariumType","Suitable aquarium type")
+];
 const plantFields = () => [
     makeField("scientificName", "Scientific name"),
     makeField("origin", "Origin"),
@@ -56,6 +65,16 @@ export const PRODUCT_CATEGORIES = [
         makeField("powerConsumption","Power consumption"), makeField("voltage","Voltage"), makeField("dimensions","Dimensions"),
         makeField("compatibility","Compatibility")
     ]},
+    { slug:"filters-filtration", parentSlug:"equipment", name:"Filters & Filtration", description:"Sponge, internal, hang-on-back and canister filters.", skuCode:"FIL", icon:"", sortOrder:10, fields:equipmentFields() },
+    { slug:"air-pumps-accessories", parentSlug:"equipment", name:"Air Pumps & Accessories", description:"Air pumps, air stones, tubing and valves.", skuCode:"AIR", icon:"", sortOrder:20, fields:equipmentFields() },
+    { slug:"aquarium-lighting", parentSlug:"equipment", name:"Aquarium Lighting", description:"Aquarium LEDs and planted tank lights.", skuCode:"LGT", icon:"", sortOrder:30, fields:equipmentFields() },
+    { slug:"heaters-temperature", parentSlug:"equipment", name:"Heaters & Temperature", description:"Heaters, thermometers and chillers.", skuCode:"HTR", icon:"", sortOrder:40, fields:equipmentFields() },
+    { slug:"aquarium-tanks", parentSlug:"equipment", name:"Aquarium Tanks", description:"Glass tanks, nano tanks and custom tanks.", skuCode:"TNK", icon:"", sortOrder:50, fields:equipmentFields() },
+    { slug:"co2-systems", parentSlug:"equipment", name:"CO₂ Systems", description:"CO₂ regulators, diffusers and cylinders.", skuCode:"CO2", icon:"", sortOrder:60, fields:equipmentFields() },
+    { slug:"water-pumps", parentSlug:"equipment", name:"Water Pumps", description:"Submersible and circulation pumps.", skuCode:"PMP", icon:"", sortOrder:70, fields:equipmentFields() },
+    { slug:"cleaning-maintenance", parentSlug:"equipment", name:"Cleaning & Maintenance", description:"Siphons, algae scrapers and cleaning tools.", skuCode:"CLN", icon:"", sortOrder:80, fields:equipmentFields() },
+    { slug:"water-testing", parentSlug:"equipment", name:"Water Testing", description:"Aquarium water test kits and meters.", skuCode:"TST", icon:"", sortOrder:90, fields:equipmentFields() },
+    { slug:"other-equipment", parentSlug:"equipment", name:"Other Equipment", description:"Other aquarium equipment and accessories.", skuCode:"OEQ", icon:"", sortOrder:100, fields:equipmentFields() },
     { slug:"food", parentSlug:null, name:"Fish food", description:"Food, supplements and feeding products.", skuCode:"FOD", icon:"🥣", sortOrder:90, fields:[
         makeField("brand","Brand"), makeField("foodType","Food type"), makeField("suitableSpecies","Suitable species"),
         makeField("pelletSize","Pellet size"), makeField("feedingInstructions","Feeding instructions"),
@@ -64,7 +83,16 @@ export const PRODUCT_CATEGORIES = [
     { slug:"hardscape", parentSlug:null, name:"Hardscape", description:"Aquascaping rocks, wood and decorative materials.", skuCode:"HDS", icon:"🪨", sortOrder:100, fields:[
         makeField("material","Material"), makeField("typeName","Type name"), makeField("weight","Weight"),
         makeField("colour","Colour"), makeField("suitableAquariumType","Suitable aquarium type")
-    ]}
+    ]},
+    { slug:"driftwood-roots", parentSlug:"hardscape", name:"Driftwood & Roots", description:"Spider wood, Malaysian driftwood and aquarium roots.", skuCode:"DWD", icon:"", sortOrder:10, fields:hardscapeFields() },
+    { slug:"aquarium-rocks", parentSlug:"hardscape", name:"Aquarium Rocks", description:"Dragon stone, Seiryu stone and lava rock.", skuCode:"RCK", icon:"", sortOrder:20, fields:hardscapeFields() },
+    { slug:"aquasoil", parentSlug:"hardscape", name:"Aquasoil", description:"Substrates for planted aquariums.", skuCode:"SOI", icon:"", sortOrder:30, fields:hardscapeFields() },
+    { slug:"aquarium-sand", parentSlug:"hardscape", name:"Aquarium Sand", description:"Natural and decorative aquarium sand.", skuCode:"SND", icon:"", sortOrder:40, fields:hardscapeFields() },
+    { slug:"gravel-pebbles", parentSlug:"hardscape", name:"Gravel & Pebbles", description:"Natural gravel and decorative pebbles.", skuCode:"GRV", icon:"", sortOrder:50, fields:hardscapeFields() },
+    { slug:"caves-hides", parentSlug:"hardscape", name:"Caves & Hides", description:"Ceramic caves, shrimp hides and shelters.", skuCode:"CAV", icon:"", sortOrder:60, fields:hardscapeFields() },
+    { slug:"aquarium-decorations", parentSlug:"hardscape", name:"Aquarium Decorations", description:"Artificial rocks, ornaments and decor.", skuCode:"DEC", icon:"", sortOrder:70, fields:hardscapeFields() },
+    { slug:"backgrounds", parentSlug:"hardscape", name:"Backgrounds", description:"3D and decorative aquarium backgrounds.", skuCode:"BKG", icon:"", sortOrder:80, fields:hardscapeFields() },
+    { slug:"other-hardscape", parentSlug:"hardscape", name:"Other Hardscape", description:"Other aquascaping materials.", skuCode:"OHS", icon:"", sortOrder:90, fields:hardscapeFields() }
 ].map(category => ({ ...category, isActive:true }));
 
 const bySlug = new Map(PRODUCT_CATEGORIES.map(category => [category.slug, category]));
