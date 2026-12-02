@@ -1,5 +1,6 @@
 
 import SkuCounter from "../models/SkuCounter.js";
+import ProductCategoryConfig from "../models/ProductCategoryConfig.js";
 
 /* =========================================================
    SKU CONFIGURATION
@@ -86,9 +87,12 @@ function getDateCodes() {
 export async function generateProductSku(name, category) {
     const nameCode = generateNameCode(name);
 
-    const categoryCode = SKU_CONFIG.categoryCodes[
-        String(category).toLowerCase()
-    ];
+    const categorySlug = String(category || "").trim().toLowerCase();
+    const categoryConfig = await ProductCategoryConfig.findById("product-category-config")
+        .select("categories")
+        .lean();
+    const configuredCategory = categoryConfig?.categories?.find(item => item.slug === categorySlug);
+    const categoryCode = configuredCategory?.skuCode || SKU_CONFIG.categoryCodes[categorySlug];
 
     if (!categoryCode) {
         throw new Error(`Unsupported product category: ${category}`);
