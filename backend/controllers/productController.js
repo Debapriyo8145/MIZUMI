@@ -342,7 +342,7 @@ export const createProduct = async (req, res) => {
         if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(categorySlug)) {
             return res.status(400).json({ success: false, message: "Select a valid product category." });
         }
-        const configuredCategory = await findActiveProductLeafCategory(categorySlug);
+        const configuredCategory = await findActiveLeafProductCategory(categorySlug);
         if (!configuredCategory) {
             return res.status(400).json({ success: false, message: "Select an active final-level (leaf) product category." });
         }
