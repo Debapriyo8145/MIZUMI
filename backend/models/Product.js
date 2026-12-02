@@ -21,15 +21,8 @@ const productSchema = new mongoose.Schema(
         category: {
             type: String,
             required: [true, "Product category is required"],
-            enum: [
-                "fish",
-                "cichlid",
-                "goldfish",
-                "plants",
-                "equipment",
-                "food",
-                "hardscape"
-            ],
+            maxlength: 60,
+            match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
             lowercase: true,
             trim: true
         },
