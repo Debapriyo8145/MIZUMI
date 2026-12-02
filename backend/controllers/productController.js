@@ -2,7 +2,7 @@
 import Product from "../models/Product.js";
 import mongoose from "mongoose";
 import { generateProductSku } from "../utils/skuGenerator.js";
-import { findActiveProductCategory } from "./productCategoryController.js";
+import { findActiveProductCategory, normalizeCategorySpecifications } from "./productCategoryController.js";
 
 import sharp from "sharp";
 import path from "node:path";
@@ -284,6 +284,18 @@ export const createProduct = async (req, res) => {
             return res.status(400).json({ success: false, message: "This product category is inactive or does not exist." });
         }
 
+        let normalizedSpecifications;
+        try {
+            normalizedSpecifications = await normalizeCategorySpecifications(
+                categorySlug,
+                specifications && typeof specifications === "object" && !Array.isArray(specifications)
+                    ? specifications
+                    : {}
+            );
+        } catch (specificationError) {
+            return res.status(400).json({ success: false, message: specificationError.message });
+        }
+
         const numericPrice = Number(price);
         const numericStock = stock === undefined ? 0 : Number(stock);
 
@@ -319,12 +331,13 @@ export const createProduct = async (req, res) => {
             tag: tag?.trim() || "",
             description: description?.trim() || "",
             image: image || "",
-            size: size || "",
-            care: care || "Beginner",
-            specifications:
-                specifications && typeof specifications === "object" && !Array.isArray(specifications)
-                    ? specifications
-                    : {},
+            size: typeof normalizedSpecifications.size === "string"
+                ? normalizedSpecifications.size
+                : (size || ""),
+            care: typeof normalizedSpecifications.careLevel === "string"
+                ? normalizedSpecifications.careLevel
+                : (care || "Beginner"),
+            specifications: normalizedSpecifications,
             shipping: normalizedShipping
         });
 
