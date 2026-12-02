@@ -16,10 +16,7 @@ const animalFields = () => [
 ];
 
 export const PRODUCT_CATEGORIES = [
-    { slug:"fish", parentSlug:null, name:"Fish", description:"Freshwater ornamental fish.", skuCode:"FSH", icon:"🐠", sortOrder:10, fields:animalFields() },
-    { slug:"cichlid", parentSlug:"fish", name:"Cichlids", description:"Cichlid varieties and related freshwater fish.", skuCode:"CIC", icon:"🐟", sortOrder:20, fields:animalFields() },
-    { slug:"oscars", parentSlug:"cichlid", name:"Oscars", description:"Oscar cichlids. Enter the individual Oscar variety as the product name.", skuCode:"OSC", icon:"🐠", sortOrder:10, fields:animalFields() },
-    { slug:"goldfish", parentSlug:"fish", name:"Goldfish", description:"Goldfish varieties and care information.", skuCode:"GLD", icon:"🐠", sortOrder:30, fields:animalFields() },
+    { slug:"fish", parentSlug:null, name:"Live Fish", description:"Freshwater ornamental live fish.", skuCode:"FSH", icon:"🐠", sortOrder:10, fields:animalFields() },
     { slug:"invertebrates", parentSlug:null, name:"Invertebrates", description:"Freshwater ornamental invertebrates.", skuCode:"INV", icon:"🪸", sortOrder:60, fields:animalFields() },
     { slug:"shrimp", parentSlug:"invertebrates", name:"Shrimp", description:"Freshwater ornamental shrimp.", skuCode:"SHP", icon:"🦐", sortOrder:40, fields:animalFields() },
     { slug:"snail", parentSlug:"invertebrates", name:"Snails", description:"Freshwater aquarium snails.", skuCode:"SNL", icon:"🐚", sortOrder:50, fields:animalFields() },
