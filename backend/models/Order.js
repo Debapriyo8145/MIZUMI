@@ -39,6 +39,12 @@ const orderItemSchema = new mongoose.Schema({
         min: 1
     },
 
+    subtotal: {
+        type: Number,
+        required: true,
+        min: 0
+    },
+
     // Captured from Product.pricing when the order is created.
     // Historical orders keep these values even if product costs change later.
     costSnapshot: {
@@ -50,11 +56,6 @@ const orderItemSchema = new mongoose.Schema({
         capturedAt: { type: Date, default: null }
     },
 
-    subtotal: {
-        type: Number,
-        required: true,
-        min: 0
-    },
     shippingType: {
         type: String,
         enum: ["standard", "fragile", "oversized", "live_aquatic", "manual_quote", "service"],
