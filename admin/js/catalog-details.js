@@ -694,7 +694,7 @@ async function saveProduct(event) {
 
         showToast(isEditing ? "Product updated successfully." : "Product created successfully.");
         elements.saveStatus.textContent = "Saved successfully.";
-        window.location.href = "products.html";
+        window.location.href = "/admin/products.html";
     } catch (error) {
         showAlert(error.message);
         elements.saveStatus.textContent = "The product was not saved.";
