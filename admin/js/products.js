@@ -174,7 +174,7 @@ const SPECIFICATION_TEMPLATES = {
 };
 
 function getSpecificationTemplate(category) {
-    if (["fish", "cichlid", "goldfish"].includes(category)) {
+    if (category === "fish") {
         return SPECIFICATION_TEMPLATES.fish;
     }
 
@@ -434,8 +434,6 @@ function generateSkuPreview(name, category) {
 
     const categoryCodes = {
         fish: "FSH",
-        goldfish: "GLD",
-        cichlid: "CIC",
         plants: "PLT",
         equipment: "EQP",
         food: "FOD",
@@ -633,7 +631,7 @@ async function loadProductPackagingProfiles() {
 }
 
 function defaultShippingType(category) {
-    return ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "plants"].includes(String(category || "").toLowerCase())
+    return ["fish", "shrimp", "snail", "invertebrates", "plants"].includes(String(category || "").toLowerCase())
         ? "live_aquatic" : "standard";
 }
 
