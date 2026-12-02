@@ -2,7 +2,6 @@
 import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
-import StoreSettings from "../models/StoreSettings.js";
 import ShippingSettings from "../models/ShippingSettings.js";
 
 /* =====================================================
@@ -212,33 +211,19 @@ export const createOrder = async (req, res) => {
         }
 
         /*
-          UPI is disabled until a payment gateway is integrated.
-          Never accept an online payment method without verifying
-          the actual payment on the server.
+          Prepaid-only policy: never create an order until a verified
+          PhonePe payment-initiation flow is available. This deliberately
+          fails closed; browser-submitted payment status is never trusted.
         */
-
-        const selectedPaymentMethod =
-            paymentMethod || "cash_on_delivery";
-
-        if (selectedPaymentMethod !== "cash_on_delivery") {
-            return sendError(
-                res,
-                400,
-                "Online payments are temporarily unavailable. Please select Cash on Delivery."
-            );
+        if (paymentMethod !== "phonepe") {
+            return sendError(res, 400, "MIZUMI accepts prepaid orders only. Please use secure online payment.");
         }
 
-        const storeSettings = await StoreSettings.findById("store-settings")
-            .select("checkout.cashOnDeliveryEnabled")
-            .lean();
-
-        if (storeSettings?.checkout?.cashOnDeliveryEnabled === false) {
-            return sendError(
-                res,
-                400,
-                "Cash on Delivery is currently unavailable. Please contact MIZUMI Aquatics before placing your order."
-            );
-        }
+        return sendError(
+            res,
+            503,
+            "Secure online payments are being configured. Your order has not been created. Please try again later."
+        );
 
         /* CUSTOMER NOTE VALIDATION */
 
