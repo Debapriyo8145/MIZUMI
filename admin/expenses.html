@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expenses | MIZUMI Aquatics</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/expenses.css">
+    <script src="js/expenses.js" defer></script>
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+    <aside class="admin-sidebar" id="adminSidebar">
+        <a href="index.html" class="brand" aria-label="MIZUMI Aquatics home">
+            <img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo">
+        </a>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-label">STORE MANAGEMENT</div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link"><span class="nav-symbol">◈</span><span>Overview</span></a>
+            <a href="products.html" class="sidebar-link"><span class="nav-symbol">▦</span><span>Products</span></a>
+            <a href="orders.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Orders</span></a>
+            <a href="messages.html" class="sidebar-link"><span class="nav-symbol">✉</span><span>Messages</span></a>
+        </nav>
+        <div class="sidebar-label sidebar-label-secondary">BUSINESS</div>
+        <nav class="sidebar-nav">
+            <a href="analytics.html" class="sidebar-link"><span class="nav-symbol">▥</span><span>Analytics</span></a>
+            <a href="expenses.html" class="sidebar-link active"><span class="nav-symbol">₹</span><span>Expenses</span></a>
+            <a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a>
+            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div>
+            <a href="../index.html" class="sidebar-website-link"><span>↗</span>View storefront</a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <button type="button" class="mobile-menu-button" id="sidebarToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+                <div class="breadcrumb"><span>Administration</span><span class="breadcrumb-separator">/</span><strong>Expenses</strong></div>
+            </div>
+            <div class="topbar-right">
+                <div class="admin-user"><div class="admin-avatar">A</div><div class="admin-user-info"><strong id="adminUserName">Administrator</strong><small>Store Admin</small></div></div>
+                <button type="button" class="logout-button" id="logoutBtn">Sign out <span>↗</span></button>
+            </div>
+        </header>
+
+        <div class="expenses-page">
+            <section class="expenses-heading">
+                <div><span class="section-eyebrow">BUSINESS FINANCE</span><h1>Expense <em>Manager.</em></h1><p>Record business costs with separate incurred and payment dates.</p></div>
+                <button class="expense-refresh" id="refreshExpensesBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </section>
+
+            <section class="expense-stats">
+                <article><span>Total recorded expenses</span><strong id="expenseTotal">₹0.00</strong><small>Based on incurred date</small></article>
+                <article><span>Paid expenses</span><strong id="expensePaid">₹0.00</strong><small>Payment completed</small></article>
+                <article><span>Unpaid expenses</span><strong id="expenseUnpaid">₹0.00</strong><small>Still payable</small></article>
+            </section>
+
+            <div class="expense-columns">
+                <section class="expense-panel">
+                    <div class="expense-panel-heading"><div><span class="section-eyebrow">MANUAL ENTRY</span><h2>Record an expense</h2></div></div>
+                    <form id="expenseForm" class="expense-form">
+                        <label>Category<input name="category" required maxlength="60" placeholder="e.g. packaging, electricity"></label>
+                        <label>Description<input name="description" required maxlength="300" placeholder="What was this expense for?"></label>
+                        <label>Amount (₹)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+                        <div class="expense-form-grid">
+                            <label>Incurred date<input name="incurredDate" type="date" required></label>
+                            <label>Paid date<input name="paidDate" type="date"></label>
+                        </div>
+                        <div class="expense-form-grid">
+                            <label>Payment status<select name="paymentStatus"><option value="paid">Paid</option><option value="unpaid">Unpaid</option><option value="partially_paid">Partially paid</option></select></label>
+                            <label>Payment method<select name="paymentMethod"><option value="">Not specified</option><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="other">Other</option></select></label>
+                        </div>
+                        <label>Vendor / paid to<input name="vendor" maxlength="120" placeholder="Optional"></label>
+                        <label>Reference / invoice number<input name="reference" maxlength="120" placeholder="Optional"></label>
+                        <label>Notes<textarea name="notes" rows="3" maxlength="1000" placeholder="Optional details"></textarea></label>
+                        <button class="expense-primary-btn" type="submit" id="saveExpenseBtn">Save expense</button>
+                        <p class="expense-form-message" id="expenseFormMessage" role="status"></p>
+                    </form>
+                </section>
+
+                <section class="expense-panel import-panel">
+                    <div class="expense-panel-heading"><div><span class="section-eyebrow">BULK ENTRY</span><h2>Import CSV</h2></div></div>
+                    <p>Upload a CSV with these required columns:</p>
+                    <code>category, description, amount, incurred_date</code>
+                    <p>Optional columns: <code>paid_date</code>, <code>payment_status</code>, <code>payment_method</code>, <code>vendor</code>, <code>reference</code>, <code>notes</code>.</p>
+                    <p>Dates accepted: <strong>YYYY-MM-DD</strong> or <strong>DD/MM/YYYY</strong>. Maximum 1,000 rows and 2 MB per file.</p>
+                    <a class="expense-template-link" href="data:text/csv;charset=utf-8,category%2Cdescription%2Camount%2Cincurred_date%2Cpaid_date%2Cpayment_status%2Cpayment_method%2Cvendor%2Creference%2Cnotes%0Apackaging%2CShipping%20bags%2C250%2C2026-12-01%2C2026-12-01%2Cpaid%2Cupi%2CABC%20Suppliers%2CINV-001%2C">Download CSV template</a>
+                    <form id="csvImportForm" class="csv-import-form">
+                        <label class="csv-file-label"><i class="fa-solid fa-file-csv"></i><span id="csvFileName">Choose a .csv file</span><input id="csvFile" name="file" type="file" accept=".csv,text/csv" required></label>
+                        <button class="expense-primary-btn" type="submit" id="importCsvBtn">Validate and import</button>
+                    </form>
+                    <div id="csvImportResult" class="csv-import-result" aria-live="polite"></div>
+                </section>
+            </div>
+
+            <section class="expense-panel expense-list-panel">
+                <div class="expense-list-toolbar">
+                    <div><span class="section-eyebrow">LEDGER</span><h2>Recorded expenses</h2></div>
+                    <div class="expense-filters">
+                        <input type="date" id="expenseFrom" aria-label="From incurred date">
+                        <input type="date" id="expenseTo" aria-label="To incurred date">
+                        <select id="expenseStatusFilter" aria-label="Filter payment status"><option value="">All payment statuses</option><option value="paid">Paid</option><option value="unpaid">Unpaid</option><option value="partially_paid">Partially paid</option></select>
+                        <button id="applyExpenseFilters" class="expense-secondary-btn">Apply</button>
+                    </div>
+                </div>
+                <div class="expense-table-wrap">
+                    <table class="expense-table">
+                        <thead><tr><th>Expense</th><th>Category</th><th>Incurred</th><th>Paid on</th><th>Amount</th><th>Status</th><th>Source</th></tr></thead>
+                        <tbody id="expenseTableBody"><tr><td colspan="7" class="expense-empty">Loading expenses…</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="expense-pagination"><span id="expensePageInfo">—</span><div><button id="expensePrevPage" class="expense-secondary-btn" disabled>Previous</button><button id="expenseNextPage" class="expense-secondary-btn" disabled>Next</button></div></div>
+            </section>
+        </div>
+    </main>
+</div>
+<div id="expenseToast" class="expense-toast" role="status"></div>
+</body>
+</html>
