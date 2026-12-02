@@ -24,6 +24,11 @@ const expenseSchema = new mongoose.Schema({
         required: true,
         min: 0.01
     },
+    paidAmount: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
     currency: {
         type: String,
         default: "INR",
