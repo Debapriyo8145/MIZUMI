@@ -267,26 +267,27 @@ async function getOrCreateCategoryConfig() {
     return config;
 }
 
-export async function findActiveProductCategory(slug) {
-    const config = await getOrCreateCategoryConfig();
-    const categories = config.categories;
-    const category = categories.find(item =>
-        item.slug === String(slug || "").trim().toLowerCase()
-    );
-    if (!category || category.isActive === false) return null;
-
-    // A category is available only while every parent in its path is active.
+function isCategoryPathActive(category, categories) {
     const bySlug = new Map(categories.map(item => [item.slug, item]));
-    const visited = new Set([category.slug]);
-    let parentSlug = category.parentSlug;
-    while (parentSlug) {
-        if (visited.has(parentSlug)) return null;
-        visited.add(parentSlug);
-        const parent = bySlug.get(parentSlug);
-        if (!parent || parent.isActive === false) return null;
-        parentSlug = parent.parentSlug;
+    const visited = new Set();
+    let current = category;
+
+    while (current) {
+        if (visited.has(current.slug) || current.isActive === false) return false;
+        visited.add(current.slug);
+        if (!current.parentSlug) return true;
+        current = bySlug.get(current.parentSlug);
     }
 
+    return false;
+}
+
+export async function findActiveProductCategory(slug) {
+    const config = await getOrCreateCategoryConfig();
+    const category = config.categories.find(item =>
+        item.slug === String(slug || "").trim().toLowerCase()
+    );
+    if (!category || !isCategoryPathActive(category, config.categories)) return null;
     return category;
 }
 
@@ -448,7 +449,7 @@ export async function createProductCategory(req, res) {
         if (parentSlug) {
             const parent = config.categories.find(item => item.slug === parentSlug);
             if (!parent) return res.status(400).json({ success: false, message: "Choose an existing parent category." });
-            if (parent.isActive === false) return res.status(400).json({ success: false, message: "The parent category is inactive. Activate it first." });
+            if (!isCategoryPathActive(parent, config.categories)) return res.status(400).json({ success: false, message: "The parent category or one of its parents is inactive. Activate it first." });
         }
 
         const category = {
@@ -502,7 +503,7 @@ export async function updateProductCategory(req, res) {
         if (parentSlug) {
             const parent = config.categories.find(item => item.slug === parentSlug);
             if (!parent) return res.status(400).json({ success: false, message: "Choose an existing parent category." });
-            if (parent.isActive === false && parentSlug !== (current.parentSlug || null)) return res.status(400).json({ success: false, message: "The parent category is inactive. Activate it first." });
+            if (parentSlug !== (current.parentSlug || null) && !isCategoryPathActive(parent, config.categories)) return res.status(400).json({ success: false, message: "The new parent category or one of its parents is inactive. Activate it first." });
 
             const visited = new Set();
             let ancestor = parent;
