@@ -15,6 +15,17 @@ const animalFields = () => [
     makeField("careLevel", "Care level", "select", ["Beginner", "Intermediate", "Advanced"])
 ];
 
+const plantFields = () => [
+    makeField("scientificName", "Scientific name"),
+    makeField("origin", "Origin"),
+    makeField("growthRate", "Growth rate"),
+    makeField("lightRequirement", "Light requirement"),
+    makeField("co2Requirement", "CO₂ requirement"),
+    makeField("placement", "Placement"),
+    makeField("temperature", "Temperature"),
+    makeField("phRange", "pH range")
+];
+
 export const PRODUCT_CATEGORIES = [
     { slug:"fish", parentSlug:null, name:"Live Fish", description:"Freshwater ornamental live fish.", skuCode:"FSH", icon:"🐠", sortOrder:10, fields:animalFields() },
     { slug:"betta", parentSlug:"fish", name:"Betta", description:"Betta fish.", skuCode:"BET", icon:"🐟", sortOrder:10, fields:animalFields() },
@@ -31,11 +42,15 @@ export const PRODUCT_CATEGORIES = [
     { slug:"shrimp", parentSlug:"invertebrates", name:"Shrimp", description:"Freshwater ornamental shrimp.", skuCode:"SHP", icon:"🦐", sortOrder:40, fields:animalFields() },
     { slug:"snail", parentSlug:"invertebrates", name:"Snails", description:"Freshwater aquarium snails.", skuCode:"SNL", icon:"🐚", sortOrder:50, fields:animalFields() },
     { slug:"other-invertebrates", parentSlug:"invertebrates", name:"Other invertebrates", description:"Other freshwater aquarium invertebrates.", skuCode:"OIN", icon:"🪸", sortOrder:30, fields:animalFields() },
-    { slug:"plants", parentSlug:null, name:"Aquatic plants", description:"Live aquatic plants and plant bundles.", skuCode:"PLT", icon:"🌿", sortOrder:70, fields:[
-        makeField("scientificName","Scientific name"), makeField("origin","Origin"), makeField("growthRate","Growth rate"),
-        makeField("lightRequirement","Light requirement"), makeField("co2Requirement","CO₂ requirement"),
-        makeField("placement","Placement"), makeField("temperature","Temperature"), makeField("phRange","pH range")
-    ]},
+    { slug:"plants", parentSlug:null, name:"Aquatic plants", description:"Live aquatic plants and plant bundles.", skuCode:"PLT", icon:"🌿", sortOrder:70, fields:plantFields() },
+    { slug:"carpet-plants", parentSlug:"plants", name:"Carpet Plants", description:"Foreground carpeting aquatic plants.", skuCode:"CRP", icon:"🌱", sortOrder:10, fields:plantFields() },
+    { slug:"midground-plants", parentSlug:"plants", name:"Midground Plants", description:"Aquatic plants suited to the middle area of an aquascape.", skuCode:"MDG", icon:"🌿", sortOrder:20, fields:plantFields() },
+    { slug:"background-plants", parentSlug:"plants", name:"Background Plants", description:"Tall aquatic plants suited to the rear of an aquarium.", skuCode:"BKG", icon:"🌾", sortOrder:30, fields:plantFields() },
+    { slug:"floating-plants", parentSlug:"plants", name:"Floating Plants", description:"Aquatic plants that float at the water surface.", skuCode:"FLT", icon:"🍃", sortOrder:40, fields:plantFields() },
+    { slug:"rhizome-plants", parentSlug:"plants", name:"Rhizome Plants", description:"Rhizome plants such as Anubias, Java Fern and Bucephalandra.", skuCode:"RHZ", icon:"🌿", sortOrder:50, fields:plantFields() },
+    { slug:"aquatic-mosses", parentSlug:"plants", name:"Aquatic Mosses", description:"Aquarium moss varieties.", skuCode:"MOS", icon:"🍀", sortOrder:60, fields:plantFields() },
+    { slug:"stem-plants", parentSlug:"plants", name:"Stem Plants", description:"Stem-growing aquatic plants.", skuCode:"STM", icon:"🌱", sortOrder:70, fields:plantFields() },
+    { slug:"tissue-culture", parentSlug:"plants", name:"Tissue Culture", description:"Sterile in-vitro aquatic plant cups.", skuCode:"TCU", icon:"🧪", sortOrder:80, fields:plantFields() },
     { slug:"equipment", parentSlug:null, name:"Equipment", description:"Aquariums, filters, pumps, lighting and accessories.", skuCode:"EQP", icon:"🫧", sortOrder:80, fields:[
         makeField("brand","Brand"), makeField("modelName","Model name"), makeField("equipmentType","Equipment type"),
         makeField("powerConsumption","Power consumption"), makeField("voltage","Voltage"), makeField("dimensions","Dimensions"),
