@@ -6,7 +6,7 @@ const categoryFieldSchema = new mongoose.Schema({
         required: true,
         trim: true,
         lowercase: true,
-        match: /^[a-z][a-z0-9_]{0,39}$/
+        match: /^[a-z][A-Za-z0-9_]{0,39}$/
     },
     label: { type: String, required: true, trim: true, maxlength: 80 },
     type: {
