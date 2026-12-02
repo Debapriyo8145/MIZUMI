@@ -1163,11 +1163,15 @@ async function saveProduct(event) {
             );
         }
 
+        // Load category metadata before rendering product rows and filters.
+        await Promise.all([
+            loadProductCategoryOptions(),
+            loadProductPackagingProfiles()
+        ]);
+
         await Promise.all([
             loadProducts(),
-            loadStatistics(),
-            loadProductPackagingProfiles(),
-            loadProductCategoryOptions()
+            loadStatistics()
         ]);
 
     } catch (error) {
