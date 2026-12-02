@@ -223,27 +223,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <div class="checkout-section-heading">
               <span class="section-number">03</span>
               <div>
-                <h2>Payment Method</h2>
-                <p>Choose how you would like to pay.</p>
+                <h2>Secure Online Payment</h2>
+                <p>All MIZUMI orders will be prepaid.</p>
               </div>
             </div>
 
-            <label class="payment-option selected" id="cashOnDeliveryOption">
-              <input type="radio" name="paymentMethod"
-                     value="cash_on_delivery" checked>
-              <span class="payment-icon">
-                <i class="fa-solid fa-money-bill-wave"></i>
-              </span>
-              <span class="payment-copy">
-                <strong>Cash on Delivery</strong>
-                <small>Pay when your order is delivered.</small>
-              </span>
-              <i class="fa-solid fa-circle-check payment-check"></i>
-            </label>
-
-            <div class="payment-note" id="cashOnDeliveryNote">
-              <i class="fa-solid fa-circle-info"></i>
-              Online payment is not available yet. Cash on Delivery is currently supported.
+            <div class="payment-note" id="prepaidPaymentNote">
+              <i class="fa-solid fa-shield-halved"></i>
+              Online payment integration is being configured. Checkout will open once secure payment verification is ready.
             </div>
           </div>
 
@@ -289,18 +276,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
             <div class="summary-row">
               <span>Shipping</span>
-              <strong>Calculated after packing</strong>
+              <strong id="checkoutShipping">Enter PIN code</strong>
             </div>
 
             <div class="summary-divider"></div>
 
             <div class="summary-total">
-              <span>Estimated Total (before shipping)</span>
+              <span>Estimated Total</span>
               <strong id="checkoutTotal">₹0.00</strong>
             </div>
 
             <p class="summary-disclaimer">
-              Shipping is calculated after packing. The final courier and any live-aquatic handling charges will be confirmed with you before dispatch. The displayed total excludes shipping.
+              Shipping is estimated using saved product weights, package dimensions and configured courier rates. MIZUMI will absorb any difference from the final packed shipment cost.
             </p>
 
             <!-- POLICY ACCEPTANCE -->
@@ -327,8 +314,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </p>
 </div>
 
-<button type="button" class="checkout-place-btn" id="placeOrderBtn">
-  <span id="placeOrderText">Place Order</span>
+<button type="button" class="checkout-place-btn" id="placeOrderBtn" disabled>
+  <span id="placeOrderText">Online Payment Coming Soon</span>
   <i class="fa-solid fa-arrow-right" id="placeOrderIcon"></i>
 </button>
 
