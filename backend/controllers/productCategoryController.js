@@ -17,6 +17,16 @@ const animalFields = () => [
 
 export const PRODUCT_CATEGORIES = [
     { slug:"fish", parentSlug:null, name:"Live Fish", description:"Freshwater ornamental live fish.", skuCode:"FSH", icon:"🐠", sortOrder:10, fields:animalFields() },
+    { slug:"betta", parentSlug:"fish", name:"Betta", description:"Betta fish.", skuCode:"BET", icon:"🐟", sortOrder:10, fields:animalFields() },
+    { slug:"goldfish", parentSlug:"fish", name:"Goldfish", description:"Goldfish varieties.", skuCode:"GLD", icon:"🐠", sortOrder:20, fields:animalFields() },
+    { slug:"arowana", parentSlug:"fish", name:"Arowana", description:"Arowana varieties.", skuCode:"ARO", icon:"🐟", sortOrder:30, fields:animalFields() },
+    { slug:"discus", parentSlug:"fish", name:"Discus", description:"Discus varieties.", skuCode:"DSC", icon:"🐠", sortOrder:40, fields:animalFields() },
+    { slug:"cichlids", parentSlug:"fish", name:"Cichlids", description:"Cichlid varieties.", skuCode:"CIC", icon:"🐟", sortOrder:50, fields:animalFields() },
+    { slug:"tetra", parentSlug:"fish", name:"Tetra", description:"Tetra varieties.", skuCode:"TET", icon:"🐟", sortOrder:60, fields:animalFields() },
+    { slug:"angel", parentSlug:"fish", name:"Angel", description:"Freshwater angelfish varieties.", skuCode:"ANG", icon:"🐠", sortOrder:70, fields:animalFields() },
+    { slug:"barbs", parentSlug:"fish", name:"Barbs", description:"Barb varieties.", skuCode:"BRB", icon:"🐟", sortOrder:80, fields:animalFields() },
+    { slug:"monster", parentSlug:"fish", name:"Monster", description:"Monster fish varieties.", skuCode:"MON", icon:"🐊", sortOrder:90, fields:animalFields() },
+    { slug:"other-fish", parentSlug:"fish", name:"Others", description:"Other freshwater ornamental fish.", skuCode:"OTH", icon:"🐠", sortOrder:100, fields:animalFields() },
     { slug:"invertebrates", parentSlug:null, name:"Invertebrates", description:"Freshwater ornamental invertebrates.", skuCode:"INV", icon:"🪸", sortOrder:60, fields:animalFields() },
     { slug:"shrimp", parentSlug:"invertebrates", name:"Shrimp", description:"Freshwater ornamental shrimp.", skuCode:"SHP", icon:"🦐", sortOrder:40, fields:animalFields() },
     { slug:"snail", parentSlug:"invertebrates", name:"Snails", description:"Freshwater aquarium snails.", skuCode:"SNL", icon:"🐚", sortOrder:50, fields:animalFields() },
