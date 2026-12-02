@@ -10,9 +10,6 @@ const SKU_CONFIG = {
 
     categoryCodes: {
         fish: "FSH",
-        goldfish: "GLD",
-        cichlid: "CIC",
-        oscars: "OSC",
         invertebrates: "INV",
         shrimp: "SHP",
         snail: "SNL",
