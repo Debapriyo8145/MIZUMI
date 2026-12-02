@@ -1,0 +1,891 @@
+// =====================================================
+// MIZUMI AQUATICS — SINGLE-PAGE PRODUCT DETAILS + PRICING
+// =====================================================
+
+const API_URL = "http://localhost:5000/api/v1";
+const TOKEN_KEY = "mizumiAdminToken";
+const EMAIL_KEY = "mizumiAdminEmail";
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_GALLERY_IMAGES = 8;
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+const token = sessionStorage.getItem(TOKEN_KEY);
+if (!token) window.location.replace("login.html");
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(window.location.search);
+const requestedCategorySlug = params.get("category") || "";
+const requestedProductId = params.get("id") || "";
+
+const elements = {
+    adminEmail: $("adminEmail"),
+    sidebar: $("adminSidebar"),
+    menuButton: $("mobileMenuButton"),
+    sidebarBackdrop: $("sidebarBackdrop"),
+    logout: $("logoutButton"),
+    form: $("productForm"),
+    alert: $("formAlert"),
+    toast: $("productToast"),
+    pageTitle: $("pageTitle"),
+    productId: $("productId"),
+    category: $("productCategory"),
+    categoryPath: $("selectedCategoryPath"),
+    name: $("productName"),
+    sku: $("productSku"),
+    stock: $("productStock"),
+    tag: $("productTag"),
+    description: $("productDescription"),
+    specsTitle: $("specificationTitle"),
+    specs: $("specificationFields"),
+    noSpecs: $("noSpecificationFields"),
+    shippingType: $("shippingType"),
+    packagingProfile: $("packagingProfile"),
+    packagingProfileWrap: $("packagingProfileWrap"),
+    packageMeasurements: $("packageMeasurements"),
+    packageWeightKg: $("packageWeightKg"),
+    packageLengthCm: $("packageLengthCm"),
+    packageWidthCm: $("packageWidthCm"),
+    packageHeightCm: $("packageHeightCm"),
+    shippingHint: $("shippingHint"),
+    mainImageInput: $("mainImageInput"),
+    mainImagePreview: $("mainImagePreview"),
+    removeMainImage: $("removeMainImage"),
+    galleryInput: $("galleryImagesInput"),
+    existingGallery: $("existingGallery"),
+    newGallery: $("newGalleryPreview"),
+    galleryCount: $("galleryCount"),
+    productCost: $("productCost"),
+    packagingCost: $("packagingCost"),
+    gstPercent: $("gstPercent"),
+    websitePrice: $("websitePrice"),
+    websiteShippingCharge: $("websiteShippingCharge"),
+    websiteHandlingFee: $("websiteHandlingFee"),
+    websiteHandlingWrap: $("websiteHandlingWrap"),
+    websitePaymentFeePercent: $("websitePaymentFeePercent"),
+    websitePaymentFixedFee: $("websitePaymentFixedFee"),
+    websiteActualShippingCost: $("websiteActualShippingCost"),
+    websiteOtherCosts: $("websiteOtherCosts"),
+    websiteResults: $("websitePricingResults"),
+    marketplacePrice: $("marketplacePrice"),
+    marketplaceShippingCharge: $("marketplaceShippingCharge"),
+    marketplaceHandlingFee: $("marketplaceHandlingFee"),
+    marketplaceHandlingWrap: $("marketplaceHandlingWrap"),
+    marketplaceCommissionPercent: $("marketplaceCommissionPercent"),
+    marketplaceFixedFee: $("marketplaceFixedFee"),
+    marketplaceShippingDeduction: $("marketplaceShippingDeduction"),
+    marketplaceCollectionFeePercent: $("marketplaceCollectionFeePercent"),
+    marketplaceOtherDeductions: $("marketplaceOtherDeductions"),
+    marketplaceTaxWithheld: $("marketplaceTaxWithheld"),
+    marketplaceResults: $("marketplacePricingResults"),
+    save: $("saveProductButton"),
+    saveStatus: $("saveStatus")
+};
+
+const state = {
+    categories: [],
+    category: null,
+    product: null,
+    packagingProfiles: [],
+    liveHandlingDefault: 0,
+    mainImageFile: null,
+    existingImage: "",
+    removeExistingImage: false,
+    existingGallery: [],
+    removedGalleryIndices: new Set(),
+    newGalleryFiles: [],
+    saving: false,
+    savedProductId: "",
+    originalSpecifications: {}
+};
+
+const adminEmail = sessionStorage.getItem(EMAIL_KEY);
+if (adminEmail) elements.adminEmail.textContent = adminEmail;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+}
+
+function showAlert(message) {
+    elements.alert.textContent = message;
+    elements.alert.hidden = false;
+    elements.alert.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function hideAlert() { elements.alert.hidden = true; elements.alert.textContent = ""; }
+
+function showToast(message, type) {
+    elements.toast.textContent = message;
+    elements.toast.className = "product-details-toast show" + (type === "error" ? " error" : "");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => { elements.toast.className = "product-details-toast"; }, 3800);
+}
+
+function money(value) {
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2
+    }).format(Number.isFinite(Number(value)) ? Number(value) : 0);
+}
+
+function numberValue(id) {
+    const raw = $(id).value.trim();
+    if (raw === "") return 0;
+    const number = Number(raw);
+    return Number.isFinite(number) && number >= 0 ? number : 0;
+}
+
+function percentValue(id) {
+    return Math.min(100, numberValue(id));
+}
+
+async function apiRequest(endpoint, options) {
+    const requestOptions = options || {};
+    const response = await fetch(API_URL + endpoint, {
+        ...requestOptions,
+        headers: {
+            ...(requestOptions.body ? { "Content-Type": "application/json" } : {}),
+            Authorization: "Bearer " + token,
+            Accept: "application/json",
+            ...(requestOptions.headers || {})
+        }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401 || response.status === 403) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(EMAIL_KEY);
+        window.location.replace("login.html");
+        throw new Error("Your admin session has expired. Please log in again.");
+    }
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed (" + response.status + ").");
+    }
+    return data;
+}
+
+async function uploadRequest(endpoint, formData) {
+    const response = await fetch(API_URL + endpoint, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token },
+        body: formData
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401 || response.status === 403) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(EMAIL_KEY);
+        window.location.replace("login.html");
+        throw new Error("Your admin session has expired. Please log in again.");
+    }
+    if (!response.ok || data.success !== true) {
+        throw new Error(data.message || "Image upload failed (" + response.status + ").");
+    }
+    return data;
+}
+
+function categoryBySlug(slug) {
+    return state.categories.find(category => category.slug === slug) || null;
+}
+function categoryPath(category) {
+    if (!category) return "";
+    return Array.isArray(category.path) ? category.path.join(" / ") : category.name;
+}
+function isLiveCategory(category) {
+    if (!category) return false;
+    const pathSlugs = Array.isArray(category.pathSlugs) ? category.pathSlugs : [category.slug];
+    return pathSlugs.includes("fish") || pathSlugs.includes("plants") || category.slug === "oscars";
+}
+function defaultShippingType(category) {
+    return isLiveCategory(category) ? "live_aquatic" : "standard";
+}
+
+function renderSpecifications(category, values) {
+    elements.specs.innerHTML = "";
+    const fields = Array.isArray(category.fields) ? category.fields.filter(field => field.visible !== false) : [];
+    elements.specsTitle.textContent = (category.name || "Category") + " specifications";
+    elements.noSpecs.hidden = fields.length > 0;
+
+    fields.forEach(field => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "product-dynamic-field";
+        wrapper.dataset.specField = field.key;
+
+        if (field.type === "checkbox") {
+            const label = document.createElement("label");
+            label.className = "product-checkbox-line";
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.dataset.specKey = field.key;
+            input.dataset.specType = "checkbox";
+            input.dataset.required = field.required ? "true" : "false";
+            input.checked = values[field.key] === true;
+            const text = document.createElement("span");
+            text.textContent = field.placeholder || field.label;
+            label.append(input, text);
+            wrapper.append(label);
+        } else {
+            const label = document.createElement("label");
+            label.textContent = field.label + (field.required ? " *" : "");
+            const id = "spec_" + field.key;
+            label.htmlFor = id;
+            let input;
+            if (field.type === "textarea") {
+                input = document.createElement("textarea");
+                input.rows = 3;
+            } else if (field.type === "select") {
+                input = document.createElement("select");
+                const blank = document.createElement("option");
+                blank.value = "";
+                blank.textContent = "Choose an option";
+                input.append(blank);
+                (field.options || []).forEach(optionValue => {
+                    const option = document.createElement("option");
+                    option.value = optionValue;
+                    option.textContent = optionValue;
+                    input.append(option);
+                });
+            } else {
+                input = document.createElement("input");
+                input.type = field.type === "number" ? "number" : field.type === "date" ? "date" : "text";
+                if (field.type === "number") {
+                    input.step = "any";
+                    if (field.minValue !== null && field.minValue !== undefined) input.min = field.minValue;
+                    if (field.maxValue !== null && field.maxValue !== undefined) input.max = field.maxValue;
+                } else {
+                    input.maxLength = 2000;
+                }
+            }
+            input.id = id;
+            input.dataset.specKey = field.key;
+            input.dataset.specType = field.type;
+            input.dataset.required = field.required ? "true" : "false";
+            input.value = values[field.key] === undefined || values[field.key] === null ? "" : String(values[field.key]);
+            if (field.placeholder) input.placeholder = field.placeholder;
+
+            if (field.unit) {
+                const unitWrap = document.createElement("div");
+                unitWrap.style.display = "grid";
+                unitWrap.style.gridTemplateColumns = "minmax(0,1fr) auto";
+                unitWrap.style.alignItems = "center";
+                unitWrap.style.gap = "8px";
+                const unit = document.createElement("span");
+                unit.textContent = field.unit;
+                unit.style.color = "var(--muted)";
+                unit.style.fontSize = "11px";
+                unitWrap.append(input, unit);
+                wrapper.append(label, unitWrap);
+            } else {
+                wrapper.append(label, input);
+            }
+        }
+
+        if (field.helpText) {
+            const help = document.createElement("small");
+            help.className = "product-dynamic-help";
+            help.textContent = field.helpText;
+            wrapper.append(help);
+        }
+        elements.specs.append(wrapper);
+    });
+}
+
+function readSpecifications() {
+    const result = { ...state.originalSpecifications };
+    elements.specs.querySelectorAll("[data-spec-key]").forEach(input => {
+        const key = input.dataset.specKey;
+        result[key] = input.dataset.specType === "checkbox" ? input.checked : input.value.trim();
+    });
+    return result;
+}
+
+function validateSpecifications() {
+    const inputs = Array.from(elements.specs.querySelectorAll("[data-spec-key]"));
+    for (const input of inputs) {
+        const required = input.dataset.required === "true";
+        const type = input.dataset.specType;
+        const field = input.closest(".product-dynamic-field");
+        const label = field?.querySelector("label")?.textContent.replace("*", "").trim() || "This field";
+        if (type === "checkbox") {
+            if (required && !input.checked) throw new Error(label + " must be checked.");
+            continue;
+        }
+        const raw = input.value.trim();
+        if (!raw) {
+            if (required) { input.focus(); throw new Error(label + " is required."); }
+            continue;
+        }
+        if (type === "number") {
+            const number = Number(raw);
+            if (!Number.isFinite(number)) { input.focus(); throw new Error(label + " must be a valid number."); }
+            if (input.min !== "" && number < Number(input.min)) { input.focus(); throw new Error(label + " must be at least " + input.min + "."); }
+            if (input.max !== "" && number > Number(input.max)) { input.focus(); throw new Error(label + " must be no more than " + input.max + "."); }
+        }
+        if (type === "date" && Number.isNaN(Date.parse(raw))) { input.focus(); throw new Error(label + " must be a valid date."); }
+    }
+}
+
+function renderPackagingProfiles(selectedId) {
+    const type = elements.shippingType.value;
+    const allowed = type === "live_aquatic" ? ["live_aquatic"]
+        : type === "fragile" ? ["standard", "fragile"]
+        : type === "oversized" ? ["standard", "oversized"]
+        : ["standard"];
+    const profiles = state.packagingProfiles.filter(profile =>
+        profile.enabled !== false && allowed.includes(profile.profileType)
+    );
+    elements.packagingProfile.innerHTML = '<option value="">No default profile</option>' + profiles.map(profile =>
+        '<option value="' + escapeHTML(profile.profileId) + '">' +
+        escapeHTML(profile.name) + " — " + Number(profile.lengthCm) + " × " +
+        Number(profile.widthCm) + " × " + Number(profile.heightCm) + " cm</option>"
+    ).join("");
+    elements.packagingProfile.value = selectedId || "";
+}
+
+function updateShippingUI() {
+    const type = elements.shippingType.value;
+    const isLive = type === "live_aquatic";
+    const noProfile = type === "manual_quote" || type === "service";
+    elements.packagingProfileWrap.hidden = noProfile;
+    elements.packageMeasurements.hidden = isLive || type === "manual_quote" || type === "service";
+    elements.websiteHandlingWrap.hidden = !isLive;
+    elements.marketplaceHandlingWrap.hidden = !isLive;
+
+    if (!isLive) {
+        elements.websiteHandlingFee.value = "0";
+        elements.marketplaceHandlingFee.value = "0";
+    } else if (!state.product) {
+        if (numberValue("websiteHandlingFee") === 0) elements.websiteHandlingFee.value = String(state.liveHandlingDefault);
+        if (numberValue("marketplaceHandlingFee") === 0) elements.marketplaceHandlingFee.value = String(state.liveHandlingDefault);
+    }
+
+    if (isLive) {
+        elements.shippingHint.textContent = "Live aquatic stock: leave product-level parcel weight and dimensions blank. After packing an order, weigh all sealed water-filled bags together with the outer parcel and measure the outside of that parcel.";
+    } else if (type === "manual_quote") {
+        elements.shippingHint.textContent = "Final delivery cost and parcel details will be confirmed manually for each order.";
+    } else if (type === "service") {
+        elements.shippingHint.textContent = "This listing is a service and does not require parcel measurements.";
+    } else {
+        elements.shippingHint.textContent = "Enter packed measurements only when they are known. The final gross parcel measurements should be confirmed while preparing the order.";
+    }
+    renderPricing();
+}
+
+function readPricing() {
+    const websiteBase = numberValue("websitePrice");
+    const marketplaceRaw = $("marketplacePrice").value.trim();
+    return {
+        productCost: numberValue("productCost"),
+        packagingCost: numberValue("packagingCost"),
+        gstPercent: percentValue("gstPercent"),
+        website: {
+            sellingPriceBeforeGst: websiteBase,
+            shippingCharge: numberValue("websiteShippingCharge"),
+            handlingFee: elements.shippingType.value === "live_aquatic" ? numberValue("websiteHandlingFee") : 0,
+            paymentFeePercent: percentValue("websitePaymentFeePercent"),
+            paymentFixedFee: numberValue("websitePaymentFixedFee"),
+            actualShippingCost: numberValue("websiteActualShippingCost"),
+            otherCosts: numberValue("websiteOtherCosts")
+        },
+        marketplace: {
+            sellingPriceBeforeGst: marketplaceRaw === "" ? websiteBase : Number(marketplaceRaw),
+            shippingCharge: numberValue("marketplaceShippingCharge"),
+            handlingFee: elements.shippingType.value === "live_aquatic" ? numberValue("marketplaceHandlingFee") : 0,
+            commissionPercent: percentValue("marketplaceCommissionPercent"),
+            fixedFee: numberValue("marketplaceFixedFee"),
+            shippingDeduction: numberValue("marketplaceShippingDeduction"),
+            collectionFeePercent: percentValue("marketplaceCollectionFeePercent"),
+            otherDeductions: numberValue("marketplaceOtherDeductions"),
+            taxWithheld: numberValue("marketplaceTaxWithheld")
+        }
+    };
+}
+
+function resultRow(label, value, kind) {
+    return '<div class="pricing-result-row ' + (kind || "") + '"><span>' + escapeHTML(label) +
+        '</span><strong>' + escapeHTML(value) + '</strong></div>';
+}
+
+function renderPricing() {
+    if (!elements.websiteResults) return;
+    const pricing = readPricing();
+    const gstPercent = pricing.gstPercent;
+    const productCost = pricing.productCost;
+    const packagingCost = pricing.packagingCost;
+
+    const website = pricing.website;
+    const websiteGST = website.sellingPriceBeforeGst * gstPercent / 100;
+    const websiteItemTotal = website.sellingPriceBeforeGst + websiteGST;
+    const websiteCustomerTotal = websiteItemTotal + website.shippingCharge + website.handlingFee;
+    const websitePaymentFee = websiteCustomerTotal * website.paymentFeePercent / 100 + website.paymentFixedFee;
+    const websiteSettlement = websiteCustomerTotal - websitePaymentFee;
+    const websiteProfitRevenue = website.sellingPriceBeforeGst + website.shippingCharge + website.handlingFee;
+    const websiteProfit = websiteProfitRevenue - productCost - packagingCost -
+        website.actualShippingCost - website.otherCosts - websitePaymentFee;
+    const websiteMargin = websiteProfitRevenue > 0 ? websiteProfit / websiteProfitRevenue * 100 : 0;
+
+    elements.websiteResults.innerHTML =
+        resultRow("Product price before GST", money(website.sellingPriceBeforeGst)) +
+        resultRow("GST (" + gstPercent.toFixed(2) + "%)", money(websiteGST)) +
+        resultRow("Product price shown on website", money(websiteItemTotal), "total") +
+        resultRow("Shipping charged to customer", money(website.shippingCharge)) +
+        (elements.shippingType.value === "live_aquatic" ? resultRow("Live handling fee", money(website.handlingFee)) : "") +
+        resultRow("Estimated customer payment", money(websiteCustomerTotal), "total") +
+        resultRow("Payment gateway deduction", "− " + money(websitePaymentFee)) +
+        resultRow("Estimated bank settlement (includes GST)", money(websiteSettlement), "total") +
+        resultRow("Profit before income tax", money(websiteProfit), "profit" + (websiteProfit < 0 ? " negative" : "")) +
+        resultRow("Profit margin", websiteMargin.toFixed(2) + "%", "profit" + (websiteProfit < 0 ? " negative" : ""));
+
+    const marketplace = pricing.marketplace;
+    const marketplaceGST = marketplace.sellingPriceBeforeGst * gstPercent / 100;
+    const marketplaceItemTotal = marketplace.sellingPriceBeforeGst + marketplaceGST;
+    const marketplaceCustomerTotal = marketplaceItemTotal + marketplace.shippingCharge + marketplace.handlingFee;
+    const commission = marketplace.sellingPriceBeforeGst * marketplace.commissionPercent / 100;
+    const collectionFee = marketplaceCustomerTotal * marketplace.collectionFeePercent / 100;
+    const marketplaceDeductions = commission + marketplace.fixedFee + marketplace.shippingDeduction +
+        collectionFee + marketplace.otherDeductions;
+    const marketplaceSettlement = marketplaceCustomerTotal - marketplaceDeductions - marketplace.taxWithheld;
+    const marketplaceProfitRevenue = marketplace.sellingPriceBeforeGst + marketplace.shippingCharge + marketplace.handlingFee;
+    // Tax withheld is shown as a payout deduction, not an expense, because it is a recoverable tax credit.
+    const marketplaceProfit = marketplaceProfitRevenue - productCost - packagingCost -
+        commission - marketplace.fixedFee - marketplace.shippingDeduction - collectionFee - marketplace.otherDeductions;
+    const marketplaceMargin = marketplaceProfitRevenue > 0 ? marketplaceProfit / marketplaceProfitRevenue * 100 : 0;
+
+    elements.marketplaceResults.innerHTML =
+        resultRow("Product price before GST", money(marketplace.sellingPriceBeforeGst)) +
+        resultRow("GST (" + gstPercent.toFixed(2) + "%)", money(marketplaceGST)) +
+        resultRow("Product price shown on marketplace", money(marketplaceItemTotal), "total") +
+        resultRow("Shipping charged to customer", money(marketplace.shippingCharge)) +
+        (elements.shippingType.value === "live_aquatic" ? resultRow("Live handling fee", money(marketplace.handlingFee)) : "") +
+        resultRow("Estimated customer payment", money(marketplaceCustomerTotal), "total") +
+        resultRow("Commission", "− " + money(commission)) +
+        resultRow("Fixed / closing fee", "− " + money(marketplace.fixedFee)) +
+        resultRow("Shipping deduction", "− " + money(marketplace.shippingDeduction)) +
+        resultRow("Collection / payment fee", "− " + money(collectionFee)) +
+        resultRow("Other fee deductions", "− " + money(marketplace.otherDeductions)) +
+        resultRow("TCS / TDS / tax withheld", "− " + money(marketplace.taxWithheld)) +
+        resultRow("Estimated bank settlement", money(marketplaceSettlement), "total") +
+        resultRow("Profit before income tax", money(marketplaceProfit), "profit" + (marketplaceProfit < 0 ? " negative" : "")) +
+        resultRow("Profit margin", marketplaceMargin.toFixed(2) + "%", "profit" + (marketplaceProfit < 0 ? " negative" : ""));
+}
+
+function validateImages() {
+    if (state.mainImageFile) {
+        if (!ALLOWED_IMAGE_TYPES.has(state.mainImageFile.type)) throw new Error("Main image must be JPG, PNG or WEBP.");
+        if (state.mainImageFile.size > MAX_IMAGE_SIZE) throw new Error("Main image must be 5 MB or smaller.");
+    }
+    if (state.existingGallery.length + state.newGalleryFiles.length > MAX_GALLERY_IMAGES) {
+        throw new Error("A product can have up to 8 gallery images in total.");
+    }
+    state.newGalleryFiles.forEach((file, index) => {
+        if (!ALLOWED_IMAGE_TYPES.has(file.type)) throw new Error("Gallery image " + (index + 1) + " must be JPG, PNG or WEBP.");
+        if (file.size > MAX_IMAGE_SIZE) throw new Error("Each gallery image must be 5 MB or smaller.");
+    });
+}
+
+function validateProductForm() {
+    if (!state.category) throw new Error("Product category is unavailable. Go back and select a final category.");
+    if (!requestedProductId && state.category.isLeaf !== true) throw new Error("Select a final-level category before creating a product.");
+    if (!elements.name.value.trim()) { elements.name.focus(); throw new Error("Product name / variety is required."); }
+    if (!elements.description.value.trim()) { elements.description.focus(); throw new Error("Product description is required."); }
+    if (!elements.stock.value.trim() || !Number.isInteger(Number(elements.stock.value)) || Number(elements.stock.value) < 0) {
+        elements.stock.focus(); throw new Error("Stock must be a non-negative whole number.");
+    }
+    if (elements.websitePrice.value.trim() === "" || !Number.isFinite(Number(elements.websitePrice.value)) || Number(elements.websitePrice.value) < 0) {
+        elements.websitePrice.focus(); throw new Error("Enter a valid website selling price before GST.");
+    }
+    if (percentValue("gstPercent") > 100) throw new Error("GST percentage cannot exceed 100.");
+    const pctIds = ["websitePaymentFeePercent", "marketplaceCommissionPercent", "marketplaceCollectionFeePercent"];
+    pctIds.forEach(id => {
+        if ($(id).value.trim() !== "" && (!Number.isFinite(Number($(id).value)) || Number($(id).value) < 0 || Number($(id).value) > 100)) {
+            $(id).focus(); throw new Error("Fee percentages must be between 0 and 100.");
+        }
+    });
+    const positiveIds = [
+        "productCost","packagingCost","gstPercent","websitePrice","websiteShippingCharge","websiteHandlingFee",
+        "websitePaymentFixedFee","websiteActualShippingCost","websiteOtherCosts","marketplacePrice",
+        "marketplaceShippingCharge","marketplaceHandlingFee","marketplaceFixedFee","marketplaceShippingDeduction",
+        "marketplaceOtherDeductions","marketplaceTaxWithheld"
+    ];
+    positiveIds.forEach(id => {
+        const value = $(id).value.trim();
+        if (value !== "" && (!Number.isFinite(Number(value)) || Number(value) < 0)) {
+            $(id).focus(); throw new Error("Pricing values cannot be negative or invalid.");
+        }
+    });
+    validateSpecifications();
+    validateImages();
+
+    const type = elements.shippingType.value;
+    const measurements = [elements.packageWeightKg, elements.packageLengthCm, elements.packageWidthCm, elements.packageHeightCm];
+    const values = measurements.map(input => input.value.trim());
+    const hasAny = values.some(Boolean);
+    if (!["live_aquatic","manual_quote","service"].includes(type) && hasAny) {
+        if (values.some(value => !value)) throw new Error("Enter all four packed measurements or leave them all blank.");
+        if (values.some(value => !Number.isFinite(Number(value)) || Number(value) <= 0)) throw new Error("Packed weight and dimensions must be greater than zero.");
+    }
+}
+
+function renderMainImage() {
+    const previewUrl = state.mainImageFile ? URL.createObjectURL(state.mainImageFile) : state.existingImage;
+    if (!previewUrl || state.removeExistingImage) {
+        elements.mainImagePreview.hidden = true;
+        elements.mainImagePreview.innerHTML = "";
+        elements.removeMainImage.hidden = !state.existingImage && !state.mainImageFile;
+        return;
+    }
+    elements.mainImagePreview.innerHTML = '<img src="' + escapeHTML(previewUrl) + '" alt="Main product image preview"><div><strong>' +
+        escapeHTML(state.mainImageFile ? state.mainImageFile.name : "Current main image") + '</strong><small>' +
+        (state.mainImageFile ? (state.mainImageFile.size / 1024 / 1024).toFixed(2) + " MB" : "Saved image") +
+        '</small></div>';
+    elements.mainImagePreview.hidden = false;
+    elements.removeMainImage.hidden = false;
+    if (state.mainImageFile) {
+        const image = elements.mainImagePreview.querySelector("img");
+        image.addEventListener("load", () => URL.revokeObjectURL(previewUrl), { once: true });
+        image.addEventListener("error", () => URL.revokeObjectURL(previewUrl), { once: true });
+    }
+}
+
+function renderGallery() {
+    elements.galleryCount.textContent = (state.existingGallery.length + state.newGalleryFiles.length) + " / 8 images";
+    elements.existingGallery.innerHTML = state.existingGallery.map((item, index) =>
+        '<div class="product-gallery-thumb"><img src="' + escapeHTML(item.url) + '" alt="Saved gallery image ' + (index + 1) + '"><button type="button" data-remove-existing-gallery="' + index + '">Remove</button></div>'
+    ).join("");
+    elements.newGallery.innerHTML = state.newGalleryFiles.map((file, index) => {
+        const url = URL.createObjectURL(file);
+        return '<div class="product-gallery-thumb"><img src="' + escapeHTML(url) + '" alt="New gallery image ' + (index + 1) + '"><button type="button" data-remove-new-gallery="' + index + '">Remove</button></div>';
+    }).join("");
+    elements.newGallery.querySelectorAll("img").forEach(img => {
+        const url = img.src;
+        img.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
+        img.addEventListener("error", () => URL.revokeObjectURL(url), { once: true });
+    });
+}
+
+function getShippingPayload() {
+    const type = elements.shippingType.value;
+    const standardParcel = !["live_aquatic","manual_quote","service"].includes(type);
+    return {
+        shippingType: type,
+        packageWeightKg: standardParcel && elements.packageWeightKg.value.trim() ? Number(elements.packageWeightKg.value) : null,
+        packageLengthCm: standardParcel && elements.packageLengthCm.value.trim() ? Number(elements.packageLengthCm.value) : null,
+        packageWidthCm: standardParcel && elements.packageWidthCm.value.trim() ? Number(elements.packageWidthCm.value) : null,
+        packageHeightCm: standardParcel && elements.packageHeightCm.value.trim() ? Number(elements.packageHeightCm.value) : null,
+        packagingProfileId: elements.packagingProfile.value || ""
+    };
+}
+
+function getProductPayload() {
+    const pricing = readPricing();
+    const websiteItemPrice = pricing.website.sellingPriceBeforeGst * (1 + pricing.gstPercent / 100);
+    return {
+        name: elements.name.value.trim(),
+        category: state.category.slug,
+        subcategory: "",
+        price: Math.round((websiteItemPrice + Number.EPSILON) * 100) / 100,
+        stock: Number(elements.stock.value),
+        tag: elements.tag.value.trim(),
+        description: elements.description.value.trim(),
+        image: state.removeExistingImage ? "" : state.existingImage,
+        specifications: readSpecifications(),
+        shipping: getShippingPayload(),
+        pricing
+    };
+}
+
+async function saveProduct(event) {
+    event.preventDefault();
+    if (state.saving) return;
+    hideAlert();
+
+    try { validateProductForm(); }
+    catch (error) { showAlert(error.message); return; }
+
+    state.saving = true;
+    elements.save.disabled = true;
+    elements.save.textContent = "Saving...";
+    elements.saveStatus.textContent = "Saving product details and photographs...";
+
+    const productId = state.savedProductId || elements.productId.value;
+    const isEditing = Boolean(productId);
+    const method = isEditing ? "PUT" : "POST";
+    const endpoint = isEditing ? "/products/" + encodeURIComponent(productId) : "/products";
+    const payload = getProductPayload();
+    const uploadErrors = [];
+
+    try {
+        const result = await apiRequest(endpoint, { method, body: JSON.stringify(payload) });
+        const savedId = result.product?._id || productId;
+        if (!savedId) throw new Error("The product was saved, but no product ID was returned.");
+
+        state.savedProductId = savedId;
+        elements.productId.value = savedId;
+        if (!isEditing) {
+            const nextUrl = "catalog-details.html?id=" + encodeURIComponent(savedId);
+            window.history.replaceState({}, "", nextUrl);
+        }
+
+        if (state.mainImageFile) {
+            try {
+                const formData = new FormData();
+                formData.append("image", state.mainImageFile);
+                const upload = await uploadRequest("/products/" + encodeURIComponent(savedId) + "/image", formData);
+                state.existingImage = upload.image || state.existingImage;
+                state.mainImageFile = null;
+                elements.mainImageInput.value = "";
+                state.removeExistingImage = false;
+                renderMainImage();
+            } catch (error) { uploadErrors.push("Main image: " + error.message); }
+        } else if (state.removeExistingImage) {
+            state.existingImage = "";
+            state.removeExistingImage = false;
+            renderMainImage();
+        }
+
+        const removeIndices = Array.from(state.removedGalleryIndices).sort((a,b)=>b-a);
+        for (const originalIndex of removeIndices) {
+            try {
+                await apiRequest("/products/" + encodeURIComponent(savedId) + "/gallery/" + originalIndex, { method:"DELETE" });
+            } catch (error) { uploadErrors.push("Removing a saved gallery photo: " + error.message); }
+        }
+        if (removeIndices.length && !uploadErrors.some(message => message.startsWith("Removing a saved"))) {
+            state.existingGallery = state.existingGallery.map(item => ({ url:item.url, originalIndex:undefined }));
+        }
+        state.removedGalleryIndices.clear();
+
+        if (state.newGalleryFiles.length) {
+            try {
+                const formData = new FormData();
+                state.newGalleryFiles.forEach(file => formData.append("images", file));
+                const upload = await uploadRequest("/products/" + encodeURIComponent(savedId) + "/gallery", formData);
+                state.existingGallery = (upload.gallery || []).map((url,index)=>({url,originalIndex:index}));
+                state.newGalleryFiles = [];
+                elements.galleryInput.value = "";
+                renderGallery();
+            } catch (error) { uploadErrors.push("Gallery images: " + error.message); }
+        }
+
+        if (uploadErrors.length) {
+            elements.save.textContent = "Save changes";
+            elements.saveStatus.textContent = "Product details are saved. Fix the photo issue and save again if needed.";
+            showAlert("Product details were saved, but some image operations need attention: " + uploadErrors.join(" · "));
+            showToast("Product saved with image warnings.", "error");
+            return;
+        }
+
+        showToast(isEditing ? "Product updated successfully." : "Product created successfully.");
+        elements.saveStatus.textContent = "Saved successfully.";
+        window.location.href = "products.html";
+    } catch (error) {
+        showAlert(error.message);
+        elements.saveStatus.textContent = "The product was not saved.";
+    } finally {
+        state.saving = false;
+        elements.save.disabled = false;
+        if (elements.save.textContent === "Saving...") elements.save.textContent = state.savedProductId ? "Save changes" : "Save product";
+    }
+}
+
+function populateForm(product) {
+    state.product = product || null;
+    state.savedProductId = product?._id || "";
+    elements.productId.value = product?._id || "";
+    elements.pageTitle.innerHTML = product ? "Edit product<span>.</span>" : "Product details<span>.</span>";
+    elements.save.textContent = product ? "Save changes" : "Save product";
+    elements.name.value = product?.name || "";
+    elements.sku.value = product?.sku || "";
+    elements.stock.value = product?.stock ?? 0;
+    elements.tag.value = product?.tag || "";
+    elements.description.value = product?.description || "";
+    state.originalSpecifications = product?.specifications && typeof product.specifications === "object"
+        ? { ...product.specifications } : {};
+    renderSpecifications(state.category, state.originalSpecifications);
+
+    const shipping = product?.shipping || {};
+    elements.shippingType.value = shipping.shippingType || defaultShippingType(state.category);
+    elements.packageWeightKg.value = shipping.packageWeightKg ?? "";
+    elements.packageLengthCm.value = shipping.packageLengthCm ?? "";
+    elements.packageWidthCm.value = shipping.packageWidthCm ?? "";
+    elements.packageHeightCm.value = shipping.packageHeightCm ?? "";
+    renderPackagingProfiles(shipping.packagingProfileId || "");
+    elements.existingImage = "";
+    state.existingImage = product?.image || "";
+    state.removeExistingImage = false;
+    elements.removeMainImage.hidden = !state.existingImage;
+    elements.mainImageInput.value = "";
+    state.mainImageFile = null;
+    renderMainImage();
+
+    state.existingGallery = (product?.gallery || []).map((url,index)=>({url,originalIndex:index}));
+    state.removedGalleryIndices.clear();
+    state.newGalleryFiles = [];
+    elements.galleryInput.value = "";
+    renderGallery();
+
+    const pricing = product?.pricing || {};
+    const website = pricing.website || {};
+    const marketplace = pricing.marketplace || {};
+    const oldDisplayedPrice = Number(product?.price) || 0;
+    const gst = Number(pricing.gstPercent) || 0;
+    const fallbackBeforeTax = gst > 0 ? oldDisplayedPrice / (1 + gst / 100) : oldDisplayedPrice;
+
+    elements.productCost.value = pricing.productCost ?? 0;
+    elements.packagingCost.value = pricing.packagingCost ?? 0;
+    elements.gstPercent.value = pricing.gstPercent ?? 0;
+    elements.websitePrice.value = website.sellingPriceBeforeGst ?? fallbackBeforeTax;
+    elements.websiteShippingCharge.value = website.shippingCharge ?? 0;
+    elements.websiteHandlingFee.value = website.handlingFee ?? state.liveHandlingDefault;
+    elements.websitePaymentFeePercent.value = website.paymentFeePercent ?? 0;
+    elements.websitePaymentFixedFee.value = website.paymentFixedFee ?? 0;
+    elements.websiteActualShippingCost.value = website.actualShippingCost ?? 0;
+    elements.websiteOtherCosts.value = website.otherCosts ?? 0;
+
+    elements.marketplacePrice.value = marketplace.sellingPriceBeforeGst ?? website.sellingPriceBeforeGst ?? fallbackBeforeTax;
+    elements.marketplaceShippingCharge.value = marketplace.shippingCharge ?? 0;
+    elements.marketplaceHandlingFee.value = marketplace.handlingFee ?? state.liveHandlingDefault;
+    elements.marketplaceCommissionPercent.value = marketplace.commissionPercent ?? 0;
+    elements.marketplaceFixedFee.value = marketplace.fixedFee ?? 0;
+    elements.marketplaceShippingDeduction.value = marketplace.shippingDeduction ?? 0;
+    elements.marketplaceCollectionFeePercent.value = marketplace.collectionFeePercent ?? 0;
+    elements.marketplaceOtherDeductions.value = marketplace.otherDeductions ?? 0;
+    elements.marketplaceTaxWithheld.value = marketplace.taxWithheld ?? 0;
+
+    updateShippingUI();
+    renderPricing();
+}
+
+async function loadData() {
+    try {
+        const [categoryData, shippingData] = await Promise.all([
+            apiRequest("/categories"),
+            apiRequest("/shipping").catch(() => ({ settings: {} }))
+        ]);
+        state.categories = Array.isArray(categoryData.categories) ? categoryData.categories : [];
+        state.packagingProfiles = Array.isArray(shippingData.settings?.packagingProfiles) ? shippingData.settings.packagingProfiles : [];
+        state.liveHandlingDefault = Number(shippingData.settings?.liveAquatic?.specialHandlingFee) || 0;
+
+        let product = null;
+        let categorySlug = requestedCategorySlug;
+        if (requestedProductId) {
+            const productData = await apiRequest("/products/" + encodeURIComponent(requestedProductId));
+            product = productData.product;
+            categorySlug = product?.category || categorySlug;
+        }
+        const category = categoryBySlug(categorySlug);
+        if (!category) throw new Error("The selected product category could not be found. Return to category selection and try again.");
+        if (!product && (category.isLeaf !== true || category.isAvailable === false)) {
+            throw new Error("Only active final-level categories can receive new products. Please choose a final category.");
+        }
+        if (category.isAvailable === false && product) {
+            showAlert("This product's category is inactive or has an inactive parent. You can still review it, but activate the category before creating new listings.");
+        }
+        state.category = category;
+        elements.category.value = category.slug;
+        elements.categoryPath.textContent = categoryPath(category);
+        populateForm(product);
+    } catch (error) {
+        showAlert(error.message);
+        elements.save.disabled = true;
+    }
+}
+
+function renderGalleryFromClick(event) {
+    const removeExisting = event.target.closest("[data-remove-existing-gallery]");
+    if (removeExisting) {
+        const index = Number(removeExisting.dataset.removeExistingGallery);
+        const [item] = state.existingGallery.splice(index, 1);
+        if (item && Number.isInteger(item.originalIndex)) state.removedGalleryIndices.add(item.originalIndex);
+        renderGallery();
+        return;
+    }
+    const removeNew = event.target.closest("[data-remove-new-gallery]");
+    if (removeNew) {
+        state.newGalleryFiles.splice(Number(removeNew.dataset.removeNewGallery), 1);
+        renderGallery();
+    }
+}
+
+function addGalleryFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    if (state.existingGallery.length + state.newGalleryFiles.length + files.length > MAX_GALLERY_IMAGES) {
+        showAlert("A product can have up to 8 additional gallery images in total.");
+        elements.galleryInput.value = "";
+        return;
+    }
+    for (const file of files) {
+        if (!ALLOWED_IMAGE_TYPES.has(file.type)) { showAlert("Gallery images must be JPG, PNG or WEBP."); elements.galleryInput.value = ""; return; }
+        if (file.size > MAX_IMAGE_SIZE) { showAlert("Each gallery image must be 5 MB or smaller."); elements.galleryInput.value = ""; return; }
+    }
+    state.newGalleryFiles.push(...files);
+    elements.galleryInput.value = "";
+    hideAlert();
+    renderGallery();
+}
+
+function setMainImage(file) {
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) { showAlert("Main image must be JPG, PNG or WEBP."); elements.mainImageInput.value = ""; return; }
+    if (file.size > MAX_IMAGE_SIZE) { showAlert("Main image must be 5 MB or smaller."); elements.mainImageInput.value = ""; return; }
+    state.mainImageFile = file;
+    state.removeExistingImage = false;
+    hideAlert();
+    renderMainImage();
+}
+
+function openSidebar() {
+    elements.sidebar.classList.add("open");
+    elements.sidebarBackdrop.classList.add("show");
+    elements.menuButton.setAttribute("aria-expanded", "true");
+}
+function closeSidebar() {
+    elements.sidebar.classList.remove("open");
+    elements.sidebarBackdrop.classList.remove("show");
+    elements.menuButton.setAttribute("aria-expanded", "false");
+}
+
+elements.form.addEventListener("submit", saveProduct);
+elements.mainImageInput.addEventListener("change", () => setMainImage(elements.mainImageInput.files[0]));
+elements.removeMainImage.addEventListener("click", () => {
+    if (state.mainImageFile) state.mainImageFile = null;
+    else state.removeExistingImage = true;
+    elements.mainImageInput.value = "";
+    elements.removeMainImage.hidden = true;
+    renderMainImage();
+});
+elements.galleryInput.addEventListener("change", () => addGalleryFiles(elements.galleryInput.files));
+elements.existingGallery.addEventListener("click", renderGalleryFromClick);
+elements.newGallery.addEventListener("click", renderGalleryFromClick);
+
+elements.shippingType.addEventListener("change", () => {
+    renderPackagingProfiles(elements.packagingProfile.value);
+    updateShippingUI();
+});
+elements.packagingProfile.addEventListener("change", updateShippingUI);
+
+const pricingInputIds = [
+    "productCost","packagingCost","gstPercent","websitePrice","websiteShippingCharge","websiteHandlingFee",
+    "websitePaymentFeePercent","websitePaymentFixedFee","websiteActualShippingCost","websiteOtherCosts",
+    "marketplacePrice","marketplaceShippingCharge","marketplaceHandlingFee","marketplaceCommissionPercent",
+    "marketplaceFixedFee","marketplaceShippingDeduction","marketplaceCollectionFeePercent",
+    "marketplaceOtherDeductions","marketplaceTaxWithheld"
+];
+pricingInputIds.forEach(id => {
+    $(id).addEventListener("input", renderPricing);
+    $(id).addEventListener("change", renderPricing);
+});
+
+elements.menuButton.addEventListener("click", () => {
+    if (elements.sidebar.classList.contains("open")) closeSidebar();
+    else openSidebar();
+});
+elements.sidebarBackdrop.addEventListener("click", closeSidebar);
+elements.logout.addEventListener("click", () => {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(EMAIL_KEY);
+    window.location.replace("login.html");
+});
+
+if (!requestedProductId && !requestedCategorySlug) {
+    window.location.replace("catalog-upload.html");
+} else {
+    loadData();
+}
