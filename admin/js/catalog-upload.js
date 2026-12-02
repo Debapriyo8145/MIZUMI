@@ -583,8 +583,8 @@ function renderReview() {
     const mainImageMarkup = state.mainImageUrl
         ? `<img src="${state.mainImageUrl}" alt="Main product photo">`
         : "";
-    const galleryMarkup = state.galleryFiles.map(file =>
-        `<img src="${URL.createObjectURL(file)}" alt="Additional product photo">`
+    const galleryMarkup = state.galleryFiles.map((file, index) =>
+        `<img data-review-gallery-index="${index}" alt="Additional product photo">`
     ).join("");
 
     elements.review.innerHTML = `
@@ -626,6 +626,17 @@ function renderReview() {
             <p class="catalog-dynamic-help" style="margin-top:10px">${state.mainImageFile ? "1 main photo" : "No main photo"} · ${state.galleryFiles.length} additional photo(s)</p>
         </section>
     `;
+
+    elements.review.querySelectorAll("[data-review-gallery-index]").forEach(img => {
+        const index = Number(img.dataset.reviewGalleryIndex);
+        const file = state.galleryFiles[index];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        img.src = url;
+        const release = () => URL.revokeObjectURL(url);
+        img.addEventListener("load", release, { once: true });
+        img.addEventListener("error", release, { once: true });
+    });
 }
 
 function revokeMainImageUrl() {
