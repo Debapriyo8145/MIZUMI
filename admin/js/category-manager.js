@@ -26,6 +26,7 @@ const elements = {
 
     detailsForm: $("categoryDetailsForm"),
     slug: $("categorySlug"),
+    slugDisplay: $("categorySlugDisplay"),
     name: $("categoryName"),
     skuCode: $("categorySkuCode"),
     icon: $("categoryIcon"),
@@ -163,6 +164,7 @@ function renderCategoryDetails(category) {
     elements.editor.hidden = false;
     elements.editorEmpty.hidden = true;
     elements.slug.value = category.slug;
+    elements.slugDisplay.value = category.slug;
     elements.name.value = category.name || "";
     elements.skuCode.value = category.skuCode || "";
     elements.icon.value = category.icon || "";
@@ -373,7 +375,8 @@ async function saveCategoryDetails(event) {
                 skuCode,
                 icon: elements.icon.value.trim(),
                 description: elements.description.value.trim(),
-                isActive: elements.active.checked
+                isActive: elements.active.checked,
+                fields: collectFields()
             })
         });
         updateCategoryInState(data.category);
