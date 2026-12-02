@@ -75,6 +75,7 @@
                             <label>Incurred date<input name="incurredDate" type="date" required></label>
                             <label>Paid date<input name="paidDate" type="date"></label>
                         </div>
+                        <label>Amount paid so far (₹)<input name="paidAmount" type="number" min="0" step="0.01" placeholder="Defaults to full amount when paid"></label>
                         <div class="expense-form-grid">
                             <label>Payment status<select name="paymentStatus"><option value="paid">Paid</option><option value="unpaid">Unpaid</option><option value="partially_paid">Partially paid</option></select></label>
                             <label>Payment method<select name="paymentMethod"><option value="">Not specified</option><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="other">Other</option></select></label>
@@ -93,7 +94,7 @@
                     <code>category, description, amount, incurred_date</code>
                     <p>Optional columns: <code>paid_date</code>, <code>payment_status</code>, <code>payment_method</code>, <code>vendor</code>, <code>reference</code>, <code>notes</code>.</p>
                     <p>Dates accepted: <strong>YYYY-MM-DD</strong> or <strong>DD/MM/YYYY</strong>. Maximum 1,000 rows and 2 MB per file.</p>
-                    <a class="expense-template-link" href="data:text/csv;charset=utf-8,category%2Cdescription%2Camount%2Cincurred_date%2Cpaid_date%2Cpayment_status%2Cpayment_method%2Cvendor%2Creference%2Cnotes%0Apackaging%2CShipping%20bags%2C250%2C2026-12-01%2C2026-12-01%2Cpaid%2Cupi%2CABC%20Suppliers%2CINV-001%2C">Download CSV template</a>
+                    <a class="expense-template-link" href="data:text/csv;charset=utf-8,category%2Cdescription%2Camount%2Cincurred_date%2Cpaid_date%2Cpayment_status%2Cpayment_method%2Cvendor%2Creference%2Cnotes%2Cpaid_amount%0Apackaging%2CShipping%20bags%2C250%2C2026-12-01%2C2026-12-01%2Cpaid%2Cupi%2CABC%20Suppliers%2CINV-001%2C">Download CSV template</a>
                     <form id="csvImportForm" class="csv-import-form">
                         <label class="csv-file-label"><i class="fa-solid fa-file-csv"></i><span id="csvFileName">Choose a .csv file</span><input id="csvFile" name="file" type="file" accept=".csv,text/csv" required></label>
                         <button class="expense-primary-btn" type="submit" id="importCsvBtn">Validate and import</button>
