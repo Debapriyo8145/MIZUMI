@@ -349,6 +349,23 @@ export const createOrder = async (req, res) => {
                     price: product.price,
                     quantity,
                     subtotal: itemSubtotal,
+                    costSnapshot: (() => {
+                        const productCostPerUnit = roundMoney(Number(product.pricing?.productCost || 0));
+                        const packagingCostPerUnit = roundMoney(Number(product.pricing?.packagingCost || 0));
+                        const otherCostPerUnit = roundMoney(Number(product.pricing?.website?.otherCosts || 0));
+                        const totalUnitCost = roundMoney(
+                            productCostPerUnit + packagingCostPerUnit + otherCostPerUnit
+                        );
+
+                        return {
+                            productCostPerUnit,
+                            packagingCostPerUnit,
+                            otherCostPerUnit,
+                            totalUnitCost,
+                            totalLineCost: roundMoney(totalUnitCost * quantity),
+                            capturedAt: new Date()
+                        };
+                    })(),
                     shippingType: (() => {
                         const category = String(product.category || "").toLowerCase();
                         const aquaticCategory = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "other-invertebrates", "plants", "oscars"].includes(category);
