@@ -2,6 +2,7 @@
 import Product from "../models/Product.js";
 import mongoose from "mongoose";
 import { generateProductSku } from "../utils/skuGenerator.js";
+import { findActiveProductCategory } from "./productCategoryController.js";
 
 import sharp from "sharp";
 import path from "node:path";
@@ -274,6 +275,15 @@ export const createProduct = async (req, res) => {
         }
 
 
+        const categorySlug = String(category || "").trim().toLowerCase();
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(categorySlug)) {
+            return res.status(400).json({ success: false, message: "Select a valid product category." });
+        }
+        const configuredCategory = await findActiveProductCategory(categorySlug);
+        if (!configuredCategory) {
+            return res.status(400).json({ success: false, message: "This product category is inactive or does not exist." });
+        }
+
         const numericPrice = Number(price);
         const numericStock = stock === undefined ? 0 : Number(stock);
 
@@ -291,18 +301,18 @@ export const createProduct = async (req, res) => {
 
         let normalizedShipping;
         try {
-            normalizedShipping = normalizeProductShipping(shipping, category);
+            normalizedShipping = normalizeProductShipping(shipping, categorySlug);
         } catch (shippingError) {
             return res.status(400).json({ success: false, message: shippingError.message });
         }
 
-        const sku = await generateProductSku(name, category);
+        const sku = await generateProductSku(name, categorySlug);
 
 
         const product = await Product.create({
             sku,
             name: name.trim(),
-            category: category.toLowerCase().trim(),
+            category: categorySlug,
             subcategory: subcategory?.trim() || "",
             price: numericPrice,
             stock: numericStock,
@@ -444,6 +454,26 @@ export const updateProduct = async (req, res) => {
                 success: false,
                 message: "No valid fields provided for update."
             });
+        }
+
+        if ("category" in updates) {
+            const requestedCategory = String(updates.category || "").trim().toLowerCase();
+            if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedCategory)) {
+                return res.status(400).json({ success: false, message: "Select a valid product category." });
+            }
+
+            const existingCategoryProduct = await Product.findById(id).select("category").lean();
+            if (!existingCategoryProduct) {
+                return res.status(404).json({ success: false, message: "Product not found." });
+            }
+
+            if (requestedCategory !== existingCategoryProduct.category) {
+                const configuredCategory = await findActiveProductCategory(requestedCategory);
+                if (!configuredCategory) {
+                    return res.status(400).json({ success: false, message: "This product category is inactive or does not exist." });
+                }
+            }
+            updates.category = requestedCategory;
         }
 
         if ("shipping" in updates) {
