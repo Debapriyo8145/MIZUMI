@@ -61,9 +61,9 @@
         <div class="category-content">
             <section class="category-page-heading">
                 <div>
-                    <span class="section-eyebrow">PRODUCT SETUP · PART 2</span>
-                    <h1>Category &amp; fields<span>.</span></h1>
-                    <p>Choose what information should be collected for each type of product.</p>
+                    <span class="section-eyebrow">PRODUCT SETUP · PART 1</span>
+                    <h1>Category hierarchy<span>.</span></h1>
+                    <p>Browse the predefined product categories, organise parent-child levels, and configure fields for each category.</p>
                 </div>
                 <button type="button" class="category-primary-button" id="openCreateCategory">＋ Add category</button>
             </section>
@@ -76,19 +76,20 @@
 
             <section class="category-help-strip">
                 <span class="category-help-icon" aria-hidden="true">i</span>
-                <p><strong>How this works:</strong> Each category has its own set of fields. Choose the field type, decide whether it is visible, and mark it required only when customers must have that information. These settings now drive the category-specific fields in Catalog Upload.</p>
+                <p><strong>How this works:</strong> Categories are arranged in levels, like Fish → Cichlids → Oscars. Select a category to open its children in the next column. Add a child under the selected category, or choose “No parent” to create a top-level category. Product varieties such as Tiger Oscar are entered as product names, not categories.</p>
             </section>
 
             <div class="category-manager-layout">
-                <aside class="category-list-panel">
+                <section class="category-list-panel" aria-labelledby="categoryHierarchyTitle">
                     <div class="category-list-heading">
-                        <div><span class="panel-eyebrow">YOUR CATALOGUE</span><h2>Categories</h2></div>
+                        <div><span class="panel-eyebrow">YOUR CATALOGUE</span><h2 id="categoryHierarchyTitle">Category hierarchy</h2></div>
                         <span id="categoryCount" class="category-count">—</span>
                     </div>
-                    <div id="categoryList" class="category-list" aria-label="Product categories">
+                    <div id="categoryBreadcrumb" class="category-tree-breadcrumb">Select a category to explore its hierarchy.</div>
+                    <div id="categoryList" class="category-list category-tree-columns" aria-label="Product category levels">
                         <div class="category-list-loading">Loading categories...</div>
                     </div>
-                </aside>
+                </section>
 
                 <section class="category-editor-panel" aria-labelledby="selectedCategoryTitle">
                     <div id="categoryEditorEmpty" class="category-editor-empty">
@@ -113,6 +114,13 @@
                             </div>
 
                             <div class="category-details-grid">
+                                <div class="category-form-field">
+                                    <label for="categoryParent">Parent category</label>
+                                    <select id="categoryParent">
+                                        <option value="">No parent (top level)</option>
+                                    </select>
+                                    <small>Changing the parent moves this category and all of its children.</small>
+                                </div>
                                 <div class="category-form-field">
                                     <label for="categoryName">Category name</label>
                                     <input id="categoryName" type="text" maxlength="60" required>
@@ -192,6 +200,13 @@
             <div class="category-form-field">
                 <label for="newCategoryName">Category name</label>
                 <input id="newCategoryName" type="text" maxlength="60" required placeholder="e.g. Aquarium Accessories">
+            </div>
+            <div class="category-form-field">
+                <label for="newCategoryParent">Parent category</label>
+                <select id="newCategoryParent">
+                    <option value="">No parent (top level)</option>
+                </select>
+                <small>Choose where this category belongs. Leave empty for a top-level category.</small>
             </div>
             <div class="category-form-field">
                 <label for="newCategorySkuCode">SKU code</label>
