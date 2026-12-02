@@ -1346,12 +1346,12 @@ elements.tableBody.addEventListener("click", event => {
 // =====================================================
 
 elements.addButton.addEventListener("click", () => {
-    openProductModal();
+    window.location.href = "catalog-upload.html";
 });
 
 
 elements.emptyAddButton.addEventListener("click", () => {
-    openProductModal();
+    window.location.href = "catalog-upload.html";
 });
 
 
