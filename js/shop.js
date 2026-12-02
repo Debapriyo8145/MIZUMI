@@ -1162,8 +1162,7 @@ function initShopPage() {
     const requestedSearch = params.get("search");
       
     const validCategories = [
-      "all", "fish", "goldfish", "cichlid",
-      "shrimp", "snail", "invertebrates",
+      "all", "fish", "shrimp", "snail", "invertebrates",
       "plants", "equipment", "food", "hardscape"
     ];
     
