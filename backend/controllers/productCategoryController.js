@@ -46,17 +46,17 @@ const defaultCategories = [
         fields: animalFields()
     },
     {
-        slug: "shrimp", parentSlug: "fish", name: "Shrimp",
+        slug: "shrimp", parentSlug: "invertebrates", name: "Shrimp",
         description: "Freshwater ornamental shrimp.", skuCode: "SHP", icon: "🦐", sortOrder: 40,
         fields: animalFields()
     },
     {
-        slug: "snail", parentSlug: "fish", name: "Snails",
+        slug: "snail", parentSlug: "invertebrates", name: "Snails",
         description: "Freshwater aquarium snails.", skuCode: "SNL", icon: "🐚", sortOrder: 50,
         fields: animalFields()
     },
     {
-        slug: "invertebrates", parentSlug: "fish", name: "Other invertebrates",
+        slug: "invertebrates", parentSlug: null, name: "Other invertebrates",
         description: "Other aquarium invertebrates.", skuCode: "INV", icon: "🪸", sortOrder: 60,
         fields: animalFields()
     },
@@ -219,13 +219,13 @@ async function getOrCreateCategoryConfig() {
     }
 
     // One-time migration: retain the existing slugs so current products stay linked.
-    if (Number(config.hierarchyVersion || 1) < 2) {
+    if (Number(config.hierarchyVersion || 1) < 3) {
         const parentBySlug = {
             cichlid: "fish",
             goldfish: "fish",
-            shrimp: "fish",
-            snail: "fish",
-            invertebrates: "fish",
+            shrimp: "invertebrates",
+            snail: "invertebrates",
+            invertebrates: null,
             oscars: "cichlid"
         };
 
@@ -260,7 +260,7 @@ async function getOrCreateCategoryConfig() {
             });
         }
 
-        config.hierarchyVersion = 2;
+        config.hierarchyVersion = 3;
         await config.save();
     }
 
@@ -305,19 +305,22 @@ export async function getProductCategoryBranchSlugs(slug) {
     const rootSlug = String(slug || "").trim().toLowerCase();
     if (!rootSlug) return [];
     const config = await getOrCreateCategoryConfig();
-    const known = config.categories.some(item => item.slug === rootSlug);
-    if (!known) return [rootSlug];
+    const root = config.categories.find(item => item.slug === rootSlug);
+    if (!root) return [rootSlug];
+    if (!isCategoryPathActive(root, config.categories)) return [];
 
     const result = [];
     const queue = [rootSlug];
     const visited = new Set();
     while (queue.length) {
-        const current = queue.shift();
-        if (visited.has(current)) continue;
-        visited.add(current);
-        result.push(current);
+        const currentSlug = queue.shift();
+        if (visited.has(currentSlug)) continue;
+        visited.add(currentSlug);
+        const current = config.categories.find(item => item.slug === currentSlug);
+        if (!current || !isCategoryPathActive(current, config.categories)) continue;
+        result.push(currentSlug);
         config.categories
-            .filter(item => item.parentSlug === current)
+            .filter(item => item.parentSlug === currentSlug && isCategoryPathActive(item, config.categories))
             .forEach(child => queue.push(child.slug));
     }
     return result;
