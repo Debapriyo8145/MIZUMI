@@ -207,9 +207,9 @@
                     <div class="pricing-shared-costs">
                         <h3>Your product costs</h3>
                         <div class="pricing-input-grid">
-                            <label class="product-form-field"><span>Product purchase / production cost (₹)</span><input type="number" id="productCost" min="0" step="0.01" value="0"></label>
+                            <label class="product-form-field"><span>Product purchase / production cost (₹) <b>*</b></span><input type="number" id="productCost" min="0" step="0.01" required placeholder="Enter cost; use 0 if self-bred / no purchase cost"></label>
                             <label class="product-form-field"><span>Packaging material cost (₹)</span><input type="number" id="packagingCost" min="0" step="0.01" value="0"></label>
-                            <label class="product-form-field pricing-gst-field"><span>GST (%)</span><input type="number" id="gstPercent" min="0" max="100" step="0.01" value="0"></label>
+                            <label class="product-form-field pricing-gst-field"><span>GST (%) <b>*</b></span><input type="number" id="gstPercent" min="0" max="100" step="0.01" required placeholder="Enter GST rate; use 0 if not applicable"></label>
                         </div>
                         <p class="pricing-tax-note">For this estimate, GST is calculated on the product selling price only. Freight and handling tax treatment can depend on how the supply is invoiced; confirm the correct treatment for your business with your tax professional.</p>
                     </div>
