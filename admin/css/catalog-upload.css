@@ -63,16 +63,13 @@
 .catalog-category-column-heading small { color:var(--muted); font-size:10px; }
 .catalog-category-column-list { display:grid; align-content:start; min-height:170px; overflow-y:auto; }
 .catalog-category-option {
-    width:100%; min-height:54px; padding:9px 10px; display:flex; align-items:center; gap:9px;
+    width:100%; min-height:54px; padding:9px 14px; display:flex; align-items:center; gap:12px;
     border:0; border-bottom:1px solid var(--border); background:#fff; color:var(--ink);
     text-align:left; cursor:pointer; transition:background .16s,color .16s;
 }
 .catalog-category-option:hover { background:#f3f6f0; }
 .catalog-category-option.selected { background:#3f2bbb; color:#fff; }
 .catalog-category-option.inactive { opacity:.5; cursor:not-allowed; }
-.catalog-category-option-icon {
-    width:28px; height:28px; flex:0 0 28px; display:grid; place-items:center; background:#f1f2ed; font-size:16px;
-}
 .catalog-category-option-copy { min-width:0; flex:1; display:grid; gap:3px; }
 .catalog-category-option-copy strong { font-size:12px; line-height:1.35; }
 .catalog-category-option-copy small { color:var(--muted); font-size:9px; line-height:1.35; }
