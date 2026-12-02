@@ -1744,32 +1744,6 @@
 
 
 
-.catalog-upload-quick-link {
-    min-height: 42px;
-    padding: 0 16px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--border);
-    background: var(--white);
-    color: var(--forest);
-    font: 700 11px var(--body);
-    text-decoration: none;
-    transition: background .2s, border-color .2s;
-}
-
-.catalog-upload-quick-link:hover {
-    background: var(--sage-light);
-    border-color: #d2ddce;
-}
-
-@media (max-width: 767px) {
-    .catalog-upload-quick-link {
-        width: 100%;
-    }
-}
-
-
 /* Category-configured fields in the legacy product editor */
 .specification-checkbox-label {
     min-height: 40px;
