@@ -13,15 +13,15 @@ const makeField = (key, label, type = "text", options = []) => ({
 });
 
 const animalFields = () => [
-    makeField("scientific_name", "Scientific name"),
+    makeField("scientificName", "Scientific name"),
     makeField("origin", "Origin"),
     makeField("size", "Size", "text", []),
     makeField("temperament", "Temperament"),
     makeField("diet", "Diet"),
-    makeField("water_temperature", "Water temperature", "text", []),
-    makeField("ph_range", "pH range"),
-    makeField("minimum_tank_size", "Minimum tank size"),
-    makeField("care_level", "Care level", "select", ["Beginner", "Intermediate", "Advanced"])
+    makeField("waterTemperature", "Water temperature", "text", []),
+    makeField("phRange", "pH range"),
+    makeField("minimumTankSize", "Minimum tank size"),
+    makeField("careLevel", "Care level", "select", ["Beginner", "Intermediate", "Advanced"])
 ];
 
 const defaultCategories = [
@@ -34,23 +34,23 @@ const defaultCategories = [
     {
         slug: "plants", name: "Aquatic plants", description: "Live aquatic plants and plant bundles.", skuCode: "PLT", icon: "🌿", sortOrder: 70,
         fields: [
-            makeField("scientific_name", "Scientific name"),
+            makeField("scientificName", "Scientific name"),
             makeField("origin", "Origin"),
-            makeField("growth_rate", "Growth rate"),
-            makeField("light_requirement", "Light requirement"),
-            makeField("co2_requirement", "CO₂ requirement"),
+            makeField("growthRate", "Growth rate"),
+            makeField("lightRequirement", "Light requirement"),
+            makeField("co2Requirement", "CO₂ requirement"),
             makeField("placement", "Placement"),
             makeField("temperature", "Temperature"),
-            makeField("ph_range", "pH range")
+            makeField("phRange", "pH range")
         ]
     },
     {
         slug: "equipment", name: "Equipment", description: "Aquariums, filters, pumps, lighting and accessories.", skuCode: "EQP", icon: "🫧", sortOrder: 80,
         fields: [
             makeField("brand", "Brand"),
-            makeField("model_name", "Model name"),
-            makeField("equipment_type", "Equipment type"),
-            makeField("power_consumption", "Power consumption"),
+            makeField("modelName", "Model name"),
+            makeField("equipmentType", "Equipment type"),
+            makeField("powerConsumption", "Power consumption"),
             makeField("voltage", "Voltage"),
             makeField("dimensions", "Dimensions"),
             makeField("compatibility", "Compatibility")
@@ -60,22 +60,22 @@ const defaultCategories = [
         slug: "food", name: "Fish food", description: "Food, supplements and feeding products.", skuCode: "FOD", icon: "🥣", sortOrder: 90,
         fields: [
             makeField("brand", "Brand"),
-            makeField("food_type", "Food type"),
-            makeField("suitable_species", "Suitable species"),
-            makeField("pellet_size", "Pellet size"),
-            makeField("feeding_instructions", "Feeding instructions"),
-            makeField("net_weight", "Net weight"),
-            makeField("expiry_information", "Expiry information")
+            makeField("foodType", "Food type"),
+            makeField("suitableSpecies", "Suitable species"),
+            makeField("pelletSize", "Pellet size"),
+            makeField("feedingInstructions", "Feeding instructions"),
+            makeField("netWeight", "Net weight"),
+            makeField("expiryInformation", "Expiry information")
         ]
     },
     {
         slug: "hardscape", name: "Hardscape", description: "Aquascaping rocks, wood and decorative materials.", skuCode: "HDS", icon: "🪨", sortOrder: 100,
         fields: [
             makeField("material", "Material"),
-            makeField("type_name", "Type name"),
+            makeField("typeName", "Type name"),
             makeField("weight", "Weight"),
             makeField("colour", "Colour"),
-            makeField("suitable_aquarium_type", "Suitable aquarium type")
+            makeField("suitableAquariumType", "Suitable aquarium type")
         ]
     }
 ].map(category => ({
@@ -93,9 +93,9 @@ function toSlug(value) {
 }
 
 function toFieldKey(value) {
-    return String(value || "")
-        .trim()
-        .toLowerCase()
+    const raw = String(value || "").trim();
+    if (/^[a-z][A-Za-z0-9_]{0,39}$/.test(raw)) return raw;
+    return raw.toLowerCase()
         .replace(/[^a-z0-9]+/g, "_")
         .replace(/^_+|_+$/g, "")
         .slice(0, 40);
@@ -119,7 +119,7 @@ function normalizeFields(input) {
     return input.map((field, index) => {
         const label = cleanText(field.label, "field label", 80, true);
         const key = toFieldKey(field.key || label);
-        if (!/^[a-z][a-z0-9_]{0,39}$/.test(key) || RESERVED_FIELD_KEYS.has(key)) {
+        if (!/^[a-z][A-Za-z0-9_]{0,39}$/.test(key) || RESERVED_FIELD_KEYS.has(key)) {
             throw new Error(`"${label}" has an invalid or reserved field key.`);
         }
         if (usedKeys.has(key)) throw new Error(`Duplicate field key: ${key}.`);
