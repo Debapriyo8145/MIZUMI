@@ -101,6 +101,7 @@ const elements = {
 
     };
 
+let productCategoryConfigs = [];
 let productPackagingProfiles = [];
 let pendingPackagingProfileId = "";
 
@@ -317,7 +318,8 @@ function generateSkuPreview(name, category) {
         hardscape: "HDS"
     };
 
-    const categoryCode = categoryCodes[category.toLowerCase()];
+    const categoryCode = categoryCodes[category.toLowerCase()] ||
+        productCategoryConfigs.find(item => item.slug === category.toLowerCase())?.skuCode;
 
     if (!categoryCode) return "";
 
@@ -626,6 +628,65 @@ async function apiRequest(endpoint, options = {}) {
 
 
 // =====================================================
+// CATEGORY OPTIONS
+// =====================================================
+
+function categoryLabel(category) {
+    const configured = productCategoryConfigs.find(item => item.slug === String(category || "").toLowerCase());
+    if (configured) return configured.name;
+
+    const fallback = {
+        fish: "Fish",
+        cichlid: "Cichlids",
+        goldfish: "Goldfish",
+        shrimp: "Shrimp",
+        snail: "Snails",
+        invertebrates: "Other invertebrates",
+        plants: "Aquatic plants",
+        equipment: "Equipment",
+        food: "Fish food",
+        hardscape: "Hardscape"
+    };
+    const key = String(category || "").toLowerCase();
+    return fallback[key] || key.replace(/[_-]+/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase()) || "Uncategorised";
+}
+
+async function loadProductCategoryOptions() {
+    try {
+        const data = await apiRequest("/categories");
+        productCategoryConfigs = Array.isArray(data.categories) ? data.categories : [];
+        productCategoryConfigs.sort((a, b) =>
+            (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||
+            String(a.name).localeCompare(String(b.name))
+        );
+
+        const activeCategories = productCategoryConfigs.filter(item => item.isActive !== false);
+        const selectedFilter = elements.category.value;
+        elements.category.innerHTML = [
+            '<option value="">All categories</option>',
+            ...activeCategories.map(item =>
+                `<option value="${escapeHTML(item.slug)}">${escapeHTML(item.name)}</option>`
+            )
+        ].join("");
+        elements.category.value = activeCategories.some(item => item.slug === selectedFilter) ? selectedFilter : "";
+
+        const selectedEditorCategory = elements.categoryInput.value;
+        elements.categoryInput.innerHTML = [
+            '<option value="">Select category</option>',
+            ...productCategoryConfigs.map(item =>
+                `<option value="${escapeHTML(item.slug)}" ${item.isActive === false ? "disabled" : ""}>${escapeHTML(item.name)}${item.isActive === false ? " (Inactive)" : ""}</option>`
+            )
+        ].join("");
+        if (productCategoryConfigs.some(item => item.slug === selectedEditorCategory)) {
+            elements.categoryInput.value = selectedEditorCategory;
+        }
+    } catch (error) {
+        console.warn("Configured product categories could not be loaded:", error.message);
+    }
+}
+
+
+// =====================================================
 // PRODUCT STATISTICS
 // =====================================================
 
@@ -647,37 +708,18 @@ async function loadStatistics() {
 // =====================================================
 
 function getProductCategoryLabel(category) {
-    const labels = {
-        fish: "Fish",
-        cichlid: "Cichlids",
-        goldfish: "Goldfish",
-        shrimp: "Shrimp",
-        snail: "Snails",
-        invertebrates: "Other invertebrates",
-        plants: "Aquatic plants",
-        equipment: "Equipment",
-        food: "Fish food",
-        hardscape: "Hardscape"
-    };
-
-    const key = String(category || "").toLowerCase();
-    return labels[key] || key.replace(/[_-]+/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase()) || "Uncategorised";
+    return categoryLabel(category);
 }
 
 function getProductCategoryIcon(category) {
-    const icons = {
-        fish: "🐠",
-        cichlid: "🐟",
-        goldfish: "🐠",
-        shrimp: "🦐",
-        snail: "🐚",
-        invertebrates: "🪸",
-        plants: "🌿",
-        equipment: "🫧",
-        food: "🥣",
-        hardscape: "🪨"
-    };
+    const configured = productCategoryConfigs.find(item => item.slug === String(category || "").toLowerCase());
+    if (configured?.icon) return configured.icon;
 
+    const icons = {
+        fish: "🐠", cichlid: "🐟", goldfish: "🐠", shrimp: "🦐",
+        snail: "🐚", invertebrates: "🪸", plants: "🌿",
+        equipment: "🫧", food: "🥣", hardscape: "🪨"
+    };
     return icons[String(category || "").toLowerCase()] || "▦";
 }
 
@@ -1124,7 +1166,8 @@ async function saveProduct(event) {
         await Promise.all([
             loadProducts(),
             loadStatistics(),
-            loadProductPackagingProfiles()
+            loadProductPackagingProfiles(),
+            loadProductCategoryOptions()
         ]);
 
     } catch (error) {
