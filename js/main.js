@@ -422,7 +422,11 @@ function hasCategory(product, values) {
 }
 
 function isFishProduct(product) {
-    return hasCategory(product, ["fish", "cichlid", "goldfish", "ornamental fish"]);
+    return hasCategory(product, [
+        "fish", "betta", "goldfish", "arowana", "discus",
+        "cichlid", "cichlids", "tetra", "angel", "angelfish",
+        "barbs", "monster", "other-fish", "ornamental fish"
+    ]);
 }
 
 function isPlantProduct(product) {
