@@ -214,12 +214,4 @@ mobileMenuButton?.addEventListener("click", () => {
 });
 sidebarBackdrop?.addEventListener("click", closeSidebar);
 
-document.querySelectorAll(".sidebar-group-toggle").forEach(button => {
-    button.addEventListener("click", () => {
-        const group = button.closest(".sidebar-group");
-        const open = group.classList.toggle("is-open");
-        button.setAttribute("aria-expanded", String(open));
-    });
-});
-
 if (token) loadDashboard();
