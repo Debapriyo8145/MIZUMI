@@ -592,7 +592,9 @@ function getProductPayload() {
     return {
         name: elements.name.value.trim(),
         category: state.category.slug,
-        subcategory: state.product?.subcategory || state.category.name || "",
+        // Category is the final-level category slug; do not store category names
+        // or product varieties in the legacy free-text subcategory field.
+        subcategory: "",
         price: Math.round((websiteItemPrice + Number.EPSILON) * 100) / 100,
         stock: Number(elements.stock.value),
         tag: elements.tag.value.trim(),
@@ -791,11 +793,11 @@ async function loadData() {
         if (requestedProductId) {
             const productData = await apiRequest("/products/" + encodeURIComponent(requestedProductId));
             product = productData.product;
-            categorySlug = product?.category || categorySlug;
+            categorySlug = categorySlug || product?.category || "";
         }
         const category = categoryBySlug(categorySlug);
         if (!category) throw new Error("The selected product category could not be found. Return to category selection and try again.");
-        if (!product && (category.isLeaf !== true || category.isAvailable === false)) {
+        if ((!product || category.slug !== product.category) && (category.isLeaf !== true || category.isAvailable === false)) {
             throw new Error("Only active final-level categories can receive new products. Please choose a final category.");
         }
         if (category.isAvailable === false && product) {
@@ -804,6 +806,13 @@ async function loadData() {
         state.category = category;
         elements.category.value = category.slug;
         elements.categoryPath.textContent = categoryPath(category);
+    const changeCategoryLink = document.querySelector(".product-details-back");
+    if (changeCategoryLink) {
+        changeCategoryLink.href = requestedProductId
+            ? "catalog-upload.html?edit=" + encodeURIComponent(requestedProductId)
+            : "catalog-upload.html";
+        changeCategoryLink.textContent = requestedProductId ? "← Change category" : "← Choose category";
+    }
         populateForm(product);
     } catch (error) {
         showAlert(error.message);
