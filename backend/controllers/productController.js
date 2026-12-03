@@ -237,6 +237,8 @@ export const getProducts = async (req, res) => {
             filter.stock = { $gt: 0 };
         } else if (availability === "out-of-stock") {
             filter.stock = 0;
+        } else if (availability === "low-stock") {
+            filter.stock = { $gt: 0, $lte: 5 };
         } else if (availability && availability !== "all") {
             return res.status(400).json({
                 success: false,
