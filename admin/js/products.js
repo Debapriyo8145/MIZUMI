@@ -355,6 +355,8 @@ function validateCategorySpecificationFields() {
 // STATE
 // =====================================================
 
+const initialProductFilters = new URLSearchParams(window.location.search);
+const requestedAvailability = initialProductFilters.get("availability") || "";
 const state = {
     page: 1,
     totalPages: 1,
@@ -362,7 +364,7 @@ const state = {
     products: [],
     search: "",
     category: "",
-    availability: "",
+    availability: ["in-stock", "out-of-stock", "low-stock"].includes(requestedAvailability) ? requestedAvailability : "",
     sort: "newest",
     deleteProductId: null,
     isSaving: false,
@@ -1331,6 +1333,15 @@ async function deleteProduct() {
 // =====================================================
 // SEARCH AND FILTERS
 // =====================================================
+
+// Apply dashboard deep links before the first product request.
+if (elements.availability && state.availability) {
+    elements.availability.value = state.availability;
+}
+if (elements.category && initialProductFilters.get("category")) {
+    state.category = initialProductFilters.get("category");
+    elements.category.value = state.category;
+}
 
 let searchTimer;
 
