@@ -1122,118 +1122,112 @@ export const updateOrderStatus = async (req, res) => {
         const note = req.body?.note;
 
         if (!VALID_STATUSES.includes(orderStatus)) {
-            return sendError(
-                res,
-                400,
-                "Invalid order status."
-            );
+            return sendError(res, 400, "Invalid order status.");
         }
-
-        if (
-            note !== undefined &&
-            (typeof note !== "string" || note.length > 500)
-        ) {
-            return sendError(
-                res,
-                400,
-                "Status note must be 500 characters or fewer."
-            );
+        if (note !== undefined && (typeof note !== "string" || note.length > 500)) {
+            return sendError(res, 400, "Status note must be 500 characters or fewer.");
         }
-
-        const cleanNote = cleanString(note);
-
         if (!mongoose.isValidObjectId(req.params.id)) {
             return sendError(res, 400, "Invalid order ID.");
         }
 
-        session = await mongoose.startSession();
+        const cleanNote = cleanString(note);
+        const orderId = req.params.id;
+        const currentOrder = await Order.findById(orderId).select("orderStatus shippingStatus items");
+        if (!currentOrder) return sendError(res, 404, "Order not found.");
 
-        let updatedOrder;
+        if (currentOrder.orderStatus === orderStatus) {
+            return res.status(200).json({
+                success: true,
+                message: "Order is already in this status.",
+                order: await Order.findById(orderId)
+            });
+        }
+
+        const allowedTransitions = STATUS_TRANSITIONS[currentOrder.orderStatus] || [];
+        if (!allowedTransitions.includes(orderStatus)) {
+            return sendError(res, 400, "This order status change is not allowed.");
+        }
+
+        const needsParcelShipping = currentOrder.items.some(item => item.shippingType !== "service");
+        if (orderStatus === "shipped" && needsParcelShipping && currentOrder.shippingStatus !== "confirmed") {
+            return sendError(res, 409, "Record customer approval of the shipping quote before marking this order as shipped.");
+        }
+
+        const historyEntry = {
+            status: orderStatus,
+            note: cleanNote || `Order status changed to ${orderStatus}.`,
+            changedAt: new Date()
+        };
+
+        // Normal status changes use a conditional atomic update. This works on
+        // standalone MongoDB as well as replica sets and prevents stale updates.
+        // Cancellation still uses a transaction because it must restore stock.
+        if (orderStatus !== "cancelled") {
+            const update = {
+                $set: { orderStatus },
+                $push: { statusHistory: historyEntry }
+            };
+            if (orderStatus === "shipped" && needsParcelShipping) {
+                update.$set.shippingStatus = "dispatched";
+            }
+
+            const updatedOrder = await Order.findOneAndUpdate(
+                {
+                    _id: orderId,
+                    orderStatus: currentOrder.orderStatus,
+                    ...(orderStatus === "shipped" && needsParcelShipping
+                        ? { shippingStatus: "confirmed" }
+                        : {})
+                },
+                update,
+                { new: true, runValidators: true }
+            );
+
+            if (!updatedOrder) {
+                return sendError(res, 409, "This order was updated by another admin. Refresh and try again.");
+            }
+
+            return res.status(200).json({
+                success: true,
+                message: "Order status updated successfully.",
+                order: updatedOrder
+            });
+        }
+
+        session = await mongoose.startSession();
+        let updatedOrder = null;
         let transitionError = null;
 
         await session.withTransaction(async () => {
-            const order = await Order.findById(
-                req.params.id
-            ).session(session);
+            const order = await Order.findOne({
+                _id: orderId,
+                orderStatus: currentOrder.orderStatus
+            }).session(session);
 
             if (!order) {
-                transitionError = "ORDER_NOT_FOUND";
+                transitionError = "ORDER_CHANGED";
                 return;
             }
 
-            if (order.orderStatus === orderStatus) {
-                updatedOrder = order;
-                return;
-            }
-
-            const needsParcelShipping = order.items.some(item => item.shippingType !== "service");
-            if (orderStatus === "shipped" && needsParcelShipping && order.shippingStatus !== "confirmed") {
-                transitionError = "SHIPPING_NOT_CONFIRMED";
-                return;
-            }
-
-            const allowedTransitions =
-                STATUS_TRANSITIONS[order.orderStatus] || [];
-
-            if (!allowedTransitions.includes(orderStatus)) {
-                transitionError = "INVALID_STATUS_TRANSITION";
-                return;
-            }
-
-            /*
-              Restore stock exactly once when an order is cancelled.
-              The transition rules prevent repeated cancellation.
-            */
-
-            if (orderStatus === "cancelled") {
-                for (const item of order.items) {
-                    const stockUpdate = await Product.updateOne(
-                        { _id: item.product },
-                        {
-                            $inc: { stock: item.quantity }
-                        },
-                        { session }
-                    );
-
-                    if (stockUpdate.matchedCount !== 1) {
-                        throw new Error("PRODUCT_STOCK_RESTORE_FAILED");
-                    }
+            for (const item of order.items) {
+                const stockUpdate = await Product.updateOne(
+                    { _id: item.product },
+                    { $inc: { stock: item.quantity } },
+                    { session }
+                );
+                if (stockUpdate.matchedCount !== 1) {
+                    throw new Error("PRODUCT_STOCK_RESTORE_FAILED");
                 }
             }
 
-            order.orderStatus = orderStatus;
-            if (orderStatus === "shipped" && needsParcelShipping) {
-                order.shippingStatus = "dispatched";
-            }
-
-            order.statusHistory.push({
-                status: orderStatus,
-                note: cleanNote ||
-                    `Order status changed to ${orderStatus}.`,
-                changedAt: new Date()
-            });
-
+            order.orderStatus = "cancelled";
+            order.statusHistory.push(historyEntry);
             updatedOrder = await order.save({ session });
         });
 
-        if (transitionError === "ORDER_NOT_FOUND") {
-            return sendError(res, 404, "Order not found.");
-        }
-
-        if (transitionError === "INVALID_STATUS_TRANSITION") {
-            return sendError(
-                res,
-                400,
-                "This order status change is not allowed."
-            );
-        }
-
-        if (transitionError === "SHIPPING_NOT_CONFIRMED") {
-            return sendError(
-                res,
-                409,
-                "Record customer approval of the shipping quote before marking this order as shipped."
-            );
+        if (transitionError === "ORDER_CHANGED") {
+            return sendError(res, 409, "This order was updated by another admin. Refresh and try again.");
         }
 
         return res.status(200).json({
@@ -1241,31 +1235,30 @@ export const updateOrderStatus = async (req, res) => {
             message: "Order status updated successfully.",
             order: updatedOrder
         });
-
     } catch (error) {
         console.error("Update order status error:", error);
 
         if (error.message === "PRODUCT_STOCK_RESTORE_FAILED") {
+            return sendError(res, 500, "Unable to restore product stock. Order was not cancelled.");
+        }
+
+        if (
+            error.code === 20 ||
+            error.codeName === "IllegalOperation" ||
+            /Transaction numbers are only allowed|does not support transactions/i.test(error.message || "")
+        ) {
             return sendError(
                 res,
-                500,
-                "Unable to restore product stock. Order was not cancelled."
+                503,
+                "Order cancellation requires MongoDB transactions. Use MongoDB Atlas or a replica-set MongoDB deployment."
             );
         }
 
-        return sendError(
-            res,
-            500,
-            "Unable to update order status."
-        );
-
+        return sendError(res, 500, "Unable to update order status.");
     } finally {
-        if (session) {
-            await session.endSession();
-        }
+        if (session) await session.endSession();
     }
 };
-
 
 /* =====================================================
    7. GET ORDER STATISTICS
