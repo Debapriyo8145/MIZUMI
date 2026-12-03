@@ -4,10 +4,19 @@ import Product from "../models/Product.js";
 
 dotenv.config();
 
-const LEGACY_CATEGORY_SLUGS = ["goldfish", "cichlid", "oscars"];
-const LEGACY_SUBCATEGORY_LABELS = new Set(["goldfish", "cichlid", "cichlids", "oscars"]);
+const TARGET = {
+    id: "6afb178cd4aa3f279ca90d2e",
+    name: "Red Cap Ranchu Goldfish",
+    sku: "RCRG-GLD-161126-001",
+    expectedCategory: "fish",
+    expectedSubcategory: "Live Fish",
+    category: "goldfish",
+    subcategory: ""
+};
 
-async function migrateLegacyFishCategories() {
+const applyChanges = process.argv.includes("--apply");
+
+async function migrateGoldfishProduct() {
     if (!process.env.MONGODB_URI) {
         throw new Error("MONGODB_URI is missing. Check backend/.env.");
     }
@@ -15,40 +24,95 @@ async function migrateLegacyFishCategories() {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log("MongoDB connected.");
 
-    const products = await Product.find({
-        category: { $in: LEGACY_CATEGORY_SLUGS }
-    }).select("_id subcategory").lean();
+    const product = await Product.findById(TARGET.id)
+        .select("_id name sku category subcategory")
+        .lean();
 
-    if (!products.length) {
-        console.log("No products use the removed fish categories. Nothing to migrate.");
+    if (!product) {
+        throw new Error("Target product was not found. No changes made.");
+    }
+
+    if (product.name !== TARGET.name || product.sku !== TARGET.sku) {
+        throw new Error("Product identity check failed. No changes made.");
+    }
+
+    if (product.category === TARGET.category &&
+        (product.subcategory || "") === TARGET.subcategory) {
+        console.log("Product is already migrated. No changes needed.");
         return;
     }
 
-    const operations = products.map(product => {
-        const previousLabel = String(product.subcategory || "").trim().toLowerCase();
-        const update = { category: "fish" };
+    if (product.category !== TARGET.expectedCategory ||
+        (product.subcategory || "") !== TARGET.expectedSubcategory) {
+        throw new Error(
+            "Current category values differ from the expected legacy values. " +
+            "No changes made. Current values: " +
+            JSON.stringify({
+                category: product.category,
+                subcategory: product.subcategory || ""
+            })
+        );
+    }
 
-        // Preserve custom subcategory text; replace only the removed category labels.
-        if (LEGACY_SUBCATEGORY_LABELS.has(previousLabel)) {
-            update.subcategory = "Live Fish";
-        }
-
-        return {
-            updateOne: {
-                filter: { _id: product._id },
-                update: { $set: update }
-            }
-        };
+    console.log("Verified target product:", {
+        name: product.name,
+        sku: product.sku,
+        currentCategory: product.category,
+        currentSubcategory: product.subcategory || "",
+        newCategory: TARGET.category,
+        newSubcategory: TARGET.subcategory
     });
 
-    const result = await Product.bulkWrite(operations);
-    console.log(`Migrated ${result.modifiedCount || 0} product(s) to the Live Fish category.`);
+    if (!applyChanges) {
+        console.log("DRY RUN ONLY. No database changes were made.");
+        console.log("Run: npm run migrate:fish-categories -- --apply");
+        return;
+    }
+
+    const result = await Product.updateOne(
+        {
+            _id: TARGET.id,
+            name: TARGET.name,
+            sku: TARGET.sku,
+            category: TARGET.expectedCategory,
+            subcategory: TARGET.expectedSubcategory
+        },
+        {
+            $set: {
+                category: TARGET.category,
+                subcategory: TARGET.subcategory
+            }
+        },
+        { runValidators: true }
+    );
+
+    if (result.modifiedCount !== 1) {
+        throw new Error("Migration did not update exactly one product.");
+    }
+
+    const verified = await Product.findById(TARGET.id)
+        .select("_id name sku category subcategory")
+        .lean();
+
+    if (!verified ||
+        verified.category !== TARGET.category ||
+        (verified.subcategory || "") !== TARGET.subcategory) {
+        throw new Error("Post-migration verification failed. Inspect the product record.");
+    }
+
+    console.log("Migration completed and verified.");
+    console.log({
+        name: verified.name,
+        sku: verified.sku,
+        category: verified.category,
+        subcategory: verified.subcategory || ""
+    });
 }
 
 try {
-    await migrateLegacyFishCategories();
+    await migrateGoldfishProduct();
 } catch (error) {
-    console.error("Fish category migration failed:", error.message);
+    console.error("Goldfish category migration failed:", error.message);
     process.exitCode = 1;
 } finally {
     if (mongoose.connection.readyState) {
