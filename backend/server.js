@@ -23,7 +23,6 @@ import aboutRoutes from "./routes/aboutRoutes.js";
 import settingsRoutes from "./routes/settingsRoutes.js";
 import shippingRoutes from "./routes/shippingRoutes.js";
 import productCategoryRoutes from "./routes/productCategoryRoutes.js";
-import expenseRoutes from "./routes/expenseRoutes.js";
 import {
     uploadDirectory,
     ensureUploadDirectory
@@ -103,7 +102,6 @@ app.use("/api/v1/about", aboutRoutes);
 app.use("/api/v1/settings", settingsRoutes);
 app.use("/api/v1/shipping", shippingRoutes);
 app.use("/api/v1/categories", productCategoryRoutes);
-app.use("/api/v1/expenses", expenseRoutes);
 // =====================================================
 // WELCOME ROUTE
 // =====================================================
