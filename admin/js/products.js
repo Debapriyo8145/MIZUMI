@@ -1024,63 +1024,16 @@ function updatePagination() {
 
 
 function openProductModal(product = null) {
-    baseSpecificationValues = {};
-    elements.form.reset();
-    hideFormMessage();
-    elements.imageFile.value = "";
-    elements.galleryFiles.value = "";
-    elements.gallerySelected.innerHTML = "";
-    renderAdminGallery([]);
-    showProductImagePreview(null);
-    elements.productId.value = "";
-
-    if (product) {
-        elements.modalTitle.textContent = "Edit product";
-
-        elements.productId.value = product._id;
-        elements.name.value = product.name || "";
-        elements.sku.value = product.sku || "";
-        elements.categoryInput.value = product.category || "";
-        elements.subcategory.value = product.subcategory || "";
-        elements.price.value = product.price ?? "";
-        elements.stock.value = product.stock ?? 0;
-        elements.size.value = product.size || "";
-        elements.care.value = product.care || "Beginner";
-        elements.tag.value = product.tag || "";
-        elements.image.value = product.image || "";
-        showProductImagePreview(product.image || null);
-        elements.description.value = product.description || "";
-        renderAdminGallery(product.gallery || []);
-        setSpecificationFields(
-            product.category,
-            product.specifications || {}
-        );
-        setProductShipping(product.shipping || {}, product.category);
-        elements.sku.readOnly = true;
-        elements.sku.placeholder = "Existing SKU";
-        elements.sku.title = "SKU cannot be changed.";
-    } else {
-        elements.modalTitle.textContent = "Add a product";
-
-        elements.stock.value = 0;
-        elements.care.value = "Beginner";
-        setProductShipping({}, elements.categoryInput.value);
-
-        elements.sku.value = "";
-        elements.sku.readOnly = true;
-        elements.sku.placeholder = "Generated automatically when saved";
-        elements.sku.title = "SKU will be generated automatically.";
-        
-        updateSkuPreview();
+    // The old modal stores categories as a parent category plus free-text
+    // subcategory. That no longer matches the hierarchical category model.
+    // Route every add/edit action through the category picker and details page.
+    if (product?._id) {
+        editProduct(product._id);
+        return;
     }
 
-    elements.modal.classList.add("show");
-    elements.modal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-
-    elements.name.focus();
+    window.location.href = "catalog-upload.html";
 }
-
 
 
 function updateSkuPreview() {
