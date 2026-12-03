@@ -22,7 +22,8 @@ const elements = {
     hint: $("categorySelectionHint"),
     continue: $("continueToDetails")
 };
-const state = { categories: [], selectedSlug: "", search: "" };
+const editProductId = new URLSearchParams(window.location.search).get("edit") || "";
+const state = { categories: [], selectedSlug: "", search: "", editProduct: null };
 
 const adminEmail = sessionStorage.getItem(EMAIL_KEY);
 if (adminEmail) elements.adminEmail.textContent = adminEmail;
@@ -177,6 +178,21 @@ async function loadCategories() {
         }
         if (!response.ok || !data.success) throw new Error(data.message || "Unable to load product categories.");
         state.categories = Array.isArray(data.categories) ? data.categories : [];
+
+        // When changing an existing product category, load its current category
+        // and keep the product ID through the category-selection step.
+        if (editProductId) {
+            const productData = await fetch(`${API_URL}/products/${encodeURIComponent(editProductId)}`, {
+                headers: { Authorization: `Bearer ${token}`, Accept: "application/json" }
+            });
+            const productResult = await productData.json().catch(() => ({}));
+            if (!productData.ok || !productResult.success || !productResult.product) {
+                throw new Error(productResult.message || "Unable to load the product being edited.");
+            }
+            state.editProduct = productResult.product;
+            state.selectedSlug = state.editProduct.category || "";
+        }
+
         renderColumns();
     } catch (error) {
         elements.columns.innerHTML = `<p class="catalog-category-empty">${escapeHTML(error.message)}</p>`;
@@ -203,7 +219,8 @@ elements.clearSearch.addEventListener("click", () => {
 elements.continue.addEventListener("click", () => {
     const category = selectedCategory();
     if (!category || category.isLeaf !== true || category.isAvailable === false) return;
-    window.location.href = `catalog-details.html?category=${encodeURIComponent(category.slug)}`;
+    const editQuery = editProductId ? `&id=${encodeURIComponent(editProductId)}` : "";
+    window.location.href = `catalog-details.html?category=${encodeURIComponent(category.slug)}${editQuery}`;
 });
 
 elements.menuButton?.addEventListener("click", () => {
