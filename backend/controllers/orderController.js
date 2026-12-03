@@ -1274,6 +1274,10 @@ export const updateOrderStatus = async (req, res) => {
 
 export const getOrderStats = async (req, res) => {
     try {
+        const requestedDays = Number.parseInt(req.query.range, 10);
+        const days = requestedDays === 30 ? 30 : 7;
+        const rangeStart = new Date(Date.now() - (days - 1) * 24 * 60 * 60 * 1000);
+
         const [
             totalOrders,
             pendingOrders,
@@ -1283,58 +1287,49 @@ export const getOrderStats = async (req, res) => {
             deliveredOrders,
             cancelledOrders,
             paidOrders,
-            revenueResult
+            revenueResult,
+            outOfStockProducts,
+            lowStockProducts,
+            rangeTotals,
+            dailyTrend
         ] = await Promise.all([
-
             Order.countDocuments(),
-
-            Order.countDocuments({
-                orderStatus: "pending"
-            }),
-
-            Order.countDocuments({
-                orderStatus: "confirmed"
-            }),
-
-            Order.countDocuments({
-                orderStatus: "processing"
-            }),
-
-            Order.countDocuments({
-                orderStatus: "shipped"
-            }),
-
-            Order.countDocuments({
-                orderStatus: "delivered"
-            }),
-
-            Order.countDocuments({
-                orderStatus: "cancelled"
-            }),
-
-            Order.countDocuments({
-                paymentStatus: "paid"
-            }),
-
+            Order.countDocuments({ orderStatus: "pending" }),
+            Order.countDocuments({ orderStatus: "confirmed" }),
+            Order.countDocuments({ orderStatus: "processing" }),
+            Order.countDocuments({ orderStatus: "shipped" }),
+            Order.countDocuments({ orderStatus: "delivered" }),
+            Order.countDocuments({ orderStatus: "cancelled" }),
+            Order.countDocuments({ paymentStatus: "paid" }),
             Order.aggregate([
-                {
-                    $match: {
-                        paymentStatus: "paid",
-                        orderStatus: { $ne: "cancelled" }
-                    }
-                },
-                {
-                    $group: {
-                        _id: null,
-                        revenue: { $sum: "$total" }
-                    }
-                }
+                { $match: { paymentStatus: "paid", orderStatus: { $ne: "cancelled" } } },
+                { $group: { _id: null, revenue: { $sum: "$total" } } }
+            ]),
+            Product.countDocuments({ isActive: true, stock: 0 }),
+            Product.countDocuments({ isActive: true, stock: { $gt: 0, $lte: 5 } }),
+            Order.aggregate([
+                { $match: { createdAt: { $gte: rangeStart } } },
+                { $group: {
+                    _id: null,
+                    totalOrders: { $sum: 1 },
+                    paidOrders: { $sum: { $cond: [{ $eq: ["$paymentStatus", "paid"] }, 1, 0] } },
+                    cancelledOrders: { $sum: { $cond: [{ $eq: ["$orderStatus", "cancelled"] }, 1, 0] } },
+                    sales: { $sum: { $cond: [{ $and: [{ $eq: ["$paymentStatus", "paid"] }, { $ne: ["$orderStatus", "cancelled"] }] }, "$total", 0] } }
+                } }
+            ]),
+            Order.aggregate([
+                { $match: { createdAt: { $gte: rangeStart } } },
+                { $group: {
+                    _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "Asia/Kolkata" } },
+                    orders: { $sum: 1 },
+                    sales: { $sum: { $cond: [{ $and: [{ $eq: ["$paymentStatus", "paid"] }, { $ne: ["$orderStatus", "cancelled"] }] }, "$total", 0] } }
+                } },
+                { $sort: { _id: 1 } }
             ])
         ]);
 
         return res.status(200).json({
             success: true,
-
             stats: {
                 totalOrders,
                 pendingOrders,
@@ -1344,19 +1339,25 @@ export const getOrderStats = async (req, res) => {
                 deliveredOrders,
                 cancelledOrders,
                 paidOrders,
-                revenue: roundMoney(
-                    revenueResult[0]?.revenue || 0
-                )
+                revenue: roundMoney(revenueResult[0]?.revenue || 0),
+                outOfStockProducts,
+                lowStockProducts,
+                insights: {
+                    rangeDays: days,
+                    totalOrders: rangeTotals[0]?.totalOrders || 0,
+                    paidOrders: rangeTotals[0]?.paidOrders || 0,
+                    cancelledOrders: rangeTotals[0]?.cancelledOrders || 0,
+                    sales: roundMoney(rangeTotals[0]?.sales || 0),
+                    daily: dailyTrend.map(item => ({
+                        date: item._id,
+                        orders: item.orders,
+                        sales: roundMoney(item.sales)
+                    }))
+                }
             }
         });
-
     } catch (error) {
         console.error("Order statistics error:", error);
-
-        return sendError(
-            res,
-            500,
-            "Unable to retrieve order statistics."
-        );
+        return sendError(res, 500, "Unable to retrieve order statistics.");
     }
 };
