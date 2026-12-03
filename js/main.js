@@ -368,29 +368,38 @@ async function loadProducts() {
     showSectionMessage("hardscapeProducts", "Loading hardscape products...");
 
     try {
-        const response = await fetch(
-            `${MIZUMI_CONFIG.apiBaseUrl}/products?limit=50&sort=featured`,
-            {
-                headers: { Accept: "application/json" }
+        // The API caps each page at 50 products. Load every page so older
+        // products are not silently excluded from homepage category filters.
+        const pageSize = 50;
+        let page = 1;
+        let totalPages = 1;
+        const products = [];
+
+        do {
+            const response = await fetch(
+                MIZUMI_CONFIG.apiBaseUrl + "/products?limit=" + pageSize + "&page=" + page + "&sort=featured",
+                { headers: { Accept: "application/json" } }
+            );
+
+            if (!response.ok) {
+                throw new Error("Product API (page " + page + "): " + response.status);
             }
-        );
 
-        if (!response.ok) {
-            throw new Error(`Product API: ${response.status}`);
-        }
+            const result = await response.json();
+            const pageProducts = Array.isArray(result)
+                ? result
+                : result.products || result.data?.products || result.data || [];
 
-        const result = await response.json();
+            if (!Array.isArray(pageProducts)) {
+                throw new Error("Invalid product response.");
+            }
 
-        const products = Array.isArray(result)
-            ? result
-            : result.products ||
-              result.data?.products ||
-              result.data ||
-              [];
-
-        if (!Array.isArray(products)) {
-            throw new Error("Invalid product response.");
-        }
+            products.push(...pageProducts);
+            totalPages = Array.isArray(result)
+                ? page
+                : Math.max(page, Number(result.totalPages) || 1);
+            page++;
+        } while (page <= totalPages);
 
         allProducts = products.map(normalizeProduct);
 
@@ -649,10 +658,18 @@ function setupCategoryFilters() {
                 return true;
             }
 
-            // Match the selected fish family.
+            // Match homepage labels against the actual category slugs.
+            const categoryAliases = {
+                angelfish: "angel",
+                cichlid: "cichlids"
+            };
+            const selectedCategory = categoryAliases[category] || category;
+
             return (
                 product.subcategory === category ||
-                product.category === category
+                product.subcategory === selectedCategory ||
+                product.category === category ||
+                product.category === selectedCategory
             );
         });
 
