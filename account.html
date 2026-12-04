@@ -57,8 +57,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </ul>
 
             <div class="nav-actions">
-                <a href="cart.html" class="nav-icon" aria-label="Shopping cart">
+                <a href="wishlist.html" class="nav-icon" aria-label="Wishlist" title="Wishlist">
+                    <i class="fa-regular fa-heart"></i>
+                    <span class="wishlist-nav-count" id="wishlistNavCount">0</span>
+                </a>
+                <a href="cart.html" class="nav-icon" aria-label="Shopping bag" title="Shopping bag">
                     <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="cart-nav-count" id="cartNavCount">0</span>
                 </a>
             </div>
 
@@ -651,6 +656,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </footer>
 
     <script src="js/account.js"></script>
+    <script src="js/wishlist-nav.js"></script>
     <script src="js/account-nav.js"></script>
 
 <script src="js/store-settings.js" defer></script>
