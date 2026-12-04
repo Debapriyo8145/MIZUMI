@@ -170,6 +170,24 @@
       place-items: center;
     }
 
+    /* Shared shopping bag count badge (used on cart, wishlist and other pages) */
+    .cart-nav-count {
+      position: absolute;
+      top: -7px;
+      right: -9px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      display: grid;
+      place-items: center;
+      border-radius: 50px;
+      background: var(--sage);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
     .mobile-toggle {
       display: none;
       background: transparent;
