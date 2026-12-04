@@ -483,7 +483,7 @@
     }
 
     .section-topline p {
-      font-size: 12px;
+      font-size: 14px;
       color: var(--muted);
       margin: 5px 0 0;
     }
@@ -707,7 +707,7 @@
 
     .service-card p {
       color: var(--muted);
-      font-size: 12px;
+      font-size: 14px;
       line-height: 1.9;
       margin: 0;
     }
@@ -728,7 +728,7 @@
     }
 
     .cta-section p {
-      font-size: 12px;
+      font-size: 14px;
       color: #d0ddd2;
       margin-bottom: 25px;
     }
@@ -973,7 +973,7 @@
       }
 
       .hero p {
-        font-size: 12px;
+        font-size: 14px;
       }
 
       .btn-primary-custom,
@@ -1750,7 +1750,7 @@
     max-width: 470px;
     margin: 0;
     color: var(--muted, #78817a);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.85;
 }
 .order-process-button {
@@ -1907,7 +1907,7 @@
 }
 .services-section .service-card p {
     min-height: 68px;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.8;
 }
 .services-section .service-card .text-link {
