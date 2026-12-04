@@ -1573,3 +1573,184 @@
 .store-map-frame{width:100%;height:390px;overflow:hidden;border:1px solid #e2e7df;border-radius:5px;background:#e9eee8;box-shadow:0 14px 38px rgba(23,61,53,.08)}
 .store-map-frame iframe{display:block;width:100%;height:100%;border:0}
 @media(max-width:767px){.store-location-section{padding:54px 0}.store-location-heading{display:block}.store-map-frame{height:310px}.store-directions-button{margin-top:18px}}
+
+/* HOW YOUR ORDER WORKS */
+.order-process-section {
+    background: #fff;
+}
+.order-process-heading {
+    margin-bottom: 28px;
+}
+.order-process-heading h2 {
+    max-width: 760px;
+}
+.order-process-heading p {
+    max-width: 650px;
+}
+.order-process-gallery {
+    position: relative;
+    min-height: 360px;
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+    background: var(--ivory, #f8f7f1);
+    border-radius: 4px;
+    box-shadow: 0 18px 45px rgba(23, 61, 53, .10);
+}
+.order-process-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .7s ease, visibility .7s ease;
+}
+.order-process-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+}
+.order-process-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.order-process-gallery-footer {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    color: #fff;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .68));
+}
+.order-process-gallery-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .16em;
+}
+.order-process-dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.order-process-dots button {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .55);
+    cursor: pointer;
+    transition: width .25s ease, background .25s ease;
+}
+.order-process-dots button.is-active {
+    width: 22px;
+    border-radius: 8px;
+    background: #fff;
+}
+.order-process-dots button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+}
+.order-process-image-note {
+    margin: 12px 0 0;
+    color: var(--muted, #78817a);
+    font-size: 10px;
+    line-height: 1.6;
+}
+.order-process-steps {
+    padding: 8px 0 8px 20px;
+}
+.order-process-step {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 17px;
+    padding: 0 0 27px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid var(--border, #e8e9e1);
+}
+.order-process-step:last-of-type {
+    margin-bottom: 24px;
+}
+.order-process-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    color: var(--forest, #173d35);
+    background: var(--sage-light, #e5ebdf);
+    font-family: var(--heading, serif);
+    font-size: 23px;
+}
+.order-process-kicker {
+    color: var(--sage, #78947b);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .16em;
+}
+.order-process-step h3 {
+    margin: 5px 0 7px;
+    color: var(--forest, #173d35);
+    font-family: var(--heading, serif);
+    font-size: 27px;
+    line-height: 1.15;
+}
+.order-process-step p {
+    max-width: 470px;
+    margin: 0;
+    color: var(--muted, #78817a);
+    font-size: 12px;
+    line-height: 1.85;
+}
+.order-process-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+@media (max-width: 991px) {
+    .order-process-gallery {
+        min-height: 300px;
+    }
+    .order-process-steps {
+        padding: 8px 0 0;
+    }
+}
+@media (max-width: 575px) {
+    .order-process-gallery {
+        min-height: 250px;
+        aspect-ratio: 4 / 3;
+    }
+    .order-process-gallery-footer {
+        padding: 14px;
+    }
+    .order-process-gallery-label {
+        font-size: 8px;
+    }
+    .order-process-step {
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 13px;
+        padding-bottom: 21px;
+        margin-bottom: 20px;
+    }
+    .order-process-number {
+        width: 42px;
+        height: 42px;
+        font-size: 21px;
+    }
+    .order-process-step h3 {
+        font-size: 24px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .order-process-slide,
+    .order-process-dots button {
+        transition: none;
+    }
+}
+
