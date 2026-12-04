@@ -274,10 +274,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 90%;
-    max-width: 1320px;
+    /* Full-bleed panel like the homepage search bar */
+    width: 100%;
+    max-width: none;
     min-height: 92px;
-    margin: 0 auto;
+    margin: 0;
     padding: 18px 0;
     background: #f8f7f1;
     border-top: 1px solid #e8e9e1;
