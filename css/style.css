@@ -1676,16 +1676,44 @@
 .order-process-step:last-of-type {
     margin-bottom: 24px;
 }
-.order-process-number {
+.order-process-icon-wrap {
+    position: relative;
+    width: 54px;
+    height: 58px;
+}
+.order-process-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    height: 48px;
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
     color: var(--forest, #173d35);
     background: var(--sage-light, #e5ebdf);
-    font-family: var(--heading, serif);
-    font-size: 23px;
+    font-size: 21px;
+}
+.order-process-step:nth-child(2) .order-process-icon {
+    background: #f3eedc;
+}
+.order-process-step:nth-child(3) .order-process-icon {
+    background: #e7eee7;
+}
+.order-process-number {
+    position: absolute;
+    top: -5px;
+    right: -1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--forest, #173d35);
+    font-family: var(--body, sans-serif);
+    font-size: 9px;
+    font-weight: 700;
 }
 .order-process-kicker {
     color: var(--sage, #78947b);
@@ -1738,10 +1766,20 @@
         padding-bottom: 21px;
         margin-bottom: 20px;
     }
+    .order-process-icon-wrap {
+        width: 46px;
+        height: 50px;
+    }
+    .order-process-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+        font-size: 18px;
+    }
     .order-process-number {
-        width: 42px;
-        height: 42px;
-        font-size: 21px;
+        width: 20px;
+        height: 20px;
+        font-size: 8px;
     }
     .order-process-step h3 {
         font-size: 24px;
