@@ -1107,6 +1107,7 @@ function initializeHomepage() {
     setupCategoryFilters();
     setupCartEvents();
     setupNewsletter();
+    setupOrderProcessCarousel();
 
     // Shopping cart
     updateCart();
@@ -1289,3 +1290,70 @@ async function loadCustomerReviewPhotos() {
         console.warn("Could not load customer review photos:", error);
     }
 }
+
+/* -------------------- ORDER PROCESS IMAGE CAROUSEL -------------------- */
+
+function setupOrderProcessCarousel() {
+    const carousel = $("[data-order-carousel]");
+    if (!carousel) return;
+
+    const slides = $$("[data-order-slide]", carousel);
+    const dots = $$("[data-order-dot]", carousel);
+    if (slides.length < 2) return;
+
+    let activeIndex = slides.findIndex(slide => slide.classList.contains("is-active"));
+    if (activeIndex < 0) activeIndex = 0;
+    let intervalId = null;
+
+    const showSlide = index => {
+        activeIndex = (index + slides.length) % slides.length;
+
+        slides.forEach((slide, slideIndex) => {
+            const isActive = slideIndex === activeIndex;
+            slide.classList.toggle("is-active", isActive);
+            slide.setAttribute("aria-hidden", String(!isActive));
+        });
+
+        dots.forEach((dot, dotIndex) => {
+            const isActive = dotIndex === activeIndex;
+            dot.classList.toggle("is-active", isActive);
+            dot.setAttribute("aria-pressed", String(isActive));
+        });
+    };
+
+    const stopAutoplay = () => {
+        if (intervalId !== null) {
+            window.clearInterval(intervalId);
+            intervalId = null;
+        }
+    };
+
+    const startAutoplay = () => {
+        stopAutoplay();
+        if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        intervalId = window.setInterval(() => showSlide(activeIndex + 1), 3000);
+    };
+
+    dots.forEach((dot, index) => {
+        dot.addEventListener("click", () => {
+            showSlide(index);
+            startAutoplay();
+        });
+    });
+
+    carousel.addEventListener("mouseenter", stopAutoplay);
+    carousel.addEventListener("mouseleave", startAutoplay);
+    carousel.addEventListener("focusin", stopAutoplay);
+    carousel.addEventListener("focusout", event => {
+        if (!carousel.contains(event.relatedTarget)) startAutoplay();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopAutoplay();
+        else startAutoplay();
+    });
+
+    showSlide(activeIndex);
+    startAutoplay();
+}
+
