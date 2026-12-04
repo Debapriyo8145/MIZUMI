@@ -685,52 +685,110 @@ function initShopPage() {
     // -----------------------------------------------------
 
     const searchPanel = document.getElementById("shopSearchPanel");
-
     const searchInput = document.getElementById("shopSearchInput");
+    const searchToggle = document.getElementById("shopSearchToggle");
+    const searchClear = document.getElementById("shopSearchClear");
 
-    document.getElementById("shopSearchToggle").addEventListener("click", () => {
+    const suggestions = document.createElement("div");
+    suggestions.className = "search-suggestions shop-search-suggestions d-none";
+    suggestions.id = "shopSearchSuggestions";
+    suggestions.setAttribute("role", "listbox");
+    searchPanel.appendChild(suggestions);
+    searchInput.setAttribute("aria-controls", suggestions.id);
+    searchInput.setAttribute("aria-autocomplete", "list");
 
+    searchToggle.addEventListener("click", () => {
         searchPanel.classList.toggle("d-none");
-
-        if (!searchPanel.classList.contains("d-none")) {
-            searchInput.focus();
-        }
-
+        if (!searchPanel.classList.contains("d-none")) searchInput.focus();
+        else suggestions.classList.add("d-none");
     });
 
-
-    // Debounce search to avoid unnecessary API requests.
     let searchTimer;
+    let suggestionRequestId = 0;
+
+    function hideShopSuggestions() {
+        suggestions.classList.add("d-none");
+        searchInput.setAttribute("aria-expanded", "false");
+    }
+
+    function renderShopSuggestions(products, query) {
+        if (!products.length) {
+            suggestions.innerHTML = '<div class="search-suggestion-empty">No matching products found.</div>';
+        } else {
+            suggestions.innerHTML = products.slice(0, 5).map(product => {
+                const id = encodeURIComponent(product._id || product.id || "");
+                const name = shopEscape(product.name || "Unnamed product");
+                const category = shopEscape(product.subcategory || product.category || "Aquarium product");
+                const price = shopMoney(product.price);
+                return `<a class="search-suggestion-item" role="option" href="product_view.html?id=${id}">
+                    <span class="search-suggestion-copy"><strong>${name}</strong><small>${category}</small></span>
+                    <span class="search-suggestion-price">${price}</span>
+                </a>`;
+            }).join("") + `<a class="search-suggestion-all" href="shop.html?search=${encodeURIComponent(query)}">View all results <i class="fa-solid fa-arrow-right"></i></a>`;
+        }
+        suggestions.classList.remove("d-none");
+        searchInput.setAttribute("aria-expanded", "true");
+    }
 
     searchInput.addEventListener("input", () => {
-
         clearTimeout(searchTimer);
+        const query = searchInput.value.trim();
 
-        searchTimer = setTimeout(() => {
-
-            shopState.query = searchInput.value.trim();
-
-            shopState.page = 1;
-
-            renderShop();
-
-        }, 300);
-
-    });
-
-
-    document.getElementById("shopSearchClear").addEventListener("click", () => {
-
-        searchInput.value = "";
-
-        shopState.query = "";
-
+        shopState.query = query;
         shopState.page = 1;
+        if (query.length < 2) {
+            hideShopSuggestions();
+            renderShop();
+            return;
+        }
+
+        searchTimer = setTimeout(async () => {
+            const requestId = ++suggestionRequestId;
+            suggestions.innerHTML = '<div class="search-suggestion-empty">Searching products...</div>';
+            suggestions.classList.remove("d-none");
+            searchInput.setAttribute("aria-expanded", "true");
+
+            try {
+                const response = await fetch(`${MIZUMI_SHOP_CONFIG.apiBaseUrl}/products?search=${encodeURIComponent(query)}&limit=5&page=1`);
+                const data = await response.json();
+                if (!response.ok || requestId !== suggestionRequestId) return;
+                const products = Array.isArray(data.products) ? data.products
+                    : Array.isArray(data.data?.products) ? data.data.products
+                    : Array.isArray(data.data) ? data.data : [];
+                renderShopSuggestions(products, query);
+            } catch (error) {
+                if (requestId !== suggestionRequestId) return;
+                suggestions.innerHTML = '<div class="search-suggestion-empty">Could not load suggestions. Your product results are still shown below.</div>';
+                suggestions.classList.remove("d-none");
+            }
+        }, 250);
 
         renderShop();
+    });
 
+    searchInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            shopState.query = searchInput.value.trim();
+            shopState.page = 1;
+            hideShopSuggestions();
+            renderShop();
+        } else if (event.key === "Escape") {
+            hideShopSuggestions();
+        }
+    });
+
+    searchClear.addEventListener("click", () => {
+        searchInput.value = "";
+        shopState.query = "";
+        shopState.page = 1;
+        hideShopSuggestions();
+        renderShop();
         searchInput.focus();
+    });
 
+    document.addEventListener("click", event => {
+        if (!searchPanel.contains(event.target) && event.target !== searchToggle) hideShopSuggestions();
     });
 
 
