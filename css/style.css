@@ -1942,3 +1942,79 @@
     }
 }
 
+
+/* Product search autocomplete */
+.search-suggestions {
+    position: absolute;
+    z-index: 1200;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: 360px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid var(--border, #e8e9e1);
+    border-radius: 8px;
+    box-shadow: 0 14px 34px rgba(16, 46, 40, .14);
+}
+#searchPanel,
+.shop-search-panel {
+    position: relative;
+}
+.search-suggestion-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 15px;
+    color: var(--ink, #25352f);
+    text-decoration: none;
+    border-bottom: 1px solid #eef0e9;
+}
+.search-suggestion-item:hover,
+.search-suggestion-item:focus {
+    background: var(--ivory, #f8f7f1);
+    color: var(--forest, #173d35);
+}
+.search-suggestion-copy {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+.search-suggestion-copy strong {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.search-suggestion-copy small {
+    color: var(--muted, #78817a);
+    font-size: 10px;
+    text-transform: capitalize;
+}
+.search-suggestion-price {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 700;
+}
+.search-suggestion-all {
+    display: block;
+    padding: 12px 15px;
+    color: var(--forest, #173d35);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    letter-spacing: .04em;
+}
+.search-suggestion-all:hover { background: var(--sage-light, #e5ebdf); }
+.search-suggestion-empty {
+    padding: 15px;
+    color: var(--muted, #78817a);
+    font-size: 12px;
+}
+@media (max-width: 575px) {
+    .search-suggestions { max-height: 280px; }
+}
+
