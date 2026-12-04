@@ -1792,3 +1792,126 @@
     }
 }
 
+/* SIMPLE AQUARIUM SERVICES */
+.services-heading {
+    max-width: 760px;
+}
+.services-heading h2 {
+    margin-bottom: 12px;
+}
+.services-heading p {
+    max-width: 620px;
+}
+.services-section .service-card {
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(23, 61, 53, .08);
+    border-radius: 5px;
+    box-shadow: 0 8px 24px rgba(23, 61, 53, .045);
+}
+.services-section .service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 34px rgba(23, 61, 53, .11);
+}
+.service-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 156px;
+    overflow: hidden;
+    color: var(--forest, #173d35);
+    background: #e5ebdf;
+}
+.service-visual > i {
+    position: relative;
+    z-index: 1;
+    font-size: 54px;
+    transition: transform .35s ease;
+}
+.service-card:hover .service-visual > i {
+    transform: translateY(-4px) scale(1.06);
+}
+.service-visual-tank {
+    background: linear-gradient(135deg, #e5edf0, #d5e5df);
+}
+.service-visual-aquascape {
+    background: linear-gradient(135deg, #e7eddf, #d5e2cf);
+}
+.service-visual-business {
+    background: linear-gradient(135deg, #eee9dc, #e2e3d6);
+}
+.service-visual-bubble {
+    position: absolute;
+    display: block;
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgba(23, 61, 53, .22);
+    border-radius: 50%;
+}
+.service-visual .bubble-one {
+    top: 28%;
+    left: 27%;
+}
+.service-visual .bubble-two {
+    right: 25%;
+    bottom: 25%;
+    width: 9px;
+    height: 9px;
+}
+.service-card-content {
+    padding: 25px 25px 28px;
+}
+.service-card-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--sage, #78947b);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .14em;
+}
+.services-section .service-card h3 {
+    margin-bottom: 10px;
+    font-size: 25px;
+    line-height: 1.15;
+}
+.services-section .service-card p {
+    min-height: 68px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+.services-section .service-card .text-link {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-decoration: none;
+}
+.services-section .service-card .text-link i {
+    margin-left: 5px;
+    transition: transform .2s ease;
+}
+.services-section .service-card .text-link:hover i {
+    transform: translateX(4px);
+}
+@media (max-width: 767px) {
+    .service-visual {
+        min-height: 135px;
+    }
+    .service-visual > i {
+        font-size: 46px;
+    }
+    .service-card-content {
+        padding: 22px 20px 24px;
+    }
+    .services-section .service-card p {
+        min-height: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .service-visual > i,
+    .services-section .service-card .text-link i {
+        transition: none;
+    }
+}
+
