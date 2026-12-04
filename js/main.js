@@ -430,7 +430,20 @@ function isFishProduct(product) {
 }
 
 function isPlantProduct(product) {
-    return hasCategory(product, ["plant", "plants", "aquatic plant", "aquatic plants"]);
+    return hasCategory(product, [
+        "plant",
+        "plants",
+        "aquatic plant",
+        "aquatic plants",
+        "carpet-plants",
+        "midground-plants",
+        "background-plants",
+        "floating-plants",
+        "rhizome-plants",
+        "aquatic-mosses",
+        "stem-plants",
+        "tissue-culture"
+    ]);
 }
 
 function isHardscapeProduct(product) {
