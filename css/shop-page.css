@@ -114,7 +114,7 @@
 .shop-cart-line img { width:72px; height:72px; object-fit:cover; background:var(--ivory); }
 .shop-cart-line-info { flex:1; min-width:0; }
 .shop-cart-line-info h6 { color:var(--forest); font-size:12px; font-weight:700; margin:2px 0 5px; }
-.shop-cart-line-info p { color:var(--muted); font-size:10px; margin:0 0 8px; }
+.shop-cart-line-info p { color:var(--muted); font-size: 12px; margin:0 0 8px; }
 .shop-cart-qty { display:flex; align-items:center; gap:9px; }
 .shop-cart-qty button { width:23px; height:23px; border:0; background:var(--ivory); color:var(--forest); }
 .shop-cart-remove { margin-left:auto; border:0; background:none; color:#9a6a62; font-size:10px; }
