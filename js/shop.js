@@ -698,9 +698,16 @@ function initShopPage() {
     searchInput.setAttribute("aria-autocomplete", "list");
 
     searchToggle.addEventListener("click", () => {
-        searchPanel.classList.toggle("d-none");
-        if (!searchPanel.classList.contains("d-none")) searchInput.focus();
-        else suggestions.classList.add("d-none");
+        const opening = searchPanel.classList.contains("d-none");
+        searchPanel.classList.toggle("d-none", !opening);
+        searchToggle.setAttribute("aria-expanded", String(opening));
+
+        if (opening) {
+            searchInput.focus();
+        } else {
+            suggestions.classList.add("d-none");
+            searchInput.setAttribute("aria-expanded", "false");
+        }
     });
 
     let searchTimer;
@@ -775,6 +782,8 @@ function initShopPage() {
             renderShop();
         } else if (event.key === "Escape") {
             hideShopSuggestions();
+            searchPanel.classList.add("d-none");
+            searchToggle.setAttribute("aria-expanded", "false");
         }
     });
 
@@ -788,7 +797,14 @@ function initShopPage() {
     });
 
     document.addEventListener("click", event => {
-        if (!searchPanel.contains(event.target) && event.target !== searchToggle) hideShopSuggestions();
+        const clickedInsideSearch = searchPanel.contains(event.target);
+        const clickedToggle = searchToggle.contains(event.target);
+
+        if (!clickedInsideSearch && !clickedToggle) {
+            hideShopSuggestions();
+            searchPanel.classList.add("d-none");
+            searchToggle.setAttribute("aria-expanded", "false");
+        }
     });
 
 
