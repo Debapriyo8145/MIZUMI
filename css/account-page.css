@@ -986,7 +986,7 @@
 
     .account-intro > p {
         margin: 0 auto;
-        font-size: 12px;
+        font-size: 14px;
     }
 
     .account-benefits {
@@ -2702,7 +2702,7 @@
     border-radius: 4px;
     background: #f8faf7;
     color: var(--account-forest);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 #verificationNotice .account-submit {
@@ -2748,7 +2748,7 @@
     }
 
     #verificationNotice p {
-        font-size: 12px;
+        font-size: 14px;
     }
 
     #verificationNotice .account-submit {
