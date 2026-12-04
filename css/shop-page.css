@@ -263,3 +263,166 @@
     .search-suggestions { max-height: 280px; }
 }
 
+
+
+/* =========================================================
+   SHOP PAGE SEARCH — MATCH HOMEPAGE SEARCH BAR
+   ========================================================= */
+
+#shopSearchPanel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 90%;
+    max-width: 1320px;
+    min-height: 92px;
+    margin: 0 auto;
+    padding: 18px 0;
+    background: #f8f7f1;
+    border-top: 1px solid #e8e9e1;
+    animation: searchSlideDown 0.25s ease;
+}
+
+#shopSearchPanel > i {
+    position: absolute;
+    z-index: 1;
+    left: max(calc((100% - 760px) / 2 + 20px), 20px);
+    color: #78947b;
+    font-size: 18px;
+    pointer-events: none;
+}
+
+#shopSearchPanel #shopSearchInput {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    height: 56px;
+    margin: 0 auto;
+    padding: 0 58px 0 55px;
+    font-family: "DM Sans", sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: #25352f;
+    background: #fff;
+    border: 1px solid #e1e5dc;
+    border-radius: 50px;
+    outline: none;
+    box-shadow: 0 3px 14px rgba(23, 61, 53, 0.04);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+#shopSearchPanel #shopSearchInput::placeholder {
+    color: #9aa39a;
+    opacity: 1;
+    font-size: 14px;
+}
+
+#shopSearchPanel #shopSearchInput:hover {
+    border-color: #b8c8b7;
+}
+
+#shopSearchPanel #shopSearchInput:focus {
+    border-color: #78947b;
+    background-color: #fff;
+    box-shadow: 0 0 0 4px rgba(120, 148, 123, 0.12);
+}
+
+#shopSearchPanel #shopSearchClear {
+    position: absolute;
+    left: calc(50% + 340px);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: #78817a;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    font-size: 15px;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+#shopSearchPanel #shopSearchClear:hover {
+    color: #173d35;
+    background: #f0f3ed;
+}
+
+#shopSearchPanel .shop-search-suggestions {
+    top: calc(100% - 12px);
+    left: 50%;
+    right: auto;
+    width: min(760px, 100%);
+    transform: translateX(-50%);
+}
+
+@media (max-width: 768px) {
+    #shopSearchPanel {
+        width: 100%;
+        min-height: 78px;
+        padding: 14px 16px;
+    }
+
+    #shopSearchPanel > i {
+        left: 34px;
+        font-size: 17px;
+    }
+
+    #shopSearchPanel #shopSearchInput {
+        max-width: 100%;
+        height: 50px;
+        padding: 0 48px;
+        font-size: 14px;
+    }
+
+    #shopSearchPanel #shopSearchInput::placeholder {
+        font-size: 13px;
+    }
+
+    #shopSearchPanel #shopSearchClear {
+        left: auto;
+        right: 24px;
+        width: 32px;
+        height: 32px;
+    }
+
+    #shopSearchPanel .shop-search-suggestions {
+        top: calc(100% - 8px);
+        width: calc(100% - 32px);
+    }
+}
+
+@media (max-width: 480px) {
+    #shopSearchPanel {
+        min-height: 72px;
+        padding: 12px 14px;
+    }
+
+    #shopSearchPanel > i {
+        left: 28px;
+        font-size: 16px;
+    }
+
+    #shopSearchPanel #shopSearchInput {
+        height: 48px;
+        padding: 0 42px;
+        font-size: 13px;
+    }
+
+    #shopSearchPanel #shopSearchClear {
+        right: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #shopSearchPanel {
+        animation: none;
+    }
+
+    #shopSearchPanel #shopSearchInput,
+    #shopSearchPanel #shopSearchClear {
+        transition: none;
+    }
+}
