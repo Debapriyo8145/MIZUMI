@@ -974,30 +974,99 @@ function setupSearch() {
 
     if (!input) return;
 
+    const form = input.closest("form");
+    if (!form) return;
+
+    const suggestions = document.createElement("div");
+    suggestions.className = "search-suggestions d-none";
+    suggestions.id = "homepageSearchSuggestions";
+    suggestions.setAttribute("role", "listbox");
+    form.appendChild(suggestions);
+    input.setAttribute("aria-controls", suggestions.id);
+    input.setAttribute("aria-autocomplete", "list");
+
+    let searchTimer;
+    let activeRequest = 0;
+
     function goToSearchResults() {
         const query = input.value.trim();
-
         if (!query) return;
-
-        window.location.href =
-            `shop.html?search=${encodeURIComponent(query)}`;
+        window.location.href = `shop.html?search=${encodeURIComponent(query)}`;
     }
+
+    function hideSuggestions() {
+        suggestions.classList.add("d-none");
+        input.setAttribute("aria-expanded", "false");
+    }
+
+    function showSuggestions(products, query) {
+        if (!products.length) {
+            suggestions.innerHTML = '<div class="search-suggestion-empty">No matching products found.</div>';
+        } else {
+            suggestions.innerHTML = products.map(product => {
+                const id = encodeURIComponent(product._id || product.id || "");
+                const name = escapeHTML(product.name || "Unnamed product");
+                const category = escapeHTML(product.subcategory || product.category || "Aquarium product");
+                const price = formatPrice(product.price);
+                return `<a class="search-suggestion-item" role="option" href="product_view.html?id=${id}">
+                    <span class="search-suggestion-copy"><strong>${name}</strong><small>${category}</small></span>
+                    <span class="search-suggestion-price">${price}</span>
+                </a>`;
+            }).join("");
+            suggestions.insertAdjacentHTML("beforeend",
+                `<a class="search-suggestion-all" href="shop.html?search=${encodeURIComponent(query)}">View all results <i class="fa-solid fa-arrow-right"></i></a>`);
+        }
+        suggestions.classList.remove("d-none");
+        input.setAttribute("aria-expanded", "true");
+    }
+
+    input.addEventListener("input", () => {
+        clearTimeout(searchTimer);
+        const query = input.value.trim();
+        if (query.length < 2) {
+            hideSuggestions();
+            return;
+        }
+
+        searchTimer = setTimeout(async () => {
+            const requestId = ++activeRequest;
+            suggestions.innerHTML = '<div class="search-suggestion-empty">Searching products...</div>';
+            suggestions.classList.remove("d-none");
+            input.setAttribute("aria-expanded", "true");
+
+            try {
+                const response = await fetch(`${MIZUMI_CONFIG.apiBaseUrl}/products?search=${encodeURIComponent(query)}&limit=5&page=1`);
+                const data = await response.json();
+                if (!response.ok || requestId !== activeRequest) return;
+                const products = Array.isArray(data.products) ? data.products
+                    : Array.isArray(data.data?.products) ? data.data.products
+                    : Array.isArray(data.data) ? data.data : [];
+                showSuggestions(products.slice(0, 5), query);
+            } catch (error) {
+                if (requestId !== activeRequest) return;
+                suggestions.innerHTML = '<div class="search-suggestion-empty">Search is temporarily unavailable. Press Enter to try the Shop page.</div>';
+                suggestions.classList.remove("d-none");
+            }
+        }, 250);
+    });
 
     input.addEventListener("keydown", event => {
         if (event.key === "Enter") {
             event.preventDefault();
             goToSearchResults();
+        } else if (event.key === "Escape") {
+            hideSuggestions();
         }
     });
 
-    const form = input.closest("form");
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        goToSearchResults();
+    });
 
-    if (form) {
-        form.addEventListener("submit", event => {
-            event.preventDefault();
-            goToSearchResults();
-        });
-    }
+    document.addEventListener("click", event => {
+        if (!form.contains(event.target) && event.target !== toggle) hideSuggestions();
+    });
 }
 
 /* -------------------- MOBILE NAVIGATION -------------------- */
