@@ -20,7 +20,7 @@
 .contact-intro-grid > div:last-child { border:0; padding-right:0; }
 .contact-number { color:var(--sage); font:600 26px var(--heading); }
 .contact-intro-grid h3 { color:var(--forest); font-size:12px; font-weight:700; margin:3px 0 6px; }
-.contact-intro-grid p { color:var(--muted); font-size:10px; line-height:1.7; margin:0; }
+.contact-intro-grid p { color:var(--muted); font-size: 12px; line-height:1.7; margin:0; }
 .contact-main-section { padding:88px 0 95px; }
 .contact-section-heading { max-width:650px; margin:0 auto 42px; text-align:center; }
 .contact-section-heading .eyebrow { justify-content:center; color:var(--sage); }
@@ -54,7 +54,7 @@
 .contact-details-content { padding:29px 30px 32px; }
 .contact-details-content .eyebrow { color:#c4d6b5; font-size:8px; letter-spacing:2px; }
 .contact-details-content h3 { color:#fff; font:600 36px/.98 var(--heading); margin:14px 0 12px; }
-.contact-details-content p { color:#d0ddd2; font-size:10px; line-height:1.8; margin:0 0 22px; }
+.contact-details-content p { color:#d0ddd2; font-size: 12px; line-height:1.8; margin:0 0 22px; }
 .contact-details-content h3 em { color:#c4d6b5; }
 .contact-detail-list { border-top:1px solid rgba(255,255,255,.16); }
 .contact-detail-item { display:flex; align-items:flex-start; gap:13px; padding:15px 0; border-bottom:1px solid rgba(255,255,255,.16); }
@@ -87,7 +87,7 @@
 .contact-faq-question i { color:var(--sage); font-size:11px; transition:transform .2s; }
 .contact-faq-question[aria-expanded="true"] i { transform:rotate(45deg); }
 .contact-faq-answer { display:grid; grid-template-rows:0fr; transition:grid-template-rows .25s ease; }
-.contact-faq-answer p { overflow:hidden; color:var(--muted); font-size:10px; line-height:1.8; margin:0; }
+.contact-faq-answer p { overflow:hidden; color:var(--muted); font-size: 12px; line-height:1.8; margin:0; }
 .contact-faq-item.is-open .contact-faq-answer { grid-template-rows:1fr; }
 .contact-faq-item.is-open .contact-faq-answer p { padding:0 35px 19px 4px; }
 .contact-footer { margin-top:0; }
