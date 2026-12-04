@@ -1056,6 +1056,10 @@ function setupSearch() {
             goToSearchResults();
         } else if (event.key === "Escape") {
             hideSuggestions();
+            if (panel) {
+                panel.classList.add("d-none");
+                toggle?.setAttribute("aria-expanded", "false");
+            }
         }
     });
 
@@ -1065,7 +1069,14 @@ function setupSearch() {
     });
 
     document.addEventListener("click", event => {
-        if (!form.contains(event.target) && event.target !== toggle) hideSuggestions();
+        const clickedInsideSearch = panel?.contains(event.target);
+        const clickedToggle = toggle?.contains(event.target);
+
+        if (!clickedInsideSearch && !clickedToggle) {
+            hideSuggestions();
+            panel?.classList.add("d-none");
+            toggle?.setAttribute("aria-expanded", "false");
+        }
     });
 }
 
