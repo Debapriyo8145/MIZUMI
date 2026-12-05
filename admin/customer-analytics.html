@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Analytics | MIZUMI Aquatics</title><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/analytics.css"><link rel="stylesheet" href="css/customer-analytics.css">
+<script src="js/customer-analytics.js" defer></script>
+<link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
+</head>
+<body class="admin-body"><div class="admin-layout">
+<aside class="admin-sidebar" id="adminSidebar">
+<a href="index.html" class="brand"><img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo"></a><div class="sidebar-divider"></div>
+<div class="sidebar-label">STORE MANAGEMENT</div><nav class="sidebar-nav">
+<a href="index.html" class="sidebar-link"><span class="nav-symbol">◈</span><span>Overview</span></a>
+<a href="products.html" class="sidebar-link"><span class="nav-symbol">▦</span><span>Products</span></a>
+<a href="orders.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Paid orders</span></a>
+<a href="messages.html" class="sidebar-link"><span class="nav-symbol">✉</span><span>Messages</span></a>
+<div class="sidebar-group"><button class="sidebar-group-toggle" type="button" aria-expanded="false"><span class="nav-symbol">✎</span><span>Update content</span><span class="sidebar-group-chevron">⌄</span></button><div class="sidebar-subnav">
+<a href="announcement.html" class="sidebar-sublink">Announcement</a><a href="index-manager.html" class="sidebar-sublink">Index Manager</a><a href="reviews.html" class="sidebar-sublink">Review Manager</a><a href="about.html" class="sidebar-sublink">About Page Manager</a></div></div></nav>
+<div class="sidebar-label sidebar-label-secondary">BUSINESS</div><nav class="sidebar-nav">
+<a href="analytics.html" class="sidebar-link"><span class="nav-symbol">▥</span><span>Analytics overview</span></a>
+<a href="sales-analytics.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Sales analytics</span></a>
+<a href="customer-analytics.html" class="sidebar-link active" aria-current="page"><span class="nav-symbol">♙</span><span>Customer analytics</span></a>
+<a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a><a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a></nav>
+<div class="sidebar-bottom"><div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div><a href="../index.html" class="sidebar-website-link">↗ View website</a></div>
+</aside>
+<main class="admin-main">
+<header class="admin-topbar"><div class="topbar-left"><button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumb"><span>Business</span><span class="breadcrumb-separator">/</span><strong>Customer analytics</strong></div></div>
+<div class="topbar-right"><div class="admin-user"><div class="admin-avatar">M</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store administrator</small></div></div><button class="logout-button" id="logoutButton" type="button">Logout <span>↗</span></button></div></header>
+<div class="dashboard-content analytics-content customer-analytics-content">
+<section class="analytics-heading"><div><span class="section-eyebrow">YOUR CUSTOMERS</span><h1>Customer analytics</h1><p>Understand who buys from your store and how often they come back.</p></div>
+<div class="analytics-controls"><label for="periodSelect">Customers who ordered</label><select id="periodSelect"><option value="7d">Last 7 days</option><option value="30d" selected>Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option></select><span id="reportingRange" class="analytics-range-label">—</span></div></section>
+<div id="analyticsAlert" class="analytics-alert" role="status" hidden></div>
+<section class="customer-kpi-grid" aria-label="Customer summary">
+<article class="analytics-kpi"><div class="analytics-kpi-top"><span>Customers</span><b>♙</b></div><strong id="totalCustomers">—</strong><div class="analytics-kpi-meta"><small>Unique customers who ordered in this period.</small></div></article>
+<article class="analytics-kpi"><div class="analytics-kpi-top"><span>New customers</span><b>＋</b></div><strong id="newCustomers">—</strong><div class="analytics-kpi-meta"><small>First recorded paid order was in this period.</small></div></article>
+<article class="analytics-kpi"><div class="analytics-kpi-top"><span>Returning customers</span><b>↻</b></div><strong id="returningCustomers">—</strong><div class="analytics-kpi-meta"><small>Had a paid order before this period.</small></div></article>
+<article class="analytics-kpi"><div class="analytics-kpi-top"><span>Repeat purchase rate</span><b>％</b></div><strong id="repeatRate">—</strong><div class="analytics-kpi-meta"><small>Customers with more than one paid order ever.</small></div></article>
+<article class="analytics-kpi"><div class="analytics-kpi-top"><span>Average lifetime value</span><b>₹</b></div><strong id="averageClv">—</strong><div class="analytics-kpi-meta"><small>Average recorded net spend per customer in this period's group.</small></div></article>
+</section>
+<section class="customer-overview-grid">
+<article class="analytics-panel"><div class="analytics-panel-heading"><div><span class="panel-eyebrow">CUSTOMER MIX</span><h2>New and returning</h2><p>Customers who placed a paid order in this period.</p></div></div>
+<div class="customer-segment-visual"><div class="customer-segment-bar"><span id="newSegment"></span><span id="returningSegment"></span></div><div class="customer-segment-legend"><span><i class="segment-dot new-dot"></i>New <strong id="newSegmentCount">—</strong></span><span><i class="segment-dot returning-dot"></i>Returning <strong id="returningSegmentCount">—</strong></span></div></div>
+</article>
+<article class="analytics-panel"><div class="analytics-panel-heading"><div><span class="panel-eyebrow">CUSTOMER SPENDING</span><h2>Customer value</h2><p>Recorded spending from the customers in this period.</p></div></div>
+<div class="customer-value-stat"><span>Lifetime spending</span><strong id="lifetimeRevenue">—</strong></div><div class="customer-value-stat"><span>Spending in selected period</span><strong id="periodRevenue">—</strong></div><div class="customer-value-stat"><span>Orders in selected period</span><strong id="periodOrders">—</strong></div>
+</article>
+</section>
+<section class="analytics-panel customer-ranking-panel"><div class="analytics-panel-heading"><div><span class="panel-eyebrow">YOUR REGULARS</span><h2>Top customers</h2><p>Ranked by spending after refunds during the selected period.</p></div></div>
+<div id="topCustomers" class="customer-table-wrap"><div class="analytics-loading">Loading customers…</div></div>
+</section>
+<section class="analytics-panel customer-history-panel" id="customerHistoryPanel" hidden>
+<div class="analytics-panel-heading"><div><span class="panel-eyebrow">CUSTOMER DETAILS</span><h2 id="historyCustomerName">Purchase history</h2><p id="historyCustomerContact">Select a customer to view their orders.</p></div><button type="button" class="history-close-button" id="closeHistory">Close</button></div>
+<div class="customer-history-summary"><div><span>Orders</span><strong id="historyOrderCount">—</strong></div><div><span>Total paid</span><strong id="historyGross">—</strong></div><div><span>Refunds</span><strong id="historyRefunds">—</strong></div><div><span>Net spending</span><strong id="historyNet">—</strong></div></div>
+<div id="customerOrderHistory" class="customer-table-wrap"><div class="analytics-loading">Choose a customer to see order history.</div></div>
+</section>
+<p class="analytics-disclaimer">Only successful online payments from non-cancelled orders are counted. Spending is reduced by recorded refunds. Customers are matched by email; phone is used when email is missing. Lifetime value is based on recorded order history, not a forecast. Guest orders without matching contact details may appear as separate customers.</p>
+</div></main></div><div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+<script>document.querySelectorAll(".sidebar-group-toggle").forEach(b=>b.addEventListener("click",()=>{const g=b.closest(".sidebar-group"),open=g.classList.toggle("is-open");b.setAttribute("aria-expanded",String(open));}));</script>
+</body></html>
