@@ -65,31 +65,32 @@ function buildPipeline(start, end) {
                 in: { $ifNull: ["$$item.subtotal", { $multiply: ["$$item.price", "$$item.quantity"] }] }
             } } }
         } },
-        { $match: { eligible: true } },
         { $addFields: {
-            netSales: { $max: [0, { $subtract: [{ $ifNull: ["$total", 0] }, "$refundAmount"] }] }
+            netSales: { $cond: ["$eligible", { $max: [0, { $subtract: [{ $ifNull: ["$total", 0] }, "$refundAmount"] }] }, 0] }
         } },
         { $facet: {
             summary: [
                 { $group: { _id: null,
-                    orders: { $sum: 1 },
-                    grossSales: { $sum: { $ifNull: ["$total", 0] } },
+                    orders: { $sum: { $cond: ["$eligible", 1, 0] } },
+                    grossSales: { $sum: { $cond: ["$eligible", { $ifNull: ["$total", 0] }, 0] } },
                     netSales: { $sum: "$netSales" },
                     refunds: { $sum: "$refundAmount" }
                 } }
             ],
             daily: [
-                { $group: { _id: "$day", orders: { $sum: 1 }, sales: { $sum: "$netSales" } } },
+                { $group: { _id: "$day", orders: { $sum: { $cond: ["$eligible", 1, 0] } }, sales: { $sum: "$netSales" } } },
                 { $sort: { _id: 1 } },
                 { $project: { _id: 0, date: "$_id", orders: 1, sales: 1 } }
             ],
             categories: [
+                { $match: { eligible: true } },
                 ...itemFacetStages,
                 { $group: { _id: "$category", revenue: { $sum: "$itemRevenue" }, units: { $sum: "$items.quantity" }, productIds: { $addToSet: "$items.product" } } },
                 { $project: { _id: 0, category: "$_id", revenue: 1, units: 1, productCount: { $size: "$productIds" } } },
                 { $sort: { revenue: -1, category: 1 } }
             ],
             products: [
+                { $match: { eligible: true } },
                 ...itemFacetStages,
                 { $group: { _id: "$items.product", name: { $first: "$items.name" }, sku: { $first: "$items.sku" }, category: { $first: "$category" }, quantity: { $sum: "$items.quantity" }, revenue: { $sum: "$itemRevenue" } } },
                 { $project: { _id: 0, productId: { $toString: "$_id" }, name: 1, sku: 1, category: 1, quantity: 1, revenue: 1 } },
