@@ -39,7 +39,7 @@ function itemStages() {
     ];
 }
 
-function buildPipeline(start, end) {
+export function buildSalesPipeline(start, end) {
     const itemFacetStages = itemStages();
     return [
         { $match: { createdAt: { $gte: start, $lt: end } } },
@@ -101,7 +101,7 @@ function buildPipeline(start, end) {
 }
 
 async function aggregateSales(start, end) {
-    const [result] = await Order.aggregate(buildPipeline(start, end));
+    const [result] = await Order.aggregate(buildSalesPipeline(start, end));
     const summary = result?.summary?.[0] || {};
     const products = (result?.products || []).map(product => ({
         ...product,
