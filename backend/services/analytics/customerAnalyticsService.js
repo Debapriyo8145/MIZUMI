@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Order from "../../models/Order.js";
 import PaymentTransaction from "../../models/PaymentTransaction.js";
 import { resolveRange } from "./dateRangeService.js";
@@ -39,7 +40,7 @@ function refundLookup() {
     ];
 }
 
-function customerGroup(start, end) {
+export function buildCustomerGroupingPipeline(start, end) {
     return [
         { $match: { ...eligibleMatch } },
         ...refundLookup(),
@@ -72,7 +73,7 @@ function customerGroup(start, end) {
 
 export async function getCustomerAnalytics(query = {}, now = new Date()) {
     const range = resolveRange(query, now);
-    const groups = await Order.aggregate(customerGroup(range.start, range.end));
+    const groups = await Order.aggregate(buildCustomerGroupingPipeline(range.start, range.end));
     const customers = groups.map(customer => ({
         customerKey: customer._id,
         name: customer.name || "Customer",
@@ -129,7 +130,7 @@ export async function getCustomerPurchaseHistory(customerKey) {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             throw Object.assign(new Error("Invalid customer reference."), { statusCode: 400 });
         }
-        identityMatch = { "customer.email": email };
+        identityMatch = { $expr: { $eq: [{ $toLower: { $trim: { input: { $ifNull: ["$customer.email", ""] } } }, email] } };
     } else if (customerKey.startsWith("phone:")) {
         const phone = customerKey.slice(6).replace(/\D/g, "");
         if (phone.length < 7 || phone.length > 15) {
@@ -144,7 +145,7 @@ export async function getCustomerPurchaseHistory(customerKey) {
         if (!/^[a-f\d]{24}$/i.test(id)) {
             throw Object.assign(new Error("Invalid customer reference."), { statusCode: 400 });
         }
-        identityMatch = { customerAccount: id };
+        identityMatch = { customerAccount: new mongoose.Types.ObjectId(id) };
     } else {
         throw Object.assign(new Error("Invalid customer reference."), { statusCode: 400 });
     }
