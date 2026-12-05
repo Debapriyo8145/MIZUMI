@@ -4,6 +4,7 @@ on:
     branches:
       - feature/analytics-part-01
       - feature/analytics-part-02
+      - feature/analytics-part-03
   pull_request:
     branches:
       - main
@@ -32,9 +33,12 @@ jobs:
           node --check backend/services/analytics/dateRangeService.js
           node --check backend/services/analytics/overviewService.js
           node --check backend/services/analytics/salesAnalyticsService.js
+          node --check backend/services/analytics/customerAnalyticsService.js
           node --check backend/controllers/analyticsController.js
           node --check backend/controllers/salesAnalyticsController.js
+          node --check backend/controllers/customerAnalyticsController.js
           node --check backend/routes/analyticsRoutes.js
           node --check backend/models/SalesTarget.js
           node --check admin/js/analytics.js
           node --check admin/js/sales-analytics.js
+          node --check admin/js/customer-analytics.js
