@@ -1,8 +1,9 @@
-name: Analytics Part 01 validation
+name: Analytics validation
 on:
   push:
     branches:
       - feature/analytics-part-01
+      - feature/analytics-part-02
   pull_request:
     branches:
       - main
@@ -26,11 +27,14 @@ jobs:
       - name: Run backend tests
         working-directory: backend
         run: npm test
-      - name: Check changed JavaScript syntax
+      - name: Check analytics JavaScript syntax
         run: |
           node --check backend/services/analytics/dateRangeService.js
           node --check backend/services/analytics/overviewService.js
+          node --check backend/services/analytics/salesAnalyticsService.js
           node --check backend/controllers/analyticsController.js
+          node --check backend/controllers/salesAnalyticsController.js
           node --check backend/routes/analyticsRoutes.js
           node --check backend/models/SalesTarget.js
           node --check admin/js/analytics.js
+          node --check admin/js/sales-analytics.js
