@@ -299,6 +299,38 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <script src="js/account-nav.js"></script>
 <script src="js/store-settings.js" defer></script>
   <script src="js/nav-active.js?v=3"></script>
+
+  <script>
+    (() => {
+      const nav = document.getElementById('shopNavLinks');
+      if (!nav) return;
+      const category = new URLSearchParams(window.location.search).get('category');
+      const links = [...nav.querySelectorAll('a')];
+      links.forEach(link => {
+        link.classList.remove('active');
+        link.removeAttribute('aria-current');
+        link.style.removeProperty('color');
+        link.style.removeProperty('font-weight');
+        link.style.removeProperty('text-decoration');
+      });
+      const activeHref = category
+        ? 'shop.html?category=' + encodeURIComponent(category)
+        : 'shop.html';
+      const activeLink = links.find(link => {
+        const url = new URL(link.getAttribute('href'), window.location.href);
+        return url.pathname.split('/').pop() + url.search === activeHref;
+      });
+      if (activeLink) {
+        activeLink.classList.add('active');
+        activeLink.setAttribute('aria-current', 'page');
+        activeLink.style.setProperty('color', '#8aa58b', 'important');
+        activeLink.style.setProperty('font-weight', '700', 'important');
+        activeLink.style.setProperty('text-decoration', 'underline', 'important');
+        activeLink.style.setProperty('text-underline-offset', '7px');
+      }
+    })();
+  </script>
+
 </body>
 </html>
 
