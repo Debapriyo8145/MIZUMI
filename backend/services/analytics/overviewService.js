@@ -15,7 +15,7 @@ async function aggregate(start,end){
   {$addFields:{
    refund:{$ifNull:[{$arrayElemAt:["$refundRows.amount",0]},0]},
    eligible:{$and:[{$eq:["$paymentStatus","paid"]},{$ne:["$orderStatus","cancelled"]}]},
-   day:{$dateToString:{format:"%Y-%m-%d",date:"$createdAt",timezone:TZ}},
+   day:{$dateToString:{format:"%Y-%m-%d",date:"$createdAt",timezone:"Asia/Kolkata"}},
    costComplete:{$and:[
     {$gt:[{$size:{$ifNull:["$items",[]]}},0]},
     {$allElementsTrue:[{$map:{input:{$ifNull:["$items",[]]},as:"i",in:{$and:[
@@ -27,11 +27,12 @@ async function aggregate(start,end){
   }},
   {$addFields:{
    net:{$cond:["$eligible",{$max:[0,{$subtract:[{$ifNull:["$total",0]},"$refund"]}]},0]},
-   cogs:{$cond:["$costComplete",{$sum:{$map:{input:{$ifNull:["$items",[]]},as:"i",in:"$$i.costSnapshot.totalLineCost"}}},null]}
+   cogs:{$cond:["$costComplete",{$sum:{$map:{input:{$ifNull:["$items",[]]},as:"i",in:"$i.costSnapshot.totalLineCost"}}},null]},
+   productRevenue:{$max:[0,{$subtract:[{$ifNull:["$subtotal",0]},{$ifNull:["$discount",0]}]}]}}
   }},
   {$addFields:{costEligible:{$and:["$eligible","$costComplete",{$eq:["$refund",0]},{$gt:["$net",0]}]}}},
   {$facet:{
-   summary:[{$group:{_id:null,orders:{$sum:1},cancelled:{$sum:{$cond:[{$eq:["$orderStatus","cancelled"]},1,0]}},paid:{$sum:{$cond:[{$gt:["$net",0]},1,0]}},revenue:{$sum:"$net"},refunds:{$sum:{$cond:["$eligible","$refund",0]}},coveredOrders:{$sum:{$cond:["$costEligible",1,0]}},coveredRevenue:{$sum:{$cond:["$costEligible","$net",0]}},profit:{$sum:{$cond:["$costEligible",{$subtract:["$net","$cogs"]},0]}}}}],
+   summary:[{$group:{_id:null,orders:{$sum:1},cancelled:{$sum:{$cond:[{$eq:["$orderStatus","cancelled"]},1,0]}},paid:{$sum:{$cond:[{$gt:["$net",0]},1,0]}},revenue:{$sum:"$net"},refunds:{$sum:{$cond:["$eligible","$refund",0]}},coveredOrders:{$sum:{$cond:["$costEligible",1,0]}},coveredRevenue:{$sum:{$cond:["$costEligible","$net",0]}},profit:{$sum:{$cond:["$costEligible",{$subtract:["$productRevenue","$cogs"]},0]}}}}],
    daily:[{$group:{_id:"$day",orders:{$sum:1},paid:{$sum:{$cond:[{$gt:["$net",0]},1,0]}},revenue:{$sum:"$net"}}},{$sort:{_id:1}},{$project:{_id:0,date:"$_id",orders:1,paidOrders:"$paid",revenue:1}}]
   }}
  ]);
