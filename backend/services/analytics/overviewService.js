@@ -58,3 +58,4 @@ export async function getOverview(q={},now=new Date()){
  };
 }
 export async function setTarget(month,amount){return SalesTarget.findByIdAndUpdate(month,{$set:{amount}},{new:true,upsert:true,runValidators:true,setDefaultsOnInsert:true}).lean();}
+export async function clearTarget(month){return SalesTarget.deleteOne({_id:month});}
