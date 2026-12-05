@@ -26,6 +26,8 @@
 
   let cart = readCart();
   let feedbackTimer;
+  const API_BASE_URL = 'http://localhost:5000/api/v1';
+  const stockByProduct = new Map();
 
   function readCart() {
     try {
@@ -101,19 +103,48 @@
           <div class="cart-quantity-control" aria-label="Quantity for ${escapeHTML(item.name)}">
             <button type="button" data-cart-quantity="${escapeHTML(item.productId)}" data-cart-delta="-1" aria-label="Decrease quantity">−</button>
             <span>${item.quantity}</span>
-            <button type="button" data-cart-quantity="${escapeHTML(item.productId)}" data-cart-delta="1" aria-label="Increase quantity">+</button>
+            <button type="button" data-cart-quantity="${escapeHTML(item.productId)}" data-cart-delta="1" aria-label="Increase quantity" ${stockByProduct.has(item.productId) && item.quantity >= stockByProduct.get(item.productId) ? "disabled" : ""}>+</button>
           </div>
           <div class="cart-item-total">${money(lineTotal)}</div>
         </article>`;
     }).join('');
   }
 
-  function updateQuantity(productId, delta) {
+  async function updateQuantity(productId, delta) {
     const item = cart.find(entry => entry.productId === productId);
     if (!item) return;
+    if (delta > 0) {
+      try {
+        const response = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(productId)}`, { headers: { Accept: 'application/json' } });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success || !data.product) { showFeedback('Could not verify stock. Please try again.'); return; }
+        const stock = Math.max(0, Number(data.product.stock) || 0);
+        stockByProduct.set(productId, stock);
+        if (item.quantity >= stock) { render(); showFeedback(stock === 0 ? `${item.name} is out of stock.` : `Only ${stock} unit(s) of ${item.name} are available.`); return; }
+      } catch (error) { console.warn('Stock check failed:', error); showFeedback('Unable to verify stock. Please try again.'); return; }
+    }
     item.quantity += delta;
     if (item.quantity <= 0) cart = cart.filter(entry => entry.productId !== productId);
-    saveCart();
+    saveCart(); render();
+  }
+
+  async function validateCartStockOnLoad() {
+    const results = await Promise.all(cart.map(async item => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(item.productId)}`, { headers: { Accept: 'application/json' } });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success || !data.product) return null;
+        return { item, stock: Math.max(0, Number(data.product.stock) || 0) };
+      } catch (error) { console.warn('Unable to validate cart stock:', error); return null; }
+    }));
+    let adjusted = false;
+    results.filter(Boolean).forEach(({ item, stock }) => {
+      stockByProduct.set(item.productId, stock);
+      if (item.quantity > stock) { item.quantity = stock; adjusted = true; }
+    });
+    const previousLength = cart.length;
+    cart = cart.filter(item => item.quantity > 0);
+    if (adjusted || cart.length !== previousLength) { saveCart(); showFeedback('Your bag was updated to match current stock availability.'); }
     render();
   }
 
@@ -164,4 +195,5 @@
   window.addEventListener('mizumi:cart-updated', () => { cart = readCart(); render(); });
   document.getElementById('cartCurrentYear').textContent = new Date().getFullYear();
   render();
+  validateCartStockOnLoad();
 })();
