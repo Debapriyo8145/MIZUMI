@@ -559,19 +559,35 @@ document.addEventListener("keydown", event => {
 
 async function loadRelatedProducts(product) {
     try {
+        const category = String(product.category || "").toLowerCase();
+
+        // Plant products belong to several leaf categories (background,
+        // carpet, floating, stem, etc.). Fetch the parent plant branch so
+        // products from sibling plant categories can also be recommended.
+        const relatedCategory = [
+            "plants", "carpet-plants", "midground-plants",
+            "background-plants", "floating-plants", "rhizome-plants",
+            "aquatic-mosses", "stem-plants", "tissue-culture"
+        ].includes(category) ? "plants" : category;
+
         const response = await fetch(
-            `${PRODUCT_CONFIG.apiBaseUrl}/products?category=${encodeURIComponent(product.category)}&limit=5&sort=featured`
+            `${PRODUCT_CONFIG.apiBaseUrl}/products?category=${encodeURIComponent(relatedCategory)}&limit=50&sort=featured`
         );
 
         const result = await response.json();
 
-        if (!response.ok || !result.success) return;
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Related products request failed.");
+        }
 
         const related = (result.products || [])
-            .filter(item => item._id !== product._id)
+            .filter(item => String(item._id) !== String(product._id))
             .slice(0, 4);
 
-        if (!related.length) return;
+        if (!related.length) {
+            $("relatedSection").hidden = true;
+            return;
+        }
 
         $("relatedProducts").innerHTML = related.map(item => `
             <article class="related-product-card">
@@ -592,6 +608,7 @@ async function loadRelatedProducts(product) {
 
     } catch (error) {
         console.warn("Related products could not be loaded:", error);
+        $("relatedSection").hidden = true;
     }
 }
 
