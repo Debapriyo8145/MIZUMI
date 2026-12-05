@@ -2018,3 +2018,12 @@
     .search-suggestions { max-height: 280px; }
 }
 
+
+/* Current primary navigation destination */
+.nav-links a.active {
+  color: var(--sage) !important;
+  font-weight: 700 !important;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
