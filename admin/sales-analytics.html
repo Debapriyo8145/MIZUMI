@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales Analytics | MIZUMI Aquatics</title><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/analytics.css"><link rel="stylesheet" href="css/sales-analytics.css">
+<script src="js/sales-analytics.js" defer></script>
+<link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
+</head>
+<body class="admin-body"><div class="admin-layout">
+<aside class="admin-sidebar" id="adminSidebar">
+<a href="index.html" class="brand"><img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo"></a><div class="sidebar-divider"></div>
+<div class="sidebar-label">STORE MANAGEMENT</div><nav class="sidebar-nav">
+<a href="index.html" class="sidebar-link"><span class="nav-symbol">◈</span><span>Overview</span></a>
+<a href="products.html" class="sidebar-link"><span class="nav-symbol">▦</span><span>Products</span></a>
+<a href="orders.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Paid orders</span></a>
+<a href="messages.html" class="sidebar-link"><span class="nav-symbol">✉</span><span>Messages</span></a>
+<div class="sidebar-group"><button class="sidebar-group-toggle" type="button" aria-expanded="false"><span class="nav-symbol">✎</span><span>Update content</span><span class="sidebar-group-chevron">⌄</span></button><div class="sidebar-subnav">
+<a href="announcement.html" class="sidebar-sublink">Announcement</a><a href="index-manager.html" class="sidebar-sublink">Index Manager</a><a href="reviews.html" class="sidebar-sublink">Review Manager</a><a href="about.html" class="sidebar-sublink">About Page Manager</a></div></div></nav>
+<div class="sidebar-label sidebar-label-secondary">BUSINESS</div><nav class="sidebar-nav">
+<a href="analytics.html" class="sidebar-link"><span class="nav-symbol">▥</span><span>Analytics overview</span></a>
+<a href="sales-analytics.html" class="sidebar-link active" aria-current="page"><span class="nav-symbol">▤</span><span>Sales analytics</span></a>
+<a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a><a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a></nav>
+<div class="sidebar-bottom"><div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div><a href="../index.html" class="sidebar-website-link">↗ View website</a></div>
+</aside>
+<main class="admin-main">
+<header class="admin-topbar"><div class="topbar-left"><button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumb"><span>Business</span><span class="breadcrumb-separator">/</span><strong>Sales analytics</strong></div></div>
+<div class="topbar-right"><div class="admin-user"><div class="admin-avatar">M</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store administrator</small></div></div><button class="logout-button" id="logoutButton" type="button">Logout <span>↗</span></button></div></header>
+<div class="dashboard-content analytics-content sales-analytics-content">
+<section class="analytics-heading"><div><span class="section-eyebrow">YOUR STORE</span><h1>Sales analytics</h1><p>Find out what sells, how much you sell, and which products perform best.</p></div>
+<div class="analytics-controls"><label for="periodSelect">Show sales for</label><select id="periodSelect"><option value="7d">Last 7 days</option><option value="30d" selected>Last 30 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option></select><span id="reportingRange" class="analytics-range-label">—</span></div></section>
+<div id="analyticsAlert" class="analytics-alert" role="status" hidden></div>
+<section class="sales-kpi-grid" aria-label="Sales summary">
+<article class="analytics-kpi"><div class="analytics-kpi-top"><span>Sales after refunds</span><b>₹</b></div><strong id="netSalesValue">—</strong><div class="analytics-kpi-meta"><span id="netSalesChange">Compared with previous period</span><small>Paid orders, minus refunds.</small></div></article>
+<article class="analytics-kpi"><div class="analytics-kpi-top"><span>Product sales</span><b>▦</b></div><strong id="productSalesValue">—</strong><div class="analytics-kpi-meta"><small>After discounts, before refunds and delivery.</small></div></article>
+<article class="analytics-kpi"><div class="analytics-kpi-top"><span>Orders paid online</span><b>▤</b></div><strong id="ordersValue">—</strong><div class="analytics-kpi-meta"><span id="ordersChange">Compared with previous period</span><small>Successful payments only.</small></div></article>
+<article class="analytics-kpi"><div class="analytics-kpi-top"><span>Units sold</span><b>＋</b></div><strong id="unitsValue">—</strong><div class="analytics-kpi-meta"><span id="unitsChange">Compared with previous period</span><small>Total quantity in paid orders.</small></div></article>
+<article class="analytics-kpi"><div class="analytics-kpi-top"><span>Average order value</span><b>◈</b></div><strong id="aovValue">—</strong><div class="analytics-kpi-meta"><span id="aovChange">Compared with previous period</span><small>Total paid order amount ÷ paid orders.</small></div></article>
+</section>
+<section class="analytics-panel sales-trend-panel"><div class="analytics-panel-heading"><div><span class="panel-eyebrow">OVER TIME</span><h2>Daily sales</h2><p>Money received each day after refunds.</p></div><span class="analytics-chart-legend">● Sales after refunds</span></div><div id="salesTrendChart" class="analytics-chart" role="img" aria-label="Daily sales after refunds"><div class="analytics-loading">Loading sales data…</div></div></section>
+<section class="sales-analytics-grid">
+<article class="analytics-panel"><div class="analytics-panel-heading"><div><span class="panel-eyebrow">PRODUCT CATEGORIES</span><h2>Sales by category</h2><p>See which product groups bring in the most sales.</p></div></div><div id="categorySales" class="category-sales-list"><div class="analytics-loading">Loading categories…</div></div></article>
+<article class="analytics-panel"><div class="analytics-panel-heading"><div><span class="panel-eyebrow">PERIOD COMPARISON</span><h2>Compared with before</h2><p>Same number of days immediately before this period.</p></div></div><div class="sales-comparison-list">
+<div class="sales-comparison-row"><span>Sales after refunds</span><strong id="compareSales">—</strong><small id="compareSalesChange">—</small></div>
+<div class="sales-comparison-row"><span>Orders paid online</span><strong id="compareOrders">—</strong><small id="compareOrdersChange">—</small></div>
+<div class="sales-comparison-row"><span>Units sold</span><strong id="compareUnits">—</strong><small id="compareUnitsChange">—</small></div>
+<div class="sales-comparison-row"><span>Average order value</span><strong id="compareAov">—</strong><small id="compareAovChange">—</small></div>
+</div><p class="sales-small-note">A percentage is not shown when the previous period had no sales to compare.</p></article>
+</section>
+<section class="analytics-panel product-ranking-panel"><div class="analytics-panel-heading"><div><span class="panel-eyebrow">TOP PERFORMERS</span><h2>Best-selling products</h2><p>Products with the highest number of units sold in this period.</p></div></div><div id="bestProducts" class="product-table-wrap"><div class="analytics-loading">Loading products…</div></div></section>
+<section class="analytics-panel product-ranking-panel"><div class="analytics-panel-heading"><div><span class="panel-eyebrow">NEEDS ATTENTION</span><h2>Lowest-selling products</h2><p>Products with the fewest units sold among products that had sales.</p></div></div><div id="slowProducts" class="product-table-wrap"><div class="analytics-loading">Loading products…</div></div></section>
+<p class="analytics-disclaimer">Sales include successful online payments only. Cancelled, pending and failed orders are excluded. Overall sales are reduced by refunds. Category and product sales are shown after order discounts but before refunds because refunds are not connected to individual products in the current order records. Product categories use the category currently saved on each product.</p>
+</div></main></div><div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+<script>document.querySelectorAll(".sidebar-group-toggle").forEach(b=>b.addEventListener("click",()=>{const g=b.closest(".sidebar-group"),open=g.classList.toggle("is-open");b.setAttribute("aria-expanded",String(open));}));</script>
+</body></html>
