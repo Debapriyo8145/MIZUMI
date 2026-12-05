@@ -35,6 +35,7 @@ const allowedFields = [
     "secondaryButtonText",
     "secondaryButtonUrl",
     "heroNote",
+    "imageUrl",
     "imagePositionX",
     "imagePositionY",
     "overlayOpacity",
