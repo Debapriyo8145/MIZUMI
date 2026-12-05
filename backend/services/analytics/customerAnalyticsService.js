@@ -130,7 +130,14 @@ export async function getCustomerPurchaseHistory(customerKey) {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             throw Object.assign(new Error("Invalid customer reference."), { statusCode: 400 });
         }
-        identityMatch = { $expr: { $eq: [{ $toLower: { $trim: { input: { $ifNull: ["$customer.email", ""] } } }, email] } };
+        identityMatch = {
+            $expr: {
+                $eq: [
+                    { $toLower: { $trim: { input: { $ifNull: ["$customer.email", ""] } } } },
+                    email
+                ]
+            }
+        };
     } else if (customerKey.startsWith("phone:")) {
         const phone = customerKey.slice(6).replace(/\D/g, "");
         if (phone.length < 7 || phone.length > 15) {
