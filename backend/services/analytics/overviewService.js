@@ -32,7 +32,7 @@ async function aggregate(start,end){
   }},
   {$addFields:{costEligible:{$and:["$eligible","$costComplete",{$eq:["$refund",0]},{$gt:["$net",0]}]}}},
   {$facet:{
-   summary:[{$group:{_id:null,orders:{$sum:1},cancelled:{$sum:{$cond:[{$eq:["$orderStatus","cancelled"]},1,0]}},paid:{$sum:{$cond:[{$gt:["$net",0]},1,0]}},revenue:{$sum:"$net"},refunds:{$sum:{$cond:["$eligible","$refund",0]}},coveredOrders:{$sum:{$cond:["$costEligible",1,0]}},coveredRevenue:{$sum:{$cond:["$costEligible","$net",0]}},profit:{$sum:{$cond:["$costEligible",{$subtract:["$productRevenue","$cogs"]},0]}}}}],
+   summary:[{$group:{_id:null,orders:{$sum:1},cancelled:{$sum:{$cond:[{$eq:["$orderStatus","cancelled"]},1,0]}},paid:{$sum:{$cond:[{$gt:["$net",0]},1,0]}},revenue:{$sum:"$net"},refunds:{$sum:"$refund"},coveredOrders:{$sum:{$cond:["$costEligible",1,0]}},coveredRevenue:{$sum:{$cond:["$costEligible","$net",0]}},profit:{$sum:{$cond:["$costEligible",{$subtract:["$productRevenue","$cogs"]},0]}}}}],
    daily:[{$group:{_id:"$day",orders:{$sum:1},paid:{$sum:{$cond:[{$gt:["$net",0]},1,0]}},revenue:{$sum:"$net"}}},{$sort:{_id:1}},{$project:{_id:0,date:"$_id",orders:1,paidOrders:"$paid",revenue:1}}]
   }}
  ]);
