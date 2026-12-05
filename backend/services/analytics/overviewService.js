@@ -28,7 +28,7 @@ async function aggregate(start,end){
   {$addFields:{
    net:{$cond:["$eligible",{$max:[0,{$subtract:[{$ifNull:["$total",0]},"$refund"]}]},0]},
    cogs:{$cond:["$costComplete",{$sum:{$map:{input:{$ifNull:["$items",[]]},as:"i",in:"$$i.costSnapshot.totalLineCost"}}},null]},
-   productRevenue:{$max:[0,{$subtract:[{$ifNull:["$subtotal",0]},{$ifNull:["$discount",0]}]}]}}
+   productRevenue:{$max:[0,{$subtract:[{$ifNull:["$subtotal",0]},{$ifNull:["$discount",0]}]}]}
   }},
   {$addFields:{costEligible:{$and:["$eligible","$costComplete",{$eq:["$refund",0]},{$gt:["$net",0]}]}}},
   {$facet:{
