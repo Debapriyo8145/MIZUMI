@@ -1,0 +1,168 @@
+import Order from "../../models/Order.js";
+import PaymentTransaction from "../../models/PaymentTransaction.js";
+import Product from "../../models/Product.js";
+import { addDays, resolveRange } from "./dateRangeService.js";
+
+const round = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+const percentChange = (current, previous) => previous > 0
+    ? round(((current - previous) / previous) * 100)
+    : null;
+
+function itemStages() {
+    return [
+        { $unwind: "$items" },
+        { $lookup: {
+            from: Product.collection.name,
+            localField: "items.product",
+            foreignField: "_id",
+            as: "productInfo"
+        } },
+        { $addFields: {
+            itemSubtotal: { $ifNull: ["$items.subtotal", { $multiply: ["$items.price", "$items.quantity"] }] },
+            category: { $ifNull: [{ $arrayElemAt: ["$productInfo.category", 0] }, "uncategorized"] }
+        } },
+        { $addFields: {
+            itemRevenue: {
+                $cond: [
+                    { $gt: ["$itemsSubtotal", 0] },
+                    { $max: [0, { $subtract: [
+                        "$itemSubtotal",
+                        { $multiply: [
+                            { $ifNull: ["$discount", 0] },
+                            { $divide: ["$itemSubtotal", "$itemsSubtotal"] }
+                        ] }
+                    ] }] },
+                    0
+                ]
+            }
+        } }
+    ];
+}
+
+function buildPipeline(start, end) {
+    const itemFacetStages = itemStages();
+    return [
+        { $match: { createdAt: { $gte: start, $lt: end } } },
+        { $lookup: {
+            from: PaymentTransaction.collection.name,
+            let: { orderId: "$_id" },
+            pipeline: [
+                { $match: { $expr: { $eq: ["$order", "$$orderId"] }, status: { $in: ["partially_refunded", "refunded"] } } },
+                { $group: { _id: null, amount: { $sum: { $ifNull: ["$refundedAmount", 0] } } } }
+            ],
+            as: "refundRows"
+        } },
+        { $addFields: {
+            refundAmount: { $ifNull: [{ $arrayElemAt: ["$refundRows.amount", 0] }, 0] },
+            eligible: { $and: [
+                { $eq: ["$paymentStatus", "paid"] },
+                { $ne: ["$orderStatus", "cancelled"] }
+            ] },
+            day: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "Asia/Kolkata" } },
+            itemsSubtotal: { $sum: { $map: {
+                input: { $ifNull: ["$items", []] },
+                as: "item",
+                in: { $ifNull: ["$$item.subtotal", { $multiply: ["$$item.price", "$$item.quantity"] }] }
+            } } }
+        } },
+        { $match: { eligible: true } },
+        { $addFields: {
+            netSales: { $max: [0, { $subtract: [{ $ifNull: ["$total", 0] }, "$refundAmount"] }] }
+        } },
+        { $facet: {
+            summary: [
+                { $group: { _id: null,
+                    orders: { $sum: 1 },
+                    grossSales: { $sum: { $ifNull: ["$total", 0] } },
+                    netSales: { $sum: "$netSales" },
+                    refunds: { $sum: "$refundAmount" }
+                } }
+            ],
+            daily: [
+                { $group: { _id: "$day", orders: { $sum: 1 }, sales: { $sum: "$netSales" } } },
+                { $sort: { _id: 1 } },
+                { $project: { _id: 0, date: "$_id", orders: 1, sales: 1 } }
+            ],
+            categories: [
+                ...itemFacetStages,
+                { $group: { _id: "$category", revenue: { $sum: "$itemRevenue" }, units: { $sum: "$items.quantity" }, productIds: { $addToSet: "$items.product" } } },
+                { $project: { _id: 0, category: "$_id", revenue: 1, units: 1, productCount: { $size: "$productIds" } } },
+                { $sort: { revenue: -1, category: 1 } }
+            ],
+            products: [
+                ...itemFacetStages,
+                { $group: { _id: "$items.product", name: { $first: "$items.name" }, sku: { $first: "$items.sku" }, category: { $first: "$category" }, quantity: { $sum: "$items.quantity" }, revenue: { $sum: "$itemRevenue" } } },
+                { $project: { _id: 0, productId: { $toString: "$_id" }, name: 1, sku: 1, category: 1, quantity: 1, revenue: 1 } },
+                { $sort: { quantity: -1, revenue: -1, name: 1 } }
+            ]
+        } }
+    ];
+}
+
+async function aggregateSales(start, end) {
+    const [result] = await Order.aggregate(buildPipeline(start, end));
+    const summary = result?.summary?.[0] || {};
+    const products = (result?.products || []).map(product => ({
+        ...product,
+        revenue: round(product.revenue),
+        quantity: Number(product.quantity) || 0
+    }));
+    const categories = (result?.categories || []).map(category => ({
+        ...category,
+        revenue: round(category.revenue),
+        units: Number(category.units) || 0
+    }));
+    return {
+        orders: summary.orders || 0,
+        grossSales: round(summary.grossSales || 0),
+        netSales: round(summary.netSales || 0),
+        refunds: round(summary.refunds || 0),
+        averageOrderValue: summary.orders ? round(summary.grossSales / summary.orders) : null,
+        daily: result?.daily || [],
+        categories,
+        products,
+        unitsSold: products.reduce((sum, product) => sum + product.quantity, 0),
+        productCount: products.length,
+        productSales: round(categories.reduce((sum, category) => sum + category.revenue, 0))
+    };
+}
+
+export async function getSalesAnalytics(query = {}, now = new Date()) {
+    const range = resolveRange(query, now);
+    const [current, previous] = await Promise.all([
+        aggregateSales(range.start, range.end),
+        aggregateSales(range.prevStart, range.prevEnd)
+    ]);
+    const dailyMap = new Map(current.daily.map(item => [item.date, item]));
+    return {
+        range: { period: range.period, from: range.from, to: range.to, days: range.days, timezone: range.timezone },
+        summary: {
+            netSales: current.netSales,
+            productSales: current.productSales,
+            orders: current.orders,
+            unitsSold: current.unitsSold,
+            productsSold: current.productCount,
+            averageOrderValue: current.averageOrderValue,
+            refunds: current.refunds
+        },
+        comparison: {
+            netSales: { current: current.netSales, previous: previous.netSales, changePercent: percentChange(current.netSales, previous.netSales) },
+            orders: { current: current.orders, previous: previous.orders, changePercent: percentChange(current.orders, previous.orders) },
+            unitsSold: { current: current.unitsSold, previous: previous.unitsSold, changePercent: percentChange(current.unitsSold, previous.unitsSold) },
+            averageOrderValue: { current: current.averageOrderValue, previous: previous.averageOrderValue, changePercent: current.averageOrderValue === null || previous.averageOrderValue === null ? null : percentChange(current.averageOrderValue, previous.averageOrderValue) }
+        },
+        trend: Array.from({ length: range.days }, (_, index) => {
+            const date = addDays(range.from, index);
+            const item = dailyMap.get(date);
+            return { date, orders: item?.orders || 0, sales: round(item?.sales || 0) };
+        }),
+        categories: current.categories,
+        bestSellingProducts: current.products.slice(0, 10),
+        slowestSellingProducts: [...current.products].sort((a, b) => a.quantity - b.quantity || a.revenue - b.revenue || a.name.localeCompare(b.name)).slice(0, 10),
+        notes: {
+            categoryRevenue: "Product sales are after order discounts but before refunds. Refunds are not linked to individual products in the current order records.",
+            productQuantity: "Counts units in paid orders. Refunded item quantities are not stored separately.",
+            categorySource: "Uses each product's current category, because category is not saved as a snapshot on order items."
+        }
+    };
+}
