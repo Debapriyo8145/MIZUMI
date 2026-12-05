@@ -536,6 +536,12 @@ function addShopToCart(productId) {
         item => item.productId === productId
     );
 
+    const currentQuantity = Number(existing?.quantity || 0);
+    if (currentQuantity >= Number(product.stockQuantity || 0)) {
+        showShopToast(`Only ${Number(product.stockQuantity || 0)} unit(s) of ${product.name} are available.`);
+        return;
+    }
+
     if (existing) {
 
         existing.quantity += 1;
