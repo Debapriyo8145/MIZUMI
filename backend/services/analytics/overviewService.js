@@ -32,17 +32,17 @@ async function aggregate(start,end){
   }},
   {$addFields:{costEligible:{$and:["$eligible","$costComplete",{$eq:["$refund",0]},{$gt:["$net",0]}]}}},
   {$facet:{
-   summary:[{$group:{_id:null,orders:{$sum:1},cancelled:{$sum:{$cond:[{$eq:["$orderStatus","cancelled"]},1,0]}},paid:{$sum:{$cond:[{$gt:["$net",0]},1,0]}},revenue:{$sum:"$net"},refunds:{$sum:"$refund"},coveredOrders:{$sum:{$cond:["$costEligible",1,0]}},coveredRevenue:{$sum:{$cond:["$costEligible","$net",0]}},profit:{$sum:{$cond:["$costEligible",{$subtract:["$productRevenue","$cogs"]},0]}}}}],
-   daily:[{$group:{_id:"$day",orders:{$sum:1},paid:{$sum:{$cond:[{$gt:["$net",0]},1,0]}},revenue:{$sum:"$net"}}},{$sort:{_id:1}},{$project:{_id:0,date:"$_id",orders:1,paidOrders:"$paid",revenue:1}}]
+   summary:[{$group:{_id:null,orders:{$sum:{$cond:["$eligible",1,0]}},cancelled:{$sum:{$cond:[{$and:[{$eq:["$paymentStatus","paid"]},{$eq:["$orderStatus","cancelled"]}]},1,0]}},paid:{$sum:{$cond:["$eligible",1,0]}},grossSales:{$sum:{$cond:["$eligible",{$ifNull:["$total",0]},0]}},revenue:{$sum:"$net"},refunds:{$sum:"$refund"},coveredOrders:{$sum:{$cond:["$costEligible",1,0]}},coveredRevenue:{$sum:{$cond:["$costEligible","$net",0]}},profit:{$sum:{$cond:["$costEligible",{$subtract:["$productRevenue","$cogs"]},0]}}}}],
+   daily:[{$group:{_id:"$day",orders:{$sum:{$cond:["$eligible",1,0]}},paid:{$sum:{$cond:["$eligible",1,0]}},revenue:{$sum:"$net"}}},{$sort:{_id:1}},{$project:{_id:0,date:"$_id",orders:1,paidOrders:"$paid",revenue:1}}]
   }}
  ]);
  const s=out?.summary?.[0]||{};
- return {orders:s.orders||0,cancelled:s.cancelled||0,paid:s.paid||0,revenue:round(s.revenue||0),refunds:round(s.refunds||0),coveredOrders:s.coveredOrders||0,coveredRevenue:round(s.coveredRevenue||0),profit:round(s.profit||0),daily:out?.daily||[]};
+ return {orders:s.orders||0,cancelled:s.cancelled||0,paid:s.paid||0,grossSales:round(s.grossSales||0),revenue:round(s.revenue||0),refunds:round(s.refunds||0),coveredOrders:s.coveredOrders||0,coveredRevenue:round(s.coveredRevenue||0),profit:round(s.profit||0),daily:out?.daily||[]};
 }
 export async function getOverview(q={},now=new Date()){
  const r=resolveRange(q,now);
  const [a,b]=await Promise.all([aggregate(r.start,r.end),aggregate(r.prevStart,r.prevEnd)]);
- const aov=a.paid?round(a.revenue/a.paid):null, prevAov=b.paid?round(b.revenue/b.paid):null;
+ const aov=a.paid?round(a.grossSales/a.paid):null, prevAov=b.paid?round(b.grossSales/b.paid):null;
  const today=dateKey(now),month=today.slice(0,7);
  const [m,target]=await Promise.all([aggregate(new Date(month+"-01T00:00:00+05:30"),new Date(now.getTime()+1)),SalesTarget.findById(month).lean()]);
  const daily=new Map(a.daily.map(x=>[x.date,x]));
