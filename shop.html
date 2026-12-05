@@ -325,8 +325,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         activeLink.setAttribute('aria-current', 'page');
         activeLink.style.setProperty('color', '#8aa58b', 'important');
         activeLink.style.setProperty('font-weight', '700', 'important');
-        activeLink.style.setProperty('text-decoration', 'underline', 'important');
-        activeLink.style.setProperty('text-underline-offset', '7px');
+        activeLink.style.setProperty('text-decoration', 'none', 'important');
+        activeLink.style.removeProperty('text-underline-offset');
       }
     })();
   </script>
