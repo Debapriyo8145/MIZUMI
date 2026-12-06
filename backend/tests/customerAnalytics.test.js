@@ -18,6 +18,8 @@ test("customers are grouped by normalized email, then phone, then account ID", (
     const branches = keyStage.$addFields.customerKey.$switch.branches;
     assert.match(JSON.stringify(branches[0]), /customer\.email/);
     assert.match(JSON.stringify(branches[1]), /customer\.phone/);
+    assert.match(JSON.stringify(branches[1]), /\$regexFindAll/);
+    assert.doesNotMatch(JSON.stringify(pipeline), /\$regexReplace/);
     assert.match(JSON.stringify(branches[2]), /customerAccount/);
 });
 
