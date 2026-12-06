@@ -19,6 +19,8 @@ test("customers are grouped by normalized email, then phone, then account ID", (
     assert.match(JSON.stringify(branches[0]), /customer\.email/);
     assert.match(JSON.stringify(branches[1]), /customer\.phone/);
     assert.match(JSON.stringify(branches[1]), /\$regexFindAll/);
+    assert.match(JSON.stringify(branches[1]), /\$\$value/);
+    assert.match(JSON.stringify(branches[1]), /\$\$this\.match/);
     assert.doesNotMatch(JSON.stringify(pipeline), /\$regexReplace/);
     assert.match(JSON.stringify(branches[2]), /customerAccount/);
 });
