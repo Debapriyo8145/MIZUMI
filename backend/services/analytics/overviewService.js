@@ -40,8 +40,16 @@ async function aggregate(start,end){
  return {orders:s.orders||0,cancelled:s.cancelled||0,paid:s.paid||0,grossSales:round(s.grossSales||0),revenue:round(s.revenue||0),refunds:round(s.refunds||0),coveredOrders:s.coveredOrders||0,coveredRevenue:round(s.coveredRevenue||0),profit:round(s.profit||0),daily:out?.daily||[]};
 }
 export async function getOverview(q={},now=new Date()){
- const r=resolveRange(q,now);
- const [a,b]=await Promise.all([aggregate(r.start,r.end),aggregate(r.prevStart,r.prevEnd)]);
+ const lifetime=q.period==="lifetime";
+ let r;
+ if(lifetime){
+  const earliest=await Order.findOne({}).sort({createdAt:1}).select("createdAt").lean();
+  const today=dateKey(now),from=earliest?.createdAt?dateKey(earliest.createdAt):today;
+  const to=today,midnight=s=>new Date(`${s}T00:00:00+05:30`);
+  r={period:"lifetime",from,to,days:0,timezone:"Asia/Kolkata",start:midnight(from),end:midnight(addDays(to,1))};
+ }else r=resolveRange(q,now);
+ const a=await aggregate(r.start,r.end);
+ const b=lifetime?{paid:0,grossSales:0,revenue:0,orders:0,refunds:0,daily:[]}:await aggregate(r.prevStart,r.prevEnd);
  const aov=a.paid?round(a.grossSales/a.paid):null, prevAov=b.paid?round(b.grossSales/b.paid):null;
  const today=dateKey(now),month=today.slice(0,7);
  const [m,target]=await Promise.all([aggregate(new Date(month+"-01T00:00:00+05:30"),new Date(now.getTime()+1)),SalesTarget.findById(month).lean()]);
@@ -53,7 +61,7 @@ export async function getOverview(q={},now=new Date()){
    profitStatus:{status:a.coveredOrders?"estimated":"unavailable",costCoveredOrders:a.coveredOrders,costCoveragePercent:a.revenue?round(a.coveredRevenue/a.revenue*100):0,
     note:a.coveredOrders?"Estimate covers unrefunded paid orders with captured non-zero product costs; shipping, payment fees and operating expenses are excluded.":"Insufficient verified product-cost snapshots; profit is unavailable, not zero."}},
   comparison:{revenue:{current:a.revenue,previous:b.revenue,changePercent:change(a.revenue,b.revenue)},orders:{current:a.orders,previous:b.orders,changePercent:change(a.orders,b.orders)},averageOrderValue:{current:aov,previous:prevAov,changePercent:aov===null||prevAov===null?null:change(aov,prevAov)}},
-  trend:Array.from({length:r.days},(_,i)=>{const d=addDays(r.from,i),x=daily.get(d);return {date:d,orders:x?.orders||0,paidOrders:x?.paidOrders||0,revenue:round(x?.revenue||0)};}),
+  trend:lifetime?Array.from(daily.entries()).reduce((months,[day,x])=>{const month=day.slice(0,7)+"-01",row=months.get(month)||{date:month,orders:0,paidOrders:0,revenue:0};row.orders+=x.orders||0;row.paidOrders+=x.paidOrders||0;row.revenue+=x.revenue||0;months.set(month,row);return months;},new Map()).values().toArray?.()||Array.from(daily.entries().reduce((months,[day,x])=>{const month=day.slice(0,7)+"-01",row=months.get(month)||{date:month,orders:0,paidOrders:0,revenue:0};row.orders+=x.orders||0;row.paidOrders+=x.paidOrders||0;row.revenue+=x.revenue||0;months.set(month,row);return months;},new Map()).values()).map(x=>({...x,revenue:round(x.revenue)})):Array.from({length:r.days},(_,i)=>{const d=addDays(r.from,i),x=daily.get(d);return {date:d,orders:x?.orders||0,paidOrders:x?.paidOrders||0,revenue:round(x?.revenue||0)};}),
   monthlyTarget:{month,amount:target?.amount||0,revenue:m.revenue,progressPercent:target?.amount?round(m.revenue/target.amount*100):null,remaining:target?.amount?round(Math.max(0,target.amount-m.revenue)):null}
  };
 }
