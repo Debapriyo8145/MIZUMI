@@ -142,8 +142,8 @@ async function aggregateSales(start, end, includeListedProducts = false) {
         daily: result?.daily || [],
         categories,
         products,
-        unitsSold: products.reduce((sum, product) => sum + product.quantity, 0),
-        productCount: products.filter(product => product.quantity > 0).length,
+        unitsSold: soldProducts.reduce((sum, product) => sum + product.quantity, 0),
+        productCount: soldProducts.length,
         productSales: round(categories.reduce((sum, category) => sum + category.revenue, 0))
     };
 }
