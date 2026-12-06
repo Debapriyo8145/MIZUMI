@@ -21,6 +21,7 @@ const DEFAULTS = {
         youtube: "",
         whatsapp: "https://wa.me/918145379438"
     },
+    minimumPurchaseAmount: 0,
     checkout: { cashOnDeliveryEnabled: true }
 };
 
@@ -52,6 +53,7 @@ export const getPublicSettings = async (req, res) => {
                 country: settings.country,
                 businessHours: settings.businessHours,
                 socialLinks: settings.socialLinks,
+                minimumPurchaseAmount: settings.minimumPurchaseAmount ?? 0,
                 checkout: { cashOnDeliveryEnabled: settings.checkout?.cashOnDeliveryEnabled !== false }
             }
         });
@@ -112,6 +114,13 @@ export const updateSettings = async (req, res) => {
                 }
                 updates[`businessHours.${day}`] = value.trim();
             }
+        }
+        if (body.minimumPurchaseAmount !== undefined) {
+            const amount = body.minimumPurchaseAmount;
+            if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0 || Math.round(amount * 100) !== amount * 100) {
+                return res.status(400).json({ success: false, message: "Minimum purchase amount must be a valid amount greater than or equal to ₹0, with up to two decimal places." });
+            }
+            updates.minimumPurchaseAmount = amount;
         }
         if (body.checkout !== undefined) {
             if (typeof body.checkout.cashOnDeliveryEnabled !== "boolean") {
