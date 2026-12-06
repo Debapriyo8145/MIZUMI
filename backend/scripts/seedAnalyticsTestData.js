@@ -1,5 +1,4 @@
 import "dotenv/config";
-import mongoose from "mongoose";
 import Product from "../models/Product.js";
 import Order from "../models/Order.js";
 import PaymentTransaction from "../models/PaymentTransaction.js";
