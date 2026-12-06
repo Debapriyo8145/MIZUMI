@@ -3,6 +3,8 @@ import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import ShippingSettings from "../models/ShippingSettings.js";
+import StoreSettings from "../models/StoreSettings.js";
+import { getMinimumPurchaseStatus, roundMoney } from "../utils/minimumPurchase.js";
 
 /* =====================================================
    ORDER CONTROLLER
@@ -208,6 +210,67 @@ export const createOrder = async (req, res) => {
                 400,
                 "Too many different products in one order."
             );
+        }
+
+        /*
+          Enforce the minimum against authoritative product prices.
+          Shipping, handling and client-submitted prices are deliberately
+          excluded. Duplicate product IDs are combined before calculation.
+        */
+        const minimumQuantities = new Map();
+
+        for (const item of items) {
+            const productId = String(item?.productId || "");
+            const quantity = Number(item?.quantity);
+
+            if (!mongoose.isValidObjectId(productId)) {
+                return sendError(res, 400, "An order contains an invalid product.");
+            }
+
+            if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > MAX_ITEM_QUANTITY) {
+                return sendError(res, 400, "Product quantity must be between 1 and 100.");
+            }
+
+            const combinedQuantity = (minimumQuantities.get(productId) || 0) + quantity;
+            if (combinedQuantity > MAX_ITEM_QUANTITY) {
+                return sendError(res, 400, "Maximum quantity per product is 100.");
+            }
+            minimumQuantities.set(productId, combinedQuantity);
+        }
+
+        const minimumProducts = await Product.find({
+            _id: { $in: [...minimumQuantities.keys()] },
+            isActive: true
+        }).select("_id name price").lean();
+
+        if (minimumProducts.length !== minimumQuantities.size) {
+            return sendError(res, 400, "One or more products are no longer available.");
+        }
+
+        let eligibleSubtotal = 0;
+        for (const product of minimumProducts) {
+            const price = Number(product.price);
+            if (!Number.isFinite(price) || price < 0) {
+                return sendError(res, 400, "A product has an invalid price. Please contact the store.");
+            }
+            eligibleSubtotal = roundMoney(
+                eligibleSubtotal + roundMoney(price * minimumQuantities.get(String(product._id)))
+            );
+        }
+
+        const storeSettings = await StoreSettings.findById("store-settings").select("minimumPurchaseAmount").lean();
+        const minimumPurchaseAmount = Number(storeSettings?.minimumPurchaseAmount ?? 0);
+        const minimumPurchaseStatus = getMinimumPurchaseStatus(eligibleSubtotal, minimumPurchaseAmount);
+
+        if (!minimumPurchaseStatus.eligible) {
+            return res.status(400).json({
+                success: false,
+                code: "MINIMUM_PURCHASE_NOT_MET",
+                message: `Your product subtotal must be at least ₹${minimumPurchaseStatus.minimumPurchaseAmount.toFixed(2)}. Add ₹${minimumPurchaseStatus.remainingAmount.toFixed(2)} more to continue.`,
+                minimumPurchaseAmount: minimumPurchaseStatus.minimumPurchaseAmount,
+                subtotal: minimumPurchaseStatus.subtotal,
+                remainingAmount: minimumPurchaseStatus.remainingAmount
+            });
         }
 
         /*
