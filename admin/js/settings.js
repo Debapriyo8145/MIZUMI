@@ -21,6 +21,7 @@
     fields.forEach(key => { document.getElementById(key).value = s[key] || ""; });
     days.forEach(day => { document.getElementById("hours-" + day).value = s.businessHours?.[day] || ""; });
     ["instagram","facebook","youtube","whatsapp"].forEach(key => { document.getElementById("social-" + key).value = s.socialLinks?.[key] || ""; });
+    document.getElementById("minimumPurchaseAmount").value = String(s.minimumPurchaseAmount ?? 0);
     document.getElementById("cashOnDeliveryEnabled").checked = s.checkout?.cashOnDeliveryEnabled !== false;
   }
   async function load() {
@@ -34,6 +35,13 @@
     const payload = Object.fromEntries(fields.map(key => [key, value(key)]));
     payload.businessHours = Object.fromEntries(days.map(day => [day, value("hours-" + day)]));
     payload.socialLinks = Object.fromEntries(["instagram","facebook","youtube","whatsapp"].map(key => [key, value("social-" + key)]));
+    const minimumPurchaseAmount = document.getElementById("minimumPurchaseAmount").value;
+    if (minimumPurchaseAmount === "" || !Number.isFinite(Number(minimumPurchaseAmount)) || Number(minimumPurchaseAmount) < 0 || Math.round(Number(minimumPurchaseAmount) * 100) !== Number(minimumPurchaseAmount) * 100) {
+      showStatus("Enter a valid minimum purchase amount of ₹0 or more, with up to two decimal places.", "error");
+      saveButton.disabled = false; saveButton.textContent = "Save all settings";
+      return;
+    }
+    payload.minimumPurchaseAmount = Number(minimumPurchaseAmount);
     payload.checkout = { cashOnDeliveryEnabled: document.getElementById("cashOnDeliveryEnabled").checked };
     try { const data = await request("/settings", { method: "PUT", body: JSON.stringify(payload) }); fill(data.settings); showStatus(data.message || "Settings saved.", "success"); }
     catch (error) { showStatus(error.message, "error"); }
