@@ -11,7 +11,7 @@ const normalizedPhoneExpression = input => ({
     $reduce: {
         input: { $regexFindAll: { input, regex: "[0-9]" } },
         initialValue: "",
-        in: { $concat: ["$value", "$this.match"] }
+        in: { $concat: ["$$value", "$$this.match"] }
     }
 });
 
