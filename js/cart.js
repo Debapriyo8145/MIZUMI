@@ -21,13 +21,21 @@
     layout: document.getElementById('cartLayout'),
     empty: document.getElementById('cartEmptyState'),
     liveNote: document.getElementById('cartLiveNote'),
-    feedback: document.getElementById('cartFeedback')
+    feedback: document.getElementById('cartFeedback'),
+    minimum: document.getElementById('cartMinimumPurchase'),
+    minimumTitle: document.getElementById('cartMinimumPurchaseTitle'),
+    minimumMessage: document.getElementById('cartMinimumPurchaseMessage'),
+    minimumRemaining: document.getElementById('cartMinimumPurchaseRemaining'),
+    minimumProgress: document.getElementById('cartMinimumProgress'),
+    minimumProgressFill: document.getElementById('cartMinimumProgressFill')
   };
 
   let cart = readCart();
   let feedbackTimer;
   const API_BASE_URL = 'http://localhost:5000/api/v1';
   const stockByProduct = new Map();
+  let minimumPurchaseAmount = null;
+  const moneyPrecise = value => new Intl.NumberFormat(LOCALE, { style: 'currency', currency: CURRENCY, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(value) || 0);
 
   function readCart() {
     try {
@@ -63,6 +71,28 @@
   function itemCount() { return cart.reduce((sum, item) => sum + item.quantity, 0); }
   function subtotal() { return cart.reduce((sum, item) => sum + item.price * item.quantity, 0); }
 
+  function updateMinimumPurchaseUI(amount) {
+    if (!els.minimum || !els.checkout || !Number.isFinite(minimumPurchaseAmount) || minimumPurchaseAmount <= 0) {
+      if (els.minimum) els.minimum.hidden = true;
+      return true;
+    }
+    els.minimum.hidden = false;
+    const remaining = Math.max(0, minimumPurchaseAmount - amount);
+    const satisfied = remaining <= 0;
+    const progress = Math.min(100, Math.max(0, amount / minimumPurchaseAmount * 100));
+    els.minimum.classList.toggle('is-satisfied', satisfied);
+    els.minimumTitle.textContent = satisfied ? 'Minimum purchase reached' : 'Minimum purchase requirement';
+    els.minimumMessage.textContent = satisfied
+      ? `Your product subtotal meets the ${moneyPrecise(minimumPurchaseAmount)} minimum.`
+      : `Your product subtotal must reach ${moneyPrecise(minimumPurchaseAmount)} to continue.`;
+    els.minimumRemaining.textContent = satisfied
+      ? 'Shipping, handling and taxes are calculated separately.'
+      : `Add ${moneyPrecise(remaining)} more in products. Shipping, handling and taxes do not count toward the minimum.`;
+    els.minimumProgressFill.style.width = `${progress}%`;
+    els.minimumProgress.setAttribute('aria-valuenow', String(Math.round(progress)));
+    return satisfied;
+  }
+
   function render() {
     const count = itemCount();
     const amount = subtotal();
@@ -71,7 +101,13 @@
     els.subtotal.textContent = money(amount);
     // Shipping and taxes are intentionally not estimated until business rules are configured.
     els.total.textContent = money(amount);
-    els.checkout.disabled = cart.length === 0;
+    const minimumSatisfied = updateMinimumPurchaseUI(amount);
+    els.checkout.disabled = cart.length === 0 || (Number.isFinite(minimumPurchaseAmount) && minimumPurchaseAmount > 0 && !minimumSatisfied);
+    if (cart.length && Number.isFinite(minimumPurchaseAmount) && minimumPurchaseAmount > 0 && !minimumSatisfied) {
+      els.checkout.innerHTML = 'Add more to continue <i class="fa-solid fa-arrow-right"></i>';
+    } else {
+      els.checkout.innerHTML = 'Continue to checkout <i class="fa-solid fa-arrow-right"></i>';
+    }
     els.clear.disabled = cart.length === 0;
     els.clear.style.opacity = cart.length ? '1' : '.45';
 
@@ -187,6 +223,15 @@
       mobileToggle.innerHTML = isOpen ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
     });
   }
+
+  document.addEventListener('mizumi:minimum-purchase-loaded', event => {
+    minimumPurchaseAmount = Number(event.detail?.amount);
+    render();
+  });
+  document.addEventListener('mizumi:minimum-purchase-error', () => {
+    minimumPurchaseAmount = null;
+    render();
+  });
 
   // Keep this page in sync if another tab updates the shared bag.
   window.addEventListener('storage', event => {
