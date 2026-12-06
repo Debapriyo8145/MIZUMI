@@ -1,9 +1,12 @@
-
 import mongoose from "mongoose";
 
-const connectDB = async () => {
+const connectDB = async (uri = process.env.MONGODB_URI) => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
+        if (!uri) {
+            throw new Error("MongoDB URI is missing.");
+        }
+
+        await mongoose.connect(uri);
 
         console.log("✅ MongoDB connected successfully!");
         console.log(`📦 Database: ${mongoose.connection.name}`);
