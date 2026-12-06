@@ -1,6 +1,7 @@
 ﻿import mongoose from "mongoose";
 
 const ANALYTICS_TEST_DATABASE = "mizumi_analytics_test";
+const MINIMUM_PURCHASE_TEST_DATABASE = "mizumi_min_purchase_test";
 
 function assertAnalyticsTestUri(uri) {
     if (!uri) {
@@ -54,6 +55,20 @@ const connectDB = async (options = {}) => {
         throw error;
     }
 };
+
+
+export function assertMinimumPurchaseTestUri(uri) {
+    if (!uri) throw new Error("MONGODB_MIN_PURCHASE_TEST_URI is required for minimum purchase API tests.");
+    let databaseName;
+    try {
+        databaseName = new URL(uri).pathname.replace(/^\\/+/, "");
+    } catch {
+        throw new Error("MONGODB_MIN_PURCHASE_TEST_URI is not a valid MongoDB connection URI.");
+    }
+    if (databaseName !== MINIMUM_PURCHASE_TEST_DATABASE) {
+        throw new Error(`Minimum purchase API tests may connect only to "${MINIMUM_PURCHASE_TEST_DATABASE}". Refusing database "${databaseName || "(missing)"}".`);
+    }
+}
 
 export { assertAnalyticsTestUri };
 export default connectDB;
