@@ -81,7 +81,7 @@ export function buildCustomerGroupingPipeline(start, end) {
 }
 
 export async function getCustomerAnalytics(query = {}, now = new Date()) {
-    const range = resolveRange(query, now);
+    const range = await resolveRange(query, now);
     const groups = await Order.aggregate(buildCustomerGroupingPipeline(range.start, range.end));
     const customers = groups.map(customer => ({
         customerKey: customer._id,
@@ -96,7 +96,7 @@ export async function getCustomerAnalytics(query = {}, now = new Date()) {
         periodSpend: round(customer.periodNet),
         lifetimeSpend: round(customer.lifetimeNet),
         lifetimeRefunds: round(customer.lifetimeRefunds),
-        customerType: customer.isNewCustomer ? "new" : "returning",
+        customerType: range.period === "lifetime" ? (Number(customer.lifetimeOrders) > 1 ? "returning" : "new") : customer.isNewCustomer ? "new" : "returning",
         isRepeatCustomer: Boolean(customer.isRepeatCustomer)
     }));
     const totalCustomers = customers.length;
