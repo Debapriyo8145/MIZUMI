@@ -9,7 +9,9 @@
     "dev": "nodemon server.js",
     "seed:admin": "node scripts/createAdmin.js",
     "reset:admin-password": "node scripts/resetAdminPassword.js",
-    "migrate:fish-categories": "node scripts/migrateFishCategories.js"
+    "migrate:fish-categories": "node scripts/migrateFishCategories.js",
+    "dev:analytics-test": "nodemon server.js --analytics-test",
+    "start:analytics-test": "node server.js --analytics-test"
   },
   "keywords": [],
   "author": "",
