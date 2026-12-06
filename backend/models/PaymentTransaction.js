@@ -41,7 +41,7 @@ const paymentTransactionSchema = new mongoose.Schema({
         trim: true
     },
     providerOrderId: { type: String, trim: true, default: "", index: true },
-    providerTransactionId: { type: String, trim: true, default: "", index: true },
+    providerTransactionId: { type: String, trim: true, default: "" },
     amount: { type: Number, required: true, min: 0.01 },
     amountPaise: { type: Number, required: true, min: 1 },
     currency: { type: String, enum: ["INR"], default: "INR" },
