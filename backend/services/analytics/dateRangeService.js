@@ -1,4 +1,3 @@
-import Order from "../../models/Order.js";
 const TZ="Asia/Kolkata", DAY=86400000;
 export function dateKey(date){
  const p=new Intl.DateTimeFormat("en-US",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
@@ -11,11 +10,10 @@ export function validDateKey(s){
 }
 export function addDays(s,n){const [y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10);}
 const midnight=s=>new Date(`${s}T00:00:00+05:30`);
-export async function resolveRange(q={},now=new Date()){
+export function resolveRange(q={},now=new Date()){
  const today=dateKey(now),period=q.period||"30d";let from,to;
  if(period==="lifetime"){
-  const earliest=await Order.findOne({}).sort({createdAt:1}).select("createdAt").lean();
-  from=earliest?.createdAt?dateKey(earliest.createdAt):today;to=today;
+  from="1970-01-01";to=today;
   const days=Math.round((Date.parse(to+"T00:00:00Z")-Date.parse(from+"T00:00:00Z"))/DAY)+1;
   return {period,from,to,days,timezone:TZ,start:midnight(from),end:midnight(addDays(to,1)),prevFrom:null,prevTo:null,prevStart:null,prevEnd:null};
  }
