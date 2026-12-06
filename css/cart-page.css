@@ -117,3 +117,14 @@
     font-size: 9px;
     line-height: 1;
 }
+
+
+/* MINIMUM PURCHASE PROGRESS */
+.cart-minimum-purchase{margin:15px 0 5px;padding:13px 14px;background:#f1f4ec;border:1px solid #dfe7d9}
+.cart-minimum-purchase-copy{display:flex;flex-direction:column;gap:4px}
+.cart-minimum-purchase-copy strong{color:var(--forest);font-size:10px}
+.cart-minimum-purchase-copy span,.cart-minimum-purchase>small{color:#718073;font-size:9px;line-height:1.6}
+.cart-minimum-progress{height:6px;margin:10px 0 6px;overflow:hidden;border-radius:20px;background:#dce5d8}
+.cart-minimum-progress span{display:block;width:0;height:100%;border-radius:inherit;background:var(--sage);transition:width .25s ease}
+.cart-minimum-purchase.is-satisfied{background:#edf5ed;border-color:#d5e6d5}
+.cart-minimum-purchase.is-satisfied .cart-minimum-progress span{background:#4f865a}
