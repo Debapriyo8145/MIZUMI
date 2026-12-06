@@ -4,7 +4,7 @@ import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import ShippingSettings from "../models/ShippingSettings.js";
 import StoreSettings from "../models/StoreSettings.js";
-import { getMinimumPurchaseStatus, roundMoney } from "../utils/minimumPurchase.js";
+import { getMinimumPurchaseStatus } from "../utils/minimumPurchase.js";
 
 /* =====================================================
    ORDER CONTROLLER
