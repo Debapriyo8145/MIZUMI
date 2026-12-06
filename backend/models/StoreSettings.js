@@ -28,6 +28,7 @@ const storeSettingsSchema = new mongoose.Schema({
         youtube: { type: String, trim: true, maxlength: 500, default: "" },
         whatsapp: { type: String, trim: true, maxlength: 500, default: "https://wa.me/918145379438" }
     },
+    minimumPurchaseAmount: { type: Number, min: 0, default: 0 },
     checkout: {
         cashOnDeliveryEnabled: { type: Boolean, default: true }
     }
