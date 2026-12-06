@@ -6,6 +6,15 @@ import { resolveRange } from "./dateRangeService.js";
 const round = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const eligibleMatch = { paymentStatus: "paid", orderStatus: { $ne: "cancelled" } };
 
+// Extract digit matches and concatenate them to normalize phone numbers.
+const normalizedPhoneExpression = input => ({
+    $reduce: {
+        input: { $regexFindAll: { input, regex: "[0-9]" } },
+        initialValue: "",
+        in: { $concat: ["$value", "$this.match"] }
+    }
+});
+
 function refundLookup() {
     return [
         { $lookup: {
@@ -30,7 +39,7 @@ function refundLookup() {
                 $switch: {
                     branches: [
                         { case: { $gt: [{ $strLenCP: { $trim: { input: { $ifNull: ["$customer.email", ""] } } } }, 0] }, then: { $concat: ["email:", { $toLower: { $trim: { input: "$customer.email" } } }] } },
-                        { case: { $gt: [{ $strLenCP: { $trim: { input: { $ifNull: ["$customer.phone", ""] } } } }, 0] }, then: { $concat: ["phone:", { $regexReplace: { input: { $trim: { input: "$customer.phone" } }, regex: "[^0-9]", replacement: "" } }] } },
+                        { case: { $gt: [{ $strLenCP: { $trim: { input: { $ifNull: ["$customer.phone", ""] } } } }, 0] }, then: { $concat: ["phone:", normalizedPhoneExpression({ $trim: { input: "$customer.phone" } })] } },
                         { case: { $ne: ["$customerAccount", null] }, then: { $concat: ["account:", { $toString: "$customerAccount" }] } }
                     ],
                     default: null
@@ -144,7 +153,7 @@ export async function getCustomerPurchaseHistory(customerKey) {
             throw Object.assign(new Error("Invalid customer reference."), { statusCode: 400 });
         }
         identityMatch = { $expr: { $eq: [
-            { $regexReplace: { input: { $ifNull: ["$customer.phone", ""] }, regex: "[^0-9]", replacement: "" } },
+            normalizedPhoneExpression({ $ifNull: ["$customer.phone", ""] }),
             phone
         ] } };
     } else if (customerKey.startsWith("account:")) {
