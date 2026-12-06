@@ -1,12 +1,43 @@
-
 import mongoose from "mongoose";
 
-const connectDB = async () => {
+const ANALYTICS_TEST_DATABASE = "mizumi_analytics_test";
+
+function assertAnalyticsTestUri(uri) {
+    if (!uri) {
+        throw new Error("MONGODB_TEST_URI is required for analytics test mode.");
+    }
+
+    let databaseName;
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
+        databaseName = new URL(uri).pathname.replace(/^\/+/, "");
+    } catch {
+        throw new Error("MONGODB_TEST_URI is not a valid MongoDB connection URI.");
+    }
+
+    if (databaseName !== ANALYTICS_TEST_DATABASE) {
+        throw new Error(
+            `Analytics test mode must connect only to "${ANALYTICS_TEST_DATABASE}". Refusing database "${databaseName || "(missing)"}".`
+        );
+    }
+}
+
+const connectDB = async ({ analyticsTest = false } = {}) => {
+    try {
+        const uri = analyticsTest
+            ? process.env.MONGODB_TEST_URI?.trim()
+            : process.env.MONGODB_URI?.trim();
+
+        if (analyticsTest) {
+            assertAnalyticsTestUri(uri);
+        } else if (!uri) {
+            throw new Error("MONGODB_URI is missing.");
+        }
+
+        await mongoose.connect(uri);
 
         console.log("✅ MongoDB connected successfully!");
         console.log(`📦 Database: ${mongoose.connection.name}`);
+        console.log(`🧪 Mode: ${analyticsTest ? "ANALYTICS TEST" : "DEFAULT"}`);
 
     } catch (error) {
         console.error("❌ MongoDB connection failed:", error.message);
@@ -14,4 +45,5 @@ const connectDB = async () => {
     }
 };
 
+export { assertAnalyticsTestUri };
 export default connectDB;
