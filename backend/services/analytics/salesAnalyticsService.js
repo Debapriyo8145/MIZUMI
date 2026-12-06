@@ -100,14 +100,34 @@ export function buildSalesPipeline(start, end) {
     ];
 }
 
-async function aggregateSales(start, end) {
-    const [result] = await Order.aggregate(buildSalesPipeline(start, end));
+async function aggregateSales(start, end, includeListedProducts = false) {
+    const [result, listedProducts] = await Promise.all([
+        Order.aggregate(buildSalesPipeline(start, end)).then(rows => rows[0]),
+        includeListedProducts
+            ? Product.find({ isActive: true }).select("name sku category").lean()
+            : Promise.resolve([])
+    ]);
     const summary = result?.summary?.[0] || {};
-    const products = (result?.products || []).map(product => ({
+    const soldProducts = (result?.products || []).map(product => ({
         ...product,
         revenue: round(product.revenue),
         quantity: Number(product.quantity) || 0
     }));
+    const soldById = new Map(soldProducts.map(product => [product.productId, product]));
+    const products = includeListedProducts
+        ? listedProducts.map(product => {
+            const productId = String(product._id);
+            const sales = soldById.get(productId);
+            return {
+                productId,
+                name: product.name,
+                sku: product.sku,
+                category: product.category || "uncategorized",
+                quantity: sales?.quantity || 0,
+                revenue: sales?.revenue || 0
+            };
+        })
+        : soldProducts;
     const categories = (result?.categories || []).map(category => ({
         ...category,
         revenue: round(category.revenue),
@@ -123,7 +143,7 @@ async function aggregateSales(start, end) {
         categories,
         products,
         unitsSold: products.reduce((sum, product) => sum + product.quantity, 0),
-        productCount: products.length,
+        productCount: products.filter(product => product.quantity > 0).length,
         productSales: round(categories.reduce((sum, category) => sum + category.revenue, 0))
     };
 }
@@ -131,7 +151,7 @@ async function aggregateSales(start, end) {
 export async function getSalesAnalytics(query = {}, now = new Date()) {
     const range = resolveRange(query, now);
     const [current, previous] = await Promise.all([
-        aggregateSales(range.start, range.end),
+        aggregateSales(range.start, range.end, true),
         aggregateSales(range.prevStart, range.prevEnd)
     ]);
     const dailyMap = new Map(current.daily.map(item => [item.date, item]));
@@ -158,8 +178,13 @@ export async function getSalesAnalytics(query = {}, now = new Date()) {
             return { date, orders: item?.orders || 0, sales: round(item?.sales || 0) };
         }),
         categories: current.categories,
-        bestSellingProducts: current.products.slice(0, 10),
-        slowestSellingProducts: [...current.products].sort((a, b) => a.quantity - b.quantity || a.revenue - b.revenue || a.name.localeCompare(b.name)).slice(0, 10),
+        listedProductCount: current.products.length,
+        bestSellingProducts: [...current.products]
+            .sort((a, b) => b.quantity - a.quantity || b.revenue - a.revenue || a.name.localeCompare(b.name))
+            .slice(0, 20),
+        slowestSellingProducts: [...current.products]
+            .sort((a, b) => a.quantity - b.quantity || a.revenue - b.revenue || a.name.localeCompare(b.name))
+            .slice(0, 10),
         notes: {
             categoryRevenue: "Product sales are after order discounts but before refunds. Refunds are not linked to individual products in the current order records.",
             productQuantity: "Counts units in paid orders. Refunded item quantities are not stored separately.",
