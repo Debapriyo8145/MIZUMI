@@ -61,7 +61,7 @@ export function assertMinimumPurchaseTestUri(uri) {
     if (!uri) throw new Error("MONGODB_MIN_PURCHASE_TEST_URI is required for minimum purchase API tests.");
     let databaseName;
     try {
-        databaseName = new URL(uri).pathname.replace(/^\\/+/, "");
+        databaseName = new URL(uri).pathname.split("/").filter(Boolean)[0] || "";
     } catch {
         throw new Error("MONGODB_MIN_PURCHASE_TEST_URI is not a valid MongoDB connection URI.");
     }
