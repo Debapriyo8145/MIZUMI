@@ -136,7 +136,8 @@ app.get("/api/v1/health", (req, res) => {
 
 const startServer = async () => {
     try {
-        await connectDB();
+        const analyticsTestMode = process.argv.includes("--analytics-test");
+        await connectDB({ analyticsTest: analyticsTestMode });
 
         app.listen(PORT, () => {
             console.log("----------------------------------------");
