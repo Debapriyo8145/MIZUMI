@@ -22,8 +22,8 @@ function assertAnalyticsTestUri(uri) {
     }
 }
 
-const connectDB = async (options = process.env.MONGODB_URI) => {
-    try {
+const connectDB = async (options = {}) => {
+        try {
         // Backward compatibility: accept a URI string or an options object.
         const analyticsTest =
             typeof options === "object" && options !== null
