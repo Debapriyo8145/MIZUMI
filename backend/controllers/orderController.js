@@ -1267,9 +1267,12 @@ export const updateOrderStatus = async (req, res) => {
 
 export const getOrderStats = async (req, res) => {
     try {
+        const isLifetime = req.query.range === "lifetime";
         const requestedDays = Number.parseInt(req.query.range, 10);
         const days = requestedDays === 30 ? 30 : 7;
         const rangeStart = new Date(Date.now() - (days - 1) * 24 * 60 * 60 * 1000);
+        const insightsMatch = isLifetime ? {} : { createdAt: { $gte: rangeStart } };
+        const trendDateFormat = isLifetime ? "%Y-%m-01" : "%Y-%m-%d";
 
         const [
             totalOrders,
@@ -1301,7 +1304,7 @@ export const getOrderStats = async (req, res) => {
             Product.countDocuments({ isActive: true, stock: 0 }),
             Product.countDocuments({ isActive: true, stock: { $gt: 0, $lte: 5 } }),
             Order.aggregate([
-                { $match: { createdAt: { $gte: rangeStart } } },
+                { $match: insightsMatch },
                 { $group: {
                     _id: null,
                     totalOrders: { $sum: 1 },
@@ -1311,9 +1314,9 @@ export const getOrderStats = async (req, res) => {
                 } }
             ]),
             Order.aggregate([
-                { $match: { createdAt: { $gte: rangeStart } } },
+                { $match: insightsMatch },
                 { $group: {
-                    _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "Asia/Kolkata" } },
+                    _id: { $dateToString: { format: trendDateFormat, date: "$createdAt", timezone: "Asia/Kolkata" } },
                     orders: { $sum: 1 },
                     sales: { $sum: { $cond: [{ $and: [{ $eq: ["$paymentStatus", "paid"] }, { $ne: ["$orderStatus", "cancelled"] }] }, "$total", 0] } }
                 } },
@@ -1336,7 +1339,8 @@ export const getOrderStats = async (req, res) => {
                 outOfStockProducts,
                 lowStockProducts,
                 insights: {
-                    rangeDays: days,
+                    rangeDays: isLifetime ? null : days,
+                    range: isLifetime ? "lifetime" : `${days}d`,
                     totalOrders: rangeTotals[0]?.totalOrders || 0,
                     paidOrders: rangeTotals[0]?.paidOrders || 0,
                     cancelledOrders: rangeTotals[0]?.cancelledOrders || 0,
