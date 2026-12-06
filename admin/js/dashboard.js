@@ -60,6 +60,13 @@ function getDateKey(date) {
 }
 
 function completeDailySeries(daily, days) {
+    if (days === "lifetime") {
+        return (daily || []).map(item => ({
+            date: item.date,
+            orders: Number(item.orders) || 0,
+            sales: Number(item.sales) || 0
+        }));
+    }
     const lookup = new Map((daily || []).map(item => [item.date, item]));
     const result = [];
     const today = new Date();
@@ -112,10 +119,10 @@ function renderInsightsChart() {
         return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="chart-grid-line"/><text x="${left - 10}" y="${y + 4}" text-anchor="end" class="chart-axis-label">${label}</text>`;
     }).join("");
 
-    const labelStep = state.range === 7 ? 1 : 5;
+    const labelStep = state.range === "lifetime" ? 1 : state.range === 7 ? 1 : 5;
     const xLabels = points.map((point, index) => {
         if (index % labelStep !== 0 && index !== points.length - 1) return "";
-        return `<text x="${point.x}" y="${height - 12}" text-anchor="middle" class="chart-axis-label">${formatShortDate(point.date)}</text>`;
+        return `<text x="${point.x}" y="${height - 12}" text-anchor="middle" class="chart-axis-label">${state.range === "lifetime" ? new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit" }).format(new Date(point.date + "T06:00:00+05:30")) : formatShortDate(point.date)}</text>`;
     }).join("");
 
     const dots = points.map(point =>
@@ -123,7 +130,7 @@ function renderInsightsChart() {
     ).join("");
 
     container.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Daily ${state.metric} trend for the last ${state.range} days">
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${state.range === "lifetime" ? "Monthly lifetime" : `Daily ${state.metric} trend for the last ${state.range} days`}">
             ${grid}
             <path d="${area}" class="chart-area"></path>
             <path d="${line}" class="chart-line"></path>
@@ -150,7 +157,7 @@ function renderDashboardStats(stats) {
         $("#insightsPaidOrders").textContent = state.insights.paidOrders ?? 0;
         $("#insightsTotalSales").textContent = formatMoney(state.insights.sales);
         $("#insightsCancelledOrders").textContent = state.insights.cancelledOrders ?? 0;
-        $("#insightsDateRange").textContent = `Daily performance over the last ${state.range} days`;
+        $("#insightsDateRange").textContent = state.range === "lifetime" ? "Monthly performance since the first recorded order" : `Daily performance over the last ${state.range} days`;
         renderInsightsChart();
     }
 }
@@ -158,7 +165,7 @@ function renderDashboardStats(stats) {
 async function loadDashboard() {
     $("#businessInsightsChart").innerHTML = '<div class="insights-loading">Loading business insights…</div>';
     try {
-        const data = await apiRequest(`/orders/stats?range=${state.range}`);
+        const data = await apiRequest(`/orders/stats?range=${encodeURIComponent(state.range)}`);
         renderDashboardStats(data.stats || {});
     } catch (error) {
         console.error("Dashboard loading error:", error);
@@ -172,7 +179,7 @@ async function loadDashboard() {
 
 document.querySelectorAll("[data-insights-range]").forEach(button => {
     button.addEventListener("click", () => {
-        state.range = Number(button.dataset.insightsRange) === 30 ? 30 : 7;
+        state.range = button.dataset.insightsRange === "lifetime" ? "lifetime" : Number(button.dataset.insightsRange) === 30 ? 30 : 7;
         document.querySelectorAll("[data-insights-range]").forEach(item =>
             item.classList.toggle("active", item === button)
         );
