@@ -90,6 +90,10 @@ function renderInsightsChart() {
     if (!container || !data) return;
 
     const series = completeDailySeries(data.daily, state.range);
+    if (!series.length) {
+        container.innerHTML = '<div class="insights-loading">No order history available yet.</div>';
+        return;
+    }
     const values = series.map(item => state.metric === "orders" ? item.orders : item.sales);
     const maxValue = Math.max(1, ...values);
     const ceiling = state.metric === "sales"
@@ -126,7 +130,7 @@ function renderInsightsChart() {
     }).join("");
 
     const dots = points.map(point =>
-        `<circle cx="${point.x}" cy="${point.y}" r="4" class="chart-point"><title>${formatShortDate(point.date)}: ${state.metric === "sales" ? formatMoney(point.value) : point.value + " orders"}</title></circle>`
+        `<circle cx="${point.x}" cy="${point.y}" r="4" class="chart-point"><title>${state.range === "lifetime" ? new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" }).format(new Date(point.date + "T06:00:00+05:30")) : formatShortDate(point.date)}: ${state.metric === "sales" ? formatMoney(point.value) : point.value + " orders"}</title></circle>`
     ).join("");
 
     container.innerHTML = `
