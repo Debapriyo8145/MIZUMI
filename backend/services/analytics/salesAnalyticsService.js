@@ -152,7 +152,7 @@ export async function getSalesAnalytics(query = {}, now = new Date()) {
     const range = resolveRange(query, now);
     const [current, previous] = await Promise.all([
         aggregateSales(range.start, range.end, true),
-        aggregateSales(range.prevStart, range.prevEnd)
+        range.period === "lifetime" ? Promise.resolve({ netSales: 0, orders: 0, unitsSold: 0, averageOrderValue: null }) : aggregateSales(range.prevStart, range.prevEnd)
     ]);
     const dailyMap = new Map(current.daily.map(item => [item.date, item]));
     return {
@@ -172,11 +172,20 @@ export async function getSalesAnalytics(query = {}, now = new Date()) {
             unitsSold: { current: current.unitsSold, previous: previous.unitsSold, changePercent: percentChange(current.unitsSold, previous.unitsSold) },
             averageOrderValue: { current: current.averageOrderValue, previous: previous.averageOrderValue, changePercent: current.averageOrderValue === null || previous.averageOrderValue === null ? null : percentChange(current.averageOrderValue, previous.averageOrderValue) }
         },
-        trend: Array.from({ length: range.days }, (_, index) => {
-            const date = addDays(range.from, index);
-            const item = dailyMap.get(date);
-            return { date, orders: item?.orders || 0, sales: round(item?.sales || 0) };
-        }),
+        trend: range.period === "lifetime"
+            ? Array.from(current.daily.reduce((months, item) => {
+                const month = item.date.slice(0, 7) + "-01";
+                const row = months.get(month) || { date: month, orders: 0, sales: 0 };
+                row.orders += Number(item.orders) || 0;
+                row.sales += Number(item.sales) || 0;
+                months.set(month, row);
+                return months;
+            }, new Map()).values()).map(item => ({ ...item, sales: round(item.sales) }))
+            : Array.from({ length: range.days }, (_, index) => {
+                const date = addDays(range.from, index);
+                const item = dailyMap.get(date);
+                return { date, orders: item?.orders || 0, sales: round(item?.sales || 0) };
+            }),
         categories: current.categories,
         listedProductCount: current.products.length,
         bestSellingProducts: [...current.products]
