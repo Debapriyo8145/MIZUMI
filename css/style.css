@@ -2025,3 +2025,18 @@
   font-weight: 700 !important;
   text-decoration: none !important;
 }
+
+
+/* ====================================================
+   NUMERIC TYPOGRAPHY — CONSISTENT ACROSS ALL PAGES
+   Keep numeric emphasis in DM Sans; reserve Cormorant
+   Garamond for editorial headings and display copy.
+==================================================== */
+html body {
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+html body :is(strong, b) {
+    font-family: var(--body, "DM Sans", sans-serif) !important;
+    font-variant-numeric: tabular-nums lining-nums;
+}
