@@ -445,7 +445,22 @@ export const createOrder = async (req, res) => {
                 });
             }
 
-            // Shipping is temporarily free.
+            // Re-check inside the transaction against the exact subtotal
+            // used to create the order, closing price/settings race windows.
+            const currentStoreSettings = await StoreSettings.findById("store-settings")
+                .select("minimumPurchaseAmount")
+                .session(session)
+                .lean();
+            const currentMinimum = Number(currentStoreSettings?.minimumPurchaseAmount ?? 0);
+            const currentMinimumStatus = getMinimumPurchaseStatus(subtotal, currentMinimum);
+
+            if (!currentMinimumStatus.eligible) {
+                const minimumError = new Error("MINIMUM_PURCHASE_NOT_MET");
+                minimumError.minimumPurchaseStatus = currentMinimumStatus;
+                throw minimumError;
+            }
+
+            // Shipping, handling and tax are not part of the eligible subtotal.
             const shippingFee = 0;
             const discount = 0;
 
@@ -512,6 +527,18 @@ export const createOrder = async (req, res) => {
         });
 
     } catch (error) {
+        if (error.message === "MINIMUM_PURCHASE_NOT_MET") {
+            const status = error.minimumPurchaseStatus;
+            return res.status(400).json({
+                success: false,
+                code: "MINIMUM_PURCHASE_NOT_MET",
+                message: `Your product subtotal must be at least ₹${status.minimumPurchaseAmount.toFixed(2)}. Add ₹${status.remainingAmount.toFixed(2)} more to continue.`,
+                minimumPurchaseAmount: status.minimumPurchaseAmount,
+                subtotal: status.subtotal,
+                remainingAmount: status.remainingAmount
+            });
+        }
+
         if (error.message === "PRODUCT_NOT_AVAILABLE") {
             return sendError(
                 res,
