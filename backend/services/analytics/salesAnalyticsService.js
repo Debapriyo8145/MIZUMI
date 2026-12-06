@@ -149,7 +149,7 @@ async function aggregateSales(start, end, includeListedProducts = false) {
 }
 
 export async function getSalesAnalytics(query = {}, now = new Date()) {
-    const range = resolveRange(query, now);
+    const range = await resolveRange(query, now);
     const [current, previous] = await Promise.all([
         aggregateSales(range.start, range.end, true),
         range.period === "lifetime" ? Promise.resolve({ netSales: 0, orders: 0, unitsSold: 0, averageOrderValue: null }) : aggregateSales(range.prevStart, range.prevEnd)
