@@ -10,16 +10,42 @@ const email = sessionStorage.getItem(EMAIL_KEY);
 if (!token) window.location.replace("login.html");
 
 const $ = selector => document.querySelector(selector);
-const state = { range: 7, metric: "sales", insights: null };
+const state = { range: 7, metric: "sales", insights: null, summaryRange: "today", summaryDate: "" };
 
 const adminEmailElement = $("#adminEmail");
 if (adminEmailElement && email) adminEmailElement.textContent = email;
 
-const currentDateElement = $("#currentDate");
-if (currentDateElement) {
-    currentDateElement.textContent = new Intl.DateTimeFormat("en-IN", {
+const summaryRangeSelect = $("#dashboardSummaryRange");
+const summaryDateInput = $("#dashboardSummaryDate");
+const summaryLabel = $("#dashboardSummaryLabel");
+
+function formatLongDate(value) {
+    const date = value ? new Date(`${value}T12:00:00`) : new Date();
+    return new Intl.DateTimeFormat("en-IN", {
         day: "numeric", month: "long", year: "numeric"
-    }).format(new Date());
+    }).format(date);
+}
+
+function updateSummaryDateControls() {
+    const isSpecificDate = state.summaryRange === "date";
+    if (summaryDateInput) {
+        summaryDateInput.hidden = !isSpecificDate;
+        summaryDateInput.max = getDateKey(new Date());
+        if (isSpecificDate && !summaryDateInput.value) {
+            summaryDateInput.value = getDateKey(new Date());
+            state.summaryDate = summaryDateInput.value;
+        }
+    }
+    if (summaryLabel) {
+        const labels = {
+            today: formatLongDate(),
+            "30d": "Last 30 days",
+            "6m": "Last 6 months",
+            "1y": "Last year",
+            date: state.summaryDate ? formatLongDate(state.summaryDate) : "Select a date"
+        };
+        summaryLabel.textContent = labels[state.summaryRange] || "Today";
+    }
 }
 
 async function apiRequest(endpoint) {
@@ -156,9 +182,10 @@ function renderDashboardStats(stats) {
     $("#outOfStockCount").textContent = stats.outOfStockProducts ?? 0;
     $("#lowStockCount").textContent = stats.lowStockProducts ?? 0;
 
-    $("#dashboardRevenue").textContent = formatMoney(stats.revenue);
-    $("#dashboardOrders").textContent = Number(stats.totalOrders || 0).toLocaleString("en-IN");
-    $("#dashboardPaidOrders").textContent = Number(stats.paidOrders || 0).toLocaleString("en-IN");
+    const summary = stats.summary || stats;
+    $("#dashboardRevenue").textContent = formatMoney(summary.revenue);
+    $("#dashboardOrders").textContent = Number(summary.totalOrders || 0).toLocaleString("en-IN");
+    $("#dashboardPaidOrders").textContent = Number(summary.paidOrders || 0).toLocaleString("en-IN");
     const stockAlerts = Number(stats.outOfStockProducts || 0) + Number(stats.lowStockProducts || 0);
     $("#dashboardStockAlerts").textContent = stockAlerts.toLocaleString("en-IN");
     $("#dashboardStockNote").textContent = `${Number(stats.outOfStockProducts || 0)} out of stock · ${Number(stats.lowStockProducts || 0)} low stock`;
@@ -251,7 +278,14 @@ async function loadDashboardCollections() {
 async function loadDashboard() {
     $("#businessInsightsChart").innerHTML = '<div class="insights-loading">Loading sales overview…</div>';
     try {
-        const data = await apiRequest(`/orders/stats?range=${encodeURIComponent(state.range)}`);
+        const params = new URLSearchParams({
+            range: String(state.range),
+            summaryRange: state.summaryRange
+        });
+        if (state.summaryRange === "date" && state.summaryDate) {
+            params.set("summaryDate", state.summaryDate);
+        }
+        const data = await apiRequest(`/orders/stats?${params.toString()}`);
         renderDashboardStats(data.stats || {});
     } catch (error) {
         console.error("Dashboard loading error:", error);
@@ -262,6 +296,21 @@ async function loadDashboard() {
         $("#businessInsightsChart").innerHTML = '<div class="insights-error">Business insights could not be loaded. Refresh the page or check the backend connection.</div>';
     }
 }
+
+summaryRangeSelect?.addEventListener("change", () => {
+    state.summaryRange = summaryRangeSelect.value;
+    updateSummaryDateControls();
+    loadDashboard();
+});
+
+summaryDateInput?.addEventListener("change", () => {
+    if (!summaryDateInput.value) return;
+    state.summaryDate = summaryDateInput.value;
+    updateSummaryDateControls();
+    loadDashboard();
+});
+
+updateSummaryDateControls();
 
 document.querySelectorAll("[data-insights-range]").forEach(button => {
     button.addEventListener("click", () => {
