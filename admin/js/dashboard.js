@@ -10,7 +10,7 @@ const email = sessionStorage.getItem(EMAIL_KEY);
 if (!token) window.location.replace("login.html");
 
 const $ = selector => document.querySelector(selector);
-const state = { range: 7, metric: "orders", insights: null };
+const state = { range: 7, metric: "sales", insights: null };
 
 const adminEmailElement = $("#adminEmail");
 if (adminEmailElement && email) adminEmailElement.textContent = email;
@@ -144,6 +144,10 @@ function renderInsightsChart() {
         ${values.every(value => value === 0) ? '<p class="chart-no-data">No activity recorded in this period yet.</p>' : ""}
     `;
     $("#insightsChartTitle").textContent = state.metric === "sales" ? "Sales" : "Orders";
+    const chartTotal = $("#salesChartTotal");
+    if (chartTotal) chartTotal.textContent = state.metric === "sales" ? formatMoney(data.sales) : Number(data.totalOrders || 0).toLocaleString("en-IN");
+    const footnote = $("#salesChartFootnote");
+    if (footnote) footnote.textContent = state.metric === "sales" ? "Paid orders only" : "All order statuses";
 }
 
 function renderDashboardStats(stats) {
@@ -157,12 +161,90 @@ function renderDashboardStats(stats) {
 
     state.insights = stats.insights || null;
     if (state.insights) {
-        $("#insightsTotalOrders").textContent = state.insights.totalOrders ?? 0;
+        $("#insightsTotalOrders") && ($("#insightsTotalOrders").textContent = state.insights.totalOrders ?? 0);
         $("#insightsPaidOrders").textContent = state.insights.paidOrders ?? 0;
         $("#insightsTotalSales").textContent = formatMoney(state.insights.sales);
         $("#insightsCancelledOrders").textContent = state.insights.cancelledOrders ?? 0;
         $("#insightsDateRange").textContent = state.range === "lifetime" ? "Monthly performance since the first recorded order" : `Daily performance over the last ${state.range} days`;
         renderInsightsChart();
+    }
+}
+
+
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
+
+function formatOrderDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+    return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(date);
+}
+
+function renderRecentOrders(orders) {
+    const body = $("#dashboardRecentOrders");
+    if (!body) return;
+    if (!orders.length) {
+        body.innerHTML = '<tr><td colspan="5" class="dashboard-table-state">No orders have been placed yet.</td></tr>';
+        return;
+    }
+    body.innerHTML = orders.slice(0, 5).map(order => {
+        const status = String(order.orderStatus || "pending").toLowerCase();
+        return `<tr>
+            <td><strong>${escapeHTML(order.orderNumber || "Order")}</strong></td>
+            <td>${escapeHTML(order.customer?.name || "Customer")}</td>
+            <td>${formatOrderDate(order.createdAt)}</td>
+            <td><strong>${formatMoney(order.total)}</strong></td>
+            <td><span class="dashboard-order-status ${escapeHTML(status)}">${escapeHTML(status)}</span></td>
+        </tr>`;
+    }).join("");
+}
+
+function resolveProductImage(image) {
+    const value = String(image || "").trim();
+    if (!value) return "";
+    if (/^https?:\/\//i.test(value)) return value;
+    const origin = API_URL.replace(/\/api\/v1\/?$/, "");
+    return value.startsWith("/") ? origin + value : origin + "/" + value.replace(/^\.\//, "");
+}
+
+function renderRecentProducts(products) {
+    const container = $("#dashboardTopProducts");
+    if (!container) return;
+    if (!products.length) {
+        container.innerHTML = '<div class="dashboard-table-state">No active products found.</div>';
+        return;
+    }
+    container.innerHTML = products.slice(0, 4).map(product => {
+        const image = resolveProductImage(product.image);
+        const visual = image
+            ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false">`
+            : "";
+        return `<a class="dashboard-product-item" href="products.html">
+            <span class="dashboard-product-thumb">${visual}<span class="dashboard-product-placeholder" ${image ? "hidden" : ""}>◈</span></span>
+            <span class="dashboard-product-info"><strong>${escapeHTML(product.name || "Product")}</strong><small>${escapeHTML(product.category || "Uncategorised")}</small></span>
+            <span class="dashboard-product-price">${formatMoney(product.price)}</span>
+        </a>`;
+    }).join("");
+}
+
+async function loadDashboardCollections() {
+    const ordersTarget = $("#dashboardRecentOrders");
+    const productsTarget = $("#dashboardTopProducts");
+    try {
+        const [ordersResult, productsResult] = await Promise.all([
+            apiRequest("/orders?limit=5&page=1"),
+            apiRequest("/products?limit=4&page=1&sort=newest")
+        ]);
+        renderRecentOrders(Array.isArray(ordersResult.orders) ? ordersResult.orders : []);
+        renderRecentProducts(Array.isArray(productsResult.products) ? productsResult.products : []);
+    } catch (error) {
+        console.error("Dashboard collections error:", error);
+        if (ordersTarget) ordersTarget.innerHTML = '<tr><td colspan="5" class="dashboard-table-state">Recent orders could not be loaded.</td></tr>';
+        if (productsTarget) productsTarget.innerHTML = '<div class="dashboard-table-state">Products could not be loaded.</div>';
     }
 }
 
@@ -225,4 +307,4 @@ mobileMenuButton?.addEventListener("click", () => {
 });
 sidebarBackdrop?.addEventListener("click", closeSidebar);
 
-if (token) loadDashboard();
+if (token) {\n    loadDashboard();\n    loadDashboardCollections();\n}
