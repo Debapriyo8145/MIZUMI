@@ -258,28 +258,27 @@
                     </aside>
                 </section>
 
-                <!-- RECENT ORDERS + TOP PRODUCTS -->
-                <section class="dashboard-secondary-grid">
-                    <article class="dashboard-surface recent-orders-panel">
-                        <div class="dashboard-panel-heading compact">
-                            <div><span class="panel-eyebrow">LATEST ACTIVITY</span><h2>Recent orders</h2><p>Latest customer purchases</p></div>
-                            <a class="dashboard-view-link" href="orders.html">View all</a>
-                        </div>
-                        <div class="dashboard-table-wrap">
-                            <table class="dashboard-recent-table">
-                                <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
-                                <tbody id="dashboardRecentOrders"><tr><td colspan="5" class="dashboard-table-state">Loading recent orders…</td></tr></tbody>
-                            </table>
-                        </div>
-                    </article>
+                <!-- RECENT ORDERS -->
+                <section class="dashboard-surface recent-orders-panel dashboard-orders-bottom">
+                    <div class="dashboard-panel-heading compact">
+                        <div><span class="panel-eyebrow">LATEST ACTIVITY</span><h2>Recent orders</h2><p>Latest customer purchases</p></div>
+                        <a class="dashboard-view-link" href="orders.html">View all</a>
+                    </div>
+                    <div class="dashboard-table-wrap">
+                        <table class="dashboard-recent-table">
+                            <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+                            <tbody id="dashboardRecentOrders"><tr><td colspan="5" class="dashboard-table-state">Loading recent orders…</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
 
-                    <article class="dashboard-surface top-products-panel">
-                        <div class="dashboard-panel-heading compact">
-                            <div><span class="panel-eyebrow">YOUR CATALOGUE</span><h2>Recently added</h2><p>Latest products in your store</p></div>
-                            <a class="dashboard-view-link" href="products.html">View all</a>
-                        </div>
-                        <div class="dashboard-product-list" id="dashboardTopProducts"><div class="dashboard-table-state">Loading products…</div></div>
-                    </article>
+                <!-- TOP PRODUCTS AT THE BOTTOM OF OVERVIEW -->
+                <section class="dashboard-surface top-products-panel dashboard-products-bottom">
+                    <div class="dashboard-panel-heading compact">
+                        <div><span class="panel-eyebrow">YOUR CATALOGUE</span><h2>Top products</h2><p>Products from your store, newest additions first</p></div>
+                        <a class="dashboard-view-link" href="products.html">View all products</a>
+                    </div>
+                    <div class="dashboard-product-list" id="dashboardTopProducts"><div class="dashboard-table-state">Loading products…</div></div>
                 </section>
 
                 <!-- ORDER / LABEL QUICK LINKS -->
