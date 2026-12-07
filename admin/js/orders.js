@@ -1807,7 +1807,7 @@ function printSavedShippingLabel() {
     if (popup) writeShippingLabel(popup, order);
 }
 
-function saveOrderStatus() {
+async function saveOrderStatus() {
     const order = ordersState.selectedOrder;
 
     if (!order) return;
