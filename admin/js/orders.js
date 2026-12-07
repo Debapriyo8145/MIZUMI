@@ -1524,6 +1524,27 @@ function renderOrderDetails(order) {
 
         ${renderShippingPackagesEditor(order)}
 
+        <section class="order-detail-section shipping-label-section">
+            <h3 class="order-detail-heading">Shipping Label</h3>
+            ${order.shippingLabel?.trackingNumber ? `
+                <div class="shipping-label-saved">
+                    <strong>${ordersEscape(order.shippingLabel.carrierName)}</strong>
+                    <span>AWB / Tracking: ${ordersEscape(order.shippingLabel.trackingNumber)}</span>
+                    <small>Label details saved ${ordersEscape(ordersDateTime(order.shippingLabel.generatedAt))}</small>
+                    <button type="button" class="shipping-label-print" data-print-shipping-label>Print label</button>
+                </div>
+            ` : order.paymentStatus === "paid" && order.orderStatus !== "cancelled" && needsParcelShipping ? `
+                <p class="order-shipping-note">Enter the courier and tracking number after booking the shipment. This creates a printable MIZUMI dispatch label; it does not book a pickup or mark the order as shipped.</p>
+                <div class="shipping-label-fields">
+                    <div><label for="shippingLabelCarrier">Courier company</label><input id="shippingLabelCarrier" maxlength="80" placeholder="e.g. India Post / Delhivery" required></div>
+                    <div><label for="shippingLabelTracking">AWB / Tracking number</label><input id="shippingLabelTracking" maxlength="80" placeholder="Enter the courier tracking number" required></div>
+                </div>
+                <button type="button" class="shipping-label-print" id="saveAndPrintShippingLabel">Save details &amp; print label</button>
+            ` : `
+                <p class="order-shipping-note">${order.paymentStatus !== "paid" ? "Shipping labels are available only for paid orders." : order.orderStatus === "cancelled" ? "Cancelled orders cannot receive shipping labels." : "This order does not contain physical items."}</p>
+            `}
+        </section>
+
         <section class="order-detail-section">
             <h3 class="order-detail-heading">
                 Order Summary
@@ -1697,7 +1718,96 @@ function renderOrderDetails(order) {
    UPDATE ORDER STATUS — SINGLE ORDER
    ========================================================= */
 
-async function saveOrderStatus() {
+async function openShippingLabelWindow() {
+    const popup = window.open("", "_blank", "width=760,height=900");
+    if (!popup) {
+        showOrdersToast("Allow pop-ups to print the shipping label.", "error");
+        return null;
+    }
+    return popup;
+}
+
+function writeShippingLabel(popup, order) {
+    if (!popup || !order) return;
+    const customer = order.customer || {};
+    const address = order.shippingAddress || {};
+    const label = order.shippingLabel || {};
+    const itemLines = (order.items || [])
+        .filter(item => item.shippingType !== "service")
+        .map(item => `<li>${ordersEscape(item.name || "Product")} × ${Number(item.quantity) || 0}</li>`)
+        .join("");
+    const fullAddress = [
+        address.addressLine1,
+        address.addressLine2,
+        address.city,
+        address.state,
+        address.postalCode,
+        address.country || "India"
+    ].filter(Boolean).map(ordersEscape).join(", ");
+
+    popup.document.open();
+    popup.document.write(`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shipping label ${ordersEscape(order.orderNumber || "")}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;font:14px Arial,sans-serif;color:#17231d}
+.label{width:4in;min-height:6in;margin:0 auto;border:2px solid #17231d;padding:16px}
+.brand{font-size:23px;font-weight:800;letter-spacing:2px;color:#173d35}.sub{font-size:10px;letter-spacing:2px;margin:2px 0 14px}
+.top{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #17231d;padding-bottom:10px}
+.paid{font-weight:800;border:1px solid #173d35;padding:5px 8px;color:#173d35;height:max-content}
+.section{padding:12px 0;border-bottom:1px solid #aab3ad}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1px;color:#526158;margin-bottom:7px}
+.name{font-size:19px;font-weight:800;margin-bottom:6px}.address{font-size:14px;line-height:1.5}.phone{font-size:16px;font-weight:800;margin-top:7px}
+.awb{font-size:20px;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere}.items{padding-left:18px;line-height:1.5;margin:6px 0}
+.footer{font-size:10px;color:#526158;padding-top:12px;line-height:1.5}
+@media print{@page{size:4in 6in;margin:0}body{padding:0}.label{width:4in;min-height:6in;border:0;margin:0}}
+</style></head><body>
+<div class="label">
+<div class="top"><div><div class="brand">MIZUMI</div><div class="sub">AQUATICS · RANAGHAT, WEST BENGAL</div></div><div class="paid">PREPAID</div></div>
+<div class="section"><div class="eyebrow">SHIP TO</div><div class="name">${ordersEscape(customer.name || "Customer")}</div><div class="address">${fullAddress}</div><div class="phone">Phone: ${ordersEscape(customer.phone || "—")}</div></div>
+<div class="section"><div class="eyebrow">COURIER</div><div class="name">${ordersEscape(label.carrierName || "—")}</div><div class="eyebrow">AWB / TRACKING NUMBER</div><div class="awb">${ordersEscape(label.trackingNumber || "—")}</div></div>
+<div class="section"><div class="eyebrow">ORDER</div><div class="name">${ordersEscape(order.orderNumber || "—")}</div><ul class="items">${itemLines}</ul></div>
+<div class="footer">Sender: MIZUMI Aquatics, Ranaghat, Nadia, West Bengal, India<br>Manual store dispatch label — not a courier-issued shipping label.</div>
+</div><script>window.onload=()=>window.print();</script></body></html>`);
+    popup.document.close();
+}
+
+async function saveAndPrintShippingLabel() {
+    const order = ordersState.selectedOrder;
+    if (!order) return;
+    const carrierName = $("#shippingLabelCarrier")?.value.trim() || "";
+    const trackingNumber = $("#shippingLabelTracking")?.value.trim() || "";
+    if (!carrierName || !trackingNumber) {
+        showOrdersToast("Enter both courier company and AWB / tracking number.", "error");
+        return;
+    }
+    const popup = openShippingLabelWindow();
+    if (!popup) return;
+    const button = $("#saveAndPrintShippingLabel");
+    if (button) { button.disabled = true; button.textContent = "Saving label details…"; }
+    try {
+        const result = await ordersApi(`/orders/${encodeURIComponent(getOrderId(order))}/shipping-label`, {
+            method: "PATCH",
+            body: JSON.stringify({ carrierName, trackingNumber })
+        });
+        ordersState.selectedOrder = result.order;
+        renderOrderDetails(result.order);
+        writeShippingLabel(popup, result.order);
+        showOrdersToast(result.message || "Shipping label saved.");
+    } catch (error) {
+        popup.close();
+        showOrdersToast(error.message || "Unable to save shipping label.", "error");
+        if (button) { button.disabled = false; button.textContent = "Save details & print label"; }
+    }
+}
+
+function printSavedShippingLabel() {
+    const order = ordersState.selectedOrder;
+    if (!order?.shippingLabel?.trackingNumber) return;
+    const popup = openShippingLabelWindow();
+    if (popup) writeShippingLabel(popup, order);
+}
+
+function saveOrderStatus() {
     const order = ordersState.selectedOrder;
 
     if (!order) return;
@@ -1921,6 +2031,11 @@ function setupOrdersEvents() {
         if (!button) return;
 
         openOrderDetails(button.dataset.viewOrder);
+    });
+
+    $("#orderDetailsContent")?.addEventListener("click", event => {
+        if (event.target.closest("#saveAndPrintShippingLabel")) saveAndPrintShippingLabel();
+        if (event.target.closest("[data-print-shipping-label]")) printSavedShippingLabel();
     });
 
     // Save status.
