@@ -1680,3 +1680,426 @@ html body :is(strong, b) {
         transition: none;
     }
 }
+
+
+/* =====================================================
+   DASHBOARD — UNIFIED BUSINESS INSIGHTS VISUAL LANGUAGE
+   Extends the Business Insights look across the overview.
+   Presentation only: no markup, data, or interaction changes.
+===================================================== */
+
+:root {
+    --dash-radius: 16px;
+    --dash-border: #e3eae1;
+    --dash-shadow: 0 12px 34px rgba(22, 55, 45, .055);
+    --dash-shadow-hover: 0 16px 34px rgba(22, 55, 45, .095);
+}
+
+/* Page canvas and heading */
+.dashboard-content {
+    padding-top: 38px;
+    padding-bottom: 32px;
+}
+
+.dashboard-heading {
+    position: relative;
+    padding: 8px 2px 24px;
+    border-bottom: 1px solid #e5ebe2;
+    margin-bottom: 26px;
+}
+
+.dashboard-heading .section-eyebrow {
+    color: #8b9d83;
+}
+
+.dashboard-heading h1 {
+    letter-spacing: -.8px;
+}
+
+.dashboard-date {
+    min-width: 145px;
+    padding: 13px 17px;
+    text-align: left;
+    border: 1px solid var(--dash-border);
+    border-radius: 12px;
+    background: linear-gradient(145deg, #fff, #f7f9f4);
+}
+
+.dashboard-date span {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.dashboard-date strong {
+    margin-top: 2px;
+    font-size: 21px;
+}
+
+/* Common surface treatment */
+.quick-actions,
+.stat-card,
+.dashboard-panel,
+.coming-soon-section,
+.dashboard-todo-section {
+    border: 1px solid var(--dash-border);
+    border-radius: var(--dash-radius);
+    box-shadow: var(--dash-shadow);
+}
+
+.quick-actions {
+    padding: 16px 19px;
+    background: linear-gradient(110deg, #fff 0%, #fbfcf9 100%);
+}
+
+.quick-action-heading {
+    color: #7c8a7e;
+}
+
+.quick-action-button,
+.quick-action-secondary {
+    min-height: 39px;
+    border-radius: 9px;
+}
+
+.quick-action-button {
+    background: linear-gradient(120deg, #173d35, #285747);
+    box-shadow: 0 4px 10px rgba(23, 61, 53, .13);
+}
+
+.quick-action-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 14px rgba(23, 61, 53, .17);
+}
+
+.quick-action-secondary {
+    background: #fff;
+}
+
+/* KPI cards */
+.stats-grid {
+    gap: 14px;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 158px;
+    padding: 20px 21px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #fff 0%, #fbfcf9 100%);
+}
+
+.stat-card::after {
+    position: absolute;
+    right: -25px;
+    bottom: -40px;
+    width: 110px;
+    height: 110px;
+    border: 1px solid rgba(120, 148, 123, .12);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+}
+
+.stat-card:hover {
+    border-color: #cbd9c8;
+    box-shadow: var(--dash-shadow-hover);
+    transform: translateY(-3px);
+}
+
+.stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #edf3e9;
+    color: #315a46;
+}
+
+.stat-number {
+    margin-top: 17px;
+    font-family: var(--body);
+    font-size: 31px;
+    font-weight: 700;
+    letter-spacing: -.8px;
+}
+
+.stat-card-muted {
+    background: linear-gradient(145deg, #f7f8f4, #f1f3ee);
+}
+
+/* To-do / action queue */
+.dashboard-todo-section {
+    padding: 23px;
+    margin-bottom: 23px;
+    background: linear-gradient(145deg, #fff 0%, #fbfcf9 100%);
+}
+
+.dashboard-section-heading {
+    margin-bottom: 17px;
+}
+
+.dashboard-section-heading h2 {
+    margin-top: 8px;
+    color: var(--forest);
+    font: 600 29px/1.05 var(--heading);
+}
+
+.dashboard-todo-grid {
+    gap: 12px;
+}
+
+.dashboard-todo-card {
+    min-width: 0;
+    min-height: 100px;
+    padding: 16px;
+    border: 1px solid #e7ede4;
+    border-radius: 12px;
+    background: #f9fbf7;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.dashboard-todo-card:hover {
+    transform: translateY(-3px);
+    border-color: #cbdac8;
+    background: #fff;
+    box-shadow: 0 9px 20px rgba(23, 61, 53, .07);
+}
+
+.todo-icon {
+    border-radius: 10px;
+    background: #eaf1e6;
+    color: #315a46;
+}
+
+.todo-card-copy strong {
+    color: #718076;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.todo-card-copy b {
+    margin-top: 5px;
+    color: var(--forest);
+    font-size: 23px;
+    letter-spacing: -.4px;
+}
+
+.todo-card-copy small {
+    color: #8a968c;
+}
+
+.todo-arrow {
+    color: #8a9c8a;
+}
+
+/* Data panels and tables */
+.dashboard-main-grid {
+    gap: 17px;
+}
+
+.dashboard-panel {
+    padding: 23px;
+    border-radius: var(--dash-radius);
+    background: linear-gradient(145deg, #fff 0%, #fdfefc 100%);
+    box-shadow: var(--dash-shadow);
+}
+
+.panel-heading {
+    padding-bottom: 15px;
+    border-bottom: 1px solid #edf1eb;
+    margin-bottom: 15px;
+}
+
+.panel-heading h2,
+.coming-soon-heading h2 {
+    font-size: 28px;
+}
+
+.panel-link {
+    border-bottom: 0;
+    border-radius: 999px;
+    padding: 9px 12px;
+    background: #eff4eb;
+    color: #315a46;
+}
+
+.panel-link:hover {
+    background: #e3ecdf;
+}
+
+.products-table th {
+    padding: 13px 11px;
+    border-bottom: 1px solid #e7ede4;
+    background: #f5f8f2;
+    color: #718076;
+}
+
+.products-table td {
+    padding: 15px 11px;
+}
+
+.products-table tbody tr {
+    transition: background .18s ease;
+}
+
+.products-table tbody tr:hover {
+    background: #fafcf8;
+}
+
+.stock-badge {
+    border-radius: 999px;
+    padding: 6px 10px;
+}
+
+.stock-badge.out {
+    background: #f8ece8;
+}
+
+/* Store summary */
+.store-summary-item {
+    padding: 18px 0;
+}
+
+.store-summary-item strong {
+    font-size: 12px;
+}
+
+.store-summary-footer {
+    padding: 15px 12px;
+    border-radius: 10px;
+    background: #f6f8f3;
+}
+
+/* Future feature preview */
+.coming-soon-section {
+    padding: 25px;
+    background:
+        radial-gradient(circle at 95% 5%, rgba(181, 154, 104, .12), transparent 28%),
+        linear-gradient(125deg, #eaf0e6 0%, #f4f6ef 100%);
+}
+
+.coming-soon-heading {
+    margin-bottom: 19px;
+}
+
+.coming-soon-label {
+    border-radius: 999px;
+    background: rgba(255,255,255,.55);
+}
+
+.future-features {
+    gap: 13px;
+}
+
+.future-feature {
+    border: 1px solid rgba(220, 230, 216, .9);
+    border-radius: 12px;
+    background: rgba(255,255,255,.82);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.future-feature:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 20px rgba(23,61,53,.06);
+}
+
+.future-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #edf3e9;
+    color: #315a46;
+}
+
+/* Topbar and navigation polish */
+.admin-topbar {
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 3px 16px rgba(22,55,45,.025);
+}
+
+.logout-button {
+    border-radius: 8px;
+}
+
+.sidebar-link,
+.sidebar-group-toggle {
+    border-radius: 8px;
+}
+
+.sidebar-link.active {
+    border-left: 0;
+    box-shadow: inset 3px 0 #b6c99f;
+    border-radius: 8px;
+}
+
+/* Footer */
+.admin-footer {
+    margin-top: 27px;
+}
+
+/* Responsive refinements */
+@media (max-width: 767px) {
+    .dashboard-content {
+        padding-top: 27px;
+    }
+
+    .dashboard-todo-section,
+    .dashboard-panel,
+    .coming-soon-section {
+        padding: 17px;
+    }
+
+    .dashboard-date {
+        min-width: 0;
+        width: fit-content;
+    }
+
+    .stat-card {
+        min-height: 137px;
+        padding: 15px;
+    }
+
+    .stat-number {
+        font-size: 27px;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-todo-section {
+        padding: 15px;
+    }
+
+    .dashboard-todo-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .dashboard-todo-card {
+        padding: 11px;
+    }
+
+    .dashboard-panel {
+        padding: 15px;
+    }
+
+    .panel-heading h2,
+    .coming-soon-heading h2,
+    .dashboard-section-heading h2 {
+        font-size: 25px;
+    }
+
+    .admin-footer {
+        margin-top: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stat-card,
+    .dashboard-todo-card,
+    .future-feature,
+    .quick-action-button {
+        transition: none;
+    }
+}
