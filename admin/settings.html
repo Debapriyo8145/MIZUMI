@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<script>try{if(localStorage.getItem("mizumiAdminTheme")==="dark")document.documentElement.classList.add("admin-dark-theme");}catch(e){}</script><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Settings | MIZUMI Aquatics</title><meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/settings.css">
     <link rel="stylesheet" href="css/admin-theme.css">
+<link rel="stylesheet" href="css/admin-dark-theme.css">
 <script src="js/settings.js" defer></script>
   <link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
+<script src="js/admin-theme.js" defer></script>
 </head>
 <body class="admin-body">
 <div class="admin-layout">
@@ -41,6 +44,8 @@
 <section class="settings-heading"><span class="section-eyebrow">STORE CONFIGURATION</span><h1>Settings<span>.</span></h1><p>Manage the business information displayed across your MIZUMI storefront and control Cash on Delivery availability.</p></section>
 <form id="storeSettingsForm">
 <div class="settings-grid">
+<section class="settings-card appearance-card"><div class="settings-card-head"><span>07 · APPEARANCE</span><h2>Admin panel theme</h2><p>Choose the appearance of your administration panel. This setting does not change the customer-facing storefront.</p></div>
+<div class="appearance-control"><div class="appearance-control-copy"><strong>Display theme</strong><small>Your preference is saved in this browser and follows you across admin pages.</small></div><button type="button" class="admin-theme-toggle" id="adminThemeToggle" aria-pressed="false"><span aria-hidden="true">☾</span><span>Switch to dark mode</span></button></div></section>
 <section class="settings-card settings-card-wide"><div class="settings-card-head"><span>01 · STORE IDENTITY</span><h2>Store details</h2><p>These details identify your business across the customer-facing website.</p></div><div class="settings-fields">
 <div class="settings-field"><label for="storeName">Store name</label><input id="storeName" maxlength="100" required></div>
 <div class="settings-field"><label for="tagline">Store tagline</label><input id="tagline" maxlength="180"></div>
