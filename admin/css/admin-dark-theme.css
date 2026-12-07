@@ -353,3 +353,225 @@ html.admin-dark-theme .admin-theme-toggle {
         width: 100%;
     }
 }
+
+
+/* =====================================================
+   DARK THEME CONTRAST FIXES — VERIFIED SCREENSHOT AREAS
+===================================================== */
+
+/* Dashboard date tile */
+html.admin-dark-theme .dashboard-date {
+    padding: 13px 17px;
+    border: 1px solid #3b4c40;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #26342b, #202b24);
+    text-align: left;
+}
+
+html.admin-dark-theme .dashboard-date span {
+    color: #a8b8aa;
+}
+
+html.admin-dark-theme .dashboard-date strong {
+    color: #e1ebe2;
+}
+
+/* Dashboard Business Insights banner: keep title readable over green */
+html.admin-dark-theme .business-insights-heading {
+    color: #e4eee5;
+}
+
+html.admin-dark-theme .business-insights-heading :is(h2, h3, p, span, strong) {
+    color: #e2ece3;
+}
+
+html.admin-dark-theme .business-insights-heading .panel-eyebrow {
+    color: #b7cba9;
+}
+
+html.admin-dark-theme .business-insights-heading .insights-range-switch button {
+    color: #dce8dd;
+}
+
+html.admin-dark-theme .business-insights-heading .insights-range-switch button.active {
+    background: #dce8d5;
+    color: #173d35;
+}
+
+/* Announcement editor heading and utility buttons */
+html.admin-dark-theme .announcement-panel-heading h2 {
+    color: #e2ece3 !important;
+}
+
+html.admin-dark-theme .announcement-panel-heading p {
+    color: #aab8ad;
+}
+
+html.admin-dark-theme .announcement-refresh,
+html.admin-dark-theme .announcement-reset {
+    background: #2b3a31;
+    border-color: #46584a;
+    color: #e0e9e1;
+}
+
+html.admin-dark-theme .announcement-refresh:hover,
+html.admin-dark-theme .announcement-reset:hover {
+    background: #35483a;
+    border-color: #91aa8b;
+    color: #fff;
+}
+
+html.admin-dark-theme .announcement-status {
+    background: #26352c;
+    border-color: #405246;
+    color: #d7e4d8;
+}
+
+/* Orders page: headings and toolbar */
+html.admin-dark-theme .orders-toolbar-heading h2 {
+    color: #e2ece3 !important;
+}
+
+html.admin-dark-theme .orders-toolbar-heading > span {
+    color: #a0ada3;
+}
+
+html.admin-dark-theme .orders-table-panel {
+    background: #202a24;
+    border-color: #35443a;
+}
+
+html.admin-dark-theme .orders-bulk-actions {
+    background: #26332b;
+    border-color: #405146;
+    color: #e2ece3;
+}
+
+html.admin-dark-theme .orders-bulk-info strong {
+    color: #e2ece3;
+}
+
+html.admin-dark-theme #bulkSelectedCount {
+    background: #35483a;
+    color: #dce8dd;
+}
+
+/* Keep bulk controls distinct and legible, including disabled states */
+html.admin-dark-theme .orders-bulk-buttons button {
+    background: #2d3b32;
+    border-color: #4a5b4d;
+    color: #dce7dd;
+}
+
+html.admin-dark-theme .orders-bulk-buttons button:hover:not(:disabled) {
+    background: #3a4d3e;
+    border-color: #9ab28f;
+    color: #fff;
+}
+
+html.admin-dark-theme .orders-bulk-buttons button:disabled {
+    opacity: .58;
+    color: #9eaca1;
+    background: #27332b;
+    border-color: #3d4b40;
+}
+
+html.admin-dark-theme #bulkConfirmBtn,
+html.admin-dark-theme #bulkConfirmBtn:disabled {
+    background: #789779;
+    border-color: #789779;
+    color: #10251a;
+}
+
+html.admin-dark-theme #bulkCancelBtn,
+html.admin-dark-theme #bulkCancelBtn:disabled,
+html.admin-dark-theme #cancelAllPendingBtn,
+html.admin-dark-theme #cancelAllPendingBtn:disabled {
+    background: #432e2b;
+    border-color: #684640;
+    color: #e7b6aa;
+}
+
+html.admin-dark-theme #confirmAllPendingBtn,
+html.admin-dark-theme #confirmAllPendingBtn:disabled {
+    background: #314638;
+    border-color: #49664e;
+    color: #d8e8d7;
+}
+
+html.admin-dark-theme #selectAllPendingBtn,
+html.admin-dark-theme #selectCurrentPageOrders {
+    background: #2d3b32;
+    border-color: #4a5b4d;
+    color: #dce7dd;
+}
+
+/* Other page-level headings that were hard-coded to the light palette */
+html.admin-dark-theme :is(
+    .announcement-panel-heading h2,
+    .orders-toolbar-heading h2,
+    .messages-panel-heading h2,
+    .catalogue-heading h2,
+    .review-library-heading h2,
+    .shipping-panel-heading h2,
+    .product-card-heading h2,
+    .index-preview-heading h2,
+    .about-edit-card h2
+) {
+    color: #e2ece3;
+}
+
+/* Status / helper text should not inherit washed-out light-theme colors */
+html.admin-dark-theme :is(
+    .announcement-field label,
+    .announcement-toggle-row strong,
+    .announcement-toggle-row p,
+    .announcement-field small,
+    .announcement-preview-section > small,
+    .orders-result-count,
+    .orders-toolbar-heading span
+) {
+    color: #aebbb0;
+}
+
+/* Fix any light-mode inline white panels in these workflows */
+html.admin-dark-theme :is(
+    .announcement-preview-section,
+    .orders-bulk-actions,
+    .order-shipping-section,
+    .shipping-package-editor,
+    .shipping-manual-quote
+) {
+    background-color: #26332b;
+    border-color: #405146;
+    color: #e2ece3;
+}
+
+html.admin-dark-theme :is(
+    .shipping-package-editor-head strong,
+    .shipping-quote-result h4,
+    .shipping-quote-totals .total,
+    .shipping-quote-totals .total span,
+    .shipping-quote-totals .total strong
+) {
+    color: #e2ece3;
+}
+
+html.admin-dark-theme :is(
+    .shipping-package-grid label,
+    .shipping-package-help,
+    .shipping-quote-parcel span,
+    .shipping-quote-totals > div span
+) {
+    color: #aab8ad;
+}
+
+html.admin-dark-theme :is(
+    .shipping-package-grid input,
+    .shipping-package-grid select,
+    .shipping-manual-quote-fields input
+) {
+    background: #17221b;
+    border-color: #405146;
+    color: #e5ece6;
+}
