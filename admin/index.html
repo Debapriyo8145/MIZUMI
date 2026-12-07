@@ -175,68 +175,117 @@
             <!-- DASHBOARD CONTENT -->
             <div class="dashboard-content">
 
-                <!-- PAGE HEADING -->
-                <section class="dashboard-heading">
-
+                <!-- DASHBOARD INTRO -->
+                <section class="dashboard-heading dashboard-intro">
                     <div>
-                        <span class="section-eyebrow">
-                            STORE OVERVIEW
-                        </span>
-
-                        <h1>Dashboard<span>.</span></h1>
-
-                        <p>
-                            Welcome to your MIZUMI Aquatics administration panel.
-                            Here's an overview of your store.
-                        </p>
+                        <span class="section-eyebrow">STORE OVERVIEW</span>
+                        <h1>Good to see you<span>.</span></h1>
+                        <p>Your MIZUMI Aquatics store at a glance. Track sales, orders and stock from one place.</p>
                     </div>
-
                     <div class="dashboard-date">
                         <span>Today</span>
                         <strong id="currentDate">—</strong>
                     </div>
-
                 </section>
 
-
-                <!-- MEESHO-STYLE TASK LIST -->
-                <section class="dashboard-todo-section" aria-labelledby="todoHeading">
-                    <div class="dashboard-section-heading">
-                        <div><span class="panel-eyebrow">ACTION REQUIRED</span><h2 id="todoHeading">To do list</h2></div>
-                    </div>
-                    <div class="dashboard-todo-grid">
-                        <a class="dashboard-todo-card" href="orders.html"><span class="todo-icon todo-orders">▤</span><span class="todo-card-copy"><strong>Pending Orders</strong><b id="pendingOrdersCount">—</b></span><span class="todo-arrow">›</span></a>
-                        <a class="dashboard-todo-card" href="orders.html"><span class="todo-icon todo-labels">▱</span><span class="todo-card-copy"><strong>Download Labels</strong><b id="downloadLabelsCount">0</b><small id="downloadLabelsNote">Courier label integration not connected</small></span><span class="todo-arrow">›</span></a>
-                        <a class="dashboard-todo-card" href="products.html?availability=out-of-stock"><span class="todo-icon todo-out">!</span><span class="todo-card-copy"><strong>Out of Stock</strong><b id="outOfStockCount">—</b></span><span class="todo-arrow">›</span></a>
-                        <a class="dashboard-todo-card" href="products.html?availability=low-stock"><span class="todo-icon todo-low">⌁</span><span class="todo-card-copy"><strong>Low Stock</strong><b id="lowStockCount">—</b><small>5 or fewer units remaining</small></span><span class="todo-arrow">›</span></a>
-                    </div>
+                <!-- LIVE STORE KPIs -->
+                <section class="dashboard-kpi-grid" aria-label="Store performance summary">
+                    <article class="dashboard-kpi-card">
+                        <div class="dashboard-kpi-top"><span>Total revenue</span><span class="dashboard-kpi-icon revenue">₹</span></div>
+                        <strong id="dashboardRevenue">—</strong>
+                        <small>Successfully paid orders</small>
+                    </article>
+                    <article class="dashboard-kpi-card">
+                        <div class="dashboard-kpi-top"><span>Orders</span><span class="dashboard-kpi-icon orders">▤</span></div>
+                        <strong id="dashboardOrders">—</strong>
+                        <small>All recorded orders</small>
+                    </article>
+                    <article class="dashboard-kpi-card">
+                        <div class="dashboard-kpi-top"><span>Paid orders</span><span class="dashboard-kpi-icon paid">✓</span></div>
+                        <strong id="dashboardPaidOrders">—</strong>
+                        <small>Payment confirmed</small>
+                    </article>
+                    <article class="dashboard-kpi-card">
+                        <div class="dashboard-kpi-top"><span>Stock alerts</span><span class="dashboard-kpi-icon stock">!</span></div>
+                        <strong id="dashboardStockAlerts">—</strong>
+                        <small id="dashboardStockNote">Low and out-of-stock products</small>
+                    </article>
                 </section>
 
-                <!-- BUSINESS INSIGHTS -->
-                <section class="business-insights-panel" aria-labelledby="businessInsightsHeading">
-                    <div class="business-insights-heading">
-                        <div><span class="panel-eyebrow">STORE PERFORMANCE</span><h2 id="businessInsightsHeading">Business Insights</h2><p id="insightsDateRange">Daily performance over the last 7 days</p></div>
-                        <div class="insights-range-switch" role="group" aria-label="Business insights date range">
-                            <button type="button" class="active" data-insights-range="7">Last 7 Days</button>
-                            <button type="button" data-insights-range="30">Last 30 Days</button>
-                            <button type="button" data-insights-range="lifetime">Lifetime</button>
+                <!-- SALES TREND + INVENTORY -->
+                <section class="dashboard-primary-grid">
+                    <article class="dashboard-surface sales-overview-panel">
+                        <div class="dashboard-panel-heading">
+                            <div>
+                                <span class="panel-eyebrow">PERFORMANCE</span>
+                                <h2>Sales overview</h2>
+                                <p id="insightsDateRange">Daily performance over the last 7 days</p>
+                            </div>
+                            <div class="insights-range-switch" role="group" aria-label="Sales date range">
+                                <button type="button" class="active" data-insights-range="7">7 days</button>
+                                <button type="button" data-insights-range="30">30 days</button>
+                                <button type="button" data-insights-range="lifetime">Lifetime</button>
+                            </div>
                         </div>
-                    </div>
-                    <div class="insights-chart-toolbar">
-                        <div class="insights-chart-title"><span class="chart-dot"></span><strong id="insightsChartTitle">Orders</strong></div>
-                        <div class="insights-metric-switch" role="group" aria-label="Chart metric">
-                            <button type="button" class="active" data-insights-metric="orders">Orders</button>
-                            <button type="button" data-insights-metric="sales">Sales</button>
+                        <div class="sales-chart-summary">
+                            <div><strong id="salesChartTotal">₹0</strong><span id="insightsChartTitle">Sales</span></div>
+                            <div class="insights-metric-switch" role="group" aria-label="Chart metric">
+                                <button type="button" class="active" data-insights-metric="sales">Sales</button>
+                                <button type="button" data-insights-metric="orders">Orders</button>
+                            </div>
                         </div>
-                    </div>
-                    <div class="insights-chart-wrap"><div id="businessInsightsChart" class="business-insights-chart" aria-live="polite"><div class="insights-loading">Loading business insights…</div></div></div>
-                    <div class="insights-summary-grid">
-                        <article class="insights-summary-card"><span>Total Orders</span><strong id="insightsTotalOrders">—</strong></article>
-                        <article class="insights-summary-card"><span>Paid Orders</span><strong id="insightsPaidOrders">—</strong></article>
-                        <article class="insights-summary-card"><span>Total Sales</span><strong id="insightsTotalSales">—</strong></article>
-                        <article class="insights-summary-card"><span>Cancelled Orders</span><strong id="insightsCancelledOrders">—</strong></article>
-                    </div>
-                    <p class="insights-footnote">Sales include successfully paid orders only. Website views and clicks are not yet tracked.</p>
+                        <div class="insights-chart-wrap"><div id="businessInsightsChart" class="business-insights-chart" aria-live="polite"><div class="insights-loading">Loading sales overview…</div></div></div>
+                        <div class="sales-chart-foot"><span><i></i> Sales</span><span id="salesChartFootnote">Paid orders only</span></div>
+                    </article>
+
+                    <aside class="dashboard-surface inventory-panel">
+                        <div class="dashboard-panel-heading compact">
+                            <div><span class="panel-eyebrow">INVENTORY</span><h2>Stock alerts</h2><p>Products that need attention</p></div>
+                            <a class="dashboard-view-link" href="products.html">View all</a>
+                        </div>
+                        <a class="inventory-alert-row" href="products.html?availability=out-of-stock">
+                            <span class="inventory-alert-icon out">!</span>
+                            <span class="inventory-alert-copy"><strong>Out of stock</strong><small>Unavailable products</small></span>
+                            <b id="outOfStockCount">—</b>
+                        </a>
+                        <a class="inventory-alert-row" href="products.html?availability=low-stock">
+                            <span class="inventory-alert-icon low">⌁</span>
+                            <span class="inventory-alert-copy"><strong>Low stock</strong><small>5 or fewer units left</small></span>
+                            <b id="lowStockCount">—</b>
+                        </a>
+                        <div class="inventory-panel-footer"><span>Pending orders</span><strong id="pendingOrdersCount">—</strong><a href="orders.html">Review orders →</a></div>
+                    </aside>
+                </section>
+
+                <!-- RECENT ORDERS + TOP PRODUCTS -->
+                <section class="dashboard-secondary-grid">
+                    <article class="dashboard-surface recent-orders-panel">
+                        <div class="dashboard-panel-heading compact">
+                            <div><span class="panel-eyebrow">LATEST ACTIVITY</span><h2>Recent orders</h2><p>Latest customer purchases</p></div>
+                            <a class="dashboard-view-link" href="orders.html">View all</a>
+                        </div>
+                        <div class="dashboard-table-wrap">
+                            <table class="dashboard-recent-table">
+                                <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+                                <tbody id="dashboardRecentOrders"><tr><td colspan="5" class="dashboard-table-state">Loading recent orders…</td></tr></tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <article class="dashboard-surface top-products-panel">
+                        <div class="dashboard-panel-heading compact">
+                            <div><span class="panel-eyebrow">YOUR CATALOGUE</span><h2>Recently added</h2><p>Latest products in your store</p></div>
+                            <a class="dashboard-view-link" href="products.html">View all</a>
+                        </div>
+                        <div class="dashboard-product-list" id="dashboardTopProducts"><div class="dashboard-table-state">Loading products…</div></div>
+                    </article>
+                </section>
+
+                <!-- ORDER / LABEL QUICK LINKS -->
+                <section class="dashboard-quick-links">
+                    <a href="orders.html"><span>▤</span><div><strong>Pending orders</strong><small>Manage customer orders</small></div><b id="pendingOrdersQuick">—</b></a>
+                    <a href="orders.html"><span>▱</span><div><strong>Shipping labels</strong><small>Courier label integration</small></div><b>—</b></a>
+                    <a href="settings.html"><span>⚙</span><div><strong>Store settings</strong><small>Manage store preferences</small></div><b>→</b></a>
                 </section>
 
                 <!-- FOOTER -->
