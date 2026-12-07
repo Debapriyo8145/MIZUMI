@@ -7,7 +7,8 @@ const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
     try {
-        await connectDB();
+        const analyticsTest = process.argv.includes("--analytics-test");
+        await connectDB({ analyticsTest });
         app.listen(PORT, () => {
             console.log("----------------------------------------");
             console.log("🚀 MIZUMI Aquatics API is running");
