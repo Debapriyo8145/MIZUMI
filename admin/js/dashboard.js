@@ -307,4 +307,7 @@ mobileMenuButton?.addEventListener("click", () => {
 });
 sidebarBackdrop?.addEventListener("click", closeSidebar);
 
-if (token) {\n    loadDashboard();\n    loadDashboardCollections();\n}
+if (token) {
+    loadDashboard();
+    loadDashboardCollections();
+}
