@@ -152,25 +152,25 @@ function renderInsightsChart() {
 
 function renderDashboardStats(stats) {
     $("#pendingOrdersCount").textContent = stats.pendingOrders ?? 0;
+    $("#pendingOrdersQuick").textContent = stats.pendingOrders ?? 0;
     $("#outOfStockCount").textContent = stats.outOfStockProducts ?? 0;
     $("#lowStockCount").textContent = stats.lowStockProducts ?? 0;
 
-    // Shipping-label generation is not integrated yet. Do not show dispatch-ready
-    // orders as downloadable labels when no label file can actually be generated.
-    $("#downloadLabelsCount").textContent = "0";
+    $("#dashboardRevenue").textContent = formatMoney(stats.revenue);
+    $("#dashboardOrders").textContent = Number(stats.totalOrders || 0).toLocaleString("en-IN");
+    $("#dashboardPaidOrders").textContent = Number(stats.paidOrders || 0).toLocaleString("en-IN");
+    const stockAlerts = Number(stats.outOfStockProducts || 0) + Number(stats.lowStockProducts || 0);
+    $("#dashboardStockAlerts").textContent = stockAlerts.toLocaleString("en-IN");
+    $("#dashboardStockNote").textContent = `${Number(stats.outOfStockProducts || 0)} out of stock · ${Number(stats.lowStockProducts || 0)} low stock`;
 
     state.insights = stats.insights || null;
     if (state.insights) {
-        $("#insightsTotalOrders") && ($("#insightsTotalOrders").textContent = state.insights.totalOrders ?? 0);
-        $("#insightsPaidOrders").textContent = state.insights.paidOrders ?? 0;
-        $("#insightsTotalSales").textContent = formatMoney(state.insights.sales);
-        $("#insightsCancelledOrders").textContent = state.insights.cancelledOrders ?? 0;
-        $("#insightsDateRange").textContent = state.range === "lifetime" ? "Monthly performance since the first recorded order" : `Daily performance over the last ${state.range} days`;
+        $("#insightsDateRange").textContent = state.range === "lifetime"
+            ? "Monthly performance since the first recorded order"
+            : `Daily performance over the last ${state.range} days`;
         renderInsightsChart();
     }
 }
-
-
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -249,7 +249,7 @@ async function loadDashboardCollections() {
 }
 
 async function loadDashboard() {
-    $("#businessInsightsChart").innerHTML = '<div class="insights-loading">Loading business insights…</div>';
+    $("#businessInsightsChart").innerHTML = '<div class="insights-loading">Loading sales overview…</div>';
     try {
         const data = await apiRequest(`/orders/stats?range=${encodeURIComponent(state.range)}`);
         renderDashboardStats(data.stats || {});
