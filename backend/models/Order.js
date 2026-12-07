@@ -215,6 +215,12 @@ const orderSchema = new mongoose.Schema({
         default: []
     },
 
+    shippingLabel: {
+        carrierName: { type: String, trim: true, default: "", maxlength: 80 },
+        trackingNumber: { type: String, trim: true, uppercase: true, default: "", maxlength: 80 },
+        generatedAt: { type: Date, default: null }
+    },
+
     shippingBreakdown: {
         courierCost: { type: Number, default: 0, min: 0 },
         packagingMaterialCost: { type: Number, default: 0, min: 0 },
