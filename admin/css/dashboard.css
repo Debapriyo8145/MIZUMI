@@ -1391,3 +1391,292 @@ html body :is(strong, b) {
     font-family: var(--body, "DM Sans", sans-serif) !important;
     font-variant-numeric: tabular-nums lining-nums;
 }
+
+
+/* =====================================================
+   BUSINESS INSIGHTS — MODERN PERFORMANCE PANEL
+   Visual-only refresh; chart data and controls unchanged.
+===================================================== */
+.business-insights-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid #dfe7dd;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 16px 42px rgba(22, 55, 45, .07);
+}
+
+.business-insights-heading {
+    position: relative;
+    z-index: 0;
+    align-items: center;
+    margin: 0;
+    padding: 28px 30px 25px;
+    color: #fff;
+    background:
+        radial-gradient(circle at 88% 18%, rgba(181, 154, 104, .24), transparent 24%),
+        radial-gradient(circle at 72% 110%, rgba(120, 148, 123, .24), transparent 34%),
+        linear-gradient(118deg, #102e28 0%, #173d35 58%, #244d40 100%);
+}
+
+.business-insights-heading::after {
+    position: absolute;
+    z-index: -1;
+    right: 26%;
+    bottom: -68px;
+    width: 210px;
+    height: 140px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    content: "";
+    transform: rotate(-18deg);
+}
+
+.business-insights-heading .panel-eyebrow {
+    color: #c8b487;
+    letter-spacing: 2.2px;
+}
+
+.business-insights-heading h2 {
+    margin-top: 9px;
+    color: #fff;
+    font: 600 clamp(30px, 3vw, 38px)/1.05 var(--heading);
+    letter-spacing: -.3px;
+}
+
+.business-insights-heading p {
+    margin-top: 9px;
+    color: rgba(240, 246, 239, .72);
+    font-size: 12px;
+}
+
+.insights-range-switch {
+    flex-shrink: 0;
+    padding: 4px;
+    gap: 3px;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 999px;
+    background: rgba(255,255,255,.08);
+    backdrop-filter: blur(10px);
+}
+
+.insights-range-switch button {
+    min-height: 35px;
+    padding: 0 15px;
+    border-radius: 999px;
+    color: rgba(255,255,255,.72);
+    font-size: 11px;
+    transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+
+.insights-range-switch button:hover {
+    color: #fff;
+    background: rgba(255,255,255,.1);
+}
+
+.insights-range-switch button.active {
+    color: #173d35;
+    background: #f3f0e5;
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+
+.insights-chart-toolbar {
+    margin: 0 28px;
+    padding: 22px 2px 14px;
+    border-top: 0;
+    border-bottom: 1px solid #edf0e9;
+}
+
+.insights-chart-title {
+    gap: 10px;
+    color: var(--forest);
+    font-size: 13px;
+}
+
+.chart-dot {
+    width: 9px;
+    height: 9px;
+    background: #78947b;
+    box-shadow: 0 0 0 4px #eaf0e7;
+}
+
+.insights-metric-switch {
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid #e5eae2;
+    border-radius: 10px;
+    background: #f7f8f4;
+}
+
+.insights-metric-switch button {
+    min-width: 76px;
+    min-height: 33px;
+    border-radius: 7px;
+    font-size: 11px;
+    transition: .2s ease;
+}
+
+.insights-metric-switch button:hover {
+    color: var(--forest);
+}
+
+.insights-metric-switch button.active {
+    color: #fff;
+    background: var(--forest);
+    box-shadow: 0 3px 8px rgba(23,61,53,.16);
+}
+
+.insights-chart-wrap {
+    min-height: 275px;
+    margin: 0 28px;
+    padding: 18px 10px 4px;
+    border-radius: 0 0 12px 12px;
+    background: linear-gradient(180deg, #fff 0%, #fcfdfb 100%);
+}
+
+.business-insights-chart {
+    min-height: 250px;
+}
+
+.chart-grid-line {
+    stroke: #edf1eb;
+    stroke-dasharray: 3 5;
+}
+
+.chart-axis-label {
+    fill: #89968c;
+    font: 10px var(--body);
+}
+
+.chart-area {
+    fill: url(#mizumiInsightsArea);
+    fill: rgba(120,148,123,.14);
+}
+
+.chart-line {
+    stroke: #456f59;
+    stroke-width: 3;
+}
+
+.chart-point {
+    stroke: #456f59;
+    stroke-width: 2.5;
+}
+
+.insights-summary-grid {
+    gap: 10px;
+    margin: 8px 28px 0;
+    border: 0;
+}
+
+.insights-summary-card {
+    min-height: 92px;
+    padding: 17px 18px;
+    border: 1px solid #e8ede5;
+    border-radius: 12px;
+    background: #f8faf6;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+.insights-summary-card:hover {
+    transform: translateY(-2px);
+    border-color: #d1dfcf;
+    box-shadow: 0 8px 18px rgba(23,61,53,.05);
+}
+
+.insights-summary-card span {
+    color: #78877b;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .25px;
+}
+
+.insights-summary-card strong {
+    margin-top: 11px;
+    color: #173d35;
+    font-size: clamp(19px, 2vw, 23px);
+    font-weight: 700;
+    letter-spacing: -.5px;
+}
+
+.insights-footnote {
+    margin: 18px 28px 24px;
+    padding-top: 13px;
+    border-top: 1px solid #edf0e9;
+    color: #849087;
+    font-size: 10px !important;
+}
+
+@media (max-width: 900px) {
+    .business-insights-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 650px) {
+    .business-insights-panel {
+        border-radius: 14px;
+    }
+
+    .business-insights-heading {
+        padding: 22px 18px;
+    }
+
+    .business-insights-heading h2 {
+        font-size: 31px;
+    }
+
+    .insights-range-switch {
+        width: 100%;
+    }
+
+    .insights-range-switch button {
+        flex: 1;
+        padding: 0 7px;
+        font-size: 10px;
+    }
+
+    .insights-chart-toolbar {
+        margin: 0 16px;
+        padding-top: 18px;
+    }
+
+    .insights-chart-wrap {
+        margin: 0 12px;
+        padding: 12px 0 0;
+        min-height: 220px;
+    }
+
+    .business-insights-chart {
+        min-height: 210px;
+    }
+
+    .insights-summary-grid {
+        gap: 8px;
+        margin: 10px 16px 0;
+    }
+
+    .insights-summary-card {
+        min-height: 82px;
+        padding: 13px;
+    }
+
+    .insights-summary-card strong {
+        font-size: 19px;
+    }
+
+    .insights-footnote {
+        margin: 15px 16px 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .insights-range-switch button,
+    .insights-metric-switch button,
+    .insights-summary-card {
+        transition: none;
+    }
+}
