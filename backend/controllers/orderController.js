@@ -1357,13 +1357,58 @@ export const updateOrderStatus = async (req, res) => {
 
 export const getOrderStats = async (req, res) => {
     try {
+        const timeZone = "Asia/Kolkata";
+        const dateParts = new Intl.DateTimeFormat("en-CA", {
+            timeZone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(new Date()).reduce((parts, part) => {
+            if (part.type !== "literal") parts[part.type] = part.value;
+            return parts;
+        }, {});
+        const todayKey = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+        const toUtcFromIndiaDate = dateKey => new Date(`${dateKey}T00:00:00+05:30`);
+        const shiftDateKey = (dateKey, years, months, days) => {
+            const [year, month, day] = dateKey.split("-").map(Number);
+            const base = new Date(Date.UTC(year + years, month - 1 + months, 1));
+            const lastDay = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + 1, 0)).getUTCDate();
+            base.setUTCDate(Math.min(day, lastDay) + days);
+            return `${base.getUTCFullYear()}-${String(base.getUTCMonth() + 1).padStart(2, "0")}-${String(base.getUTCDate()).padStart(2, "0")}`;
+        };
+
+        const summaryRange = String(req.query.summaryRange || "today");
+        let summaryStartKey = todayKey;
+        let summaryEndKey = shiftDateKey(todayKey, 0, 0, 1);
+        if (summaryRange === "30d") summaryStartKey = shiftDateKey(todayKey, 0, 0, -29);
+        else if (summaryRange === "6m") summaryStartKey = shiftDateKey(todayKey, 0, -6, 0);
+        else if (summaryRange === "1y") summaryStartKey = shiftDateKey(todayKey, -1, 0, 0);
+        else if (summaryRange === "date") {
+            const selectedDate = String(req.query.summaryDate || "");
+            if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(selectedDate) ||
+                selectedDate > todayKey ||
+                toUtcFromIndiaDate(selectedDate).toISOString().slice(0, 10) !== selectedDate) {
+                return sendError(res, 400, "Select a valid date that is not in the future.");
+            }
+            summaryStartKey = selectedDate;
+            summaryEndKey = shiftDateKey(selectedDate, 0, 0, 1);
+        } else if (summaryRange !== "today") {
+            return sendError(res, 400, "Invalid dashboard summary date range.");
+        }
+
+        const summaryMatch = {
+            createdAt: {
+                $gte: toUtcFromIndiaDate(summaryStartKey),
+                $lt: toUtcFromIndiaDate(summaryEndKey)
+            }
+        };
+        const summaryRangeLabel = summaryRange === "date" ? summaryStartKey : summaryRange;
         const isLifetime = req.query.range === "lifetime";
         const requestedDays = Number.parseInt(req.query.range, 10);
         const days = requestedDays === 30 ? 30 : 7;
         const rangeStart = new Date(Date.now() - (days - 1) * 24 * 60 * 60 * 1000);
         const insightsMatch = isLifetime ? {} : { createdAt: { $gte: rangeStart } };
         const trendDateFormat = isLifetime ? "%Y-%m-01" : "%Y-%m-%d";
-
         const [
             totalOrders,
             pendingOrders,
@@ -1377,7 +1422,10 @@ export const getOrderStats = async (req, res) => {
             outOfStockProducts,
             lowStockProducts,
             rangeTotals,
-            dailyTrend
+            dailyTrend,
+            summaryTotalOrders,
+            summaryPaidOrders,
+            summaryRevenueResult
         ] = await Promise.all([
             Order.countDocuments(),
             Order.countDocuments({ orderStatus: "pending" }),
@@ -1393,6 +1441,12 @@ export const getOrderStats = async (req, res) => {
             ]),
             Product.countDocuments({ isActive: true, stock: 0 }),
             Product.countDocuments({ isActive: true, stock: { $gt: 0, $lte: 5 } }),
+            Order.countDocuments(summaryMatch),
+            Order.countDocuments({ ...summaryMatch, paymentStatus: "paid" }),
+            Order.aggregate([
+                { $match: { ...summaryMatch, paymentStatus: "paid", orderStatus: { $ne: "cancelled" } } },
+                { $group: { _id: null, revenue: { $sum: "$total" } } }
+            ]),
             Order.aggregate([
                 { $match: insightsMatch },
                 { $group: {
@@ -1426,6 +1480,14 @@ export const getOrderStats = async (req, res) => {
                 cancelledOrders,
                 paidOrders,
                 revenue: roundMoney(revenueResult[0]?.revenue || 0),
+                summary: {
+                    range: summaryRangeLabel,
+                    startDate: summaryStartKey,
+                    endDate: shiftDateKey(summaryEndKey, 0, 0, -1),
+                    totalOrders: summaryTotalOrders,
+                    paidOrders: summaryPaidOrders,
+                    revenue: roundMoney(summaryRevenueResult[0]?.revenue || 0)
+                },
                 outOfStockProducts,
                 lowStockProducts,
                 insights: {
