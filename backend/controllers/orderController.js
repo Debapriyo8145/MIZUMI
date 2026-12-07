@@ -1421,10 +1421,10 @@ export const getOrderStats = async (req, res) => {
             revenueResult,
             outOfStockProducts,
             lowStockProducts,
-            rangeTotals,
             summaryTotalOrders,
             summaryPaidOrders,
             summaryRevenueResult,
+            rangeTotals,
             dailyTrend
         ] = await Promise.all([
             Order.countDocuments(),
