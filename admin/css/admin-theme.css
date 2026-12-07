@@ -1,0 +1,228 @@
+/* =====================================================
+   MIZUMI ADMIN — SHARED VISUAL THEME
+   Shared styling layer for every authenticated admin page.
+   Loaded after page-specific styles; no layout or behavior changes.
+===================================================== */
+
+:root {
+    --admin-radius: 15px;
+    --admin-border: #e3eae1;
+    --admin-surface: #ffffff;
+    --admin-surface-soft: #f8faf6;
+    --admin-shadow: 0 12px 34px rgba(22, 55, 45, .055);
+    --admin-shadow-hover: 0 16px 34px rgba(22, 55, 45, .09);
+    --admin-heading: #173d35;
+    --admin-muted: #78877b;
+    --admin-accent: #78947b;
+}
+
+/* Consistent page canvas and typography */
+body.admin-body {
+    background: #f8f7f1;
+    color: #25352f;
+    font-family: "DM Sans", sans-serif;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+body.admin-body :is(input, select, textarea, button) {
+    font-family: "DM Sans", sans-serif;
+}
+
+body.admin-body :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    border-color: #e1e8df;
+    border-radius: 9px;
+    background-color: #fff;
+    color: #25352f;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+body.admin-body :is(input, select, textarea):focus {
+    outline: none;
+    border-color: #78947b;
+    box-shadow: 0 0 0 3px rgba(120, 148, 123, .14);
+}
+
+body.admin-body :is(h1, h2, h3) {
+    color: #173d35;
+}
+
+body.admin-body :is(.analytics-heading h1, .orders-page-heading h1, .messages-heading h1,
+    .products-page-heading h1, .reviews-heading h1, .settings-heading h1,
+    .shipping-heading h1, .announcement-heading h1, .product-details-heading h1,
+    .catalog-upload-heading h1, .index-manager-heading h1, .about-manager-heading h1) {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 600;
+    letter-spacing: -.35px;
+}
+
+/* Shared elevated surfaces */
+body.admin-body :is(
+    .analytics-kpi, .analytics-panel, .announcement-editor, .announcement-preview,
+    .product-card, .product-image-card, .product-pricing-card,
+    .catalog-category-picker-card, .index-edit-card, .index-preview,
+    .messages-inbox-panel, .message-details-panel, .order-stat-card,
+    .orders-table-panel, .product-summary-card, .catalogue-panel,
+    .review-upload-card, .review-photo-card, .settings-card,
+    .shipping-panel, .shipping-item-card, .about-edit-card,
+    .customer-ranking-panel, .customer-history-panel, .sales-trend-panel,
+    .product-ranking-panel, .target-form, .comparison-list
+) {
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow);
+}
+
+body.admin-body :is(
+    .analytics-kpi, .order-stat-card, .product-summary-card,
+    .settings-card, .shipping-panel, .announcement-editor,
+    .product-card, .index-edit-card, .about-edit-card,
+    .review-upload-card, .catalog-category-picker-card
+) {
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+body.admin-body :is(
+    .analytics-kpi:hover, .order-stat-card:hover, .product-summary-card:hover,
+    .settings-card:hover, .shipping-item-card:hover, .review-photo-card:hover
+) {
+    border-color: #cbd9c8;
+    box-shadow: var(--admin-shadow-hover);
+}
+
+/* Panel headings and section labels */
+body.admin-body :is(
+    .analytics-panel-heading, .announcement-panel-heading,
+    .messages-panel-heading, .orders-toolbar-heading,
+    .catalogue-heading, .review-library-heading,
+    .shipping-panel-heading, .settings-card-head,
+    .customer-ranking-panel .analytics-panel-heading,
+    .product-card-heading, .index-preview-heading
+) {
+    border-bottom-color: #edf1eb;
+}
+
+body.admin-body :is(
+    .analytics-eyebrow, .orders-eyebrow, .messages-eyebrow,
+    .review-eyebrow, .section-eyebrow, .panel-eyebrow
+) {
+    color: #82977e;
+    letter-spacing: 1.8px;
+}
+
+/* KPI and summary cards */
+body.admin-body :is(.analytics-kpi, .order-stat-card, .product-summary-card) {
+    background: linear-gradient(145deg, #fff 0%, #fbfcf9 100%);
+}
+
+body.admin-body :is(.analytics-kpi-value, .order-stat-value, .product-summary-value) {
+    color: #173d35;
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Tables */
+body.admin-body :is(.orders-table, .customer-table, .customer-history-table,
+    .sales-product-table, .catalogue-table) {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+body.admin-body :is(.orders-table, .customer-table, .customer-history-table,
+    .sales-product-table, .catalogue-table) thead th {
+    background: #f4f7f1;
+    color: #718076;
+    border-bottom: 1px solid #e5ece2;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .65px;
+}
+
+body.admin-body :is(.orders-table, .customer-table, .customer-history-table,
+    .sales-product-table, .catalogue-table) tbody tr {
+    transition: background .16s ease;
+}
+
+body.admin-body :is(.orders-table, .customer-table, .customer-history-table,
+    .sales-product-table, .catalogue-table) tbody tr:hover {
+    background: #fafcf8;
+}
+
+/* Buttons — preserve individual button dimensions and actions */
+body.admin-body :is(
+    .analytics-controls button, .orders-refresh-btn, .messages-refresh-button,
+    .announcement-refresh, .announcement-save, .announcement-reset,
+    .settings-save, .shipping-save-button, .shipping-save-top,
+    .shipping-add-button, .catalog-button-primary, .catalog-button-plain,
+    .add-product-button, .modal-save-button, .modal-cancel-button,
+    .review-delete-button, .view-history-button, .index-actions button,
+    .about-manager-actions button, .product-details-back,
+    .catalog-back-link, .orders-status-tabs button, .messages-tabs button
+) {
+    border-radius: 9px;
+    transition: background .18s ease, border-color .18s ease,
+        color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+body.admin-body :is(
+    .analytics-controls button.active, .orders-status-tabs button.active,
+    .messages-tabs button.active, .product-workflow-tab.active
+) {
+    box-shadow: 0 3px 9px rgba(23, 61, 53, .12);
+}
+
+/* Status chips and small labels */
+body.admin-body :is(.order-status, .customer-type, .catalogue-status,
+    .catalogue-stock, .announcement-status, .product-category-pill,
+    .coming-soon-label, .nav-badge) {
+    border-radius: 999px;
+}
+
+/* Forms and editors */
+body.admin-body :is(.announcement-field, .settings-field, .product-form-field,
+    .form-field, .shipping-content .form-field, .index-fields,
+    .about-edit-fields, .product-builder-main, .product-builder-aside) {
+    min-width: 0;
+}
+
+body.admin-body :is(.form-group label, .settings-field label,
+    .announcement-field label, .product-form-field label,
+    .shipping-content label, .form-field label) {
+    color: #65756a;
+    font-weight: 600;
+}
+
+body.admin-body :is(.product-form-alert, .analytics-alert, .announcement-message,
+    .messages-alert, .settings-status, .index-message, .about-manager-message) {
+    border-radius: 10px;
+}
+
+/* Empty, loading and helper states */
+body.admin-body :is(.analytics-loading, .catalogue-loading, .catalog-category-empty,
+    .review-empty, .messages-loading, .shipping-empty, .table-empty) {
+    color: #849087;
+}
+
+body.admin-body :is(.analytics-disclaimer, .analytics-footnote,
+    .sales-small-note, .shipping-policy-note, .product-shipping-hint) {
+    color: #849087;
+}
+
+/* Dialogs */
+body.admin-body :is(.product-modal-content, .confirm-content) {
+    border: 1px solid var(--admin-border);
+    border-radius: 16px;
+    box-shadow: 0 24px 70px rgba(16, 46, 40, .2);
+}
+
+/* Motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    body.admin-body *,
+    body.admin-body *::before,
+    body.admin-body *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
