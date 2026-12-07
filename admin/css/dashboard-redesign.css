@@ -890,3 +890,54 @@ html.admin-dark-theme .dashboard-products-bottom .dashboard-product-item {
         height: 120px;
     }
 }
+
+
+/* Dashboard KPI date-range control */
+.dashboard-intro .dashboard-date-filter {
+    display: flex;
+    min-width: 205px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+}
+.dashboard-date-filter label {
+    color: #819087;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+.dashboard-date-filter select,
+.dashboard-date-filter input {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 9px;
+    border: 1px solid #e3eae4;
+    border-radius: 7px;
+    background: #fff;
+    color: #263b30;
+    font: inherit;
+    font-size: 11px;
+}
+.dashboard-date-filter small {
+    color: #87948b;
+    font-size: 9px;
+}
+.dashboard-date-filter input[hidden] {
+    display: none;
+}
+html.admin-dark-theme .dashboard-date-filter select,
+html.admin-dark-theme .dashboard-date-filter input {
+    border-color: #405146;
+    background: #29372f;
+    color: #e1ebe2;
+}
+html.admin-dark-theme .dashboard-date-filter label,
+html.admin-dark-theme .dashboard-date-filter small {
+    color: #a0ada3;
+}
+@media (max-width: 650px) {
+    .dashboard-intro .dashboard-date-filter {
+        width: 100%;
+        min-width: 0;
+    }
+}
