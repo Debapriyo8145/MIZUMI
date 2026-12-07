@@ -1685,3 +1685,17 @@
 .shipping-manual-quote-fields label{display:block;margin-bottom:5px;color:#647168;font-size:11px;font-weight:700}
 .shipping-manual-quote-fields input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #d9e0da;border-radius:7px;background:#fff;color:#26382f;font:12px "DM Sans",sans-serif}
 @media(max-width:640px){.shipping-manual-quote-fields{grid-template-columns:1fr}}
+
+
+/* MANUAL SHIPPING LABEL */
+.shipping-label-section{border:1px solid #dce5dc;border-radius:12px;padding:18px;background:#fbfcfa}
+.shipping-label-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.shipping-label-fields label{display:block;margin-bottom:5px;color:#647168;font-size:11px;font-weight:700}
+.shipping-label-fields input{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d9e0da;border-radius:7px;background:#fff;color:#26382f;font:12px "DM Sans",sans-serif}
+.shipping-label-print{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;border:0;border-radius:7px;padding:10px 14px;background:#173d35;color:#fff;font:600 12px "DM Sans",sans-serif;cursor:pointer}
+.shipping-label-print:disabled{opacity:.55;cursor:wait}
+.shipping-label-saved{display:grid;gap:7px;padding:13px;border:1px solid #dce5dc;border-radius:9px;background:#fff}
+.shipping-label-saved strong{color:#173d35;font-size:14px}
+.shipping-label-saved span{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.shipping-label-saved small{color:#758078;font-size:11px}
+@media(max-width:640px){.shipping-label-fields{grid-template-columns:1fr}.shipping-label-section{padding:12px}}
