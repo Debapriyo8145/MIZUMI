@@ -218,10 +218,10 @@ function renderRecentProducts(products) {
         container.innerHTML = '<div class="dashboard-table-state">No active products found.</div>';
         return;
     }
-    container.innerHTML = products.slice(0, 4).map(product => {
+    container.innerHTML = products.slice(0, 5).map(product => {
         const image = resolveProductImage(product.image);
         const visual = image
-            ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false">`
+            ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name || "Product")}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false">`
             : "";
         return `<a class="dashboard-product-item" href="products.html">
             <span class="dashboard-product-thumb">${visual}<span class="dashboard-product-placeholder" ${image ? "hidden" : ""}>◈</span></span>
