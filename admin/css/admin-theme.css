@@ -66,7 +66,7 @@ body.admin-body :is(
     .review-upload-card, .review-photo-card, .settings-card,
     .shipping-panel, .shipping-item-card, .about-edit-card,
     .customer-ranking-panel, .customer-history-panel, .sales-trend-panel,
-    .product-ranking-panel, .target-form, .comparison-list
+    .product-ranking-panel
 ) {
     border: 1px solid var(--admin-border);
     border-radius: var(--admin-radius);
@@ -224,5 +224,167 @@ body.admin-body :is(.product-modal-content, .confirm-content) {
         transition-duration: .01ms !important;
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
+    }
+}
+
+
+/* =====================================================
+   PAGE-SPECIFIC POLISH — ANALYTICS OVERVIEW
+   Keep nested comparison rows and goal form visually
+   distinct from the outer analytics panels.
+===================================================== */
+
+/* These are inner components, not standalone elevated cards. */
+body.admin-body .comparison-list {
+    margin-top: 14px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.admin-body .comparison-row {
+    grid-template-columns: minmax(130px, 1fr) minmax(72px, auto) minmax(130px, auto);
+    gap: 16px;
+    min-height: 58px;
+    padding: 13px 14px;
+    border: 0;
+    border-bottom: 1px solid #e9eee7;
+    background: #fff;
+}
+
+body.admin-body .comparison-row:first-child {
+    border-top: 1px solid #e9eee7;
+    border-radius: 10px 10px 0 0;
+}
+
+body.admin-body .comparison-row:last-child {
+    border-bottom: 1px solid #e9eee7;
+    border-radius: 0 0 10px 10px;
+}
+
+body.admin-body .comparison-row > span {
+    color: #6f7e73;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+body.admin-body .comparison-row > strong {
+    color: #173d35;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+body.admin-body .comparison-row > small {
+    color: #849087;
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+body.admin-body .target-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 23px;
+    padding: 17px 0 0;
+    border: 0;
+    border-top: 1px solid #e9eee7;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.admin-body .target-form label {
+    color: #6f7e73;
+    font-size: 10px;
+    letter-spacing: .8px;
+}
+
+body.admin-body .target-input-row {
+    align-items: stretch;
+    gap: 9px;
+}
+
+body.admin-body .target-input-row input {
+    min-height: 42px;
+    border: 1px solid #dfe7dd;
+    border-radius: 9px;
+    padding: 0 13px;
+    font-size: 12px;
+}
+
+body.admin-body .target-input-row button {
+    min-height: 42px;
+    padding: 0 17px;
+    border: 1px solid #173d35;
+    border-radius: 9px;
+    background: linear-gradient(120deg, #173d35, #285747);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(23, 61, 53, .12);
+}
+
+body.admin-body .target-input-row button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 14px rgba(23, 61, 53, .16);
+}
+
+body.admin-body .target-form small {
+    color: #849087;
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+body.admin-body .analytics-panel {
+    padding: 23px;
+    border-radius: 16px;
+    box-shadow: 0 12px 34px rgba(22, 55, 45, .055);
+}
+
+body.admin-body .analytics-panel-heading {
+    padding-bottom: 2px;
+}
+
+body.admin-body .analytics-panel-heading h2 {
+    margin-top: 8px;
+    font-size: 29px;
+}
+
+body.admin-body .analytics-panel-heading p {
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+body.admin-body .analytics-disclaimer {
+    margin: 16px 0 0;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+    body.admin-body .comparison-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 7px 12px;
+    }
+
+    body.admin-body .comparison-row > small {
+        grid-column: 1 / -1;
+        text-align: left;
+    }
+}
+
+@media (max-width: 420px) {
+    body.admin-body .analytics-panel {
+        padding: 17px;
+    }
+
+    body.admin-body .target-input-row {
+        flex-direction: column;
+    }
+
+    body.admin-body .target-input-row button {
+        width: 100%;
     }
 }
