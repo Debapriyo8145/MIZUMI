@@ -930,6 +930,60 @@ export const getOrderById = async (req, res) => {
 
 
 /* =====================================================
+   MANUAL SHIPPING LABEL
+   Admin only. This stores courier/AWB details; it does not dispatch.
+   ===================================================== */
+
+export const saveOrderShippingLabel = async (req, res) => {
+    try {
+        const identifier = String(req.params.id || "");
+        const order = mongoose.isValidObjectId(identifier)
+            ? await Order.findById(identifier)
+            : await Order.findOne({ orderNumber: identifier });
+
+        if (!order) return sendError(res, 404, "Order not found.");
+        if (order.paymentStatus !== "paid") {
+            return sendError(res, 409, "A shipping label can only be generated for a paid order.");
+        }
+        if (order.orderStatus === "cancelled") {
+            return sendError(res, 409, "A cancelled order cannot receive a shipping label.");
+        }
+        if (["shipped", "delivered"].includes(order.orderStatus)) {
+            return sendError(res, 409, "This order has already been dispatched. Use the saved label to reprint it.");
+        }
+        if (!order.items.some(item => item.shippingType !== "service")) {
+            return sendError(res, 400, "This order does not contain physical items that require a shipping label.");
+        }
+
+        const carrierName = cleanString(req.body?.carrierName);
+        const trackingNumber = cleanString(req.body?.trackingNumber).toUpperCase();
+        if (!carrierName || carrierName.length > 80) {
+            return sendError(res, 400, "Enter a valid courier company name (maximum 80 characters).");
+        }
+        if (!trackingNumber || trackingNumber.length > 80 || !/^[A-Z0-9][A-Z0-9-]*$/.test(trackingNumber)) {
+            return sendError(res, 400, "Enter a valid AWB or tracking number.");
+        }
+
+        order.shippingLabel = {
+            carrierName,
+            trackingNumber,
+            generatedAt: new Date()
+        };
+        await order.save();
+
+        return res.json({
+            success: true,
+            message: "Shipping label details saved. You can now print the label.",
+            order
+        });
+    } catch (error) {
+        console.error("Save shipping label error:", error);
+        return sendError(res, 500, "Unable to save shipping label details.");
+    }
+};
+
+
+/* =====================================================
    6. CALCULATE / SAVE ORDER SHIPPING QUOTE
    Admin only. All courier charges are calculated server-side.
    ===================================================== */
