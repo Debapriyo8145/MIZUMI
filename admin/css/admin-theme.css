@@ -43,9 +43,9 @@ body.admin-body :is(input, select, textarea):focus {
     box-shadow: 0 0 0 3px rgba(120, 148, 123, .14);
 }
 
-body.admin-body :is(h1, h2, h3) {
+/* body.admin-body :is(h1, h2, h3) {
     color: #173d35;
-}
+} */
 
 body.admin-body :is(.analytics-heading h1, .orders-page-heading h1, .messages-heading h1,
     .products-page-heading h1, .reviews-heading h1, .settings-heading h1,
