@@ -1699,3 +1699,525 @@
 .shipping-label-saved span{font-size:13px;font-weight:700;overflow-wrap:anywhere}
 .shipping-label-saved small{color:#758078;font-size:11px}
 @media(max-width:640px){.shipping-label-fields{grid-template-columns:1fr}.shipping-label-section{padding:12px}}
+
+
+/* =========================================================
+   ORDER DETAILS MODAL — REFINED LAYOUT
+   ========================================================= */
+
+#orderDetailsModal {
+    padding: 24px;
+    background: rgba(12, 34, 28, .68);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+#orderDetailsModal .orders-details-modal {
+    display: flex;
+    flex-direction: column;
+    width: min(900px, 100%);
+    max-height: min(92vh, 980px);
+    padding: 0;
+    overflow: hidden;
+    background: var(--ivory);
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 14px;
+    box-shadow: 0 28px 90px rgba(9, 29, 23, .3);
+}
+
+#orderDetailsModal .orders-modal-header {
+    position: relative;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 25px 30px 21px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+}
+
+#orderDetailsModal .section-eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--sage);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+#orderDetailsModal .orders-modal-header h2 {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.08;
+}
+
+#orderDetailsModal .orders-modal-header p {
+    display: inline-flex;
+    max-width: 100%;
+    margin-top: 9px;
+    padding: 5px 9px;
+    overflow-wrap: anywhere;
+    background: var(--ivory);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+
+#orderDetailsModal .orders-modal-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 7px;
+    background: var(--ivory);
+    font-size: 16px;
+    transition: background .2s, color .2s, border-color .2s;
+}
+
+#orderDetailsModal .orders-modal-close:hover {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: var(--white);
+}
+
+#orderDetailsModal .orders-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 24px 30px 30px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sage) transparent;
+}
+
+#orderDetailsModal .orders-modal-body::-webkit-scrollbar {
+    width: 7px;
+}
+
+#orderDetailsModal .orders-modal-body::-webkit-scrollbar-thumb {
+    background: #b8c8b8;
+    border: 2px solid var(--ivory);
+    border-radius: 10px;
+}
+
+#orderDetailsModal .order-detail-section {
+    min-width: 0;
+    margin: 0 0 16px;
+    padding: 19px 20px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+#orderDetailsModal .order-detail-section:last-child {
+    margin-bottom: 0;
+}
+
+#orderDetailsModal .order-detail-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 15px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--border);
+    color: var(--forest);
+    font-family: var(--body);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .15px;
+}
+
+#orderDetailsModal .order-detail-heading::before {
+    width: 3px;
+    height: 16px;
+    flex: 0 0 3px;
+    content: "";
+    background: var(--sage);
+    border-radius: 3px;
+}
+
+#orderDetailsModal .order-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#orderDetailsModal .order-detail-field {
+    min-width: 0;
+    padding: 12px 13px;
+    background: var(--ivory);
+    border: 1px solid #eceee7;
+    border-radius: 7px;
+}
+
+#orderDetailsModal .order-detail-field > small {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .45px;
+    text-transform: uppercase;
+}
+
+#orderDetailsModal .order-detail-field > strong {
+    display: block;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+#orderDetailsModal .order-detail-section > .order-detail-field {
+    padding: 14px 15px;
+}
+
+#orderDetailsModal .order-detail-products {
+    display: grid;
+    gap: 0;
+}
+
+#orderDetailsModal .order-detail-product {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 2px;
+    border-bottom: 1px solid var(--border);
+}
+
+#orderDetailsModal .order-detail-product:first-child {
+    padding-top: 2px;
+}
+
+#orderDetailsModal .order-detail-product:last-child {
+    padding-bottom: 2px;
+    border-bottom: 0;
+}
+
+#orderDetailsModal .order-detail-product-info {
+    display: grid;
+    min-width: 0;
+    gap: 5px;
+}
+
+#orderDetailsModal .order-detail-product-info strong {
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+#orderDetailsModal .order-detail-product-info small {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#orderDetailsModal .order-detail-product-price {
+    flex: 0 0 auto;
+    color: var(--forest);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#orderDetailsModal .order-detail-totals {
+    display: grid;
+    gap: 11px;
+}
+
+#orderDetailsModal .order-detail-total-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+#orderDetailsModal .order-detail-total-row strong {
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+}
+
+#orderDetailsModal .order-detail-total-row.grand-total {
+    margin-top: 3px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border);
+    color: var(--forest);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#orderDetailsModal .order-detail-total-row.grand-total strong {
+    color: var(--forest);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+#orderDetailsModal .order-status-control {
+    display: grid;
+    gap: 9px;
+}
+
+#orderDetailsModal .order-status-control label {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .45px;
+    text-transform: uppercase;
+}
+
+#orderDetailsModal .order-status-control select,
+#orderDetailsModal .order-status-control textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 12px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+#orderDetailsModal .order-status-control textarea {
+    min-height: 82px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+#orderDetailsModal .order-status-control select:focus,
+#orderDetailsModal .order-status-control textarea:focus {
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(120,148,123,.14);
+}
+
+#orderDetailsModal .order-status-control select:disabled,
+#orderDetailsModal .order-status-control textarea:disabled {
+    background: var(--ivory);
+    cursor: not-allowed;
+    opacity: .65;
+}
+
+#orderDetailsModal .order-status-control > small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+#orderDetailsModal .order-status-history {
+    display: grid;
+    gap: 0;
+}
+
+#orderDetailsModal .order-history-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 14px;
+    padding: 12px 0 12px 17px;
+    border-bottom: 1px solid var(--border);
+}
+
+#orderDetailsModal .order-history-item::before {
+    position: absolute;
+    top: 17px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    content: "";
+    background: var(--sage);
+    border-radius: 50%;
+}
+
+#orderDetailsModal .order-history-item:last-child {
+    border-bottom: 0;
+}
+
+#orderDetailsModal .order-history-item strong {
+    color: var(--forest);
+    font-size: 11px;
+}
+
+#orderDetailsModal .order-history-item small {
+    color: var(--muted);
+    font-size: 9px;
+    text-align: right;
+}
+
+#orderDetailsModal .order-history-item p {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+#orderDetailsModal .order-status-history > p,
+#orderDetailsModal .orders-modal-body > p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+#orderDetailsModal .orders-modal-footer {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 15px 30px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+}
+
+#orderDetailsModal .orders-secondary-btn,
+#orderDetailsModal .orders-primary-btn {
+    min-height: 39px;
+    padding: 0 18px;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+#orderDetailsModal .orders-secondary-btn {
+    background: var(--ivory);
+    border-color: var(--border);
+}
+
+#orderDetailsModal .orders-primary-btn {
+    box-shadow: 0 3px 8px rgba(23,61,53,.12);
+}
+
+/* Shipping and label panels use the same visual language. */
+#orderDetailsModal .order-shipping-section,
+#orderDetailsModal .shipping-label-section {
+    padding: 19px 20px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+#orderDetailsModal .order-shipping-section .order-detail-heading,
+#orderDetailsModal .shipping-label-section .order-detail-heading {
+    margin-bottom: 10px;
+}
+
+#orderDetailsModal .shipping-package-editor {
+    border-color: var(--border);
+    border-radius: 8px;
+    background: var(--ivory);
+}
+
+#orderDetailsModal .shipping-package-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#orderDetailsModal .shipping-package-grid input,
+#orderDetailsModal .shipping-package-grid select,
+#orderDetailsModal .shipping-manual-quote-fields input {
+    min-height: 40px;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+#orderDetailsModal .shipping-label-section .order-shipping-note {
+    padding: 10px 12px;
+    background: var(--ivory);
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+#orderDetailsModal .shipping-label-fields input {
+    min-height: 40px;
+}
+
+#orderDetailsModal .shipping-label-print,
+#orderDetailsModal .shipping-package-add,
+#orderDetailsModal .shipping-package-calculate,
+#orderDetailsModal .shipping-confirm-customer {
+    min-height: 39px;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+#orderDetailsModal .shipping-label-saved {
+    border-color: var(--border);
+    border-radius: 8px;
+    background: var(--ivory);
+}
+
+@media (max-width: 767px) {
+    #orderDetailsModal {
+        align-items: flex-end;
+        padding: 8px;
+    }
+
+    #orderDetailsModal .orders-details-modal {
+        width: 100%;
+        max-height: 96dvh;
+        border-radius: 12px 12px 8px 8px;
+    }
+
+    #orderDetailsModal .orders-modal-header {
+        padding: 19px 18px 15px;
+    }
+
+    #orderDetailsModal .orders-modal-header h2 {
+        font-size: 29px;
+    }
+
+    #orderDetailsModal .orders-modal-body {
+        padding: 15px 14px 20px;
+    }
+
+    #orderDetailsModal .order-detail-section,
+    #orderDetailsModal .order-shipping-section,
+    #orderDetailsModal .shipping-label-section {
+        margin-bottom: 11px;
+        padding: 15px 13px;
+    }
+
+    #orderDetailsModal .order-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    #orderDetailsModal .shipping-package-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #orderDetailsModal .orders-modal-footer {
+        padding: 12px 14px;
+    }
+
+    #orderDetailsModal .orders-modal-footer button {
+        width: auto;
+        flex: 1;
+    }
+}
+
+@media (max-width: 420px) {
+    #orderDetailsModal .orders-modal-footer {
+        gap: 8px;
+    }
+
+    #orderDetailsModal .orders-modal-footer button {
+        padding: 0 12px;
+    }
+
+    #orderDetailsModal .order-detail-product {
+        align-items: flex-start;
+    }
+
+    #orderDetailsModal .order-history-item {
+        grid-template-columns: 1fr;
+    }
+
+    #orderDetailsModal .order-history-item small {
+        text-align: left;
+    }
+}
