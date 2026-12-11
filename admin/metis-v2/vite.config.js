@@ -98,6 +98,11 @@ export default defineConfig({
   preview: {
     port: 5502,
     open: true,
+    proxy: {
+      '/storefront-preview': { target: 'http://localhost:5500', changeOrigin: true, rewrite: path => path.replace(/^\\/storefront-preview/, '') },
+      '/backend': { target: 'http://localhost:5500', changeOrigin: true },
+      '/uploads': { target: 'http://localhost:5000', changeOrigin: true },
+    },
   },
 
   css: {
