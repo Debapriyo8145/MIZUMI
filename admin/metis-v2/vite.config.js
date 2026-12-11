@@ -89,7 +89,7 @@ export default defineConfig({
     // Enable CORS for development
     cors: true,
     proxy: {
-      '/storefront-preview': { target: 'http://localhost:5500', changeOrigin: true, rewrite: path => path.replace(/^\/storefront-preview/, '') },
+      '/storefront-preview': { target: 'http://localhost:5500', changeOrigin: true, rewrite: path => path.slice('/storefront-preview'.length) },
       '/backend': { target: 'http://localhost:5500', changeOrigin: true },
       '/uploads': { target: 'http://localhost:5000', changeOrigin: true },
     },
@@ -99,7 +99,7 @@ export default defineConfig({
     port: 5502,
     open: true,
     proxy: {
-      '/storefront-preview': { target: 'http://localhost:5500', changeOrigin: true, rewrite: path => path.replace(/^\/storefront-preview/, '') },
+      '/storefront-preview': { target: 'http://localhost:5500', changeOrigin: true, rewrite: path => path.slice('/storefront-preview'.length) },
       '/backend': { target: 'http://localhost:5500', changeOrigin: true },
       '/uploads': { target: 'http://localhost:5000', changeOrigin: true },
     },
