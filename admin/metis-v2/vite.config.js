@@ -43,6 +43,7 @@ export default defineConfig({
         reports: resolve(__dirname, 'src-modern/reports.html'),
         security: resolve(__dirname, 'src-modern/security.html'),
         settings: resolve(__dirname, 'src-modern/settings.html'),
+        shipping: resolve(__dirname, 'src-modern/shipping.html'),
         users: resolve(__dirname, 'src-modern/users.html'),
 
         // Standalone pages — rendered outside the admin shell, entry `auth.js`.

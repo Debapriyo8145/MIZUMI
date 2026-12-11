@@ -169,6 +169,9 @@ class AdminApp {
       case 'settings':
         await this.initSettingsPage();
         break;
+      case 'shipping':
+        await this.initShippingPage();
+        break;
       case 'security':
         await this.initSecurityPage();
         break;
@@ -263,6 +266,15 @@ class AdminApp {
       console.log('📅 Calendar page script loaded successfully');
     } catch (error) {
       console.error('Failed to load calendar page script:', error);
+    }
+  }
+
+  async initShippingPage() {
+    try {
+      await import('./mizumi/shipping.js');
+      console.log('🚚 MIZUMI shipping manager loaded successfully');
+    } catch (error) {
+      console.error('Failed to load MIZUMI shipping manager:', error);
     }
   }
 
