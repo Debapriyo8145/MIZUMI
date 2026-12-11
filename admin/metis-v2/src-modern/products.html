@@ -533,6 +533,11 @@
                                                 <option value="low-stock">Low Stock</option>
                                                 <option value="out-of-stock">Out of Stock</option>
                                             </select>
+                                            <select class="form-select form-select-sm" x-model="statusFilter" @change="filterProducts()" style="width:150px;">
+                                                <option value="">All Statuses</option>
+                                                <option value="active">Active</option>
+                                                <option value="archived">Archived</option>
+                                            </select>
                                         </div>
                                     </div>
                                 </div>

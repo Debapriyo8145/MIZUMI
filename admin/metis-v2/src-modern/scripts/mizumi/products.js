@@ -96,7 +96,10 @@ document.addEventListener('alpine:init', () => {
           (this.stockFilter === 'in-stock' && product.stock > 5) ||
           (this.stockFilter === 'low-stock' && product.stock > 0 && product.stock <= 5) ||
           (this.stockFilter === 'out-of-stock' && product.stock === 0);
-        return matchesSearch && matchesCategory && matchesStock;
+        const matchesStatus = !this.statusFilter ||
+          (this.statusFilter === 'active' && product.status === 'published') ||
+          (this.statusFilter === 'archived' && product.status === 'archived');
+        return matchesSearch && matchesCategory && matchesStock && matchesStatus;
       });
       this.sortProducts(); this.currentPage = 1; this.selectedProducts = []; this.calculateStats();
     },
