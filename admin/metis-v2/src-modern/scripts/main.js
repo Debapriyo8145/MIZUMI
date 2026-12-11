@@ -239,7 +239,8 @@ class AdminApp {
   async initReportsPage() {
     try {
       await import('./components/reports.js');
-      console.log('📊 Reports page script loaded successfully');
+      await import('./mizumi/sales.js');
+      console.log('📊 MIZUMI sales analytics loaded successfully');
     } catch (error) {
       console.error('Failed to load reports page script:', error);
     }
