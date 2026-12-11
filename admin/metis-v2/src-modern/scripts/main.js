@@ -210,8 +210,8 @@ class AdminApp {
 
   async initAnalyticsPage() {
     try {
-      await import('./components/analytics.js');
-      console.log('📊 Analytics page script loaded successfully');
+      await import('./mizumi/overview.js');
+      console.log('📊 MIZUMI business overview loaded successfully');
     } catch (error) {
       console.error('Failed to load analytics page script:', error);
     }
