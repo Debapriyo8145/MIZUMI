@@ -603,11 +603,9 @@ class AdminApp {
 // Create global app instance
 const app = new AdminApp();
 
-// Initialize MIZUMI authentication/navigation before the page modules.
-initMizumiAdmin();
-
-// Initialize app when module loads
-app.init();
+// Do not initialize demo page modules for unauthenticated visitors.
+const hasMizumiSession = initMizumiAdmin();
+if (hasMizumiSession) app.init();
 
 // Tear down on page hide so listeners/intervals don't leak across SPA-style nav
 window.addEventListener('pagehide', () => app.destroy(), { once: true });

@@ -27,12 +27,12 @@ function renderNavigation() {
   const nav = document.querySelector('#admin-sidebar .sidebar-nav');
   if (!nav) return;
   const current = document.body?.dataset.page || '';
-  nav.innerHTML = NAV_ITEMS.map((item) => {
+  nav.innerHTML = '<ul class="nav flex-column">' + NAV_ITEMS.map((item) => {
     const active = item.href === `./${current === 'dashboard' ? 'index' : current}.html`
       || (current === 'reports' && item.label === 'Sales analytics')
       || (current === 'users' && item.label === 'Customer analytics');
-    return `<div class="nav-item"><a class="nav-link ${active ? 'active' : ''}" href="${item.href}" ${active ? 'aria-current="page"' : ''}><i class="bi ${item.icon} me-2"></i><span>${item.label}</span></a></div>`;
-  }).join('');
+    return `<li class="nav-item"><a class="nav-link ${active ? 'active' : ''}" href="${item.href}" ${active ? 'aria-current="page"' : ''}><i class="bi ${item.icon}"></i><span>${item.label}</span></a></li>`;
+  }).join('') + '</ul>';
 }
 
 function bindLogout() {
@@ -47,8 +47,8 @@ function bindLogout() {
 }
 
 export function initMizumiAdmin() {
-  if (document.body?.dataset.page === 'login') return;
-  if (!requireAdminSession()) return;
+  if (document.body?.dataset.page === 'login') return false;
+  if (!requireAdminSession()) return false;
   document.title = document.title.replace(/Metis|Modern Bootstrap Admin/gi, 'MIZUMI Aquatics Admin');
   renderBrand();
   renderNavigation();
@@ -57,4 +57,5 @@ export function initMizumiAdmin() {
   document.querySelectorAll('[data-admin-email]').forEach((element) => {
     element.textContent = email || 'Administrator';
   });
+  return true;
 }

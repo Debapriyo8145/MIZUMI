@@ -19,9 +19,6 @@ import { adminLogin } from '../mizumi/api.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Pending-state duration for the simulated round trip. */
-const SUBMIT_DELAY_MS = 700;
-
 /** Seconds before a two-factor code can be resent. */
 const RESEND_COOLDOWN_S = 30;
 
