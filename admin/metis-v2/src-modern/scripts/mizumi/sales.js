@@ -17,6 +17,7 @@ document.addEventListener('alpine:init', () => {
     comparisons: {},
     trend: [],
     topProducts: [],
+    bestProducts: [],
     categories: [],
     slowProducts: [],
     notes: {},
@@ -39,7 +40,8 @@ document.addEventListener('alpine:init', () => {
         };
         this.comparisons = result.comparison || {};
         this.trend = result.trend || [];
-        this.topProducts = (result.bestSellingProducts || []).slice(0, 5).map(product => ({
+        this.bestProducts = result.bestSellingProducts || [];
+        this.topProducts = this.bestProducts.slice(0, 5).map(product => ({
           name: product.name || 'Product',
           sku: product.sku || '',
           category: product.category || 'uncategorized',
@@ -177,7 +179,7 @@ document.addEventListener('alpine:init', () => {
       ];
       let content, type, extension;
       if (this.exportFormat === 'json') {
-        content = JSON.stringify({ period: this.dateRange, summary: this.kpis, comparison: this.comparisons, trend: this.trend, categories: this.categories, bestSellingProducts: this.topProducts, slowestSellingProducts: this.slowProducts }, null, 2);
+        content = JSON.stringify({ period: this.dateRange, summary: this.kpis, comparison: this.comparisons, trend: this.trend, categories: this.categories, bestSellingProducts: this.bestProducts, slowestSellingProducts: this.slowProducts }, null, 2);
         type = 'application/json';
         extension = 'json';
       } else {
