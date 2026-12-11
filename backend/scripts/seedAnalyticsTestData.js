@@ -92,6 +92,21 @@ async function seed() {
         const createdOrders = [];
         const now = new Date();
 
+        // Generate 100 distinct randomized timestamps spread across the last year.
+        // Randomize within each interval to guarantee broad coverage, then shuffle
+        // so order creation sequence does not follow chronological order.
+        const rangeStart = now.getTime() - 365 * dayMs;
+        const intervalMs = (365 * dayMs) / 100;
+        const orderDates = Array.from({ length: 100 }, (_, slot) => {
+            const intervalStart = rangeStart + slot * intervalMs;
+            return new Date(intervalStart + Math.floor(Math.random() * intervalMs));
+        });
+
+        for (let i = orderDates.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [orderDates[i], orderDates[j]] = [orderDates[j], orderDates[i]];
+        }
+
         for (let index = 0; index < 100; index += 1) {
             const customerIndex = (index * 7 + Math.floor(index / 5)) % CUSTOMERS.length;
             const customer = CUSTOMERS[customerIndex];
@@ -102,11 +117,7 @@ async function seed() {
             if (itemCount >= 2) selectedIndexes.push(secondaryProductIndex);
             if (itemCount === 3) selectedIndexes.push((secondaryProductIndex + 7) % products.length);
 
-            // Spread orders across the last 180 days with independently randomized
-            // calendar dates and times instead of a predictable repeating sequence.
-            const daysAgo = Math.floor(Math.random() * 181);
-            const randomTimeWithinDay = Math.floor(Math.random() * dayMs);
-            const createdAt = new Date(now.getTime() - daysAgo * dayMs - randomTimeWithinDay);
+            const createdAt = orderDates[index];
             let paymentStatus = PAYMENT_STATUSES[index % PAYMENT_STATUSES.length];
             let orderStatus = ORDER_STATUSES[(index * 3 + Math.floor(index / 10)) % ORDER_STATUSES.length];
 
@@ -156,7 +167,7 @@ async function seed() {
                 ? (isFullRefund ? total : money(Math.min(total, Math.max(50, total * (0.2 + (index % 3) * 0.1)))))
                 : 0;
 
-            const [order] = await Order.create([{
+            const order = new Order({
                 orderNumber: `MIZ-TEST-${String(index + 1).padStart(4, "0")}-${Date.now()}`,
                 customer,
                 shippingAddress: {
@@ -183,7 +194,11 @@ async function seed() {
                 customerNote: MARKER,
                 createdAt,
                 updatedAt: createdAt
-            }]);
+            });
+
+            // Disable Mongoose's automatic timestamps for this save so the
+            // historical createdAt/updatedAt values above are preserved.
+            await order.save({ timestamps: false });
 
             createdOrders.push({ order, total, refundAmount, paymentStatus, index, isFullRefund });
         }
