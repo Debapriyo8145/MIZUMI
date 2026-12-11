@@ -1,12 +1,9 @@
-"use strict";
-const API="http://localhost:5000/api/v1",token=sessionStorage.getItem("mizumiAdminToken");
+import { apiRequest, API_BASE_URL } from './api.js';
 const $=id=>document.getElementById(id);
-if(!token)window.location.replace("login.html");
-const email=sessionStorage.getItem("mizumiAdminEmail");if(email)$("adminEmail").textContent=email;
 let sections=[];
-async function request(url,options={}){const headers={Accept:"application/json",Authorization:"Bearer "+token,...(options.headers||{})};const r=await fetch(API+url,{...options,headers});const d=await r.json().catch(()=>({}));if(r.status===401||r.status===403){sessionStorage.removeItem("mizumiAdminToken");sessionStorage.removeItem("mizumiAdminEmail");window.location.replace("login.html");throw Error("Admin session expired.");}if(!r.ok||d.success===false)throw Error(d.message||"Request failed.");return d;}
+async function request(url,options={}){return apiRequest(url,options);}
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const imageUrl=url=>new URL(url,API_BASE_URL.replace("/api/v1","")).href;
+const imageUrl=url=>new URL(url,API_BASE_URL.replace(/\/api\/v1\/?$/, "")).href;
 function message(text,error=false){const n=$("aboutManagerMessage");n.textContent=text;n.className="about-manager-message"+(error?" error":"");n.hidden=false;}
 function render(){
  $("aboutSectionEditor").innerHTML=sections.map((s,i)=>{
@@ -33,7 +30,4 @@ function render(){
 }
 async function saveAll(){const b=$("saveAboutPage");b.disabled=true;b.textContent="Saving…";try{const result=await request("/about",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({sections})});sections=result.sections||sections;message("About page saved. Refresh the public About page to see changes.");render();}catch(e){message(e.message,true);}finally{const button=$("saveAboutPage");if(button){button.disabled=false;button.textContent="Save all About page changes";}}}
 async function load(){try{const result=await request("/about");sections=result.sections||[];render();}catch(e){$("aboutSectionEditor").textContent=e.message;message(e.message,true);}}
-$("logoutButton").addEventListener("click",()=>{sessionStorage.removeItem("mizumiAdminToken");sessionStorage.removeItem("mizumiAdminEmail");window.location.replace("login.html");});
-$("mobileMenuButton").addEventListener("click",()=>{$("adminSidebar").classList.toggle("show");});
-document.querySelectorAll(".sidebar-group-toggle").forEach(b=>b.addEventListener("click",()=>{const g=b.closest(".sidebar-group");const open=g.classList.toggle("is-open");b.setAttribute("aria-expanded",String(open));}));
 load();
