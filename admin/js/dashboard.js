@@ -174,6 +174,8 @@ function renderInsightsChart() {
     if (chartTotal) chartTotal.textContent = state.metric === "sales" ? formatMoney(data.sales) : Number(data.totalOrders || 0).toLocaleString("en-IN");
     const footnote = $("#salesChartFootnote");
     if (footnote) footnote.textContent = state.metric === "sales" ? "Paid orders only" : "All order statuses";
+    const legendLabel = $("#revenueLegendLabel");
+    if (legendLabel) legendLabel.textContent = state.metric === "sales" ? "Sales" : "Orders";
 }
 
 function renderDashboardStats(stats) {
