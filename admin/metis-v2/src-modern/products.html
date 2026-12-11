@@ -541,7 +541,7 @@
                                             </div>
                                             
                                             <!-- Category Filter -->
-                                            <select class="form-select form-select-sm" 
+                                            <select id="mizumi-category-filter" class="form-select form-select-sm" 
                                                     x-model="categoryFilter" 
                                                     @change="filterProducts()"
                                                     style="width: 150px;">
@@ -733,11 +733,11 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Add New Product</h5>
+                    <h5 class="modal-title" x-text="editingId ? &quot;Edit Product&quot; : &quot;Add New Product&quot;">Add New Product</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form x-data="productForm">
+                    <form x-data="productForm" @submit.prevent="saveProduct()">
                         <div class="row g-3">
                             <div class="col-12">
                                 <label class="form-label">Product Name</label>
@@ -745,11 +745,12 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">SKU</label>
-                                <input type="text" class="form-control" x-model="form.sku" required>
+                                <input type="text" class="form-control" x-model="form.sku" readonly>
+                                <small class="text-muted">SKU is generated automatically by MIZUMI.</small>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Category</label>
-                                <select class="form-select" x-model="form.category" required>
+                                <select id="mizumi-product-category" class="form-select" x-model="form.category" required>
                                     <option value="">Select Category</option>
                                     <option value="electronics">Electronics</option>
                                     <option value="clothing">Clothing</option>
@@ -780,12 +781,13 @@
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Product Image</label>
-                                <input type="file" class="form-control" accept="image/*">
+                                <input type="file" class="form-control" accept="image/jpeg,image/png,image/webp" @change="setImage($event)">
                             </div>
                         </div>
+                        <div class="alert alert-danger mt-3" role="alert" x-show="errorMessage" x-text="errorMessage" x-cloak></div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-primary" @click="saveProduct()">Save Product</button>
+                            <button type="submit" class="btn btn-primary" :disabled="isSaving"><span x-text="isSaving ? &quot;Saving…&quot; : &quot;Save Product&quot;"></span></button>
                         </div>
                     </form>
                 </div>

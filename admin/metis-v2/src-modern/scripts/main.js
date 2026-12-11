@@ -219,7 +219,8 @@ class AdminApp {
   async initProductsPage() {
     try {
       await import('./components/products.js');
-      console.log('📦 Products page script loaded successfully');
+      await import('./mizumi/products.js');
+      console.log('📦 MIZUMI product catalogue loaded successfully');
     } catch (error) {
       console.error('Failed to load products page script:', error);
     }
