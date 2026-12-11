@@ -40,7 +40,46 @@ $("#calendarContent").addEventListener("click",e=>{const event=e.target.closest(
 $("#upcomingList").addEventListener("click",e=>{const item=e.target.closest("[data-event]");if(item)openEvent(item.dataset.event);});
 ["openAddEvent","sidebarAddEvent"].forEach(id=>$("#"+id).addEventListener("click",()=>openModal()));$("#closeEventModal").addEventListener("click",closeModal);$("#cancelEvent").addEventListener("click",closeModal);$("#eventModal").addEventListener("click",e=>{if(e.target.id==="eventModal")closeModal();});
 $("#eventForm").addEventListener("submit",e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget).entries());const event={...data,id:Date.now().toString(),createdAt:new Date().toISOString()};state.events.push(event);persist();state.selected=data.date;state.date=parse(data.date);state.view="month";closeModal();render();toast("Event saved to this browser.");});
-$("#exportCalendar").addEventListener("click",()=>{const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MIZUMI Aquatics//Calendar//EN"];state.events.forEach(e=>{const stamp=e.date.replaceAll("-","");const time=(e.time||"09:00").replace(":","")+"00";lines.push("BEGIN:VEVENT","UID:"+e.id+"@mizumi-aquatics","DTSTART:"+stamp+"T"+time,"SUMMARY:"+e.title.replace(/[\n,;]/g," "), "DESCRIPTION:"+(e.description||"").replace(/[\n,;]/g," "),"END:VEVENT");});lines.push("END:VCALENDAR");const blob=new Blob([lines.join("\r\n")],{type:"text/calendar"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mizumi-calendar.ics";a.click();URL.revokeObjectURL(url);});
+$("#exportCalendar").addEventListener("click",()=>{
+  const JsPDF=window.jspdf&&window.jspdf.jsPDF;
+  if(!JsPDF){toast("PDF export could not load. Check your internet connection and try again.");return;}
+  if(!state.events.length){toast("There are no events to export yet.");return;}
+  const doc=new JsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  const sorted=[...state.events].sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+  const rows=sorted.map(e=>[
+    e.title||"Untitled",
+    (e.type||"event").charAt(0).toUpperCase()+(e.type||"event").slice(1),
+    fmtDate(e.date),
+    fmtTime(e.time),
+    e.location||"—",
+    e.description||"—"
+  ]);
+  doc.setFont("helvetica","bold");doc.setFontSize(19);doc.setTextColor(23,61,53);
+  doc.text("MIZUMI AQUATICS",14,18);
+  doc.setFont("helvetica","normal");doc.setFontSize(15);doc.setTextColor(45,55,48);
+  doc.text("Calendar Schedule",14,27);
+  doc.setFontSize(9);doc.setTextColor(110,120,112);
+  doc.text("Exported: "+new Date().toLocaleString("en-IN"),14,34);
+  doc.text("Total entries: "+sorted.length,14,40);
+  doc.autoTable({
+    startY:46,
+    head:[["Title","Category","Date","Time","Location","Description"]],
+    body:rows,
+    theme:"grid",
+    margin:{left:14,right:14,bottom:16},
+    styles:{font:"helvetica",fontSize:8,cellPadding:2.5,overflow:"linebreak",valign:"top",textColor:[45,55,48],lineColor:[225,230,225]},
+    headStyles:{fillColor:[23,61,53],textColor:[255,255,255],fontStyle:"bold"},
+    columnStyles:{0:{cellWidth:34},1:{cellWidth:22},2:{cellWidth:23},3:{cellWidth:17},4:{cellWidth:29},5:{cellWidth:"auto"}},
+    didDrawPage:()=>{
+      const pageCount=doc.internal.getNumberOfPages(),page=doc.internal.getCurrentPageInfo().pageNumber;
+      doc.setFontSize(8);doc.setTextColor(130,138,132);
+      doc.text("MIZUMI Aquatics · Calendar",14,287);
+      doc.text("Page "+page+" of "+pageCount,196,287,{align:"right"});
+    }
+  });
+  doc.save("mizumi-calendar.pdf");
+  toast("Calendar PDF downloaded.");
+});
 $("#logoutButton").addEventListener("click",()=>{sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(EMAIL_KEY);window.location.replace("login.html");});
 const sidebar=$("#adminSidebar"),backdrop=$("#sidebarBackdrop"),menu=$("#mobileMenuButton");function closeSidebar(){sidebar.classList.remove("open");backdrop.classList.remove("show");menu.setAttribute("aria-expanded","false");}
 menu.addEventListener("click",()=>{const open=sidebar.classList.toggle("open");backdrop.classList.toggle("show",open);menu.setAttribute("aria-expanded",String(open));});backdrop.addEventListener("click",closeSidebar);
