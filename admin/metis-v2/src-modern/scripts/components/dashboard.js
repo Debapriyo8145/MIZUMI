@@ -3,6 +3,7 @@
 // ==========================================================================
 
 import ApexCharts from '../utils/apex.js';
+import { apiRequest } from '../mizumi/api.js';
 import { categorical, accent, STATUS, SEQUENTIAL_BLUE, axisInk, trackFill } from '../utils/chart-palette.js';
 import {
   REALTIME_DASHBOARD_POLL_MS,
@@ -44,12 +45,97 @@ export class DashboardManager {
   }
 
   async loadDashboardData() {
-    this.data.revenue = this.generateRevenueData();
-    this.data.users = this.generateUserData();
-    this.data.orders = this.generateOrderData();
-    this.data.performance = this.generatePerformanceData();
-    this.data.recentOrders = this.generateRecentOrders();
-    this.data.salesByLocation = this.generateSalesByLocation();
+    try {
+      const [orderStatsResult, overview, firstProducts, recentOrdersResult] = await Promise.all([
+        apiRequest('/orders/stats?summaryRange=30d&range=30'),
+        apiRequest('/analytics/overview?period=30d'),
+        apiRequest('/products?limit=50&page=1&sort=newest'),
+        apiRequest('/orders?limit=5&page=1')
+      ]);
+
+      const stats = orderStatsResult.stats || {};
+      const products = [...(firstProducts.products || [])];
+      const totalPages = Math.max(1, Number(firstProducts.totalPages) || 1);
+      if (totalPages > 1) {
+        const pages = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, index) =>
+            apiRequest(`/products?limit=50&page=${index + 2}&sort=newest`)
+          )
+        );
+        pages.forEach(page => products.push(...(page.products || [])));
+      }
+
+      const categoryCounts = products.reduce((counts, product) => {
+        const category = String(product.category || 'uncategorized');
+        counts[category] = (counts[category] || 0) + 1;
+        return counts;
+      }, {});
+      const categoryRows = Object.entries(categoryCounts).map(([name, value]) => ({ name, value }));
+
+      this.data.revenue = (overview.trend || []).map(item => ({
+        month: new Date(`${item.date}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+        revenue: Number(item.revenue) || 0,
+        profit: 0
+      }));
+      this.data.users = categoryRows.map(item => ({
+        day: item.name,
+        newUsers: item.value,
+        activeUsers: item.value
+      }));
+      this.data.orders = {
+        completed: Number(stats.deliveredOrders) || 0,
+        processing: Number(stats.processingOrders) || 0,
+        pending: Number(stats.pendingOrders) || 0,
+        cancelled: Number(stats.cancelledOrders) || 0
+      };
+      this.data.recentOrders = (recentOrdersResult.orders || []).map(order => {
+        const status = String(order.orderStatus || 'pending').toLowerCase();
+        const statusClasses = {
+          pending: 'bg-warning',
+          confirmed: 'bg-primary',
+          processing: 'bg-info',
+          shipped: 'bg-info',
+          delivered: 'bg-success',
+          cancelled: 'bg-danger'
+        };
+        return {
+          id: order.orderNumber || String(order._id || '').slice(-8).toUpperCase(),
+          customer: order.customer?.name || 'Customer',
+          amount: new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(order.total) || 0),
+          status: { text: status.charAt(0).toUpperCase() + status.slice(1), class: statusClasses[status] || 'bg-secondary' },
+          date: order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN') : '—'
+        };
+      });
+      this.data.salesByLocation = categoryRows;
+      this.data.stockHealthPercent = products.length
+        ? Math.round(products.filter(product => Number(product.stock) > 5 && product.isActive !== false).length / products.length * 100)
+        : 0;
+
+      const formatMoney = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(value) || 0);
+      const setStat = (key, value) => {
+        const element = document.querySelector(`[data-mizumi-stat-value="${key}"]`);
+        if (element) element.textContent = value;
+      };
+      setStat('totalProducts', Number(firstProducts.totalProducts) || products.length);
+      setStat('revenue', formatMoney(overview.summary?.revenue));
+      setStat('totalOrders', Number(stats.totalOrders) || 0);
+      setStat('pendingOrders', Number(stats.pendingOrders) || 0);
+      setStat('lowStock', Number(stats.lowStockProducts) || 0);
+
+      const dateRangeLabel = document.querySelector('[data-mizumi-dashboard-range]');
+      if (dateRangeLabel) dateRangeLabel.textContent = 'Last 30 days';
+    } catch (error) {
+      this.data.revenue = [];
+      this.data.users = [];
+      this.data.orders = { completed: 0, processing: 0, pending: 0, cancelled: 0 };
+      this.data.recentOrders = [];
+      this.data.salesByLocation = [];
+      this.data.stockHealthPercent = 0;
+      const chart = document.getElementById('revenueChart');
+      if (chart) chart.textContent = error.message || 'Dashboard data could not be loaded.';
+      const table = document.getElementById('recent-orders-table');
+      if (table) table.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Live order data is unavailable.</td></tr>';
+    }
   }
 
   generateRevenueData() {
@@ -133,8 +219,7 @@ export class DashboardManager {
         zoom: { enabled: false }
       },
       series: [
-        { name: 'Revenue', data: this.data.revenue.map(item => item.revenue) },
-        { name: 'Profit', data: this.data.revenue.map(item => item.profit) }
+        { name: 'Revenue', data: this.data.revenue.map(item => item.revenue) }
       ],
       xaxis: {
         categories: this.data.revenue.map(item => item.month),
@@ -142,7 +227,7 @@ export class DashboardManager {
       },
       yaxis: {
         labels: {
-          formatter: value => '$' + value.toLocaleString()
+          formatter: value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value)
         }
       },
       colors: categorical(2),
@@ -154,7 +239,7 @@ export class DashboardManager {
       dataLabels: { enabled: false },
       legend: { position: 'top' },
       tooltip: {
-        y: { formatter: value => '$' + value.toLocaleString() }
+        y: { formatter: value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value) }
       },
       grid: { borderColor: 'rgba(0,0,0,0.08)', strokeDashArray: 4 }
     };
@@ -186,9 +271,9 @@ export class DashboardManager {
     const recent = this.data.users.slice(-7);
     const options = {
       chart: { type: 'bar', height: 280, width: '100%', toolbar: { show: false } },
-      series: [{ name: 'New Users', data: recent.map(item => item.newUsers) }],
+      series: [{ name: 'Products', data: recent.map(item => item.newUsers) }],
       xaxis: {
-        categories: recent.map(item => `Day ${item.day}`),
+        categories: recent.map(item => item.day),
         axisBorder: { show: false }
       },
       colors: [accent()],
@@ -248,7 +333,7 @@ export class DashboardManager {
 
     const options = {
       chart: { height: 280, width: '100%', type: 'radialBar' },
-      series: [76],
+      series: [this.data.stockHealthPercent || 0],
       // Was an ApexCharts demo config pasted in verbatim: neon green (#20E647)
       // on a navy hollow (#293450) with a drop-shadowed track and white labels —
       // a dark-theme gauge dropped onto a white card, matching nothing else.
@@ -264,7 +349,7 @@ export class DashboardManager {
         }
       },
       stroke: { lineCap: 'round' },
-      labels: ['Used Space']
+      labels: ['Healthy stock']
     };
 
     const chart = new ApexCharts(el, options);
@@ -372,36 +457,11 @@ export class DashboardManager {
   }
 
   startRealTimeUpdates() {
-    const id = setInterval(() => this.updateChartsWithRealTimeData(), REALTIME_DASHBOARD_POLL_MS);
-    this.intervals.add(id);
+    // Dashboard figures are refreshed explicitly; never fabricate live activity.
   }
 
   updateChartsWithRealTimeData() {
-    const revenueChart = this.charts.get('revenue');
-    if (revenueChart) {
-      const { count, unit } = this.currentPeriod;
-      const labels = this.buildPeriodLabels(count, unit);
-      const nextLabel = labels[labels.length - 1];
-      this.data.revenue.push({
-        month: nextLabel,
-        revenue: Math.floor(Math.random() * 50000) + 10000,
-        profit: Math.floor(Math.random() * 20000) + 5000,
-      });
-      while (this.data.revenue.length > count) this.data.revenue.shift();
-
-      // Re-label all points so the x-axis stays accurate as data scrolls
-      this.data.revenue.forEach((d, i) => { d.month = labels[i]; });
-
-      revenueChart.updateOptions({
-        xaxis: { categories: this.data.revenue.map(d => d.month) },
-        series: [
-          { name: 'Revenue', data: this.data.revenue.map(d => d.revenue) },
-          { name: 'Profit',  data: this.data.revenue.map(d => d.profit)  },
-        ],
-      });
-    }
-
-    this.updateStatsCards();
+    // Intentionally no timer-driven fake data updates.
   }
 
   updateStatsCards() {
@@ -457,32 +517,25 @@ export class DashboardManager {
   }
 
   updateChartPeriod(period) {
-    const config = {
-      '7d':  { count: 7,  unit: 'day' },
-      '30d': { count: 30, unit: 'day' },
-      '90d': { count: 90, unit: 'day' },
-      '1y':  { count: 12, unit: 'month' },
-    }[period];
-    if (!config) return;
-
-    this.currentPeriod = config;
-    const { count, unit } = config;
-    const labels = this.buildPeriodLabels(count, unit);
-    this.data.revenue = labels.map(label => ({
-      month: label,
-      revenue: Math.floor(Math.random() * 50000) + 10000,
-      profit: Math.floor(Math.random() * 20000) + 5000,
-    }));
-
-    const chart = this.charts.get('revenue');
-    if (!chart) return;
-    chart.updateOptions({
-      xaxis: { categories: this.data.revenue.map(d => d.month) },
-      series: [
-        { name: 'Revenue', data: this.data.revenue.map(d => d.revenue) },
-        { name: 'Profit',  data: this.data.revenue.map(d => d.profit)  },
-      ],
-    });
+    const periods = { '7d': '7d', '30d': '30d', '90d': '90d', '1y': '1y' };
+    const apiPeriod = periods[period];
+    if (!apiPeriod) return;
+    try {
+      const overview = await apiRequest(`/analytics/overview?period=${apiPeriod}`);
+      this.data.revenue = (overview.trend || []).map(item => ({
+        month: new Date(`${item.date}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+        revenue: Number(item.revenue) || 0,
+        profit: 0
+      }));
+      const chart = this.charts.get('revenue');
+      if (chart) chart.updateOptions({
+        xaxis: { categories: this.data.revenue.map(item => item.month) },
+        series: [{ name: 'Revenue', data: this.data.revenue.map(item => item.revenue) }]
+      });
+    } catch (error) {
+      const chartElement = document.getElementById('revenueChart');
+      if (chartElement) chartElement.textContent = error.message || 'Unable to refresh revenue data.';
+    }
   }
 
   buildPeriodLabels(count, unit) {
