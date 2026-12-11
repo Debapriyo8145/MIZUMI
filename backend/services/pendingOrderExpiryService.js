@@ -140,22 +140,42 @@ async function cancelOneExpiredOrder(orderId, cutoff, now) {
 async function sendCancellationNotice(order) {
     if (!order?.customer?.email) return;
 
-    await Order.updateOne(
-        { _id: order._id, cancellationEmailStatus: { $in: ["pending", "failed"] } },
-        { $set: { cancellationEmailLastAttemptAt: new Date() } }
+    const attemptedAt = new Date();
+    const retryBefore = new Date(attemptedAt.getTime() - EMAIL_RETRY_DELAY_MS);
+
+    // Atomically claim the email attempt so multiple server instances do not
+    // send duplicate cancellation notices. A stale "sending" claim is retryable.
+    const claimedOrder = await Order.findOneAndUpdate(
+        {
+            _id: order._id,
+            cancellationEmailStatus: { $in: ["pending", "failed", "sending"] },
+            $or: [
+                { cancellationEmailLastAttemptAt: null },
+                { cancellationEmailLastAttemptAt: { $lte: retryBefore } }
+            ]
+        },
+        {
+            $set: {
+                cancellationEmailStatus: "sending",
+                cancellationEmailLastAttemptAt: attemptedAt
+            }
+        },
+        { new: true }
     );
+
+    if (!claimedOrder) return;
 
     try {
         await sendOrderCancellationEmail({
-            to: order.customer.email,
-            name: order.customer.name,
-            orderNumber: order.orderNumber,
-            refundStatus: order.refundStatus,
-            refundAmount: order.refundAmount
+            to: claimedOrder.customer.email,
+            name: claimedOrder.customer.name,
+            orderNumber: claimedOrder.orderNumber,
+            refundStatus: claimedOrder.refundStatus,
+            refundAmount: claimedOrder.refundAmount
         });
 
         await Order.updateOne(
-            { _id: order._id },
+            { _id: claimedOrder._id, cancellationEmailStatus: "sending" },
             {
                 $set: {
                     cancellationEmailStatus: "sent",
@@ -165,11 +185,11 @@ async function sendCancellationNotice(order) {
         );
     } catch (error) {
         console.error(
-            `[OrderExpiry] Cancellation email failed for ${order.orderNumber}:`,
+            `[OrderExpiry] Cancellation email failed for ${claimedOrder.orderNumber}:`,
             error.message
         );
         await Order.updateOne(
-            { _id: order._id },
+            { _id: claimedOrder._id, cancellationEmailStatus: "sending" },
             { $set: { cancellationEmailStatus: "failed" } }
         );
     }
@@ -180,7 +200,7 @@ async function retryCancellationEmails(now = new Date()) {
     const orders = await Order.find({
         orderStatus: "cancelled",
         autoCancelledAt: { $ne: null },
-        cancellationEmailStatus: { $in: ["pending", "failed"] },
+        cancellationEmailStatus: { $in: ["pending", "failed", "sending"] },
         "customer.email": { $exists: true, $ne: "" },
         $or: [
             { cancellationEmailLastAttemptAt: null },
