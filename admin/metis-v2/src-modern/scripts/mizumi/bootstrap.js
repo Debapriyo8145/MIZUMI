@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { label: 'Sales analytics', href: './reports.html', icon: 'bi-graph-up-arrow' },
   { label: 'Customer analytics', href: './users.html', icon: 'bi-people' },
   { label: 'Shipping', href: './shipping.html', icon: 'bi-truck' },
-  { label: 'Announcement', href: '../../announcement.html', icon: 'bi-megaphone' },
+  { label: 'Announcement', href: './announcement.html', icon: 'bi-megaphone' },
   { label: 'Index Manager', href: '../../index-manager.html', icon: 'bi-layout-text-window' },
   { label: 'Review Manager', href: '../../reviews.html', icon: 'bi-star' },
   { label: 'About Page Manager', href: '../../about.html', icon: 'bi-file-earmark-text' },

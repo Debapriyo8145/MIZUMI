@@ -25,6 +25,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'src-modern/index.html'),
         analytics: resolve(__dirname, 'src-modern/analytics.html'),
+        announcement: resolve(__dirname, 'src-modern/announcement.html'),
         calendar: resolve(__dirname, 'src-modern/calendar.html'),
         elements: resolve(__dirname, 'src-modern/elements.html'),
         'elements-alerts': resolve(__dirname, 'src-modern/elements-alerts.html'),
