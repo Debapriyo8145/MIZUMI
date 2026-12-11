@@ -6,10 +6,9 @@
 // two-factor and lock-screen. Each is registered under the exact name its
 // markup calls in `x-data`.
 //
-// These are demo flows: nothing is sent anywhere and no credential is checked.
-// `submit()` validates, shows a pending state for a beat, then routes on. Every
-// timer is tracked and cleared in `destroy()` so a fast navigation cannot leave
-// a callback running against a torn-down scope.
+// The login scope authenticates against the MIZUMI backend. Other standalone
+// auth scopes are retained from the Metis source but are not linked from the
+// MIZUMI sign-in page. Timers are tracked and cleared in `destroy()`.
 //
 // ==========================================================================
 
