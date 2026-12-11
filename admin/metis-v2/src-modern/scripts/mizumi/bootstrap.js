@@ -19,7 +19,7 @@ const NAV_ITEMS = [
 function renderBrand() {
   document.querySelectorAll('.navbar-brand').forEach((brand) => {
     brand.href = './index.html';
-    brand.innerHTML = '<img src="../../../backend/img/logo/mizumi_logo_svg.svg" alt="MIZUMI Aquatics" height="30" class="d-inline-block align-text-top me-2"><span class="h5 mb-0 fw-semibold text-primary-emphasis">MIZUMI Aquatics</span>';
+    brand.innerHTML = '<img src="./assets/images/mizumi_logo.svg" alt="MIZUMI Aquatics" height="30" class="d-inline-block align-text-top me-2"><span class="h5 mb-0 fw-semibold text-primary-emphasis">MIZUMI Aquatics</span>';
   });
 }
 
