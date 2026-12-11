@@ -308,6 +308,67 @@ export const getProducts = async (req, res) => {
 };
 
 
+
+/* ADMIN PRODUCT CATALOGUE: includes active and archived records. */
+export const getAdminProducts = async (req, res) => {
+    try {
+        const { search, category, status = "all", stock, sort = "newest", page = 1, limit = 50 } = req.query;
+        const filter = {};
+        if (status === "active") filter.isActive = true;
+        else if (status === "archived") filter.isActive = false;
+        else if (status !== "all") return res.status(400).json({ success: false, message: "Invalid product status filter." });
+        if (category) filter.category = String(category).trim().toLowerCase();
+        if (search && String(search).trim()) {
+            const escaped = String(search).trim().replace(/[.*+?^|()[\]\\$]/g, "\\/* =========================================
+   CREATE PRODUCT");
+            const regex = new RegExp(escaped, "i");
+            filter.$or = [{ name: regex }, { sku: regex }, { category: regex }, { description: regex }];
+        }
+        if (stock === "in-stock") filter.stock = { $gt: 5 };
+        else if (stock === "low-stock") filter.stock = { $gt: 0, $lte: 5 };
+        else if (stock === "out-of-stock") filter.stock = 0;
+        else if (stock && stock !== "all") return res.status(400).json({ success: false, message: "Invalid stock filter." });
+        const sortOptions = {
+            newest: { createdAt: -1 }, oldest: { createdAt: 1 }, name: { name: 1 },
+            "price-low": { price: 1 }, "price-high": { price: -1 }, stock: { stock: 1 }
+        };
+        if (!sortOptions[sort]) return res.status(400).json({ success: false, message: "Invalid sorting option." });
+        const currentPage = Number(page);
+        const pageSize = Number(limit);
+        if (!Number.isInteger(currentPage) || !Number.isInteger(pageSize) || currentPage < 1 || pageSize < 1 || pageSize > 100) {
+            return res.status(400).json({ success: false, message: "Invalid pagination parameters." });
+        }
+        const totalProducts = await Product.countDocuments(filter);
+        const products = await Product.find(filter).sort(sortOptions[sort])
+            .skip((currentPage - 1) * pageSize).limit(pageSize).lean();
+        return res.status(200).json({
+            success: true, count: products.length, totalProducts, currentPage,
+            totalPages: Math.ceil(totalProducts / pageSize), pageSize, products
+        });
+    } catch (error) {
+        console.error("Admin product catalogue error:", error);
+        return res.status(500).json({ success: false, message: "Failed to fetch admin product catalogue." });
+    }
+};
+
+/* Restore a soft-archived product to the active store catalogue. */
+export const restoreProduct = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) return res.status(400).json({ success: false, message: "Invalid product ID." });
+        const product = await Product.findOneAndUpdate(
+            { _id: id, isActive: false },
+            { $set: { isActive: true } },
+            { new: true, runValidators: true }
+        );
+        if (!product) return res.status(404).json({ success: false, message: "Archived product not found." });
+        return res.status(200).json({ success: true, message: "Product restored to the active store catalogue.", product });
+    } catch (error) {
+        console.error("Restore product error:", error);
+        return res.status(500).json({ success: false, message: "Failed to restore product." });
+    }
+};
+
 /* =========================================
    CREATE PRODUCT
    POST /api/v1/products

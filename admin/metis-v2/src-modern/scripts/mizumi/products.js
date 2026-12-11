@@ -7,7 +7,7 @@ const money = value => new Intl.NumberFormat('en-IN', { style: 'currency', curre
 const escapeHtml = value => String(value || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 function imageUrl(value) {
-  if (!value) return './assets/images/product-placeholder.svg';
+  if (!value) return 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%228%22 fill=%22%23e5ebdf%22/%3E%3Cpath d=%22M12 44l12-14 8 9 8-11 12 16H12z%22 fill=%22%2378947b%22/%3E%3Ccircle cx=%2222%22 cy=%2220%22 r=%225%22 fill=%22%23b59a68%22/%3E%3C/svg%3E';
   if (/^https?:\/\//i.test(value) || value.startsWith('data:')) return value;
   const origin = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
   return new URL(value.startsWith('/') ? value : '/' + value, origin).href;
@@ -23,7 +23,7 @@ document.addEventListener('alpine:init', () => {
     async init() {
       this.isLoading = true;
       try {
-        const results = await Promise.all([apiRequest('/products?limit=50&page=1&sort=newest'), apiRequest('/categories')]);
+        const results = await Promise.all([apiRequest('/products/admin?limit=100&page=1&sort=newest&status=all'), apiRequest('/categories')]);
         this.categories = (results[1].categories || []).filter(item => item.isLeaf && item.isAvailable);
         this.populateCategoryFilters();
         await this.applyProductResults(results[0]);
@@ -44,13 +44,13 @@ document.addEventListener('alpine:init', () => {
       const pages = Math.max(1, Number(firstPage.totalPages) || 1);
       if (pages > 1) {
         const results = await Promise.all(Array.from({ length: pages - 1 }, (_, index) =>
-          apiRequest('/products?limit=50&page=' + (index + 2) + '&sort=newest')));
+          apiRequest('/products/admin?limit=100&page=' + (index + 2) + '&sort=newest&status=all')));
         results.forEach(result => raw.push(...(result.products || [])));
       }
       this.products = raw.map(product => ({
         id: String(product._id), name: product.name || '', sku: product.sku || '',
-        category: product.category || '', price: Number(product.price) || 0,
-        stock: Number(product.stock) || 0, status: product.isActive === false ? 'draft' : 'published',
+        category: product.category || '', categoryName: this.categories.find(item => item.slug === product.category)?.name || product.category || '', price: Number(product.price) || 0,
+        stock: Number(product.stock) || 0, status: product.isActive === false ? 'archived' : 'published',
         created: product.createdAt ? new Date(product.createdAt).toLocaleDateString('en-IN') : '—',
         image: imageUrl(product.image), description: product.description || '', tag: product.tag || '',
         size: product.size || '', care: product.care || 'Beginner', raw: product
@@ -61,7 +61,7 @@ document.addEventListener('alpine:init', () => {
 
     async loadProducts() {
       this.isLoading = true;
-      try { await this.applyProductResults(await apiRequest('/products?limit=50&page=1&sort=newest')); }
+      try { await this.applyProductResults(await apiRequest('/products/admin?limit=100&page=1&sort=newest&status=all')); }
       catch (error) { this.showNotification(error.message || 'Unable to refresh products.', 'error'); }
       finally { this.isLoading = false; }
     },
@@ -154,6 +154,25 @@ document.addEventListener('alpine:init', () => {
         }) });
         await this.loadProducts(); this.showNotification('Product duplicated successfully.', 'success');
       } catch (error) { this.showNotification(error.message || 'Unable to duplicate product.', 'error'); }
+    },
+
+
+    async restoreProduct(product) {
+      const confirmation = await Swal.fire({
+        title: 'Restore this product?',
+        text: product.name + ' will become visible in the active store catalogue again.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Restore product'
+      });
+      if (!confirmation.isConfirmed) return;
+      try {
+        await apiRequest('/products/' + encodeURIComponent(product.id) + '/restore', { method: 'PATCH' });
+        await this.loadProducts();
+        this.showNotification('Product restored to the active catalogue.', 'success');
+      } catch (error) {
+        this.showNotification(error.message || 'Unable to restore product.', 'error');
+      }
     },
 
     async deleteProduct(product) {

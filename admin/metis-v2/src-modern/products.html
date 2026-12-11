@@ -546,10 +546,6 @@
                                                     @change="filterProducts()"
                                                     style="width: 150px;">
                                                 <option value="">All Categories</option>
-                                                <option value="electronics">Electronics</option>
-                                                <option value="clothing">Clothing</option>
-                                                <option value="books">Books</option>
-                                                <option value="home">Home & Garden</option>
                                             </select>
                                             
                                             <!-- Stock Filter -->
@@ -623,14 +619,14 @@
                                                         </div>
                                                     </td>
                                                     <td>
-                                                        <span class="badge bg-light text-dark" x-text="product.category"></span>
+                                                        <span class="badge bg-light text-dark" x-text="product.categoryName"></span>
                                                     </td>
                                                     <td x-text="`₹${product.price.toLocaleString("en-IN")}`"></td>
                                                     <td>
                                                         <span class="badge stock-badge" 
                                                               :class="{
-                                                                  'in-stock': product.stock > 20,
-                                                                  'low-stock': product.stock > 0 && product.stock <= 20,
+                                                                  'in-stock': product.stock > 5,
+                                                                  'low-stock': product.stock > 0 && product.stock <= 5,
                                                                   'out-of-stock': product.stock === 0
                                                               }"
                                                               x-text="product.stock + ' units'"></span>
@@ -639,7 +635,7 @@
                                                         <span class="badge" 
                                                               :class="{
                                                                   'bg-success': product.status === 'published',
-                                                                  'bg-secondary': product.status === 'draft',
+                                                                  'bg-secondary': product.status === 'archived',
                                                                   'bg-warning': product.status === 'pending'
                                                               }"
                                                               x-text="product.status"></span>
@@ -663,8 +659,11 @@
                                                                     <i class="bi bi-copy me-2"></i>Duplicate
                                                                 </a></li>
                                                                 <li><hr class="dropdown-divider"></li>
-                                                                <li><a class="dropdown-item text-danger" href="#" @click="deleteProduct(product)">
-                                                                    <i class="bi bi-trash me-2"></i>Delete
+                                                                <li x-show="product.status === 'archived'"><a class="dropdown-item text-success" href="#" @click.prevent="restoreProduct(product)">
+                                                                    <i class="bi bi-arrow-counterclockwise me-2"></i>Restore
+                                                                </a></li>
+                                                                <li x-show="product.status !== 'archived'"><a class="dropdown-item text-danger" href="#" @click.prevent="deleteProduct(product)">
+                                                                    <i class="bi bi-archive me-2"></i>Archive
                                                                 </a></li>
                                                             </ul>
                                                         </div>

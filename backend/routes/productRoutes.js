@@ -2,6 +2,8 @@ import express from "express";
 
 import {
     getProducts,
+    getAdminProducts,
+    restoreProduct,
     createProduct,
     getProductById,
     updateProduct,
@@ -16,6 +18,9 @@ import uploadProductImageMiddleware from "../middleware/imageUpload.js";
 
 const router = express.Router();
 
+// Admin catalogue must be registered before the /:id route.
+router.get("/admin", protectAdmin, getAdminProducts);
+
 // Public product routes
 router.get("/", getProducts);
 router.get("/:id", getProductById);
@@ -24,6 +29,7 @@ router.get("/:id", getProductById);
 router.post("/", protectAdmin, createProduct);
 router.put("/:id", protectAdmin, updateProduct);
 router.delete("/:id", protectAdmin, deleteProduct);
+router.patch("/:id/restore", protectAdmin, restoreProduct);
 
 // Existing single primary-image upload remains unchanged.
 router.post(
