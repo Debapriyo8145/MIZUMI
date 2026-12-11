@@ -201,7 +201,8 @@ class AdminApp {
   async initUsersPage() {
     try {
       await import('./components/users.js');
-      console.log('👥 Users page script loaded successfully');
+      await import('./mizumi/customers.js');
+      console.log('👥 MIZUMI customer analytics loaded successfully');
     } catch (error) {
       console.error('Failed to load users page script:', error);
     }
