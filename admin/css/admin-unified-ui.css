@@ -1,0 +1,228 @@
+/* MIZUMI ADMIN — Unified Analytics-inspired design system
+   Presentation only. Page markup, data, routes and interactions remain unchanged. */
+:root{
+ --admin-ui-bg:#f8f7f1;
+ --admin-ui-surface:#fff;
+ --admin-ui-border:#e7ece7;
+ --admin-ui-ink:#25352f;
+ --admin-ui-muted:#78817a;
+ --admin-ui-green:#173d35;
+ --admin-ui-sage:#78947b;
+ --admin-ui-radius:15px;
+ --admin-ui-shadow:0 3px 14px rgba(30,55,43,.045);
+ --admin-ui-shadow-hover:0 12px 28px rgba(30,55,43,.085);
+}
+body.admin-body{
+ background:var(--admin-ui-bg);
+ color:var(--admin-ui-ink);
+ font-family:"DM Sans",sans-serif;
+ font-size:14px;
+}
+body.admin-body .admin-main{background:var(--admin-ui-bg)}
+body.admin-body .dashboard-content,
+body.admin-body .products-content,
+body.admin-body .orders-page,
+body.admin-body .messages-page,
+body.admin-body .settings-content,
+body.admin-body .analytics-content,
+body.admin-body .sales-analytics-content,
+body.admin-body .customer-analytics-content,
+body.admin-body .calendar-page-content,
+body.admin-body .reviews-content,
+body.admin-body .shipping-content,
+body.admin-body .announcement-content,
+body.admin-body .about-manager,
+body.admin-body .index-manager,
+body.admin-body .product-details-content,
+body.admin-body .catalog-upload-content{
+ color:var(--admin-ui-ink);
+}
+body.admin-body :is(
+ .analytics-kpi,.analytics-panel,.order-stat-card,.orders-table-panel,
+ .product-summary-card,.catalogue-panel,.product-card,.product-image-card,
+ .product-pricing-card,.messages-inbox-panel,.message-details-panel,
+ .settings-card,.shipping-panel,.shipping-item-card,.announcement-editor,
+ .announcement-preview,.index-edit-card,.index-preview,.about-edit-card,
+ .review-upload-card,.review-library,.review-photo-card,.calendar-container,
+ .calendar-sidebar-panel,.calendar-main-panel,.customer-ranking-panel,
+ .customer-history-panel,.sales-trend-panel,.product-ranking-panel,
+ .sales-category-panel,.sales-comparison-panel,.catalog-category-picker-card,
+ .product-details-panel,.catalog-upload-panel
+){
+ border-radius:var(--admin-ui-radius);
+ border-color:var(--admin-ui-border);
+ background:var(--admin-ui-surface);
+ box-shadow:var(--admin-ui-shadow);
+ transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease;
+}
+body.admin-body :is(
+ .analytics-kpi,.order-stat-card,.product-summary-card,.settings-card,
+ .shipping-item-card,.product-card,.index-edit-card,.about-edit-card,
+ .review-photo-card,.catalog-category-picker-card
+):hover{
+ border-color:#dce6dc;
+ box-shadow:var(--admin-ui-shadow-hover);
+}
+body.admin-body :is(
+ .analytics-heading h1,.products-page-heading h1,.orders-page-heading h1,
+ .messages-heading h1,.settings-heading h1,.sales-analytics-heading h1,
+ .customer-analytics-heading h1,.calendar-page-heading h1,.reviews-heading h1,
+ .shipping-heading h1,.announcement-heading h1,.about-manager-heading h1,
+ .index-manager-heading h1,.product-details-heading h1,.catalog-upload-heading h1
+){
+ color:var(--admin-ui-ink);
+ font-family:"DM Sans",sans-serif;
+ font-size:clamp(27px,2.35vw,34px);
+ font-weight:700;
+ line-height:1.15;
+ letter-spacing:-1px;
+}
+body.admin-body :is(
+ .analytics-panel-heading h2,.settings-card-head h2,.announcement-panel-heading h2,
+ .index-edit-card header h2,.about-edit-card h2,.review-upload-card h2,
+ .review-library-heading h2,.shipping-panel-heading h2,.calendar-sidebar-heading h2,
+ .calendar-toolbar-title,.product-details-panel h2,.catalog-upload-panel h2
+){
+ color:var(--admin-ui-ink);
+ font-family:"DM Sans",sans-serif;
+ font-weight:700;
+ letter-spacing:-.35px;
+}
+body.admin-body :is(
+ .analytics-heading p,.products-page-heading p,.orders-page-heading p,
+ .messages-heading p,.settings-heading p,.reviews-heading p,.shipping-heading p,
+ .announcement-heading p,.about-manager-heading p,.index-manager-heading p,
+ .calendar-page-heading p
+){color:var(--admin-ui-muted);line-height:1.65}
+body.admin-body :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
+ border:1px solid #e5e9e5;
+ border-radius:9px;
+ background:#fff;
+ color:var(--admin-ui-ink);
+ font-family:"DM Sans",sans-serif;
+ transition:border-color .18s ease,box-shadow .18s ease;
+}
+body.admin-body :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea):focus{
+ outline:0;
+ border-color:var(--admin-ui-sage);
+ box-shadow:0 0 0 3px rgba(120,148,123,.15);
+}
+body.admin-body :is(button,.button,.btn,.cal-btn,[role=button]){
+ font-family:"DM Sans",sans-serif;
+ transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+body.admin-body :is(
+ .add-product-button,.empty-add-button,.modal-save-button,.target-input-row button,
+ .settings-save-button,.shipping-save-top,.shipping-save-button,.announcement-save-button,
+ #reviewUploadButton,.about-save-button,.index-save-button,.cal-btn-primary
+){
+ border-radius:9px;
+}
+body.admin-body :is(
+ .catalogue-table,.orders-table,.sales-product-table,.customer-table,
+ .customer-history-table,.messages-table,.calendar-table
+){border-collapse:separate;border-spacing:0}
+body.admin-body :is(
+ .catalogue-table th,.orders-table th,.sales-product-table th,.customer-table th,
+ .customer-history-table th,.messages-table th
+){
+ background:#f4f6f2;
+ color:#78857d;
+ font-size:9px;
+ font-weight:700;
+ letter-spacing:.55px;
+ text-transform:uppercase;
+}
+body.admin-body :is(
+ .catalogue-table td,.orders-table td,.sales-product-table td,.customer-table td,
+ .customer-history-table td,.messages-table td
+){border-bottom:1px solid #eef1ed}
+body.admin-body :is(
+ .catalogue-table tr:last-child td,.orders-table tr:last-child td,
+ .sales-product-table tr:last-child td,.customer-table tr:last-child td
+){border-bottom:0}
+body.admin-body :is(.status-badge,.catalogue-status,.catalogue-category-pill,.announcement-status,.review-count){
+ border-radius:999px;
+}
+body.admin-body .admin-topbar{
+ background:rgba(255,255,255,.94);
+ border-bottom:1px solid #e8ece7;
+ box-shadow:0 2px 10px rgba(30,55,43,.025);
+ backdrop-filter:blur(12px);
+}
+body.admin-body .admin-sidebar{
+ background:#102e28;
+}
+body.admin-body .sidebar-link,
+body.admin-body .sidebar-group-toggle{
+ border-radius:9px;
+ transition:background .18s ease,color .18s ease;
+}
+body.admin-body .sidebar-link:hover,
+body.admin-body .sidebar-group-toggle:hover{
+ background:rgba(255,255,255,.075);
+}
+body.admin-body .sidebar-link.active{
+ background:rgba(120,148,123,.22);
+ box-shadow:inset 3px 0 #b8c9a9;
+}
+body.admin-body .sidebar-link.active::before{display:none}
+body.admin-body .sidebar-label{letter-spacing:1.5px}
+body.admin-body .admin-avatar{border-radius:11px}
+body.admin-body :is(.analytics-alert,.review-message,.message-alert,.shipping-alert){
+ border-radius:10px;
+}
+@media(max-width:760px){
+ body.admin-body :is(
+  .analytics-panel,.settings-card,.shipping-panel,.announcement-editor,
+  .review-upload-card,.review-library,.index-edit-card,.about-edit-card
+ ){border-radius:12px}
+}
+/* Dark appearance */
+html.admin-dark-theme{
+ --admin-ui-bg:#151d19;
+ --admin-ui-surface:#202a24;
+ --admin-ui-border:#35443a;
+ --admin-ui-ink:#e2ece3;
+ --admin-ui-muted:#a0ada3;
+ --admin-ui-shadow:0 4px 16px rgba(0,0,0,.12);
+ --admin-ui-shadow-hover:0 12px 28px rgba(0,0,0,.2);
+}
+html.admin-dark-theme body.admin-body,
+html.admin-dark-theme body.admin-body .admin-main{background:var(--admin-ui-bg);color:var(--admin-ui-ink)}
+html.admin-dark-theme body.admin-body :is(
+ .analytics-kpi,.analytics-panel,.order-stat-card,.orders-table-panel,
+ .product-summary-card,.catalogue-panel,.product-card,.product-image-card,
+ .product-pricing-card,.messages-inbox-panel,.message-details-panel,
+ .settings-card,.shipping-panel,.shipping-item-card,.announcement-editor,
+ .announcement-preview,.index-edit-card,.index-preview,.about-edit-card,
+ .review-upload-card,.review-library,.review-photo-card,.calendar-container,
+ .calendar-sidebar-panel,.calendar-main-panel,.customer-ranking-panel,
+ .customer-history-panel,.sales-trend-panel,.product-ranking-panel,
+ .sales-category-panel,.sales-comparison-panel,.catalog-category-picker-card,
+ .product-details-panel,.catalog-upload-panel
+){background:var(--admin-ui-surface);border-color:var(--admin-ui-border);color:var(--admin-ui-ink)}
+html.admin-dark-theme body.admin-body :is(
+ .analytics-heading h1,.products-page-heading h1,.orders-page-heading h1,
+ .messages-heading h1,.settings-heading h1,.sales-analytics-heading h1,
+ .customer-analytics-heading h1,.calendar-page-heading h1,.reviews-heading h1,
+ .shipping-heading h1,.announcement-heading h1,.about-manager-heading h1,
+ .index-manager-heading h1,.product-details-heading h1,.catalog-upload-heading h1,
+ .analytics-panel-heading h2,.settings-card-head h2,.announcement-panel-heading h2,
+ .index-edit-card header h2,.about-edit-card h2,.review-upload-card h2,
+ .review-library-heading h2,.shipping-panel-heading h2
+){color:var(--admin-ui-ink)}
+html.admin-dark-theme body.admin-body :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
+ background:#17221b;color:#e2ece3;border-color:#405146;
+}
+html.admin-dark-theme body.admin-body .admin-topbar{
+ background:rgba(28,39,32,.97);border-color:#35443a;color:#e2ece3;
+}
+html.admin-dark-theme body.admin-body :is(
+ .catalogue-table th,.orders-table th,.sales-product-table th,.customer-table th,
+ .customer-history-table th,.messages-table th
+){background:#26332b;color:#a0ada3}
+html.admin-dark-theme body.admin-body :is(
+ .catalogue-table td,.orders-table td,.sales-product-table td,.customer-table td,
+ .customer-history-table td,.messages-table td
+){border-color:#35443a}
