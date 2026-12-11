@@ -615,7 +615,8 @@ function renderOrdersPagination() {
    ========================================================= */
 
 function setOrdersStatus(status) {
-    if (!ORDER_STATUSES.includes(status)) {
+    // "all" is a valid view filter, but not an order lifecycle status.
+    if (status !== "all" && !ORDER_STATUSES.includes(status)) {
         return;
     }
 
