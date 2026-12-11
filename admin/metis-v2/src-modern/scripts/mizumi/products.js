@@ -68,9 +68,10 @@ document.addEventListener('alpine:init', () => {
 
     calculateStats() {
       this.stats.total = this.products.length;
-      this.stats.inStock = this.products.filter(item => item.stock > 5).length;
-      this.stats.lowStock = this.products.filter(item => item.stock > 0 && item.stock <= 5).length;
-      this.stats.totalValue = this.products.reduce((sum, item) => sum + item.price * item.stock, 0);
+      const activeProducts = this.products.filter(item => item.status === 'published');
+      this.stats.inStock = activeProducts.filter(item => item.stock > 5).length;
+      this.stats.lowStock = activeProducts.filter(item => item.stock > 0 && item.stock <= 5).length;
+      this.stats.totalValue = activeProducts.reduce((sum, item) => sum + item.price * item.stock, 0);
       const counts = {};
       this.products.forEach(item => { counts[item.category] = (counts[item.category] || 0) + 1; });
       this.categoryStats = Object.entries(counts).map(([slug, count]) => ({
@@ -127,7 +128,7 @@ document.addEventListener('alpine:init', () => {
       try {
         for (const id of [...this.selectedProducts]) await apiRequest('/products/' + encodeURIComponent(id), { method: 'DELETE' });
         this.selectedProducts = []; await this.loadProducts();
-        this.showNotification('Selected products removed from the active catalogue.', 'success');
+        this.showNotification('Selected products archived from the active catalogue.', 'success');
       } catch (error) { await this.loadProducts(); this.showNotification(error.message || 'Some products could not be removed.', 'error'); }
     },
 
@@ -180,7 +181,7 @@ document.addEventListener('alpine:init', () => {
       if (!confirmation.isConfirmed) return;
       try {
         await apiRequest('/products/' + encodeURIComponent(product.id), { method: 'DELETE' });
-        await this.loadProducts(); this.showNotification('Product removed from the active catalogue.', 'success');
+        await this.loadProducts(); this.showNotification('Product archived from the active catalogue.', 'success');
       } catch (error) { this.showNotification(error.message || 'Unable to remove product.', 'error'); }
     },
 
@@ -233,6 +234,8 @@ document.addEventListener('alpine:init', () => {
     packagingProfiles: [],
 
     async init() {
+      window.addEventListener('mizumi:edit-product', event => this.loadProduct(event.detail));
+      document.getElementById('productModal')?.addEventListener('hidden.bs.modal', () => this.resetForm());
       try {
         const [categoryResult, shippingResult] = await Promise.all([
           apiRequest('/categories'),
@@ -248,8 +251,6 @@ document.addEventListener('alpine:init', () => {
       } catch (error) {
         this.errorMessage = error.message || 'Unable to load product categories and shipping profiles.';
       }
-      window.addEventListener('mizumi:edit-product', event => this.loadProduct(event.detail));
-      document.getElementById('productModal')?.addEventListener('hidden.bs.modal', () => this.resetForm());
     },
 
     get selectedCategoryFields() {
@@ -357,10 +358,10 @@ document.addEventListener('alpine:init', () => {
 
     setGalleryFiles(event) {
       const files = Array.from(event.target.files || []);
-      if (files.length > 8) {
+      if (files.length + this.existingGallery.length > 8) {
         event.target.value = '';
         this.galleryFiles = [];
-        this.errorMessage = 'You can upload up to 8 additional gallery images.';
+        this.errorMessage = 'The product gallery can contain up to 8 images in total.';
         return;
       }
       const invalid = files.find(file => file.size > 5 * 1024 * 1024);

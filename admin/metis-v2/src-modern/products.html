@@ -385,7 +385,7 @@
                                                 <i class="bi bi-box"></i>
                                             </div>
                                             <div>
-                                                <p class="h6 mb-0 text-muted">Total Products</p>
+                                                <p class="h6 mb-0 text-muted">Total Catalogue</p>
                                                 <div class="h3 mb-0" aria-live="polite"><span x-text="stats.total"></span></div>
                                                 <small class="text-muted">Active and archived catalogue</small>
                                             </div>
@@ -401,7 +401,7 @@
                                                 <i class="bi bi-check-circle"></i>
                                             </div>
                                             <div>
-                                                <p class="h6 mb-0 text-muted">In Stock</p>
+                                                <p class="h6 mb-0 text-muted">Active · In Stock</p>
                                                 <div class="h3 mb-0" aria-live="polite"><span x-text="stats.inStock"></span></div>
                                                 <small class="text-success-emphasis">
                                                     <i class="bi bi-arrow-up"></i> Well stocked
@@ -419,7 +419,7 @@
                                                 <i class="bi bi-exclamation-triangle"></i>
                                             </div>
                                             <div>
-                                                <p class="h6 mb-0 text-muted">Low Stock</p>
+                                                <p class="h6 mb-0 text-muted">Active · Low Stock</p>
                                                 <div class="h3 mb-0" aria-live="polite"><span x-text="stats.lowStock"></span></div>
                                                 <small class="text-warning">
                                                     <i class="bi bi-exclamation-circle"></i> Needs attention
@@ -624,13 +624,13 @@
                                                                 <i class="bi bi-three-dots"></i>
                                                             </button>
                                                             <ul class="dropdown-menu">
-                                                                <li><a class="dropdown-item" href="#" @click="editProduct(product)">
+                                                                <li x-show="product.status !== 'archived'"><a class="dropdown-item" href="#" @click.prevent="editProduct(product)">
                                                                     <i class="bi bi-pencil me-2"></i>Edit
                                                                 </a></li>
-                                                                <li><a class="dropdown-item" href="#" @click="viewProduct(product)">
+                                                                <li><a class="dropdown-item" href="#" @click.prevent="viewProduct(product)">
                                                                     <i class="bi bi-eye me-2"></i>View Details
                                                                 </a></li>
-                                                                <li><a class="dropdown-item" href="#" @click="duplicateProduct(product)">
+                                                                <li><a class="dropdown-item" href="#" @click.prevent="duplicateProduct(product)">
                                                                     <i class="bi bi-copy me-2"></i>Duplicate
                                                                 </a></li>
                                                                 <li><hr class="dropdown-divider"></li>
