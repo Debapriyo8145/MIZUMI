@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>try{if(localStorage.getItem("mizumiAdminTheme")==="dark")document.documentElement.classList.add("admin-dark-theme");}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendar | MIZUMI Aquatics</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/admin-theme.css">
+<link rel="stylesheet" href="css/admin-dark-theme.css">
+<link rel="stylesheet" href="css/calendar.css">
+<link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
+<script src="js/calendar.js" defer></script>
+<script src="js/admin-theme.js" defer></script>
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+<aside class="admin-sidebar" id="adminSidebar">
+<a href="index.html" class="brand" aria-label="MIZUMI Aquatics home"><img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo"></a>
+<div class="sidebar-divider"></div><div class="sidebar-label">STORE MANAGEMENT</div>
+<nav class="sidebar-nav">
+<a href="index.html" class="sidebar-link"><span class="nav-symbol">◈</span><span>Overview</span></a>
+<a href="products.html" class="sidebar-link"><span class="nav-symbol">▦</span><span>Products</span></a>
+<a href="orders.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Orders</span></a>
+<a href="calendar.html" class="sidebar-link active"><span class="nav-symbol">▦</span><span>Calendar</span></a>
+<a href="messages.html" class="sidebar-link"><span class="nav-symbol">✉</span><span>Messages</span><span class="messages-nav-count" id="sidebarNewMessages">0</span></a>
+<div class="sidebar-group"><button type="button" class="sidebar-group-toggle" aria-expanded="false"><span class="nav-symbol">✎</span><span>Update content</span><span class="sidebar-group-chevron">⌄</span></button><div class="sidebar-subnav"><a href="announcement.html" class="sidebar-sublink">Announcement</a><a href="index-manager.html" class="sidebar-sublink">Index Manager</a><a href="reviews.html" class="sidebar-sublink">Review Manager</a><a href="about.html" class="sidebar-sublink">About Page Manager</a></div></div>
+<a href="#" class="sidebar-link disabled" aria-disabled="true"><span class="nav-symbol">♙</span><span>Customers</span><small>SOON</small></a>
+</nav>
+<div class="sidebar-label sidebar-label-secondary">BUSINESS</div>
+<nav class="sidebar-nav">
+<a href="analytics.html" class="sidebar-link"><span class="nav-symbol">▥</span><span>Analytics overview</span></a>
+<a href="sales-analytics.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Sales analytics</span></a>
+<a href="customer-analytics.html" class="sidebar-link"><span class="nav-symbol">♙</span><span>Customer analytics</span></a>
+<a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a>
+<a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a>
+</nav>
+<div class="sidebar-bottom"><div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div><a href="../index.html" class="sidebar-website-link"><span>↗</span>View storefront</a></div>
+</aside>
+<main class="admin-main">
+<header class="admin-topbar"><div class="topbar-left"><button type="button" class="mobile-menu-button" id="mobileMenuButton" aria-label="Open navigation" aria-expanded="false">☰</button><div class="breadcrumb"><span>Administration</span><span class="breadcrumb-separator">/</span><strong>Calendar</strong></div></div><div class="topbar-right"><div class="admin-user"><div class="admin-avatar">A</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store Admin</small></div></div><button type="button" class="logout-button" id="logoutButton">Sign out <span>↗</span></button></div></header>
+<div class="calendar-page-content">
+<section class="calendar-page-heading"><div><span class="section-eyebrow">PLAN & ORGANISE</span><h1>Calendar<span>.</span></h1><p>Schedule and manage your store activities, reminders and important dates.</p></div><div class="calendar-page-actions"><button type="button" class="cal-btn cal-btn-outline" id="exportCalendar">↓ Export</button><button type="button" class="cal-btn cal-btn-primary" id="openAddEvent">＋ Add Event</button></div></section>
+<section class="calendar-container">
+<aside class="calendar-sidebar-panel" id="calendarSidebar">
+<div class="calendar-sidebar-heading"><h2>Calendar</h2><button class="cal-icon-btn" id="sidebarAddEvent" aria-label="Add event">＋</button></div>
+<div class="mini-calendar">
+<div class="mini-calendar-top"><button class="cal-icon-btn" id="miniPrev" aria-label="Previous month">‹</button><strong id="miniMonthLabel"></strong><button class="cal-icon-btn" id="miniNext" aria-label="Next month">›</button></div>
+<div class="mini-weekdays"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="mini-days" id="miniDays"></div>
+</div>
+<div class="calendar-categories"><h3>Event Categories</h3>
+<label><input type="checkbox" value="event" checked><i class="event-dot event-event"></i><span>Events</span><b id="count-event">0</b></label>
+<label><input type="checkbox" value="meeting" checked><i class="event-dot event-meeting"></i><span>Meetings</span><b id="count-meeting">0</b></label>
+<label><input type="checkbox" value="task" checked><i class="event-dot event-task"></i><span>Tasks</span><b id="count-task">0</b></label>
+<label><input type="checkbox" value="reminder" checked><i class="event-dot event-reminder"></i><span>Reminders</span><b id="count-reminder">0</b></label>
+<label><input type="checkbox" value="deadline" checked><i class="event-dot event-deadline"></i><span>Deadlines</span><b id="count-deadline">0</b></label>
+</div>
+<div class="upcoming-events"><h3>Upcoming Events</h3><div id="upcomingList" class="upcoming-list"></div></div>
+</aside>
+<div class="calendar-main">
+<div class="calendar-toolbar"><div class="calendar-toolbar-left"><div class="calendar-navigation"><button class="cal-icon-btn" id="prevPeriod" aria-label="Previous period">‹</button><button class="cal-today-btn" id="goToday">Today</button><button class="cal-icon-btn" id="nextPeriod" aria-label="Next period">›</button></div><h2 id="calendarTitle"></h2></div><div class="calendar-view-switch"><button class="active" data-view="month">Month</button><button data-view="week">Week</button><button data-view="day">Day</button></div></div>
+<div class="calendar-content" id="calendarContent"></div>
+</div>
+</section>
+<footer class="admin-footer"><span>© 2026 MIZUMI Aquatics. All rights reserved.</span><span>Made for aquatic enthusiasts.</span></footer>
+</div>
+</main>
+</div>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="calendar-modal-backdrop" id="eventModal" aria-hidden="true">
+<div class="calendar-modal" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+<div class="calendar-modal-header"><div><span class="panel-eyebrow">CALENDAR ENTRY</span><h2 id="eventModalTitle">Add event</h2></div><button type="button" class="cal-icon-btn" id="closeEventModal" aria-label="Close">×</button></div>
+<form id="eventForm">
+<div class="calendar-form-grid">
+<label class="wide">Event title<input id="eventTitle" name="title" maxlength="100" required placeholder="e.g. Supplier payment"></label>
+<label>Category<select id="eventType" name="type"><option value="event">Event</option><option value="meeting">Meeting</option><option value="task">Task</option><option value="reminder">Reminder</option><option value="deadline">Deadline</option></select></label>
+<label>Date<input id="eventDate" name="date" type="date" required></label>
+<label>Start time<input id="eventTime" name="time" type="time" value="09:00" required></label>
+<label>Duration<select id="eventDuration" name="duration"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option><option value="480">All day</option></select></label>
+<label class="wide">Location<input id="eventLocation" name="location" maxlength="160" placeholder="Optional location"></label>
+<label class="wide">Description<textarea id="eventDescription" name="description" rows="3" maxlength="1000" placeholder="Add notes or details…"></textarea></label>
+</div>
+<div class="calendar-modal-actions"><button type="button" class="cal-btn cal-btn-outline" id="cancelEvent">Cancel</button><button type="submit" class="cal-btn cal-btn-primary">Save event</button></div>
+</form>
+</div></div>
+<script>
+document.querySelectorAll(".sidebar-group-toggle").forEach(button=>button.addEventListener("click",()=>{const group=button.closest(".sidebar-group");const open=group.classList.toggle("is-open");button.setAttribute("aria-expanded",String(open));}));
+</script>
+</body>
+</html>
