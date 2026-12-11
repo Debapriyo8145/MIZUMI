@@ -213,70 +213,262 @@ document.addEventListener('alpine:init', () => {
   }));
 
   Alpine.data('productForm', () => ({
-    form: { name: '', sku: 'Generated automatically', category: '', price: '', stock: '0', description: '', tag: '', size: '', care: 'Beginner' },
-    editingId: '', imageFile: null, isSaving: false, errorMessage: '', categories: [],
+    form: {
+      name: '', sku: 'Generated automatically', category: '', subcategory: '',
+      price: '', stock: '0', description: '', tag: '', size: '', care: 'Beginner',
+      specifications: {},
+      shipping: {
+        shippingType: 'standard', packageWeightKg: '', packageLengthCm: '',
+        packageWidthCm: '', packageHeightCm: '', packagingProfileId: ''
+      }
+    },
+    editingId: '',
+    imageFile: null,
+    galleryFiles: [],
+    existingGallery: [],
+    isSaving: false,
+    errorMessage: '',
+    categories: [],
+    packagingProfiles: [],
 
     async init() {
       try {
-        const result = await apiRequest('/categories');
-        this.categories = (result.categories || []).filter(item => item.isLeaf && item.isAvailable);
+        const [categoryResult, shippingResult] = await Promise.all([
+          apiRequest('/categories'),
+          apiRequest('/shipping').catch(() => ({ settings: { packagingProfiles: [] } }))
+        ]);
+        this.categories = (categoryResult.categories || []).filter(item => item.isLeaf && item.isAvailable);
+        this.packagingProfiles = Array.isArray(shippingResult.settings?.packagingProfiles)
+          ? shippingResult.settings.packagingProfiles : [];
         const select = document.getElementById('mizumi-product-category');
         if (select) select.innerHTML = '<option value="">Select category</option>' + this.categories.map(item =>
-          '<option value="' + escapeHtml(item.slug) + '">' + escapeHtml(item.name) + '</option>').join('');
-      } catch (error) { this.errorMessage = error.message || 'Unable to load product categories.'; }
+          '<option value="' + escapeHtml(item.slug) + '">' + escapeHtml(item.name) + '</option>'
+        ).join('');
+      } catch (error) {
+        this.errorMessage = error.message || 'Unable to load product categories and shipping profiles.';
+      }
       window.addEventListener('mizumi:edit-product', event => this.loadProduct(event.detail));
       document.getElementById('productModal')?.addEventListener('hidden.bs.modal', () => this.resetForm());
     },
 
+    get selectedCategoryFields() {
+      const category = this.categories.find(item => item.slug === this.form.category);
+      return Array.isArray(category?.fields) ? category.fields.filter(field => field.visible !== false) : [];
+    },
+
+    get compatiblePackagingProfiles() {
+      const type = this.form.shipping.shippingType;
+      const allowed = type === 'live_aquatic' ? ['live_aquatic'] :
+        type === 'fragile' ? ['standard', 'fragile'] :
+        type === 'oversized' ? ['standard', 'oversized'] : ['standard'];
+      return this.packagingProfiles.filter(profile => profile.enabled !== false && allowed.includes(profile.profileType));
+    },
+
+    get showPackageFields() {
+      return !['live_aquatic', 'manual_quote', 'service'].includes(this.form.shipping.shippingType);
+    },
+
+    get shippingHint() {
+      const type = this.form.shipping.shippingType;
+      if (type === 'live_aquatic') return 'Live aquatic stock: do not enter product-level parcel dimensions. After packing an order, weigh the complete sealed bags and outer thermocol carton and measure the outer carton.';
+      if (type === 'manual_quote') return 'This item requires a manual shipping quotation. Parcel details can be entered when the order is prepared.';
+      if (type === 'service') return 'Services do not require parcel measurements.';
+      return 'Enter the gross weight and external length, width and height of the complete packed parcel, including protective packaging.';
+    },
+
+    defaultShippingType(category) {
+      return ['fish', 'betta', 'goldfish', 'arowana', 'discus', 'cichlids', 'tetra', 'angel', 'barbs', 'monster', 'other-fish', 'shrimp', 'snail', 'invertebrates', 'plants',
+        'carpet-plants', 'midground-plants', 'background-plants', 'floating-plants', 'rhizome-plants', 'aquatic-mosses', 'stem-plants', 'tissue-culture'
+      ].includes(String(category || '').toLowerCase()) ? 'live_aquatic' : 'standard';
+    },
+
+    onCategoryChange() {
+      this.form.specifications = {};
+      this.form.shipping.shippingType = this.defaultShippingType(this.form.category);
+      this.form.shipping.packagingProfileId = '';
+    },
+
+    onShippingTypeChange() {
+      if (['manual_quote', 'service'].includes(this.form.shipping.shippingType)) {
+        this.form.shipping.packagingProfileId = '';
+      }
+    },
+
     resetForm() {
-      this.editingId = ''; this.imageFile = null; this.errorMessage = '';
-      this.form = { name: '', sku: 'Generated automatically', category: '', price: '', stock: '0', description: '', tag: '', size: '', care: 'Beginner' };
+      this.editingId = '';
+      this.imageFile = null;
+      this.galleryFiles = [];
+      this.existingGallery = [];
+      this.errorMessage = '';
+      this.form = {
+        name: '', sku: 'Generated automatically', category: '', subcategory: '',
+        price: '', stock: '0', description: '', tag: '', size: '', care: 'Beginner',
+        specifications: {},
+        shipping: { shippingType: 'standard', packageWeightKg: '', packageLengthCm: '', packageWidthCm: '', packageHeightCm: '', packagingProfileId: '' }
+      };
+      const imageInput = document.getElementById('mizumi-product-image');
+      const galleryInput = document.getElementById('mizumi-product-gallery');
+      if (imageInput) imageInput.value = '';
+      if (galleryInput) galleryInput.value = '';
     },
 
     loadProduct(product) {
-      this.editingId = product.id; this.imageFile = null; this.errorMessage = '';
-      this.form = { name: product.name || '', sku: product.sku || '', category: product.category || '',
-        price: String(product.price ?? ''), stock: String(product.stock ?? 0), description: product.description || '',
-        tag: product.tag || '', size: product.size || '', care: product.care || 'Beginner' };
+      const raw = product.raw || {};
+      this.editingId = product.id;
+      this.imageFile = null;
+      this.galleryFiles = [];
+      this.existingGallery = (raw.gallery || []).map(imageUrl);
+      this.errorMessage = '';
+      const shipping = raw.shipping || {};
+      this.form = {
+        name: product.name || '',
+        sku: product.sku || '',
+        category: product.category || '',
+        subcategory: raw.subcategory || '',
+        price: String(product.price ?? ''),
+        stock: String(product.stock ?? 0),
+        description: product.description || '',
+        tag: product.tag || '',
+        size: product.size || '',
+        care: product.care || 'Beginner',
+        specifications: { ...(raw.specifications || {}) },
+        shipping: {
+          shippingType: shipping.shippingType || this.defaultShippingType(product.category),
+          packageWeightKg: shipping.packageWeightKg ?? '',
+          packageLengthCm: shipping.packageLengthCm ?? '',
+          packageWidthCm: shipping.packageWidthCm ?? '',
+          packageHeightCm: shipping.packageHeightCm ?? '',
+          packagingProfileId: shipping.packagingProfileId || ''
+        }
+      };
     },
 
-    setImage(event) { this.imageFile = event.target.files?.[0] || null; },
+    setImage(event) {
+      this.imageFile = event.target.files?.[0] || null;
+      if (this.imageFile && this.imageFile.size > 5 * 1024 * 1024) {
+        this.imageFile = null;
+        event.target.value = '';
+        this.errorMessage = 'Product image must be 5 MB or smaller.';
+      } else this.errorMessage = '';
+    },
+
+    setGalleryFiles(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length > 8) {
+        event.target.value = '';
+        this.galleryFiles = [];
+        this.errorMessage = 'You can upload up to 8 additional gallery images.';
+        return;
+      }
+      const invalid = files.find(file => file.size > 5 * 1024 * 1024);
+      if (invalid) {
+        event.target.value = '';
+        this.galleryFiles = [];
+        this.errorMessage = 'Each gallery image must be 5 MB or smaller.';
+        return;
+      }
+      this.galleryFiles = files;
+      this.errorMessage = '';
+    },
+
+    async removeGalleryImage(index) {
+      if (!this.editingId) return;
+      const confirmation = await Swal.fire({
+        title: 'Remove gallery image?',
+        text: 'This image will be removed from the product gallery.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Remove image'
+      });
+      if (!confirmation.isConfirmed) return;
+      try {
+        const result = await apiRequest('/products/' + encodeURIComponent(this.editingId) + '/gallery/' + index, { method: 'DELETE' });
+        const gallery = result.product?.gallery || [];
+        this.existingGallery = gallery.map(imageUrl);
+        window.dispatchEvent(new CustomEvent('mizumi:products-changed'));
+      } catch (error) {
+        this.errorMessage = error.message || 'Unable to remove gallery image.';
+      }
+    },
 
     async saveProduct() {
       if (this.isSaving) return;
       if (!this.form.name.trim() || !this.form.category || this.form.price === '' ||
           !Number.isFinite(Number(this.form.price)) || Number(this.form.price) < 0 ||
           !Number.isInteger(Number(this.form.stock)) || Number(this.form.stock) < 0) {
-        this.errorMessage = 'Enter a product name, active category, non-negative price and whole-number stock.'; return;
+        this.errorMessage = 'Enter a product name, active category, non-negative price and whole-number stock.';
+        return;
       }
-      this.isSaving = true; this.errorMessage = '';
-      const payload = { name: this.form.name.trim(), category: this.form.category, price: Number(this.form.price),
-        stock: Number(this.form.stock), description: this.form.description.trim(), tag: this.form.tag.trim(),
-        size: this.form.size.trim(), care: this.form.care };
+      const shippingType = this.form.shipping.shippingType;
+      const packageKeys = ['packageWeightKg', 'packageLengthCm', 'packageWidthCm', 'packageHeightCm'];
+      const packageValues = packageKeys.map(key => String(this.form.shipping[key] ?? '').trim());
+      const hasPackageValues = packageValues.some(value => value !== '');
+      if (this.showPackageFields && hasPackageValues && packageValues.some(value => value === '')) {
+        this.errorMessage = 'Enter packed weight, length, width and height, or leave all four blank.';
+        return;
+      }
+      if (this.showPackageFields && hasPackageValues && packageValues.some(value => !Number.isFinite(Number(value)) || Number(value) <= 0)) {
+        this.errorMessage = 'Packed weight and dimensions must all be greater than zero.';
+        return;
+      }
+
+      this.isSaving = true;
+      this.errorMessage = '';
+      const shipping = {
+        shippingType,
+        packageWeightKg: this.showPackageFields && hasPackageValues ? Number(packageValues[0]) : null,
+        packageLengthCm: this.showPackageFields && hasPackageValues ? Number(packageValues[1]) : null,
+        packageWidthCm: this.showPackageFields && hasPackageValues ? Number(packageValues[2]) : null,
+        packageHeightCm: this.showPackageFields && hasPackageValues ? Number(packageValues[3]) : null,
+        packagingProfileId: ['manual_quote', 'service'].includes(shippingType) ? '' : (this.form.shipping.packagingProfileId || '')
+      };
+      const payload = {
+        name: this.form.name.trim(),
+        category: this.form.category,
+        subcategory: this.form.subcategory.trim(),
+        price: Number(this.form.price),
+        stock: Number(this.form.stock),
+        description: this.form.description.trim(),
+        tag: this.form.tag.trim(),
+        size: this.form.size.trim(),
+        care: this.form.care,
+        specifications: this.form.specifications || {},
+        shipping
+      };
       const wasEditing = Boolean(this.editingId);
       try {
         const result = wasEditing
           ? await apiRequest('/products/' + encodeURIComponent(this.editingId), { method: 'PUT', body: JSON.stringify(payload) })
           : await apiRequest('/products', { method: 'POST', body: JSON.stringify(payload) });
         const productId = result.product?._id || this.editingId;
-        let imageError = null;
-        if (this.imageFile && productId) {
+        if (!productId) throw new Error('Product was saved, but its ID was not returned.');
+        const uploadErrors = [];
+        if (this.imageFile) {
           try {
-            const body = new FormData(); body.append('image', this.imageFile);
+            const body = new FormData();
+            body.append('image', this.imageFile);
             await apiRequest('/products/' + encodeURIComponent(productId) + '/image', { method: 'POST', body });
-          } catch (error) {
-            imageError = error;
-          }
+          } catch (error) { uploadErrors.push('Primary image: ' + error.message); }
+        }
+        if (this.galleryFiles.length) {
+          try {
+            const body = new FormData();
+            this.galleryFiles.forEach(file => body.append('images', file));
+            await apiRequest('/products/' + encodeURIComponent(productId) + '/gallery', { method: 'POST', body });
+          } catch (error) { uploadErrors.push('Gallery: ' + error.message); }
         }
         window.dispatchEvent(new CustomEvent('mizumi:products-changed'));
         Modal.getOrCreateInstance(document.getElementById('productModal')).hide();
-        if (imageError) {
-          Swal.fire({ title: 'Product saved; image upload failed', text: imageError.message || 'Upload the image again from the product editor.', icon: 'warning' });
+        if (uploadErrors.length) {
+          Swal.fire({ title: 'Product saved; photo upload incomplete', text: uploadErrors.join(' · '), icon: 'warning' });
         } else {
           Swal.fire({ title: wasEditing ? 'Product updated' : 'Product created', text: result.message || 'Product saved successfully.', icon: 'success' });
         }
-      } catch (error) { this.errorMessage = error.message || 'Unable to save product.'; }
-      finally { this.isSaving = false; }
+      } catch (error) {
+        this.errorMessage = error.message || 'Unable to save product.';
+      } finally {
+        this.isSaving = false;
+      }
     }
   }));
 });
