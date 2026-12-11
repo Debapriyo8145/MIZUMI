@@ -223,28 +223,37 @@
 
                 <!-- SALES TREND + INVENTORY -->
                 <section class="dashboard-primary-grid">
-                    <article class="dashboard-surface sales-overview-panel">
-                        <div class="dashboard-panel-heading">
-                            <div>
-                                <span class="panel-eyebrow">PERFORMANCE</span>
-                                <h2>Sales overview</h2>
-                                <p id="insightsDateRange">Daily performance over the last 7 days</p>
-                            </div>
-                            <div class="insights-range-switch" role="group" aria-label="Sales date range">
-                                <button type="button" class="active" data-insights-range="7">7 days</button>
-                                <button type="button" data-insights-range="30">30 days</button>
+                    <article class="dashboard-surface sales-overview-panel metis-revenue-card">
+                        <div class="metis-revenue-header">
+                            <h2>Revenue Overview</h2>
+                            <div class="insights-range-switch" role="group" aria-label="Revenue date range">
+                                <button type="button" class="active" data-insights-range="7">7D</button>
+                                <button type="button" data-insights-range="30">30D</button>
                                 <button type="button" data-insights-range="lifetime">Lifetime</button>
                             </div>
                         </div>
-                        <div class="sales-chart-summary">
-                            <div><strong id="salesChartTotal">₹0</strong><span id="insightsChartTitle">Sales</span></div>
-                            <div class="insights-metric-switch" role="group" aria-label="Chart metric">
-                                <button type="button" class="active" data-insights-metric="sales">Sales</button>
-                                <button type="button" data-insights-metric="orders">Orders</button>
+                        <div class="metis-revenue-body">
+                            <div class="sales-chart-summary">
+                                <div>
+                                    <strong id="salesChartTotal">₹0</strong>
+                                    <span id="insightsChartTitle">Sales</span>
+                                </div>
+                                <div class="insights-metric-switch" role="group" aria-label="Chart metric">
+                                    <button type="button" class="active" data-insights-metric="sales">Sales</button>
+                                    <button type="button" data-insights-metric="orders">Orders</button>
+                                </div>
+                            </div>
+                            <p class="metis-revenue-period" id="insightsDateRange">Daily performance over the last 7 days</p>
+                            <div class="insights-chart-wrap">
+                                <div id="businessInsightsChart" class="business-insights-chart" aria-live="polite">
+                                    <div class="insights-loading">Loading revenue overview…</div>
+                                </div>
+                            </div>
+                            <div class="sales-chart-foot">
+                                <span><i></i> <span id="revenueLegendLabel">Sales</span></span>
+                                <span id="salesChartFootnote">Paid orders only</span>
                             </div>
                         </div>
-                        <div class="insights-chart-wrap"><div id="businessInsightsChart" class="business-insights-chart" aria-live="polite"><div class="insights-loading">Loading sales overview…</div></div></div>
-                        <div class="sales-chart-foot"><span><i></i> Sales</span><span id="salesChartFootnote">Paid orders only</span></div>
                     </article>
 
                     <aside class="dashboard-surface inventory-panel">
