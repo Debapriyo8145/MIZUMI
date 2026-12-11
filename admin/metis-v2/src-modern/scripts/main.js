@@ -250,7 +250,8 @@ class AdminApp {
   async initMessagesPage() {
     try {
       await import('./components/messages.js');
-      console.log('💬 Messages page script loaded successfully');
+      await import('./mizumi/inbox.js');
+      console.log('💬 MIZUMI customer inbox loaded successfully');
     } catch (error) {
       console.error('Failed to load messages page script:', error);
     }
