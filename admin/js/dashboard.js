@@ -182,6 +182,77 @@ function renderInsightsChart() {
         </svg>
         ${values.every(value => value === 0) ? '<p class="chart-no-data">No activity recorded in this period yet.</p>' : ""}
     `;
+
+    // Metis-style hover interaction: snap to the nearest real data point,
+    // draw a vertical guide and show its date/value in a floating tooltip.
+    const chartSvg = container.querySelector("svg");
+    if (chartSvg) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const hoverGuide = document.createElementNS(svgNS, "line");
+        hoverGuide.setAttribute("class", "chart-hover-guide");
+        hoverGuide.setAttribute("y1", String(top));
+        hoverGuide.setAttribute("y2", String(top + plotHeight));
+        hoverGuide.setAttribute("visibility", "hidden");
+
+        const hoverDot = document.createElementNS(svgNS, "circle");
+        hoverDot.setAttribute("class", "chart-hover-dot");
+        hoverDot.setAttribute("r", "5.5");
+        hoverDot.setAttribute("visibility", "hidden");
+
+        chartSvg.append(hoverGuide, hoverDot);
+
+        let tooltip = container.querySelector(".chart-hover-tooltip");
+        if (!tooltip) {
+            tooltip = document.createElement("div");
+            tooltip.className = "chart-hover-tooltip";
+            tooltip.setAttribute("role", "status");
+            tooltip.setAttribute("aria-live", "polite");
+            container.appendChild(tooltip);
+        }
+
+        const hideHover = () => {
+            hoverGuide.setAttribute("visibility", "hidden");
+            hoverDot.setAttribute("visibility", "hidden");
+            tooltip.classList.remove("is-visible");
+        };
+
+        chartSvg.addEventListener("pointermove", event => {
+            const bounds = chartSvg.getBoundingClientRect();
+            if (!bounds.width || !bounds.height) return;
+
+            const pointerX = (event.clientX - bounds.left) / bounds.width * width;
+            const clampedX = Math.max(left, Math.min(width - right, pointerX));
+            const nearest = points.reduce((best, point, index) =>
+                Math.abs(point.x - clampedX) < Math.abs(points[best].x - clampedX) ? index : best, 0
+            );
+            const point = points[nearest];
+
+            hoverGuide.setAttribute("x1", String(point.x));
+            hoverGuide.setAttribute("x2", String(point.x));
+            hoverGuide.setAttribute("visibility", "visible");
+            hoverDot.setAttribute("cx", String(point.x));
+            hoverDot.setAttribute("cy", String(point.y));
+            hoverDot.setAttribute("visibility", "visible");
+
+            const dateLabel = state.range === "lifetime"
+                ? new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric" }).format(new Date(point.date + "T06:00:00+05:30"))
+                : new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(point.date + "T06:00:00"));
+            const valueLabel = state.metric === "sales"
+                ? formatMoney(point.value)
+                : `${Number(point.value).toLocaleString("en-IN")} orders`;
+
+            tooltip.innerHTML = `<span class="chart-tooltip-date">${dateLabel}</span><span class="chart-tooltip-value"><i></i><strong>${state.metric === "sales" ? "Sales" : "Orders"}:</strong><b>${valueLabel}</b></span>`;
+            const tooltipLeft = point.x / width * bounds.width;
+            const tooltipTop = point.y / height * bounds.height;
+            tooltip.style.left = `${tooltipLeft}px`;
+            tooltip.style.top = `${tooltipTop}px`;
+            tooltip.classList.add("is-visible");
+        });
+
+        chartSvg.addEventListener("pointerleave", hideHover);
+        chartSvg.addEventListener("pointercancel", hideHover);
+    }
+
     $("#insightsChartTitle").textContent = state.metric === "sales" ? "Sales" : "Orders";
     const chartTotal = $("#salesChartTotal");
     if (chartTotal) chartTotal.textContent = state.metric === "sales" ? formatMoney(data.sales) : Number(data.totalOrders || 0).toLocaleString("en-IN");
