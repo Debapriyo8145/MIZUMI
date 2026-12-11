@@ -309,3 +309,10 @@ html.admin-dark-theme .revenue-view-switch button.active{background:#587ed0;colo
  .revenue-view-switch{align-self:flex-start}
  .revenue-view-switch button{min-width:42px;padding:6px 8px}
 }
+
+.revenue-chart-note{
+  margin:2px 4px 0;
+  color:#89958d;
+  font:400 9px/1.6 "DM Sans",sans-serif;
+}
+html.admin-dark-theme .revenue-chart-note{color:#a0ada3}
