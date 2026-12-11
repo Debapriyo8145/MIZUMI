@@ -104,10 +104,14 @@ document.addEventListener('alpine:init', () => {
           method: 'POST',
           body: JSON.stringify({ message })
         });
+        const contactId = this.selectedContact._id;
+        const customerEmail = this.selectedContact.email;
         this.selectedContact = result.contact || this.selectedContact;
         this.replyText = '';
         await this.loadContacts(this.currentPage);
-        if (result.emailSent) this.showNotification('Reply emailed to ' + this.selectedContact.email + '.', 'success');
+        const refreshedContact = this.conversations.find(item => String(item._id) === String(contactId));
+        if (refreshedContact) await this.selectConversation(refreshedContact);
+        if (result.emailSent) this.showNotification('Reply emailed to ' + customerEmail + '.', 'success');
         else this.showNotification(result.message || 'Reply saved. Email delivery is not confirmed.', 'info');
       } catch (error) {
         await this.selectConversation(this.selectedContact);
