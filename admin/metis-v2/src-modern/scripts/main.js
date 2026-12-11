@@ -269,7 +269,8 @@ class AdminApp {
   async initSettingsPage() {
     try {
       await import('./components/settings.js');
-      console.log('⚙️ Settings page script loaded successfully');
+      await import('./mizumi/store-settings.js');
+      console.log('⚙️ MIZUMI store settings loaded successfully');
     } catch (error) {
       console.error('Failed to load settings page script:', error);
     }

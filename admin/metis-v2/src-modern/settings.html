@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <title>Settings & Preferences - Modern Bootstrap Admin</title>
+    <title>Store Settings — MIZUMI Aquatics Admin</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Application settings and user preferences configuration">
@@ -373,354 +373,105 @@
         <div class="sidebar-backdrop" aria-hidden="true"></div>
             <!-- Main Content -->
             <main id="main-content" class="admin-main">
-                <div class="container-fluid p-4 p-lg-4">
-                    
-                    <!-- Page Header -->
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <div>
-                            <h1 class="h3 mb-0">Settings</h1>
-                            <p class="text-muted mb-0">Manage your application preferences and configuration</p>
-                        </div>
+                <div class="container-fluid p-4 p-lg-4" x-data="settingsComponent" x-init="init()">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                        <div><h1 class="h3 mb-0">Store Settings</h1><p class="text-muted mb-0">Manage MIZUMI store information, business hours and checkout options</p></div>
                         <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-outline-secondary" @click="resetSettings()">
-                                <i class="bi bi-arrow-clockwise me-2"></i>Reset to Defaults
-                            </button>
-                            <button type="button" class="btn btn-primary" @click="saveSettings()">
-                                <i class="bi bi-check-lg me-2"></i>Save Changes
-                            </button>
+                            <button class="btn btn-outline-secondary" type="button" @click="loadSettings()" :disabled="isLoading"><i class="bi bi-arrow-clockwise me-2"></i>Refresh</button>
+                            <button class="btn btn-outline-secondary" type="button" @click="exportSettings()"><i class="bi bi-download me-2"></i>Export JSON</button>
+                            <button class="btn btn-primary" type="button" @click="saveSettings()" :disabled="isSaving || isLoading"><span x-text="isSaving ? 'Saving…' : 'Save changes'"></span></button>
                         </div>
                     </div>
 
-                    <!-- Settings Container -->
-                    <div x-data="settingsComponent" x-init="init()" class="settings-layout">
-                        <div class="row g-6">
-                            
-                            <!-- Settings Navigation Sidebar -->
-                            <div class="col-lg-3 settings-sidebar" :class="{ 'show': sidebarVisible }">
-                                <nav class="settings-nav nav nav-pills flex-column">
-                                    <template x-for="section in sections" :key="section.id">
-                                        <a class="nav-link" 
-                                           :class="{ 'active': activeSection === section.id }"
-                                           href="#"
-                                           @click="setActiveSection(section.id)">
-                                            <i :class="section.icon" class="me-2"></i>
-                                            <span x-text="section.name"></span>
-                                        </a>
-                                    </template>
-                                </nav>
+                    <div class="alert alert-danger" role="alert" x-show="errorMessage" x-text="errorMessage" x-cloak></div>
+                    <div class="alert alert-info" role="status" x-show="isLoading">Loading saved store settings…</div>
+
+                    <form @submit.prevent="saveSettings()">
+                        <div class="row g-4">
+                            <div class="col-xl-8">
+                                <div class="card mb-4">
+                                    <div class="card-header"><h2 class="h5 card-title mb-0">Store identity</h2></div>
+                                    <div class="card-body">
+                                        <div class="row g-3">
+                                            <div class="col-md-6"><label class="form-label" for="store-name">Store name</label><input id="store-name" class="form-control" type="text" maxlength="100" x-model="form.storeName" required></div>
+                                            <div class="col-md-6"><label class="form-label" for="store-tagline">Tagline</label><input id="store-tagline" class="form-control" type="text" maxlength="180" x-model="form.tagline"></div>
+                                            <div class="col-md-6"><label class="form-label" for="store-email">Contact email</label><input id="store-email" class="form-control" type="email" maxlength="254" x-model="form.email"></div>
+                                            <div class="col-md-6"><label class="form-label" for="store-phone">Phone</label><input id="store-phone" class="form-control" type="tel" maxlength="25" x-model="form.phone"></div>
+                                            <div class="col-md-6"><label class="form-label" for="store-whatsapp">WhatsApp number</label><input id="store-whatsapp" class="form-control" type="tel" maxlength="25" x-model="form.whatsapp"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card mb-4">
+                                    <div class="card-header"><h2 class="h5 card-title mb-0">Store address</h2></div>
+                                    <div class="card-body"><div class="row g-3">
+                                        <div class="col-12"><label class="form-label" for="store-address">Address line</label><input id="store-address" class="form-control" type="text" maxlength="180" x-model="form.addressLine"></div>
+                                        <div class="col-md-4"><label class="form-label" for="store-city">City</label><input id="store-city" class="form-control" type="text" maxlength="80" x-model="form.city"></div>
+                                        <div class="col-md-4"><label class="form-label" for="store-district">District</label><input id="store-district" class="form-control" type="text" maxlength="80" x-model="form.district"></div>
+                                        <div class="col-md-4"><label class="form-label" for="store-state">State</label><input id="store-state" class="form-control" type="text" maxlength="80" x-model="form.state"></div>
+                                        <div class="col-md-6"><label class="form-label" for="store-postal">Postal code</label><input id="store-postal" class="form-control" type="text" maxlength="12" x-model="form.postalCode"></div>
+                                        <div class="col-md-6"><label class="form-label" for="store-country">Country</label><input id="store-country" class="form-control" type="text" maxlength="60" x-model="form.country"></div>
+                                    </div></div>
+                                </div>
+
+                                <div class="card mb-4">
+                                    <div class="card-header"><h2 class="h5 card-title mb-0">Business hours</h2></div>
+                                    <div class="card-body"><div class="row g-3">
+                                        <div class="col-md-6"><label class="form-label" for="hours-mon">Monday</label><input id="hours-mon" class="form-control" maxlength="80" x-model="form.businessHours.monday"></div>
+                                        <div class="col-md-6"><label class="form-label" for="hours-tue">Tuesday</label><input id="hours-tue" class="form-control" maxlength="80" x-model="form.businessHours.tuesday"></div>
+                                        <div class="col-md-6"><label class="form-label" for="hours-wed">Wednesday</label><input id="hours-wed" class="form-control" maxlength="80" x-model="form.businessHours.wednesday"></div>
+                                        <div class="col-md-6"><label class="form-label" for="hours-thu">Thursday</label><input id="hours-thu" class="form-control" maxlength="80" x-model="form.businessHours.thursday"></div>
+                                        <div class="col-md-6"><label class="form-label" for="hours-fri">Friday</label><input id="hours-fri" class="form-control" maxlength="80" x-model="form.businessHours.friday"></div>
+                                        <div class="col-md-6"><label class="form-label" for="hours-sat">Saturday</label><input id="hours-sat" class="form-control" maxlength="80" x-model="form.businessHours.saturday"></div>
+                                        <div class="col-md-6"><label class="form-label" for="hours-sun">Sunday</label><input id="hours-sun" class="form-control" maxlength="80" x-model="form.businessHours.sunday"></div>
+                                    </div></div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-header"><h2 class="h5 card-title mb-0">Social links</h2></div>
+                                    <div class="card-body"><div class="row g-3">
+                                        <div class="col-md-6"><label class="form-label" for="social-instagram">Instagram URL</label><input id="social-instagram" class="form-control" type="url" placeholder="https://" x-model="form.socialLinks.instagram"></div>
+                                        <div class="col-md-6"><label class="form-label" for="social-facebook">Facebook URL</label><input id="social-facebook" class="form-control" type="url" placeholder="https://" x-model="form.socialLinks.facebook"></div>
+                                        <div class="col-md-6"><label class="form-label" for="social-youtube">YouTube URL</label><input id="social-youtube" class="form-control" type="url" placeholder="https://" x-model="form.socialLinks.youtube"></div>
+                                        <div class="col-md-6"><label class="form-label" for="social-whatsapp">WhatsApp link</label><input id="social-whatsapp" class="form-control" type="url" placeholder="https://" x-model="form.socialLinks.whatsapp"></div>
+                                    </div></div>
+                                </div>
                             </div>
 
-                            <!-- Settings Content -->
-                            <div class="col-lg-9 settings-content">
-                                
-                                <!-- General Settings -->
-                                <div x-show="activeSection === 'general'" class="settings-section">
-                                    <h5>General Settings</h5>
-                                    <p>Configure basic application preferences and behavior</p>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Application Language</h6>
-                                            <small>Choose your preferred language for the interface</small>
-                                        </div>
-                                        <select class="form-select" style="width: auto;" x-model="settings.language">
-                                            <option value="en">English</option>
-                                            <option value="es">Español</option>
-                                            <option value="fr">Français</option>
-                                            <option value="de">Deutsch</option>
-                                            <option value="it">Italiano</option>
-                                        </select>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Timezone</h6>
-                                            <small>Set your local timezone for accurate timestamps</small>
-                                        </div>
-                                        <select class="form-select timezone-select" style="width: auto;" x-model="settings.timezone">
-                                            <option value="UTC">UTC (Coordinated Universal Time)</option>
-                                            <option value="America/New_York">Eastern Time (ET)</option>
-                                            <option value="America/Chicago">Central Time (CT)</option>
-                                            <option value="America/Denver">Mountain Time (MT)</option>
-                                            <option value="America/Los_Angeles">Pacific Time (PT)</option>
-                                            <option value="Europe/London">London (GMT)</option>
-                                            <option value="Europe/Paris">Paris (CET)</option>
-                                            <option value="Asia/Tokyo">Tokyo (JST)</option>
-                                        </select>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Date Format</h6>
-                                            <small>Choose how dates are displayed throughout the application</small>
-                                        </div>
-                                        <select class="form-select" style="width: auto;" x-model="settings.dateFormat">
-                                            <option value="MM/DD/YYYY">MM/DD/YYYY (US)</option>
-                                            <option value="DD/MM/YYYY">DD/MM/YYYY (UK)</option>
-                                            <option value="YYYY-MM-DD">YYYY-MM-DD (ISO)</option>
-                                            <option value="DD.MM.YYYY">DD.MM.YYYY (DE)</option>
-                                        </select>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Auto-save</h6>
-                                            <small>Automatically save changes as you work</small>
-                                        </div>
+                            <div class="col-xl-4">
+                                <div class="card mb-4">
+                                    <div class="card-header"><h2 class="h5 card-title mb-0">Checkout rules</h2></div>
+                                    <div class="card-body">
+                                        <label class="form-label" for="minimum-purchase">Minimum purchase amount (₹)</label>
+                                        <input id="minimum-purchase" class="form-control mb-3" type="number" min="0" step="0.01" x-model.number="form.minimumPurchaseAmount">
                                         <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.autoSave">
+                                            <input id="cod-enabled" class="form-check-input" type="checkbox" role="switch" x-model="form.checkout.cashOnDeliveryEnabled">
+                                            <label class="form-check-label" for="cod-enabled">Enable Cash on Delivery</label>
                                         </div>
+                                        <p class="small text-muted mt-2 mb-0">This toggle updates the live store checkout setting. Verify your payment and fulfilment policy before changing it.</p>
                                     </div>
                                 </div>
-
-                                <!-- Appearance Settings -->
-                                <div x-show="activeSection === 'appearance'" class="settings-section">
-                                    <h5>Appearance & Theme</h5>
-                                    <p>Customize the look and feel of your dashboard</p>
-                                    
-                                    <div class="mb-4">
-                                        <h6 class="mb-3">Theme Mode</h6>
-                                        <div class="row g-3">
-                                            <div class="col-md-4">
-                                                <div class="theme-option" :class="{ 'active': settings.theme === 'light' }" @click="setTheme('light')">
-                                                    <div class="theme-preview light"></div>
-                                                    <strong>Light</strong>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-4">
-                                                <div class="theme-option" :class="{ 'active': settings.theme === 'dark' }" @click="setTheme('dark')">
-                                                    <div class="theme-preview dark"></div>
-                                                    <strong>Dark</strong>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-4">
-                                                <div class="theme-option" :class="{ 'active': settings.theme === 'auto' }" @click="setTheme('auto')">
-                                                    <div class="theme-preview auto"></div>
-                                                    <strong>Auto</strong>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Sidebar Collapsed by Default</h6>
-                                            <small>Start with a collapsed sidebar for more screen space</small>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.collapsedSidebar">
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Animations</h6>
-                                            <small>Enable smooth transitions and animations</small>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.animations">
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>High Contrast Mode</h6>
-                                            <small>Improve accessibility with higher contrast colors</small>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.highContrast">
-                                        </div>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h2 class="h6 mb-2">Saving changes</h2>
+                                        <p class="text-muted small mb-0">These settings are stored in the MIZUMI database and are used by the live storefront. Changes are not limited to this browser.</p>
                                     </div>
                                 </div>
-
-                                <!-- Notifications Settings -->
-                                <div x-show="activeSection === 'notifications'" class="settings-section">
-                                    <h5>Notifications</h5>
-                                    <p>Control how and when you receive notifications</p>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Desktop Notifications</h6>
-                                            <small>Show notifications on your desktop</small>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.notifications.desktop">
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Email Notifications</h6>
-                                            <small>Receive important updates via email</small>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.notifications.email">
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Sound Alerts</h6>
-                                            <small>Play sounds for important notifications</small>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.notifications.sound">
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Marketing Updates</h6>
-                                            <small>Receive updates about new features and promotions</small>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.notifications.marketing">
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Privacy Settings -->
-                                <div x-show="activeSection === 'privacy'" class="settings-section">
-                                    <h5>Privacy & Data</h5>
-                                    <p>Control your data and privacy preferences</p>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Analytics Tracking</h6>
-                                            <small>Help improve the application by sharing usage data</small>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.privacy.analytics">
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Performance Monitoring</h6>
-                                            <small>Allow monitoring to help us improve performance</small>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.privacy.performance">
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Activity History</h6>
-                                            <small>Keep a log of your recent activity</small>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.privacy.activityHistory">
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="mt-4">
-                                        <h6>Data Export</h6>
-                                        <p class="small text-muted">Download your data in various formats</p>
-                                        <div class="row g-3">
-                                            <div class="col-md-3">
-                                                <div class="export-format" @click="exportData('json')">
-                                                    <i class="bi bi-file-code fs-3 text-primary mb-2"></i>
-                                                    <div><strong>JSON</strong></div>
-                                                    <small class="text-muted">Machine readable</small>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <div class="export-format" @click="exportData('csv')">
-                                                    <i class="bi bi-file-spreadsheet fs-3 text-success mb-2"></i>
-                                                    <div><strong>CSV</strong></div>
-                                                    <small class="text-muted">Spreadsheet format</small>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <div class="export-format" @click="exportData('pdf')">
-                                                    <i class="bi bi-file-pdf fs-3 text-danger mb-2"></i>
-                                                    <div><strong>PDF</strong></div>
-                                                    <small class="text-muted">Printable format</small>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <div class="export-format" @click="exportData('xml')">
-                                                    <i class="bi bi-file-code fs-3 text-warning mb-2"></i>
-                                                    <div><strong>XML</strong></div>
-                                                    <small class="text-muted">Structured data</small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Storage Settings -->
-                                <div x-show="activeSection === 'storage'" class="settings-section">
-                                    <h5>Storage & Performance</h5>
-                                    <p>Manage storage usage and performance settings</p>
-                                    
-                                    <div class="mb-4">
-                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <h6>Storage Usage</h6>
-                                            <span class="text-muted" x-text="`${storageUsed}GB of ${storageTotal}GB used`"></span>
-                                        </div>
-                                        <div class="storage-bar">
-                                            <div class="storage-progress" :style="`width: ${storagePercentage}%`"></div>
-                                        </div>
-                                        <div class="d-flex justify-content-between mt-1">
-                                            <small class="text-muted">Free: <span x-text="`${storageRemaining}GB`"></span></small>
-                                            <small class="text-muted" x-text="`${storagePercentage}% used`"></small>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Auto-cleanup Cache</h6>
-                                            <small>Automatically clear temporary files older than 30 days</small>
-                                        </div>
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" x-model="settings.storage.autoCleanup">
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="setting-item">
-                                        <div class="setting-info">
-                                            <h6>Cache Size Limit</h6>
-                                            <small>Maximum cache size before automatic cleanup</small>
-                                        </div>
-                                        <select class="form-select" style="width: auto;" x-model="settings.storage.cacheLimit">
-                                            <option value="500">500 MB</option>
-                                            <option value="1000">1 GB</option>
-                                            <option value="2000">2 GB</option>
-                                            <option value="5000">5 GB</option>
-                                        </select>
-                                    </div>
-                                    
-                                    <div class="mt-4">
-                                        <div class="d-flex gap-2">
-                                            <button class="btn btn-outline-primary" @click="clearCache()">
-                                                <i class="bi bi-arrow-clockwise me-2"></i>Clear Cache
-                                            </button>
-                                            <button class="btn btn-outline-secondary" @click="optimizeStorage()">
-                                                <i class="bi bi-speedometer2 me-2"></i>Optimize Storage
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
                             </div>
-
                         </div>
-                    </div>
-
+                    </form>
                 </div>
-            </main>
+            </main>     </main>
 
             <!-- Footer -->
             <footer class="admin-footer">
                 <div class="container-fluid">
                     <div class="row">
                         <div class="col-md-6">
-                            <p class="mb-0 text-muted">© 2026 Modern Bootstrap Admin Template</p>
+                            <p class="mb-0 text-muted">© 2026 MIZUMI Aquatics</p>
                         </div>
                         <div class="col-md-6 text-md-end">
-                            <p class="mb-0 text-muted">Built with Bootstrap 5 by <a href="https://colorlib.com/" target="_blank" rel="noopener noreferrer">Colorlib</a></p>
+                            <p class="mb-0 text-muted">MIZUMI Aquatics · Admin</p>
                         </div>
                     </div>
                 </div>
