@@ -175,6 +175,12 @@ class AdminApp {
       case 'announcement':
         await this.initAnnouncementPage();
         break;
+      case 'reviews':
+        await this.initReviewsPage();
+        break;
+      case 'about':
+        await this.initAboutPage();
+        break;
       case 'security':
         await this.initSecurityPage();
         break;
@@ -270,6 +276,16 @@ class AdminApp {
     } catch (error) {
       console.error('Failed to load calendar page script:', error);
     }
+  }
+
+  async initReviewsPage() {
+    try { await import('./mizumi/reviews.js'); }
+    catch (error) { console.error('Failed to load review manager:', error); }
+  }
+
+  async initAboutPage() {
+    try { await import('./mizumi/about-manager.js'); }
+    catch (error) { console.error('Failed to load About page manager:', error); }
   }
 
   async initAnnouncementPage() {

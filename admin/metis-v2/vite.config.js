@@ -25,6 +25,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'src-modern/index.html'),
         analytics: resolve(__dirname, 'src-modern/analytics.html'),
+        about: resolve(__dirname, 'src-modern/about.html'),
         announcement: resolve(__dirname, 'src-modern/announcement.html'),
         calendar: resolve(__dirname, 'src-modern/calendar.html'),
         elements: resolve(__dirname, 'src-modern/elements.html'),
@@ -42,6 +43,7 @@ export default defineConfig({
         orders: resolve(__dirname, 'src-modern/orders.html'),
         products: resolve(__dirname, 'src-modern/products.html'),
         reports: resolve(__dirname, 'src-modern/reports.html'),
+        reviews: resolve(__dirname, 'src-modern/reviews.html'),
         security: resolve(__dirname, 'src-modern/security.html'),
         settings: resolve(__dirname, 'src-modern/settings.html'),
         shipping: resolve(__dirname, 'src-modern/shipping.html'),
