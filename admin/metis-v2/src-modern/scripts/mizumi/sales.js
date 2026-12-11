@@ -70,6 +70,10 @@ document.addEventListener('alpine:init', () => {
       return money(value);
     },
 
+    formatNumber(value) {
+      return number(value);
+    },
+
     formatChange(metric) {
       const change = this.comparisons[metric]?.changePercent;
       if (change === null || change === undefined) return 'No previous-period baseline';
