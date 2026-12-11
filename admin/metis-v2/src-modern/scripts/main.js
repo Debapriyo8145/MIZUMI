@@ -181,6 +181,9 @@ class AdminApp {
       case 'about':
         await this.initAboutPage();
         break;
+      case 'index-manager':
+        await this.initIndexManagerPage();
+        break;
       case 'security':
         await this.initSecurityPage();
         break;
@@ -281,6 +284,11 @@ class AdminApp {
   async initReviewsPage() {
     try { await import('./mizumi/reviews.js'); }
     catch (error) { console.error('Failed to load review manager:', error); }
+  }
+
+  async initIndexManagerPage() {
+    try { await import('./mizumi/index-manager.js'); }
+    catch (error) { console.error('Failed to load homepage content manager:', error); }
   }
 
   async initAboutPage() {

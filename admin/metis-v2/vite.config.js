@@ -24,6 +24,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'src-modern/index.html'),
+        'index-manager': resolve(__dirname, 'src-modern/index-manager.html'),
         analytics: resolve(__dirname, 'src-modern/analytics.html'),
         about: resolve(__dirname, 'src-modern/about.html'),
         announcement: resolve(__dirname, 'src-modern/announcement.html'),
@@ -87,6 +88,11 @@ export default defineConfig({
     open: true,
     // Enable CORS for development
     cors: true,
+    proxy: {
+      '/storefront-preview': { target: 'http://localhost:5500', changeOrigin: true, rewrite: path => path.replace(/^\/storefront-preview/, '') },
+      '/backend': { target: 'http://localhost:5500', changeOrigin: true },
+      '/uploads': { target: 'http://localhost:5000', changeOrigin: true },
+    },
   },
 
   preview: {
