@@ -1067,7 +1067,7 @@ html.admin-dark-theme .dashboard-date-filter small {
     stroke-width: 2.5;
 }
 .metis-revenue-card .chart-area {
-    fill: rgba(82, 120, 173, .12);
+    fill: url(#mizumiRevenueAreaGradient);
 }
 .metis-revenue-card .chart-point {
     fill: #fff;
@@ -1133,7 +1133,7 @@ html.admin-dark-theme .metis-revenue-card .chart-line {
     stroke: #83a8d7;
 }
 html.admin-dark-theme .metis-revenue-card .chart-area {
-    fill: rgba(131, 168, 215, .14);
+    fill: url(#mizumiRevenueAreaGradient);
 }
 html.admin-dark-theme .metis-revenue-card .chart-point {
     fill: #202a24;
