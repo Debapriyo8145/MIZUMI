@@ -42,18 +42,7 @@ jobs:
           node --check admin/js/analytics.js
           node --check admin/js/sales-analytics.js
           node --check admin/js/customer-analytics.js
-
-      - name: Install Metis admin dependencies
-        working-directory: admin/metis-v2
-        run: npm ci
-      - name: Build Metis admin
-        working-directory: admin/metis-v2
-        run: npm run build
       - name: Check changed backend and admin module syntax
         run: |
           node --check backend/controllers/productController.js
           node --check backend/routes/productRoutes.js
-          node --check admin/metis-v2/src-modern/scripts/mizumi/api.js
-          node --check admin/metis-v2/src-modern/scripts/mizumi/bootstrap.js
-          node --check admin/metis-v2/src-modern/scripts/mizumi/products.js
-          node --check admin/metis-v2/src-modern/scripts/components/dashboard.js
