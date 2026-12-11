@@ -37,7 +37,6 @@ export class DashboardManager {
     this.initSalesByLocationChart();
     this.populateRecentOrders();
 
-    this.startRealTimeUpdates();
     this.initInteractiveElements();
   }
 
@@ -386,44 +385,6 @@ export class DashboardManager {
       tr.append(idCell, customerCell, amountCell, statusCell, dateCell);
       tableBody.appendChild(tr);
     }
-  }
-
-  startRealTimeUpdates() {
-    // Dashboard figures are refreshed explicitly; never fabricate live activity.
-  }
-
-  updateChartsWithRealTimeData() {
-    // Intentionally no timer-driven fake data updates.
-  }
-
-  updateStatsCards() {
-    const statsElements = document.querySelectorAll('[data-stat-value]');
-    statsElements.forEach(element => {
-      const currentValue = parseInt(element.textContent.replace(/[^0-9]/g, ''));
-      const newValue = currentValue + Math.floor(Math.random() * 10) - 5;
-      if (newValue > 0) this.animateNumber(element, currentValue, newValue);
-    });
-  }
-
-  animateNumber(element, start, end) {
-    const stepValue = (end - start) / STAT_ANIMATION_STEPS;
-    let current = start;
-    let step = 0;
-
-    const timer = setInterval(() => {
-      current += stepValue;
-      step++;
-
-      const formatted = Math.floor(current).toLocaleString();
-      element.textContent = element.textContent.replace(/[\d,]+/, formatted);
-
-      if (step >= STAT_ANIMATION_STEPS) {
-        clearInterval(timer);
-        this.intervals.delete(timer);
-        element.textContent = element.textContent.replace(/[\d,]+/, end.toLocaleString());
-      }
-    }, STAT_ANIMATION_DURATION_MS / STAT_ANIMATION_STEPS);
-    this.intervals.add(timer);
   }
 
   initInteractiveElements() {
