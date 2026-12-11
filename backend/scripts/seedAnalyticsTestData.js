@@ -102,8 +102,11 @@ async function seed() {
             if (itemCount >= 2) selectedIndexes.push(secondaryProductIndex);
             if (itemCount === 3) selectedIndexes.push((secondaryProductIndex + 7) % products.length);
 
-            const daysAgo = (index * 11) % 121;
-            const createdAt = new Date(now.getTime() - daysAgo * dayMs - (index % 8) * 60 * 60 * 1000);
+            // Spread orders across the last 180 days with independently randomized
+            // calendar dates and times instead of a predictable repeating sequence.
+            const daysAgo = Math.floor(Math.random() * 181);
+            const randomTimeWithinDay = Math.floor(Math.random() * dayMs);
+            const createdAt = new Date(now.getTime() - daysAgo * dayMs - randomTimeWithinDay);
             let paymentStatus = PAYMENT_STATUSES[index % PAYMENT_STATUSES.length];
             let orderStatus = ORDER_STATUSES[(index * 3 + Math.floor(index / 10)) % ORDER_STATUSES.length];
 
