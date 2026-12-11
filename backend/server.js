@@ -10,7 +10,14 @@ const startServer = async () => {
     try {
         const analyticsTest = process.argv.includes("--analytics-test");
         await connectDB({ analyticsTest });
-        startPendingOrderExpiryJob();
+
+        // Keep live order automation away from the isolated analytics seed DB.
+        if (!analyticsTest) {
+            startPendingOrderExpiryJob();
+        } else {
+            console.log("[OrderExpiry] Disabled in analytics test mode.");
+        }
+
         app.listen(PORT, () => {
             console.log("----------------------------------------");
             console.log("🚀 MIZUMI Aquatics API is running");
