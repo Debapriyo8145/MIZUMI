@@ -1049,7 +1049,9 @@ html.admin-dark-theme .dashboard-date-filter small {
     min-height: 320px;
 }
 .metis-revenue-card .business-insights-chart svg {
+    display: block;
     width: 100%;
+    height: 320px;
     min-height: 320px;
 }
 .metis-revenue-card .chart-grid-line {
