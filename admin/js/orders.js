@@ -30,8 +30,9 @@ const ORDER_STATUSES = [
 ];
 
 const ORDER_TRANSITIONS = {
-    pending: ["confirmed", "cancelled"],
-    confirmed: ["processing", "cancelled"],
+    pending: ["processing", "cancelled"],
+    // Allow orders placed before this workflow change to finish normally.
+    confirmed: ["processing", "shipped", "cancelled"],
     processing: ["shipped", "cancelled"],
     shipped: ["delivered"],
     delivered: [],
@@ -48,7 +49,7 @@ const ordersState = {
     totalPages: 1,
     totalOrders: 0,
 
-    status: "all",
+    status: "pending",
     search: "",
     dateFilter: "all",
 
@@ -119,6 +120,11 @@ const ordersDateTime = (value) => {
 };
 
 const ordersStatusLabel = (status) => {
+    const labels = {
+        processing: "Ready to Ship",
+        shipped: "Dispatched"
+    };
+    if (labels[status]) return labels[status];
     return String(status || "")
         .replaceAll("_", " ")
         .replace(/\b\w/g, char => char.toUpperCase());
@@ -326,6 +332,10 @@ async function fetchOrderStats() {
         setText("#deliveredOrdersStat", stats.deliveredOrders ?? 0);
         setText("#revenueStat", ordersMoney(stats.revenue || 0));
         setText("#sidebarPendingCount", stats.pendingOrders ?? 0);
+        setText("#pendingOrdersTabCount", stats.pendingOrders ?? 0);
+        setText("#readyToShipOrdersTabCount", stats.processingOrders ?? 0);
+        setText("#shippedOrdersTabCount", stats.shippedOrders ?? 0);
+        setText("#cancelledOrdersTabCount", stats.cancelledOrders ?? 0);
 
     } catch (error) {
         console.error("Order statistics error:", error);
@@ -605,7 +615,7 @@ function renderOrdersPagination() {
    ========================================================= */
 
 function setOrdersStatus(status) {
-    if (status !== "all" && !ORDER_STATUSES.includes(status)) {
+    if (!ORDER_STATUSES.includes(status)) {
         return;
     }
 
@@ -623,9 +633,11 @@ function setOrdersStatus(status) {
     const heading = $(".orders-toolbar-heading h2");
 
     if (heading) {
-        heading.textContent = status === "all"
-            ? "All Orders"
-            : `${ordersStatusLabel(status)} Orders`;
+        heading.textContent = status === "processing"
+            ? "Ready to Ship Orders"
+            : status === "shipped"
+                ? "Dispatched Orders"
+                : `${ordersStatusLabel(status)} Orders`;
     }
 
     updateBulkSelectionUI();
@@ -859,8 +871,8 @@ async function processBulkOrders(orders, newStatus, source = "selected") {
         return;
     }
 
-    const actionLabel = newStatus === "confirmed"
-        ? "confirm"
+    const actionLabel = newStatus === "processing"
+        ? "mark as Ready to Ship"
         : "cancel";
 
     const warning = newStatus === "cancelled"
@@ -977,7 +989,7 @@ async function confirmSelectedOrders() {
 
     await processBulkOrders(
         selectedOrders,
-        "confirmed",
+        "processing",
         "selected"
     );
 }
@@ -1022,7 +1034,7 @@ async function confirmAllPendingOrders() {
 
         await processBulkOrders(
             pendingOrders,
-            "confirmed",
+            "processing",
             "all"
         );
 
