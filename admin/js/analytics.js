@@ -80,7 +80,7 @@ function chart(rows){
     ],
     dataLabels:{enabled:false},
     stroke:{curve:"smooth",width:2.5},
-    colors:["#2864f0","#009688"],
+    colors:["#2563eb","#0d9488"],
     fill:{
       type:"gradient",
       gradient:{shadeIntensity:1,opacityFrom:.4,opacityTo:.08,stops:[0,90,100]}
