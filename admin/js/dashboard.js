@@ -127,8 +127,8 @@ function renderInsightsChart() {
           Math.pow(10, Math.max(0, Math.floor(Math.log10(maxValue)) - 1))
         : Math.max(1, Math.ceil(maxValue / 4) * 4);
 
-    const width = 820, height = 360;
-    const left = 54, right = 18, top = 22, bottom = 48;
+    const width = 820, height = 320;
+    const left = 54, right = 18, top = 22, bottom = 38;
     const plotWidth = width - left - right;
     const plotHeight = height - top - bottom;
     const points = series.map((item, index) => {
@@ -138,7 +138,14 @@ function renderInsightsChart() {
         return { x, y, value, date: item.date };
     });
 
-    const line = points.map((point, index) => `${index ? "L" : "M"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
+    // Smooth cubic curves reproduce the Metis area-chart treatment while
+    // keeping every plotted value tied to the real MIZUMI analytics response.
+    const line = points.reduce((path, point, index) => {
+        if (index === 0) return `M ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+        const previous = points[index - 1];
+        const midpoint = (previous.x + point.x) / 2;
+        return `${path} C ${midpoint.toFixed(1)} ${previous.y.toFixed(1)}, ${midpoint.toFixed(1)} ${point.y.toFixed(1)}, ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+    }, "");
     const area = `${line} L ${points[points.length - 1].x.toFixed(1)} ${(top + plotHeight).toFixed(1)} L ${points[0].x.toFixed(1)} ${(top + plotHeight).toFixed(1)} Z`;
     const grid = Array.from({ length: 5 }, (_, index) => {
         const value = ceiling * (4 - index) / 4;
@@ -161,6 +168,12 @@ function renderInsightsChart() {
 
     container.innerHTML = `
         <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${state.range === "lifetime" ? "Monthly lifetime" : `Daily ${state.metric} trend for the last ${state.range} days`}">
+            <defs>
+                <linearGradient id="mizumiRevenueAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#5278ad" stop-opacity=".24"></stop>
+                    <stop offset="100%" stop-color="#5278ad" stop-opacity=".025"></stop>
+                </linearGradient>
+            </defs>
             ${grid}
             <path d="${area}" class="chart-area"></path>
             <path d="${line}" class="chart-line"></path>
