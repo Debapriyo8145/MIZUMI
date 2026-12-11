@@ -127,8 +127,8 @@ function renderInsightsChart() {
           Math.pow(10, Math.max(0, Math.floor(Math.log10(maxValue)) - 1))
         : Math.max(1, Math.ceil(maxValue / 4) * 4);
 
-    const width = 820, height = 260;
-    const left = 54, right = 18, top = 18, bottom = 42;
+    const width = 820, height = 360;
+    const left = 54, right = 18, top = 22, bottom = 48;
     const plotWidth = width - left - right;
     const plotHeight = height - top - bottom;
     const points = series.map((item, index) => {
