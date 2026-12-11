@@ -366,10 +366,7 @@
                             <button type="button" class="btn btn-outline-secondary" @click="exportProducts()">
                                 <i class="bi bi-download me-2"></i>Export
                             </button>
-                            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#importModal">
-                                <i class="bi bi-upload me-2"></i>Import
-                            </button>
-                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal">
+                                                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal">
                                 <i class="bi bi-plus-lg me-2"></i>Add Product
                             </button>
                         </div>
@@ -390,9 +387,7 @@
                                             <div>
                                                 <p class="h6 mb-0 text-muted">Total Products</p>
                                                 <div class="h3 mb-0" aria-live="polite"><span x-text="stats.total"></span></div>
-                                                <small class="text-success-emphasis">
-                                                    <i class="bi bi-arrow-up"></i> +5% from last month
-                                                </small>
+                                                <small class="text-muted">Active and archived catalogue</small>
                                             </div>
                                         </div>
                                     </div>
@@ -755,35 +750,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Import Modal -->
-    <div class="modal fade" id="importModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Import Products</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Upload CSV File</label>
-                        <input type="file" class="form-control" accept=".csv">
-                        <div class="form-text">Upload a CSV file with columns: name, sku, category, price, stock, status</div>
-                    </div>
-                    <div class="alert alert-info">
-                        <i class="bi bi-info-circle me-2"></i>
-                        <strong>CSV Format:</strong> name, sku, category, price, stock, status<br>
-                        <small>Example: iPhone 14, IPHONE14-128, electronics, 799.99, 50, published</small>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary">Import Products</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
 
     <!-- Main App Script -->
     <script type="module" src="./scripts/main.js"></script>
