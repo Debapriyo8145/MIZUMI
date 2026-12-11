@@ -463,7 +463,7 @@
                                             </div>
                                             <div>
                                                 <p class="h6 mb-0 text-muted">Revenue</p>
-                                                <div class="h3 mb-0" aria-live="polite"><span x-text="`$${stats.revenue.toLocaleString()}`"></span></div>
+                                                <div class="h3 mb-0" aria-live="polite"><span x-text="`₹${stats.revenue.toLocaleString('en-IN')}`"></span></div>
                                                 <small class="text-success-emphasis">
                                                     <i class="bi bi-arrow-up"></i> +8% from last week
                                                 </small>
@@ -547,6 +547,7 @@
                                                     style="width: 150px;">
                                                 <option value="">All Status</option>
                                                 <option value="pending">Pending</option>
+                                                <option value="confirmed">Confirmed</option>
                                                 <option value="processing">Processing</option>
                                                 <option value="shipped">Shipped</option>
                                                 <option value="delivered">Delivered</option>
@@ -638,7 +639,7 @@
                                                             <small class="text-muted" x-text="order.items[0].name + (order.itemCount > 1 ? ' +' + (order.itemCount - 1) + ' more' : '')"></small>
                                                         </div>
                                                     </td>
-                                                    <td class="fw-medium" x-text="`$${order.total}`"></td>
+                                                    <td class="fw-medium" x-text="`₹${order.total.toLocaleString('en-IN')}`"></td>
                                                     <td>
                                                         <span class="order-status" 
                                                               :class="{
@@ -659,19 +660,18 @@
                                                                 <i class="bi bi-three-dots"></i>
                                                             </button>
                                                             <ul class="dropdown-menu">
-                                                                <li><a class="dropdown-item" href="#" @click="viewOrder(order)">
+                                                                <li><a class="dropdown-item" href="#" @click.prevent="viewOrder(order)">
                                                                     <i class="bi bi-eye me-2"></i>View Details
                                                                 </a></li>
-                                                                <li><a class="dropdown-item" href="#" @click="trackOrder(order)">
+                                                                <li><a class="dropdown-item" href="#" @click.prevent="trackOrder(order)">
                                                                     <i class="bi bi-truck me-2"></i>Track Order
                                                                 </a></li>
-                                                                <li><a class="dropdown-item" href="#" @click="printInvoice(order)">
+                                                                <li><a class="dropdown-item" href="#" @click.prevent="printInvoice(order)">
                                                                     <i class="bi bi-printer me-2"></i>Print Invoice
                                                                 </a></li>
                                                                 <li><hr class="dropdown-divider"></li>
-                                                                <li><a class="dropdown-item text-danger" href="#" @click="cancelOrder(order)">
-                                                                    <i class="bi bi-x-circle me-2"></i>Cancel Order
-                                                                </a></li>
+                                                                <li x-show="getNextStatuses(order).length > 0"><hr class="dropdown-divider"></li>
+                                                                <template x-for="nextStatus in getNextStatuses(order)" :key="nextStatus"><li><a class="dropdown-item" href="#" @click.prevent="changeOrderStatus(order, nextStatus)" x-text="nextStatus === 'cancelled' ? 'Cancel order' : 'Mark ' + nextStatus"></a></li></template>
                                                             </ul>
                                                         </div>
                                                     </td>
@@ -685,8 +685,8 @@
                                 <div class="d-flex justify-content-between align-items-center p-3">
                                     <div class="text-muted">
                                         Showing <span x-text="(currentPage - 1) * itemsPerPage + 1"></span> to 
-                                        <span x-text="Math.min(currentPage * itemsPerPage, filteredOrders.length)"></span> of 
-                                        <span x-text="filteredOrders.length"></span> results
+                                        <span x-text="Math.min(currentPage * itemsPerPage, totalOrders)"></span> of 
+                                        <span x-text="totalOrders"></span> results
                                     </div>
                                     <nav>
                                         <ul class="pagination pagination-sm mb-0">
@@ -717,10 +717,10 @@
                 <div class="container-fluid">
                     <div class="row">
                         <div class="col-md-6">
-                            <p class="mb-0 text-muted">© 2026 Modern Bootstrap Admin Template</p>
+                            <p class="mb-0 text-muted">© 2026 MIZUMI Aquatics</p>
                         </div>
                         <div class="col-md-6 text-md-end">
-                            <p class="mb-0 text-muted">Built with Bootstrap 5 by <a href="https://colorlib.com/" target="_blank" rel="noopener noreferrer">Colorlib</a></p>
+                            <p class="mb-0 text-muted">MIZUMI Aquatics · Admin</p>
                         </div>
                     </div>
                 </div>

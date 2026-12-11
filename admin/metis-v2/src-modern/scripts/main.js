@@ -229,7 +229,8 @@ class AdminApp {
   async initOrdersPage() {
     try {
       await import('./components/orders.js');
-      console.log('🛒 Orders page script loaded successfully');
+      await import('./mizumi/orders.js');
+      console.log('🛒 MIZUMI order management loaded successfully');
     } catch (error) {
       console.error('Failed to load orders page script:', error);
     }
