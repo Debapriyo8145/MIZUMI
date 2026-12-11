@@ -180,7 +180,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     async deleteProduct(product) {
-      const confirmation = await Swal.fire({ title: 'Remove this product?', text: product.name + ' will be removed from the active catalogue.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Remove product', confirmButtonColor: '#dc3545' });
+      const confirmation = await Swal.fire({ title: 'Archive this product?', text: product.name + ' will be hidden from the active store catalogue. You can restore it later.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Remove product', confirmButtonColor: '#dc3545' });
       if (!confirmation.isConfirmed) return;
       try {
         await apiRequest('/products/' + encodeURIComponent(product.id), { method: 'DELETE' });
