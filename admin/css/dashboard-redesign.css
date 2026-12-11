@@ -1161,3 +1161,92 @@ html.admin-dark-theme .metis-revenue-card .chart-point {
         min-height: 260px;
     }
 }
+
+
+/* Interactive chart hover — crosshair and Metis-style value tooltip */
+.metis-revenue-card .business-insights-chart {
+    position: relative;
+}
+.metis-revenue-card .business-insights-chart svg {
+    cursor: crosshair;
+    touch-action: pan-y;
+}
+.metis-revenue-card .chart-hover-guide {
+    stroke: #aeb8c7;
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+    pointer-events: none;
+}
+.metis-revenue-card .chart-hover-dot {
+    fill: #5278ad;
+    stroke: #fff;
+    stroke-width: 2.5;
+    pointer-events: none;
+}
+.metis-revenue-card .chart-hover-tooltip {
+    position: absolute;
+    z-index: 5;
+    display: none;
+    min-width: 150px;
+    padding: 10px 12px;
+    border: 1px solid #e3e7ed;
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(25, 39, 58, .14);
+    color: #344054;
+    font-size: 11px;
+    line-height: 1.4;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 12px));
+}
+.metis-revenue-card .chart-hover-tooltip.is-visible {
+    display: grid;
+    gap: 7px;
+}
+.metis-revenue-card .chart-tooltip-date {
+    padding-bottom: 6px;
+    border-bottom: 1px solid #edf0f4;
+    color: #667085;
+    font-weight: 600;
+}
+.metis-revenue-card .chart-tooltip-value {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+.metis-revenue-card .chart-tooltip-value i {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #5278ad;
+}
+.metis-revenue-card .chart-tooltip-value strong {
+    font-weight: 500;
+}
+.metis-revenue-card .chart-tooltip-value b {
+    margin-left: auto;
+    color: #26364b;
+    font-weight: 700;
+}
+html.admin-dark-theme .metis-revenue-card .chart-hover-guide {
+    stroke: #788b9d;
+}
+html.admin-dark-theme .metis-revenue-card .chart-hover-dot {
+    fill: #83a8d7;
+    stroke: #202a24;
+}
+html.admin-dark-theme .metis-revenue-card .chart-hover-tooltip {
+    border-color: #405146;
+    background: #29372f;
+    color: #e1ebe2;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .28);
+}
+html.admin-dark-theme .metis-revenue-card .chart-tooltip-date {
+    border-bottom-color: #405146;
+    color: #bac9bd;
+}
+html.admin-dark-theme .metis-revenue-card .chart-tooltip-value b {
+    color: #e1ebe2;
+}
