@@ -748,7 +748,11 @@ export const getOrders = async (req, res) => {
                 return sendError(res, 400, "Invalid order status.");
             }
 
-            filter.orderStatus = req.query.status;
+            // The Ready to Ship queue also includes orders created under
+            // the previous Confirmed -> Processing workflow.
+            filter.orderStatus = req.query.status === "processing"
+                ? { $in: ["processing", "confirmed"] }
+                : req.query.status;
         }
 
         /* SEARCH FILTER */
@@ -1484,7 +1488,7 @@ export const getOrderStats = async (req, res) => {
             Order.countDocuments(),
             Order.countDocuments({ orderStatus: "pending" }),
             Order.countDocuments({ orderStatus: "confirmed" }),
-            Order.countDocuments({ orderStatus: "processing" }),
+            Order.countDocuments({ orderStatus: { $in: ["processing", "confirmed"] } }),
             Order.countDocuments({ orderStatus: "shipped" }),
             Order.countDocuments({ orderStatus: "delivered" }),
             Order.countDocuments({ orderStatus: "cancelled" }),
