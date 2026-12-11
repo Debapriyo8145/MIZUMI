@@ -110,156 +110,91 @@ function completeDailySeries(daily, days) {
     return result;
 }
 
+let dashboardChartInstance = null;
+
 function renderInsightsChart() {
     const container = $("#businessInsightsChart");
     const data = state.insights;
     if (!container || !data) return;
+    if (!window.ApexCharts) {
+        container.innerHTML = '<div class="insights-loading">Chart library could not be loaded.</div>';
+        return;
+    }
 
-    const series = completeDailySeries(data.daily, state.range);
-    if (!series.length) {
+    const points = completeDailySeries(data.daily, state.range);
+    if (!points.length) {
+        if (dashboardChartInstance) { dashboardChartInstance.destroy(); dashboardChartInstance = null; }
         container.innerHTML = '<div class="insights-loading">No order history available yet.</div>';
         return;
     }
-    const values = series.map(item => state.metric === "orders" ? item.orders : item.sales);
-    const maxValue = Math.max(1, ...values);
-    const ceiling = state.metric === "sales"
-        ? Math.ceil(maxValue / (Math.pow(10, Math.max(0, Math.floor(Math.log10(maxValue)) - 1)))) *
-          Math.pow(10, Math.max(0, Math.floor(Math.log10(maxValue)) - 1))
-        : Math.max(1, Math.ceil(maxValue / 4) * 4);
 
-    const width = 820, height = 320;
-    const left = 54, right = 18, top = 22, bottom = 38;
-    const plotWidth = width - left - right;
-    const plotHeight = height - top - bottom;
-    const points = series.map((item, index) => {
-        const x = left + (series.length === 1 ? plotWidth / 2 : index * plotWidth / (series.length - 1));
-        const value = state.metric === "orders" ? item.orders : item.sales;
-        const y = top + plotHeight - (value / ceiling) * plotHeight;
-        return { x, y, value, date: item.date };
-    });
+    const isOrders = state.metric === "orders";
+    const values = points.map(item => isOrders ? item.orders : item.sales);
+    const axisColor = document.documentElement.classList.contains("admin-dark-theme") ? "#a0ada3" : "#78817a";
+    const gridColor = document.documentElement.classList.contains("admin-dark-theme") ? "#3a4b3e" : "#e9ece5";
+    const categories = points.map(item => state.range === "lifetime"
+        ? new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit" }).format(new Date(item.date + "T06:00:00+05:30"))
+        : formatShortDate(item.date));
+    const options = {
+        series: [{ name: isOrders ? "Orders" : "Sales", data: values }],
+        chart: {
+            height: 320, width: "100%", type: "area",
+            toolbar: { show: false }, zoom: { enabled: false },
+            redrawOnParentResize: true, redrawOnWindowResize: true,
+            animations: { enabled: true, easing: "easeinout", speed: 650 },
+            foreColor: axisColor
+        },
+        dataLabels: { enabled: false },
+        stroke: { curve: "smooth", width: 2.5 },
+        colors: ["#2563eb"],
+        fill: { type: "gradient", gradient: { shadeIntensity: 1, opacityFrom: .4, opacityTo: .08, stops: [0, 90, 100] } },
+        markers: { size: 0, hover: { size: 6 } },
+        xaxis: {
+            categories, tickAmount: Math.min(categories.length, 12),
+            labels: { style: { fontSize: "12px", colors: axisColor }, hideOverlappingLabels: true },
+            axisBorder: { show: false }, axisTicks: { show: false },
+            crosshairs: { show: true, stroke: { color: "#9aa7b5", width: 1, dashArray: 4 } }
+        },
+        yaxis: {
+            min: 0,
+            labels: { formatter: value => isOrders ? Math.round(value).toLocaleString("en-IN") : formatMoney(value), style: { fontSize: "12px", colors: axisColor } }
+        },
+        grid: { borderColor: gridColor, strokeDashArray: 3, padding: { left: 8, right: 12 } },
+        legend: { show: false },
+        tooltip: {
+            shared: true, intersect: false,
+            x: { formatter: (value, { dataPointIndex }) => {
+                const point = points[dataPointIndex];
+                return point ? (state.range === "lifetime"
+                    ? new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" }).format(new Date(point.date + "T06:00:00+05:30"))
+                    : formatLongDate(point.date)) : "";
+            }},
+            y: { formatter: value => isOrders ? Number(value).toLocaleString("en-IN") + " orders" : formatMoney(value) }
+        },
+        noData: { text: "No sales data available" },
+        responsive: [
+            { breakpoint: 1200, options: { chart: { height: 300 } } },
+            { breakpoint: 768, options: { chart: { height: 270 }, xaxis: { labels: { rotate: -45, rotateAlways: true } } } }
+        ]
+    };
 
-    // Smooth cubic curves reproduce the Metis area-chart treatment while
-    // keeping every plotted value tied to the real MIZUMI analytics response.
-    const line = points.reduce((path, point, index) => {
-        if (index === 0) return `M ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
-        const previous = points[index - 1];
-        const midpoint = (previous.x + point.x) / 2;
-        return `${path} C ${midpoint.toFixed(1)} ${previous.y.toFixed(1)}, ${midpoint.toFixed(1)} ${point.y.toFixed(1)}, ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
-    }, "");
-    const area = `${line} L ${points[points.length - 1].x.toFixed(1)} ${(top + plotHeight).toFixed(1)} L ${points[0].x.toFixed(1)} ${(top + plotHeight).toFixed(1)} Z`;
-    const grid = Array.from({ length: 5 }, (_, index) => {
-        const value = ceiling * (4 - index) / 4;
-        const y = top + index * plotHeight / 4;
-        const label = state.metric === "sales"
-            ? formatMoney(value).replace("₹", "₹")
-            : Math.round(value).toString();
-        return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="chart-grid-line"/><text x="${left - 10}" y="${y + 4}" text-anchor="end" class="chart-axis-label">${label}</text>`;
-    }).join("");
-
-    const labelStep = state.range === "lifetime" ? 1 : state.range === 7 ? 1 : 5;
-    const xLabels = points.map((point, index) => {
-        if (index % labelStep !== 0 && index !== points.length - 1) return "";
-        return `<text x="${point.x}" y="${height - 12}" text-anchor="middle" class="chart-axis-label">${state.range === "lifetime" ? new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit" }).format(new Date(point.date + "T06:00:00+05:30")) : formatShortDate(point.date)}</text>`;
-    }).join("");
-
-    const dots = points.map(point =>
-        `<circle cx="${point.x}" cy="${point.y}" r="4" class="chart-point"><title>${state.range === "lifetime" ? new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" }).format(new Date(point.date + "T06:00:00+05:30")) : formatShortDate(point.date)}: ${state.metric === "sales" ? formatMoney(point.value) : point.value + " orders"}</title></circle>`
-    ).join("");
-
-    container.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${state.range === "lifetime" ? "Monthly lifetime" : `Daily ${state.metric} trend for the last ${state.range} days`}">
-            <defs>
-                <linearGradient id="mizumiRevenueAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#5278ad" stop-opacity=".24"></stop>
-                    <stop offset="100%" stop-color="#5278ad" stop-opacity=".025"></stop>
-                </linearGradient>
-            </defs>
-            ${grid}
-            <path d="${area}" class="chart-area"></path>
-            <path d="${line}" class="chart-line"></path>
-            ${dots}
-            ${xLabels}
-        </svg>
-        ${values.every(value => value === 0) ? '<p class="chart-no-data">No activity recorded in this period yet.</p>' : ""}
-    `;
-
-    // Metis-style hover interaction: snap to the nearest real data point,
-    // draw a vertical guide and show its date/value in a floating tooltip.
-    const chartSvg = container.querySelector("svg");
-    if (chartSvg) {
-        const svgNS = "http://www.w3.org/2000/svg";
-        const hoverGuide = document.createElementNS(svgNS, "line");
-        hoverGuide.setAttribute("class", "chart-hover-guide");
-        hoverGuide.setAttribute("y1", String(top));
-        hoverGuide.setAttribute("y2", String(top + plotHeight));
-        hoverGuide.setAttribute("visibility", "hidden");
-
-        const hoverDot = document.createElementNS(svgNS, "circle");
-        hoverDot.setAttribute("class", "chart-hover-dot");
-        hoverDot.setAttribute("r", "5.5");
-        hoverDot.setAttribute("visibility", "hidden");
-
-        chartSvg.append(hoverGuide, hoverDot);
-
-        let tooltip = container.querySelector(".chart-hover-tooltip");
-        if (!tooltip) {
-            tooltip = document.createElement("div");
-            tooltip.className = "chart-hover-tooltip";
-            tooltip.setAttribute("role", "status");
-            tooltip.setAttribute("aria-live", "polite");
-            container.appendChild(tooltip);
-        }
-
-        const hideHover = () => {
-            hoverGuide.setAttribute("visibility", "hidden");
-            hoverDot.setAttribute("visibility", "hidden");
-            tooltip.classList.remove("is-visible");
-        };
-
-        chartSvg.addEventListener("pointermove", event => {
-            const bounds = chartSvg.getBoundingClientRect();
-            if (!bounds.width || !bounds.height) return;
-
-            const pointerX = (event.clientX - bounds.left) / bounds.width * width;
-            const clampedX = Math.max(left, Math.min(width - right, pointerX));
-            const nearest = points.reduce((best, point, index) =>
-                Math.abs(point.x - clampedX) < Math.abs(points[best].x - clampedX) ? index : best, 0
-            );
-            const point = points[nearest];
-
-            hoverGuide.setAttribute("x1", String(point.x));
-            hoverGuide.setAttribute("x2", String(point.x));
-            hoverGuide.setAttribute("visibility", "visible");
-            hoverDot.setAttribute("cx", String(point.x));
-            hoverDot.setAttribute("cy", String(point.y));
-            hoverDot.setAttribute("visibility", "visible");
-
-            const dateLabel = state.range === "lifetime"
-                ? new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric" }).format(new Date(point.date + "T06:00:00+05:30"))
-                : new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(point.date + "T06:00:00"));
-            const valueLabel = state.metric === "sales"
-                ? formatMoney(point.value)
-                : `${Number(point.value).toLocaleString("en-IN")} orders`;
-
-            tooltip.innerHTML = `<span class="chart-tooltip-date">${dateLabel}</span><span class="chart-tooltip-value"><i></i><strong>${state.metric === "sales" ? "Sales" : "Orders"}:</strong><b>${valueLabel}</b></span>`;
-            const tooltipLeft = point.x / width * bounds.width;
-            const tooltipTop = point.y / height * bounds.height;
-            tooltip.style.left = `${tooltipLeft}px`;
-            tooltip.style.top = `${tooltipTop}px`;
-            tooltip.classList.add("is-visible");
-        });
-
-        chartSvg.addEventListener("pointerleave", hideHover);
-        chartSvg.addEventListener("pointercancel", hideHover);
+    if (dashboardChartInstance) {
+        dashboardChartInstance.updateOptions(options, true, true);
+    } else {
+        container.innerHTML = "";
+        dashboardChartInstance = new ApexCharts(container, options);
+        dashboardChartInstance.render();
     }
 
-    $("#insightsChartTitle").textContent = state.metric === "sales" ? "Sales" : "Orders";
+    $("#insightsChartTitle").textContent = isOrders ? "Orders" : "Sales";
     const chartTotal = $("#salesChartTotal");
-    if (chartTotal) chartTotal.textContent = state.metric === "sales" ? formatMoney(data.sales) : Number(data.totalOrders || 0).toLocaleString("en-IN");
+    if (chartTotal) chartTotal.textContent = isOrders
+        ? Number(data.totalOrders || 0).toLocaleString("en-IN")
+        : formatMoney(data.sales);
     const footnote = $("#salesChartFootnote");
-    if (footnote) footnote.textContent = state.metric === "sales" ? "Paid orders only" : "All order statuses";
+    if (footnote) footnote.textContent = isOrders ? "All order statuses" : "Paid orders only";
     const legendLabel = $("#revenueLegendLabel");
-    if (legendLabel) legendLabel.textContent = state.metric === "sales" ? "Sales" : "Orders";
+    if (legendLabel) legendLabel.textContent = isOrders ? "Orders" : "Sales";
 }
 
 function renderDashboardStats(stats) {
