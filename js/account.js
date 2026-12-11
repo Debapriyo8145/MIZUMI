@@ -468,9 +468,9 @@ function createOrderElement(tag, className, text) {
 function getStatusLabel(status) {
     const labels = {
         pending: "Pending",
-        confirmed: "Confirmed",
+        confirmed: "Processing",
         processing: "Processing",
-        shipped: "Shipped",
+        shipped: "Dispatched",
         delivered: "Delivered",
         cancelled: "Cancelled"
     };
@@ -1056,7 +1056,6 @@ async function loadMyOrderDetails(identifier) {
 function renderOrderTimeline(order) {
     const steps = [
         "pending",
-        "confirmed",
         "processing",
         "shipped",
         "delivered"
@@ -1067,9 +1066,11 @@ function renderOrderTimeline(order) {
         "order-timeline"
     );
 
-    const currentIndex = steps.indexOf(
-        order.orderStatus
-    );
+    // Map legacy Confirmed orders onto the current Processing step.
+    const currentStatus = order.orderStatus === "confirmed"
+        ? "processing"
+        : order.orderStatus;
+    const currentIndex = steps.indexOf(currentStatus);
 
     if (order.orderStatus === "cancelled") {
         const cancelled = createOrderElement(
