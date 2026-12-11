@@ -226,3 +226,155 @@ html.admin-dark-theme body.admin-body :is(
  .catalogue-table td,.orders-table td,.sales-product-table td,.customer-table td,
  .customer-history-table td,.messages-table td
 ){border-color:#35443a}
+
+
+/* =========================================================
+   ANALYTICS CARD SYSTEM — shared across every admin screen
+   Match analytics-overview.css: clean white surfaces, subtle
+   sage borders, 15px corners, restrained shadow and lift.
+   ========================================================= */
+body.admin-body .admin-main :is(
+  .stat-card,.dashboard-panel,.store-panel,.dashboard-todo-section,
+  .business-insights-panel,.dashboard-todo-card,.insights-summary-card,
+  .product-summary-card,.catalogue-panel,.order-stat-card,.orders-table-panel,
+  .message-stat-card,.messages-inbox-panel,.message-details-panel,
+  .settings-card,.sales-trend-panel,.product-ranking-panel,
+  .customer-value-stat,.customer-ranking-panel,.customer-history-panel,
+  .calendar-sidebar-panel,.calendar-main-panel,.calendar-toolbar,
+  .calendar-container,.reviews-upload-panel,.review-upload-card,
+  .review-library,.review-photo-card,.shipping-panel,.shipping-item-card,
+  .announcement-editor,.announcement-preview,.announcement-form-panel,
+  .about-edit-card,.index-edit-card,.index-preview,
+  .product-card,.product-image-card,.product-pricing-card,
+  .pricing-channel-card,.catalog-category-picker-card,
+  .catalog-upload-panel,.product-details-panel
+){
+  border:1px solid #edf0ec;
+  border-radius:15px;
+  background:#fff;
+  box-shadow:0 3px 14px rgba(30,55,43,.045);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+body.admin-body .admin-main :is(
+  .stat-card,.product-summary-card,.order-stat-card,.message-stat-card,
+  .dashboard-todo-card,.insights-summary-card,.customer-value-stat,
+  .shipping-item-card,.review-photo-card,.catalog-category-picker-card
+){
+  position:relative;
+  overflow:hidden;
+}
+body.admin-body .admin-main :is(
+  .stat-card,.dashboard-panel,.store-panel,.dashboard-todo-section,
+  .business-insights-panel,.dashboard-todo-card,.insights-summary-card,
+  .product-summary-card,.catalogue-panel,.order-stat-card,.orders-table-panel,
+  .message-stat-card,.messages-inbox-panel,.message-details-panel,
+  .settings-card,.sales-trend-panel,.product-ranking-panel,
+  .customer-value-stat,.customer-ranking-panel,.customer-history-panel,
+  .calendar-sidebar-panel,.calendar-main-panel,.calendar-container,
+  .review-upload-card,.review-library,.review-photo-card,
+  .shipping-panel,.shipping-item-card,.announcement-editor,
+  .announcement-preview,.about-edit-card,.index-edit-card,.index-preview,
+  .product-card,.product-image-card,.product-pricing-card,
+  .pricing-channel-card,.catalog-category-picker-card,
+  .catalog-upload-panel,.product-details-panel
+):hover{
+  border-color:#dce6dc;
+  box-shadow:0 12px 28px rgba(30,55,43,.085);
+}
+body.admin-body .admin-main :is(
+  .stat-card,.product-summary-card,.order-stat-card,.message-stat-card,
+  .dashboard-todo-card,.insights-summary-card,.customer-value-stat,
+  .shipping-item-card,.review-photo-card,.catalog-category-picker-card
+):hover{
+  transform:translateY(-3px);
+}
+body.admin-body .admin-main :is(
+  .dashboard-panel,.store-panel,.business-insights-panel,.catalogue-panel,
+  .orders-table-panel,.messages-inbox-panel,.message-details-panel,
+  .settings-card,.sales-trend-panel,.product-ranking-panel,
+  .customer-ranking-panel,.customer-history-panel,.calendar-sidebar-panel,
+  .calendar-main-panel,.calendar-container,.review-upload-card,.review-library,
+  .shipping-panel,.announcement-editor,.announcement-preview,
+  .about-edit-card,.index-edit-card,.index-preview,.product-card,
+  .product-image-card,.product-pricing-card,.pricing-channel-card,
+  .catalog-upload-panel,.product-details-panel
+){
+  padding:22px 23px;
+}
+body.admin-body .admin-main :is(
+  .panel-heading,.messages-panel-heading,.settings-card-head,
+  .shipping-panel-heading,.announcement-panel-heading,
+  .product-card-heading,.review-library-heading
+){
+  border-bottom:1px solid #f0f2ef;
+}
+body.admin-body .admin-main :is(
+  .panel-heading h2,.messages-panel-heading h2,.settings-card-head h2,
+  .shipping-panel-heading h2,.announcement-panel-heading h2,
+  .product-card-heading h2,.review-library-heading h2
+){
+  color:#293a32;
+  font-family:"DM Sans",sans-serif;
+  font-weight:700;
+  letter-spacing:-.35px;
+}
+html.admin-dark-theme body.admin-body .admin-main :is(
+  .stat-card,.dashboard-panel,.store-panel,.dashboard-todo-section,
+  .business-insights-panel,.dashboard-todo-card,.insights-summary-card,
+  .product-summary-card,.catalogue-panel,.order-stat-card,.orders-table-panel,
+  .message-stat-card,.messages-inbox-panel,.message-details-panel,
+  .settings-card,.sales-trend-panel,.product-ranking-panel,
+  .customer-value-stat,.customer-ranking-panel,.customer-history-panel,
+  .calendar-sidebar-panel,.calendar-main-panel,.calendar-toolbar,
+  .calendar-container,.review-upload-card,.review-library,.review-photo-card,
+  .shipping-panel,.shipping-item-card,.announcement-editor,
+  .announcement-preview,.announcement-form-panel,.about-edit-card,
+  .index-edit-card,.index-preview,.product-card,.product-image-card,
+  .product-pricing-card,.pricing-channel-card,.catalog-category-picker-card,
+  .catalog-upload-panel,.product-details-panel
+){
+  background:#202a24;
+  border-color:#35443a;
+  box-shadow:0 4px 16px rgba(0,0,0,.12);
+}
+html.admin-dark-theme body.admin-body .admin-main :is(
+  .stat-card,.dashboard-panel,.store-panel,.dashboard-todo-section,
+  .business-insights-panel,.dashboard-todo-card,.insights-summary-card,
+  .product-summary-card,.catalogue-panel,.order-stat-card,.orders-table-panel,
+  .message-stat-card,.messages-inbox-panel,.message-details-panel,
+  .settings-card,.sales-trend-panel,.product-ranking-panel,
+  .customer-value-stat,.customer-ranking-panel,.customer-history-panel,
+  .calendar-sidebar-panel,.calendar-main-panel,.calendar-container,
+  .review-upload-card,.review-library,.review-photo-card,
+  .shipping-panel,.shipping-item-card,.announcement-editor,
+  .announcement-preview,.about-edit-card,.index-edit-card,.index-preview,
+  .product-card,.product-image-card,.product-pricing-card,
+  .pricing-channel-card,.catalog-category-picker-card,.catalog-upload-panel,
+  .product-details-panel
+):hover{
+  border-color:#536a57;
+  box-shadow:0 12px 28px rgba(0,0,0,.2);
+}
+html.admin-dark-theme body.admin-body .admin-main :is(
+  .panel-heading,.messages-panel-heading,.settings-card-head,
+  .shipping-panel-heading,.announcement-panel-heading,
+  .product-card-heading,.review-library-heading
+){border-color:#35443a}
+html.admin-dark-theme body.admin-body .admin-main :is(
+  .panel-heading h2,.messages-panel-heading h2,.settings-card-head h2,
+  .shipping-panel-heading h2,.announcement-panel-heading h2,
+  .product-card-heading h2,.review-library-heading h2
+){color:#e2ece3}
+@media(max-width:760px){
+  body.admin-body .admin-main :is(
+    .dashboard-panel,.store-panel,.business-insights-panel,.catalogue-panel,
+    .orders-table-panel,.messages-inbox-panel,.message-details-panel,
+    .settings-card,.sales-trend-panel,.product-ranking-panel,
+    .customer-ranking-panel,.customer-history-panel,.calendar-sidebar-panel,
+    .calendar-main-panel,.calendar-container,.review-upload-card,.review-library,
+    .shipping-panel,.announcement-editor,.announcement-preview,
+    .about-edit-card,.index-edit-card,.index-preview,.product-card,
+    .product-image-card,.product-pricing-card,.pricing-channel-card,
+    .catalog-upload-panel,.product-details-panel
+  ){padding:18px;border-radius:12px}
+}
