@@ -319,10 +319,8 @@ export const getAdminProducts = async (req, res) => {
         else if (status !== "all") return res.status(400).json({ success: false, message: "Invalid product status filter." });
         if (category) filter.category = String(category).trim().toLowerCase();
         if (search && String(search).trim()) {
-            const escaped = String(search).trim().replace(/[.*+?^|()[\]\\$]/g, "\\/* =========================================
-   CREATE PRODUCT");
-            const regex = new RegExp(escaped, "i");
-            filter.$or = [{ name: regex }, { sku: regex }, { category: regex }, { description: regex }];
+            const escaped = String(search).trim().split("").map(char => "\\^$.*+?()[]{}|".includes(char) ? "\\" + char : char).join("");
+            const regex = new RegExp(escaped, "i");            filter.$or = [{ name: regex }, { sku: regex }, { category: regex }, { description: regex }];
         }
         if (stock === "in-stock") filter.stock = { $gt: 5 };
         else if (stock === "low-stock") filter.stock = { $gt: 0, $lte: 5 };
