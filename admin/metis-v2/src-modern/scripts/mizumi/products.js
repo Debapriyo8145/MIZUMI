@@ -253,18 +253,28 @@ document.addEventListener('alpine:init', () => {
       const payload = { name: this.form.name.trim(), category: this.form.category, price: Number(this.form.price),
         stock: Number(this.form.stock), description: this.form.description.trim(), tag: this.form.tag.trim(),
         size: this.form.size.trim(), care: this.form.care };
+      const wasEditing = Boolean(this.editingId);
       try {
-        const result = this.editingId
+        const result = wasEditing
           ? await apiRequest('/products/' + encodeURIComponent(this.editingId), { method: 'PUT', body: JSON.stringify(payload) })
           : await apiRequest('/products', { method: 'POST', body: JSON.stringify(payload) });
-        const product = result.product;
-        if (this.imageFile && product?._id) {
-          const body = new FormData(); body.append('image', this.imageFile);
-          await apiRequest('/products/' + encodeURIComponent(product._id) + '/image', { method: 'POST', body });
+        const productId = result.product?._id || this.editingId;
+        let imageError = null;
+        if (this.imageFile && productId) {
+          try {
+            const body = new FormData(); body.append('image', this.imageFile);
+            await apiRequest('/products/' + encodeURIComponent(productId) + '/image', { method: 'POST', body });
+          } catch (error) {
+            imageError = error;
+          }
         }
         window.dispatchEvent(new CustomEvent('mizumi:products-changed'));
         Modal.getOrCreateInstance(document.getElementById('productModal')).hide();
-        Swal.fire({ title: this.editingId ? 'Product updated' : 'Product created', text: result.message || 'Product saved successfully.', icon: 'success' });
+        if (imageError) {
+          Swal.fire({ title: 'Product saved; image upload failed', text: imageError.message || 'Upload the image again from the product editor.', icon: 'warning' });
+        } else {
+          Swal.fire({ title: wasEditing ? 'Product updated' : 'Product created', text: result.message || 'Product saved successfully.', icon: 'success' });
+        }
       } catch (error) { this.errorMessage = error.message || 'Unable to save product.'; }
       finally { this.isSaving = false; }
     }
