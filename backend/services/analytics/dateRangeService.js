@@ -20,7 +20,7 @@ export function resolveRange(q={},now=new Date()){
  if(q.from!==undefined||q.to!==undefined){
   if(!validDateKey(q.from)||!validDateKey(q.to))throw Object.assign(new Error("Provide valid from and to dates in YYYY-MM-DD format."),{statusCode:400});
   from=q.from;to=q.to;if(from>to)throw Object.assign(new Error("The start date must not be after the end date."),{statusCode:400});
- }else if(period==="7d"||period==="30d"){to=today;from=addDays(today,period==="7d"?-6:-29);}
+ }else if(period==="7d"||period==="30d"||period==="90d"||period==="1y"){to=today;const offsets={"7d":-6,"30d":-29,"90d":-89,"1y":-364};from=addDays(today,offsets[period]);}
  else if(period==="thisMonth"){from=today.slice(0,7)+"-01";to=today;}
  else if(period==="lastMonth"){const [y,m]=today.split("-").map(Number),last=new Date(Date.UTC(y,m-1,0));to=last.toISOString().slice(0,10);from=to.slice(0,7)+"-01";}
  else throw Object.assign(new Error("Unsupported reporting period."),{statusCode:400});
