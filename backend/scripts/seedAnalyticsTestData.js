@@ -5,11 +5,28 @@ import PaymentTransaction from "../models/PaymentTransaction.js";
 import { connectAnalyticsTestDb, disconnectAnalyticsTestDb } from "./analyticsTestDb.js";
 
 const MARKER = "MIZUMI_ANALYTICS_TEST_V1";
+
 const PRODUCTS = [
-    { sku: "ANALYTICS-TEST-FISH-001", name: "Test Red Guppy", category: "guppy", price: 180, cost: 65 },
-    { sku: "ANALYTICS-TEST-FISH-002", name: "Test Goldfish", category: "goldfish", price: 250, cost: 110 },
-    { sku: "ANALYTICS-TEST-FOOD-001", name: "Test Fish Food", category: "fish-food", price: 320, cost: 140 },
-    { sku: "ANALYTICS-TEST-EQUIP-001", name: "Test Sponge Filter", category: "aquarium-equipment", price: 450, cost: 210 }
+    { sku: "ANALYTICS-TEST-FISH-001", name: "Test Red Guppy Pair", category: "guppy", price: 180, cost: 65 },
+    { sku: "ANALYTICS-TEST-FISH-002", name: "Test Fancy Goldfish", category: "goldfish", price: 350, cost: 150 },
+    { sku: "ANALYTICS-TEST-FISH-003", name: "Test Betta Male", category: "betta", price: 280, cost: 110 },
+    { sku: "ANALYTICS-TEST-FISH-004", name: "Test Neon Tetra Group", category: "tetras", price: 220, cost: 90 },
+    { sku: "ANALYTICS-TEST-FISH-005", name: "Test Angelfish", category: "angelfish", price: 300, cost: 125 },
+    { sku: "ANALYTICS-TEST-FISH-006", name: "Test Discus Juvenile", category: "discus", price: 950, cost: 520 },
+    { sku: "ANALYTICS-TEST-FISH-007", name: "Test Molly Pair", category: "mollies", price: 160, cost: 60 },
+    { sku: "ANALYTICS-TEST-FISH-008", name: "Test Corydoras Catfish", category: "catfish", price: 240, cost: 105 },
+    { sku: "ANALYTICS-TEST-PLANT-001", name: "Test Java Fern", category: "aquatic-plants", price: 190, cost: 75 },
+    { sku: "ANALYTICS-TEST-PLANT-002", name: "Test Anubias Nana", category: "aquatic-plants", price: 260, cost: 115 },
+    { sku: "ANALYTICS-TEST-FOOD-001", name: "Test Premium Fish Food", category: "fish-food", price: 320, cost: 140 },
+    { sku: "ANALYTICS-TEST-FOOD-002", name: "Test Shrimp Pellets", category: "fish-food", price: 210, cost: 85 },
+    { sku: "ANALYTICS-TEST-EQUIP-001", name: "Test Sponge Filter", category: "aquarium-equipment", price: 450, cost: 210 },
+    { sku: "ANALYTICS-TEST-EQUIP-002", name: "Test Internal Power Filter", category: "filters", price: 780, cost: 390 },
+    { sku: "ANALYTICS-TEST-EQUIP-003", name: "Test LED Aquarium Light", category: "lighting", price: 1250, cost: 690 },
+    { sku: "ANALYTICS-TEST-SUB-001", name: "Test Black Aquarium Gravel", category: "substrate", price: 280, cost: 120 },
+    { sku: "ANALYTICS-TEST-WATER-001", name: "Test Water Conditioner", category: "water-conditioner", price: 240, cost: 95 },
+    { sku: "ANALYTICS-TEST-AQUASCAPE-001", name: "Test Aquascaping Tool Set", category: "aquascaping-tools", price: 620, cost: 300 },
+    { sku: "ANALYTICS-TEST-DECOR-001", name: "Test Driftwood Decor", category: "aquarium-decor", price: 540, cost: 260 },
+    { sku: "ANALYTICS-TEST-ACCESSORY-001", name: "Test Aquarium Air Pump", category: "accessories", price: 680, cost: 340 }
 ];
 
 const CUSTOMERS = [
@@ -25,33 +42,15 @@ const CUSTOMERS = [
     { name: "Dev Test", email: "dev.analytics.test@example.com", phone: "9000000010" }
 ];
 
-// daysAgo values deliberately cover recent, older, repeat, unpaid and cancelled cases.
-const ORDER_CASES = [
-    [0, 55, 0, 2, "paid", "delivered", 0],
-    [0, 18, 1, 1, "paid", "delivered", 0],
-    [0, 3, 2, 2, "paid", "processing", 0],
-    [1, 42, 3, 1, "paid", "delivered", 0],
-    [1, 6, 0, 3, "paid", "shipped", 0],
-    [2, 21, 1, 2, "paid", "delivered", 0],
-    [2, 2, 2, 1, "paid", "processing", 100],
-    [3, 68, 3, 1, "paid", "delivered", 0],
-    [3, 37, 0, 2, "paid", "delivered", 0],
-    [3, 9, 1, 1, "paid", "shipped", 0],
-    [4, 4, 2, 2, "paid", "processing", 0],
-    [5, 29, 3, 1, "paid", "delivered", 0],
-    [5, 11, 0, 1, "paid", "shipped", 0],
-    [6, 16, 1, 2, "paid", "delivered", 0],
-    [7, 61, 2, 1, "paid", "delivered", 0],
-    [7, 7, 3, 2, "paid", "processing", 0],
-    [8, 5, 0, 1, "paid", "processing", 0],
-    [9, 13, 1, 1, "paid", "delivered", 0],
-    [9, 1, 3, 1, "paid", "processing", 0],
-    [4, 1, 0, 1, "pending", "pending", 0],
-    [6, 8, 2, 1, "paid", "cancelled", 0],
-    [8, 22, 3, 1, "paid", "cancelled", 0]
+const REFUND_ORDER_INDEXES = new Set([6, 19, 32, 45, 58, 71, 84]);
+const PAYMENT_STATUSES = ["paid", "paid", "paid", "paid", "paid", "pending", "failed", "paid", "paid", "paid"];
+const ORDER_STATUSES = [
+    "delivered", "delivered", "shipped", "processing", "confirmed",
+    "pending", "cancelled", "delivered", "processing", "shipped"
 ];
 
 const money = value => Math.round((value + Number.EPSILON) * 100) / 100;
+const dayMs = 24 * 60 * 60 * 1000;
 
 async function removePreviousSeed() {
     const oldOrders = await Order.find({ customerNote: MARKER }).select("_id").lean();
@@ -93,19 +92,69 @@ async function seed() {
         const createdOrders = [];
         const now = new Date();
 
-        for (let index = 0; index < ORDER_CASES.length; index += 1) {
-            const [customerIndex, daysAgo, productIndex, quantity, paymentStatus, orderStatus, refundAmount] = ORDER_CASES[index];
+        for (let index = 0; index < 100; index += 1) {
+            const customerIndex = (index * 7 + Math.floor(index / 5)) % CUSTOMERS.length;
             const customer = CUSTOMERS[customerIndex];
-            const product = products[productIndex];
-            const unitPrice = product.price;
-            const subtotal = money(unitPrice * quantity);
-            const shippingFee = 80;
-            const total = subtotal + shippingFee;
-            const createdAt = new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000);
-            const itemCost = PRODUCTS[productIndex].cost * quantity;
+            const primaryProductIndex = (index * 3 + Math.floor(index / 4)) % products.length;
+            const secondaryProductIndex = (primaryProductIndex + 5 + (index % 7)) % products.length;
+            const itemCount = index % 4 === 0 ? 3 : index % 3 === 0 ? 2 : 1;
+            const selectedIndexes = [primaryProductIndex];
+            if (itemCount >= 2) selectedIndexes.push(secondaryProductIndex);
+            if (itemCount === 3) selectedIndexes.push((secondaryProductIndex + 7) % products.length);
+
+            const daysAgo = (index * 11) % 121;
+            const createdAt = new Date(now.getTime() - daysAgo * dayMs - (index % 8) * 60 * 60 * 1000);
+            let paymentStatus = PAYMENT_STATUSES[index % PAYMENT_STATUSES.length];
+            let orderStatus = ORDER_STATUSES[(index * 3 + Math.floor(index / 10)) % ORDER_STATUSES.length];
+
+            const isRefundOrder = REFUND_ORDER_INDEXES.has(index);
+            const isFullRefund = [19, 45, 71].includes(index);
+
+            if (isRefundOrder) {
+                paymentStatus = isFullRefund ? "refunded" : "paid";
+                orderStatus = "delivered";
+            } else if (paymentStatus === "pending") {
+                orderStatus = "pending";
+            } else if (paymentStatus === "failed") {
+                orderStatus = "cancelled";
+            }
+
+            const items = selectedIndexes.map((productIndex, itemPosition) => {
+                const product = products[productIndex];
+                const quantity = 1 + ((index + itemPosition) % 3);
+                const unitPrice = product.price;
+                const subtotal = money(unitPrice * quantity);
+                const productCost = PRODUCTS[productIndex].cost;
+                const packagingCost = 10;
+
+                return {
+                    product: product._id,
+                    sku: product.sku,
+                    name: product.name,
+                    price: unitPrice,
+                    quantity,
+                    subtotal,
+                    costSnapshot: {
+                        productCostPerUnit: productCost,
+                        packagingCostPerUnit: packagingCost,
+                        otherCostPerUnit: 0,
+                        totalUnitCost: productCost + packagingCost,
+                        totalLineCost: (productCost + packagingCost) * quantity,
+                        capturedAt: createdAt
+                    }
+                };
+            });
+
+            const subtotal = money(items.reduce((sum, item) => sum + item.subtotal, 0));
+            const shippingFee = index % 5 === 0 ? 0 : index % 4 === 0 ? 120 : 80;
+            const discount = index % 9 === 0 ? money(subtotal * 0.05) : 0;
+            const total = money(subtotal + shippingFee - discount);
+            const refundAmount = isRefundOrder
+                ? (isFullRefund ? total : money(Math.min(total, Math.max(50, total * (0.2 + (index % 3) * 0.1)))))
+                : 0;
 
             const [order] = await Order.create([{
-                orderNumber: `MIZ-TEST-${Date.now()}-${String(index + 1).padStart(3, "0")}`,
+                orderNumber: `MIZ-TEST-${String(index + 1).padStart(4, "0")}-${Date.now()}`,
                 customer,
                 shippingAddress: {
                     addressLine1: "Analytics Test Address",
@@ -115,25 +164,10 @@ async function seed() {
                     postalCode: "741201",
                     country: "India"
                 },
-                items: [{
-                    product: product._id,
-                    sku: product.sku,
-                    name: product.name,
-                    price: unitPrice,
-                    quantity,
-                    subtotal,
-                    costSnapshot: {
-                        productCostPerUnit: PRODUCTS[productIndex].cost,
-                        packagingCostPerUnit: 10,
-                        otherCostPerUnit: 0,
-                        totalUnitCost: PRODUCTS[productIndex].cost + 10,
-                        totalLineCost: itemCost + quantity * 10,
-                        capturedAt: createdAt
-                    }
-                }],
+                items,
                 subtotal,
                 shippingFee,
-                discount: 0,
+                discount,
                 total,
                 paymentMethod: "phonepe",
                 paymentStatus,
@@ -148,15 +182,12 @@ async function seed() {
                 updatedAt: createdAt
             }]);
 
-            createdOrders.push({ order, total, refundAmount, paymentStatus, index });
+            createdOrders.push({ order, total, refundAmount, paymentStatus, index, isFullRefund });
         }
 
         let transactionCount = 0;
         for (const entry of createdOrders) {
-            if (entry.paymentStatus !== "paid" || entry.refundAmount <= 0) continue;
-
-            const refund = Math.min(entry.refundAmount, entry.total);
-            const fullyRefunded = refund >= entry.total;
+            if (entry.refundAmount <= 0) continue;
 
             await PaymentTransaction.create({
                 order: entry.order._id,
@@ -166,11 +197,11 @@ async function seed() {
                 merchantOrderId: `ANALYTICS-TEST-TXN-${entry.index + 1}`,
                 amount: entry.total,
                 amountPaise: Math.round(entry.total * 100),
-                status: fullyRefunded ? "refunded" : "partially_refunded",
-                refundedAmount: refund,
+                status: entry.isFullRefund ? "refunded" : "partially_refunded",
+                refundedAmount: entry.refundAmount,
                 refunds: [{
                     merchantRefundId: `ANALYTICS-TEST-REFUND-${entry.index + 1}`,
-                    amount: refund,
+                    amount: entry.refundAmount,
                     status: "success",
                     reason: "Synthetic analytics test refund",
                     completedAt: entry.order.createdAt
