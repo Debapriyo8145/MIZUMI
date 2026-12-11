@@ -20,8 +20,9 @@ const VALID_STATUSES = [
 ];
 
 const STATUS_TRANSITIONS = {
-    pending: ["confirmed", "cancelled"],
-    confirmed: ["processing", "cancelled"],
+    pending: ["processing", "cancelled"],
+    // Retain a path for orders created before the simplified workflow.
+    confirmed: ["processing", "shipped", "cancelled"],
     processing: ["shipped", "cancelled"],
     shipped: ["delivered"],
     delivered: [],
@@ -1247,7 +1248,7 @@ export const confirmOrderShipping = async (req, res) => {
 
         return res.json({
             success: true,
-            message: "Customer confirmation recorded. The order can now be marked as shipped.",
+            message: "Customer confirmation recorded. The order can now be marked as dispatched.",
             order
         });
     } catch (error) {
@@ -1299,7 +1300,7 @@ export const updateOrderStatus = async (req, res) => {
 
         const needsParcelShipping = currentOrder.items.some(item => item.shippingType !== "service");
         if (orderStatus === "shipped" && needsParcelShipping && currentOrder.shippingStatus !== "confirmed") {
-            return sendError(res, 409, "Record customer approval of the shipping quote before marking this order as shipped.");
+            return sendError(res, 409, "Record customer approval of the shipping quote before marking this order as dispatched.");
         }
 
         const historyEntry = {
