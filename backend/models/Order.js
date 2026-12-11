@@ -254,6 +254,23 @@ const orderSchema = new mongoose.Schema({
         default: "pending"
     },
 
+    autoCancelledAt: { type: Date, default: null },
+    autoCancellationReason: { type: String, trim: true, default: "" },
+    refundStatus: {
+        type: String,
+        enum: ["not_required", "queued", "processing", "refunded", "failed", "requires_review"],
+        default: "not_required",
+        index: true
+    },
+    refundAmount: { type: Number, default: 0, min: 0 },
+    cancellationEmailStatus: {
+        type: String,
+        enum: ["not_required", "pending", "sent", "failed"],
+        default: "not_required"
+    },
+    cancellationEmailSentAt: { type: Date, default: null },
+    cancellationEmailLastAttemptAt: { type: Date, default: null },
+
     orderStatus: {
         type: String,
         enum: [

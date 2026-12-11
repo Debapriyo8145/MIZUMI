@@ -1608,6 +1608,32 @@ function renderOrderDetails(order) {
             </div>
         </section>
 
+        ${order.autoCancelledAt || (order.refundStatus && order.refundStatus !== "not_required") ? `
+            <section class="order-detail-section">
+                <h3 class="order-detail-heading">Automatic Cancellation & Refund</h3>
+                <div class="order-detail-grid">
+                    <div class="order-detail-field">
+                        <small>Cancellation</small>
+                        <strong>${ordersEscape(order.autoCancelledAt ? ordersDateTime(order.autoCancelledAt) : "Manual cancellation")}</strong>
+                    </div>
+                    <div class="order-detail-field">
+                        <small>Refund Status</small>
+                        <strong>${ordersEscape(ordersStatusLabel(order.refundStatus || "not_required"))}</strong>
+                    </div>
+                    <div class="order-detail-field">
+                        <small>Refund Amount</small>
+                        <strong>${ordersEscape(ordersMoney(order.refundAmount || 0))}</strong>
+                    </div>
+                    <div class="order-detail-field">
+                        <small>Customer Email</small>
+                        <strong>${ordersEscape(ordersStatusLabel(order.cancellationEmailStatus || "not_required"))}</strong>
+                    </div>
+                </div>
+                ${order.autoCancellationReason ? `<p>${ordersEscape(order.autoCancellationReason)}</p>` : ""}
+                ${order.refundStatus === "queued" ? `<small>Refund is queued. Gateway processing is not connected yet.</small>` : ""}
+            </section>
+        ` : ""}
+
         ${order.customerNote ? `
             <section class="order-detail-section">
                 <h3 class="order-detail-heading">
