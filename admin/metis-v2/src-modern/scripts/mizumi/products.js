@@ -226,6 +226,7 @@ document.addEventListener('alpine:init', () => {
     imageFile: null,
     galleryFiles: [],
     existingGallery: [],
+    existingImage: '',
     isSaving: false,
     errorMessage: '',
     categories: [],
@@ -299,6 +300,7 @@ document.addEventListener('alpine:init', () => {
       this.imageFile = null;
       this.galleryFiles = [];
       this.existingGallery = [];
+      this.existingImage = '';
       this.errorMessage = '';
       this.form = {
         name: '', sku: 'Generated automatically', category: '', subcategory: '',
@@ -318,6 +320,7 @@ document.addEventListener('alpine:init', () => {
       this.imageFile = null;
       this.galleryFiles = [];
       this.existingGallery = (raw.gallery || []).map(imageUrl);
+      this.existingImage = raw.image ? imageUrl(raw.image) : '';
       this.errorMessage = '';
       const shipping = raw.shipping || {};
       this.form = {

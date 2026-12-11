@@ -708,44 +708,93 @@
                 <div class="modal-body">
                     <form x-data="productForm" @submit.prevent="saveProduct()">
                         <div class="row g-3">
+                            <div class="col-12"><label class="form-label">Product name *</label><input type="text" class="form-control" x-model="form.name" maxlength="120" required></div>
+                            <div class="col-md-6"><label class="form-label">SKU</label><input type="text" class="form-control" x-model="form.sku" readonly><small class="text-muted">Generated automatically by MIZUMI.</small></div>
+                            <div class="col-md-6"><label class="form-label">Category *</label><select id="mizumi-product-category" class="form-select" x-model="form.category" @change="onCategoryChange()" required><option value="">Select category</option></select></div>
+                            <div class="col-md-6"><label class="form-label">Subcategory</label><input type="text" class="form-control" maxlength="80" x-model="form.subcategory" placeholder="e.g. Guppy"></div>
+                            <div class="col-md-6"><label class="form-label">Price (₹) *</label><input type="number" class="form-control" min="0" step="0.01" x-model="form.price" required></div>
+                            <div class="col-md-6"><label class="form-label">Stock quantity</label><input type="number" class="form-control" min="0" step="1" x-model="form.stock" required></div>
+                            <div class="col-md-6"><label class="form-label">Product size</label><input type="text" class="form-control" maxlength="50" x-model="form.size" placeholder="e.g. Small"></div>
+                            <div class="col-md-6"><label class="form-label">Care level</label><select class="form-select" x-model="form.care"><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select></div>
+                            <div class="col-12"><label class="form-label">Product tag</label><input type="text" class="form-control" maxlength="40" x-model="form.tag" placeholder="Popular, Best Seller…"></div>
+
                             <div class="col-12">
-                                <label class="form-label">Product Name</label>
-                                <input type="text" class="form-control" x-model="form.name" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">SKU</label>
-                                <input type="text" class="form-control" x-model="form.sku" readonly>
-                                <small class="text-muted">SKU is generated automatically by MIZUMI.</small>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Category</label>
-                                <select id="mizumi-product-category" class="form-select" x-model="form.category" required>
-                                    <option value="">Select Category</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Price</label>
-                                <input type="number" class="form-control" x-model="form.price" step="0.01" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Stock Quantity</label>
-                                <input type="number" class="form-control" x-model="form.stock" required>
+                                <label class="form-label">Primary product photo</label>
+                                <input id="mizumi-product-image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" @change="setImage($event)">
+                                <small class="text-muted">JPG, PNG or WEBP · Maximum 5 MB.</small>
+                                <div class="mt-2" x-show="existingImage"><img :src="existingImage" alt="Current product photo" style="max-width:140px;max-height:120px;object-fit:contain" class="rounded border p-1"></div>
                             </div>
                             <div class="col-12">
-                                <label class="form-label">Description</label>
-                                <textarea class="form-control" x-model="form.description" rows="3"></textarea>
+                                <label class="form-label">Additional photographs</label>
+                                <input id="mizumi-product-gallery" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" multiple @change="setGalleryFiles($event)">
+                                <small class="text-muted">Up to 8 additional images · Maximum 5 MB each.</small>
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    <template x-for="(image, index) in existingGallery" :key="image + index">
+                                        <div class="border rounded p-1 text-center">
+                                            <img :src="image" alt="Product gallery image" style="width:76px;height:64px;object-fit:cover">
+                                            <button class="btn btn-sm btn-link text-danger d-block mx-auto p-0" type="button" @click="removeGalleryImage(index)">Remove</button>
+                                        </div>
+                                    </template>
+                                </div>
+                                <small class="text-muted d-block mt-2" x-show="galleryFiles.length" x-text="galleryFiles.length + ' new gallery image(s) selected'"></small>
                             </div>
+
+                            <div class="col-12" x-show="selectedCategoryFields.length > 0">
+                                <hr><h6 class="mb-1">Category-specific specifications</h6><p class="text-muted small">Fields are loaded from MIZUMI category configuration. Required fields are validated by the backend.</p>
+                                <div class="row g-3">
+                                    <template x-for="field in selectedCategoryFields" :key="field.key">
+                                        <div class="col-md-6">
+                                            <label class="form-label" :for="'mizumi-spec-' + field.key"><span x-text="field.label"></span><span x-show="field.required" class="text-danger"> *</span></label>
+                                            <template x-if="field.type === 'select'">
+                                                <select class="form-select" :id="'mizumi-spec-' + field.key" x-model="form.specifications[field.key]" :required="field.required === true">
+                                                    <option value="">Choose an option</option>
+                                                    <template x-for="option in (field.options || [])" :key="option"><option :value="option" x-text="option"></option></template>
+                                                </select>
+                                            </template>
+                                            <template x-if="field.type === 'checkbox'">
+                                                <div class="form-check mt-2"><input class="form-check-input" type="checkbox" :id="'mizumi-spec-' + field.key" x-model="form.specifications[field.key]" :required="field.required === true"><label class="form-check-label" :for="'mizumi-spec-' + field.key" x-text="field.label"></label></div>
+                                            </template>
+                                            <template x-if="field.type === 'textarea'">
+                                                <textarea class="form-control" rows="2" :id="'mizumi-spec-' + field.key" x-model="form.specifications[field.key]" :required="field.required === true" :placeholder="field.placeholder || ''"></textarea>
+                                            </template>
+                                            <template x-if="!['select','checkbox','textarea'].includes(field.type)">
+                                                <input class="form-control" :type="['number','date'].includes(field.type) ? field.type : 'text'" :id="'mizumi-spec-' + field.key" x-model="form.specifications[field.key]" :required="field.required === true" :min="field.minValue" :max="field.maxValue" :placeholder="field.placeholder || ''">
+                                            </template>
+                                            <small class="text-muted" x-show="field.helpText" x-text="field.helpText"></small>
+                                            <small class="text-muted" x-show="field.unit" x-text="field.unit"></small>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+
                             <div class="col-12">
-                                <label class="form-label">Product Image</label>
-                                <input type="file" class="form-control" accept="image/jpeg,image/png,image/webp" @change="setImage($event)">
+                                <hr><h6 class="mb-1">Shipping &amp; packaging</h6>
+                                <p class="text-muted small">For live fish, shrimp and plants, measure the complete packed order after bagging. Do not enter product-level dimensions for live aquatic stock.</p>
+                                <div class="row g-3">
+                                    <div class="col-md-6"><label class="form-label">Shipping type *</label>
+                                        <select class="form-select" x-model="form.shipping.shippingType" @change="onShippingTypeChange()" required>
+                                            <option value="standard">Standard parcel</option><option value="fragile">Fragile parcel</option><option value="oversized">Heavy / oversized parcel</option><option value="live_aquatic">Live aquatic stock (pack per order)</option><option value="manual_quote">Manual shipping quotation</option><option value="service">Service / no parcel</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6" x-show="!['manual_quote','service'].includes(form.shipping.shippingType)"><label class="form-label">Default packaging profile</label>
+                                        <select class="form-select" x-model="form.shipping.packagingProfileId"><option value="">No default profile</option><template x-for="profile in compatiblePackagingProfiles" :key="profile.profileId"><option :value="profile.profileId" x-text="profile.name + ' — ' + profile.lengthCm + ' × ' + profile.widthCm + ' × ' + profile.heightCm + ' cm'"></option></template></select>
+                                    </div>
+                                    <div class="col-md-3" x-show="showPackageFields"><label class="form-label">Packed gross weight (kg)</label><input type="number" class="form-control" min="0.001" step="0.001" x-model="form.shipping.packageWeightKg"></div>
+                                    <div class="col-md-3" x-show="showPackageFields"><label class="form-label">Packed length (cm)</label><input type="number" class="form-control" min="0.1" step="0.1" x-model="form.shipping.packageLengthCm"></div>
+                                    <div class="col-md-3" x-show="showPackageFields"><label class="form-label">Packed width (cm)</label><input type="number" class="form-control" min="0.1" step="0.1" x-model="form.shipping.packageWidthCm"></div>
+                                    <div class="col-md-3" x-show="showPackageFields"><label class="form-label">Packed height (cm)</label><input type="number" class="form-control" min="0.1" step="0.1" x-model="form.shipping.packageHeightCm"></div>
+                                    <div class="col-12"><small class="text-muted" x-text="shippingHint"></small></div>
+                                </div>
                             </div>
+
+                            <div class="col-12"><label class="form-label">Description *</label><textarea class="form-control" x-model="form.description" rows="4" maxlength="2000" required></textarea></div>
                         </div>
                         <div class="alert alert-danger mt-3" role="alert" x-show="errorMessage" x-text="errorMessage" x-cloak></div>
-                        <div class="modal-footer">
+                        <div class="modal-footer px-0 pb-0">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-primary" :disabled="isSaving"><span x-text="isSaving ? &quot;Saving…&quot; : &quot;Save Product&quot;"></span></button>
+                            <button type="submit" class="btn btn-primary" :disabled="isSaving"><span x-text="isSaving ? 'Saving…' : 'Save Product'"></span></button>
                         </div>
-                    </form>
+                    </form>             </form>
                 </div>
             </div>
         </div>
