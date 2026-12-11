@@ -15,6 +15,7 @@
 
 import Alpine from 'alpinejs';
 import { scorePassword } from '../utils/password-strength.js';
+import { adminLogin } from '../mizumi/api.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -108,16 +109,22 @@ document.addEventListener('alpine:init', () => {
         return this.errors[field] ? 'is-invalid' : '';
       },
 
-      submit() {
+      errorMessage: '',
+
+      async submit() {
         this.failed = false;
+        this.errorMessage = '';
         if (!this.validate()) return;
         this.submitting = true;
-        this.later(() => {
+        try {
+          await adminLogin(this.form.email, this.form.password);
+          window.location.replace('./index.html');
+        } catch (error) {
+          this.failed = true;
+          this.errorMessage = error.message || 'Unable to sign in. Please try again.';
+        } finally {
           this.submitting = false;
-          // Demo template: there is no backend, so this always succeeds and
-          // lands on the dashboard.
-          window.location.href = './index.html';
-        }, SUBMIT_DELAY_MS);
+        }
       },
     })
   );

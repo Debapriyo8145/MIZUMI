@@ -79,14 +79,14 @@ export default defineConfig({
   },
 
   server: {
-    port: 3000,
+    port: 5501,
     open: true,
     // Enable CORS for development
     cors: true,
   },
 
   preview: {
-    port: 4173,
+    port: 5502,
     open: true,
   },
 

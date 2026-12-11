@@ -1,6 +1,6 @@
 {
-  "name": "metis-admin-dashboard",
-  "description": "Metis \u2014 free Bootstrap 5.3 admin dashboard template. 30 pages including auth and error pages, Alpine.js, ApexCharts, dark mode, self-hosted fonts and icons. Vite 8, ES modules, no jQuery, zero third-party runtime requests.",
+  "name": "mizumi-metis-admin",
+  "description": "Metis — free Bootstrap 5.3 admin dashboard template. 30 pages including auth and error pages, Alpine.js, ApexCharts, dark mode, self-hosted fonts and icons. Vite 8, ES modules, no jQuery, zero third-party runtime requests.",
   "version": "3.6.0",
   "type": "module",
   "main": "dist-modern/index.html",

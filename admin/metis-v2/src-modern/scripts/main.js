@@ -19,6 +19,7 @@ import { DashboardManager } from './components/dashboard.js';
 import { NotificationManager } from './utils/notifications.js';
 import { SidebarManager } from './components/sidebar.js';
 import { iconManager } from './utils/icon-manager.js';
+import { initMizumiAdmin } from './mizumi/bootstrap.js';
 
 // Import Alpine.js for reactive components
 import Alpine from 'alpinejs';
@@ -601,6 +602,9 @@ class AdminApp {
 
 // Create global app instance
 const app = new AdminApp();
+
+// Initialize MIZUMI authentication/navigation before the page modules.
+initMizumiAdmin();
 
 // Initialize app when module loads
 app.init();

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta name="description" content="Sign in to the Metis admin dashboard.">
+    <meta name="description" content="Sign in to the MIZUMI Aquatics administration panel.">
     <meta name="robots" content="noindex">
 
     <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
@@ -34,11 +34,11 @@
             <div class="auth-body" x-data="loginForm()">
                 <div class="auth-heading">
                     <h1>Sign in</h1>
-                    <p>Use your work email to access the dashboard.</p>
+                    <p>Use your MIZUMI administrator credentials to continue.</p>
                 </div>
 
-                <div class="alert alert-danger py-2 px-3 small" role="alert" x-show="failed" x-cloak>
-                    That email and password combination is not recognised.
+                <div class="alert alert-danger py-2 px-3 small" role="alert" x-show="failed" x-cloak x-text="errorMessage">
+                    
                 </div>
 
                 <form class="auth-form" @submit.prevent="submit" novalidate>
@@ -90,10 +90,10 @@
                     </button>
                 </div>
 
-                <p class="auth-footnote">New here? <a href="./register.html">Create an account</a></p>
+                <p class="auth-footnote">Authorized MIZUMI administrators only.</p>
             </div>
 
-            <p class="auth-legal">Demo template &mdash; no credentials are checked and nothing is sent anywhere.</p>
+            <p class="auth-legal">MIZUMI Aquatics · Secure administrator access</p>
         </main>
 
         <aside class="auth-aside">
