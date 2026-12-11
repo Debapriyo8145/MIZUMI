@@ -265,7 +265,7 @@ const orderSchema = new mongoose.Schema({
     refundAmount: { type: Number, default: 0, min: 0 },
     cancellationEmailStatus: {
         type: String,
-        enum: ["not_required", "pending", "sent", "failed"],
+        enum: ["not_required", "pending", "sending", "sent", "failed"],
         default: "not_required"
     },
     cancellationEmailSentAt: { type: Date, default: null },
