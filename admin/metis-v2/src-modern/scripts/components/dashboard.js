@@ -6,10 +6,7 @@ import ApexCharts from '../utils/apex.js';
 import { apiRequest } from '../mizumi/api.js';
 import { categorical, accent, STATUS, SEQUENTIAL_BLUE, axisInk, trackFill } from '../utils/chart-palette.js';
 import {
-  REALTIME_DASHBOARD_POLL_MS,
   CHART_RESIZE_DEBOUNCE_MS,
-  STAT_ANIMATION_DURATION_MS,
-  STAT_ANIMATION_STEPS,
 } from '../utils/constants.js';
 
 export class DashboardManager {
@@ -83,8 +80,10 @@ export class DashboardManager {
         activeUsers: item.value
       }));
       this.data.orders = {
-        completed: Number(stats.deliveredOrders) || 0,
+        confirmed: Number(stats.confirmedOrders) || 0,
         processing: Number(stats.processingOrders) || 0,
+        shipped: Number(stats.shippedOrders) || 0,
+        delivered: Number(stats.deliveredOrders) || 0,
         pending: Number(stats.pendingOrders) || 0,
         cancelled: Number(stats.cancelledOrders) || 0
       };
@@ -127,7 +126,7 @@ export class DashboardManager {
     } catch (error) {
       this.data.revenue = [];
       this.data.users = [];
-      this.data.orders = { completed: 0, processing: 0, pending: 0, cancelled: 0 };
+      this.data.orders = { confirmed: 0, processing: 0, shipped: 0, delivered: 0, pending: 0, cancelled: 0 };
       this.data.recentOrders = [];
       this.data.salesByLocation = [];
       this.data.stockHealthPercent = 0;
@@ -136,74 +135,6 @@ export class DashboardManager {
       const table = document.getElementById('recent-orders-table');
       if (table) table.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Live order data is unavailable.</td></tr>';
     }
-  }
-
-  generateRevenueData() {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return months.map(month => ({
-      month,
-      revenue: Math.floor(Math.random() * 50000) + 10000,
-      profit: Math.floor(Math.random() * 20000) + 5000
-    }));
-  }
-
-  generateUserData() {
-    const days = Array.from({length: 30}, (_, i) => i + 1);
-    return days.map(day => ({
-      day,
-      newUsers: Math.floor(Math.random() * 100) + 20,
-      activeUsers: Math.floor(Math.random() * 500) + 200
-    }));
-  }
-
-  generateOrderData() {
-    return {
-      completed: 1245,
-      pending: 87,
-      cancelled: 23,
-      processing: 156
-    };
-  }
-
-  generateRecentOrders() {
-    const customers = ['John Doe', 'Jane Smith', 'Mike Johnson', 'Sarah Wilson', 'Bob Brown'];
-    const statuses = [
-        { text: 'Completed', class: 'bg-success' },
-        { text: 'Pending', class: 'bg-warning' },
-        { text: 'Shipped', class: 'bg-info' },
-        { text: 'Cancelled', class: 'bg-danger' }
-    ];
-    return Array.from({length: 5}, () => ({
-        id: `#${Math.floor(Math.random() * 9000) + 1000}`,
-        customer: customers[Math.floor(Math.random() * customers.length)],
-        amount: `$${(Math.random() * 500 + 50).toFixed(2)}`,
-        status: statuses[Math.floor(Math.random() * statuses.length)],
-        date: new Date(Date.now() - Math.random() * 1000 * 60 * 60 * 24 * 7).toLocaleDateString()
-    }));
-  }
-
-  generateSalesByLocation() {
-    return [
-        { name: 'United States', value: 2822 },
-        { name: 'Canada', value: 1432 },
-        { name: 'United Kingdom', value: 980 },
-        { name: 'Australia', value: 780 },
-        { name: 'Germany', value: 650 },
-        { name: 'Brazil', value: 450 },
-        { name: 'India', value: 1800 },
-        { name: 'China', value: 2100 },
-        { name: 'Japan', value: 850 },
-        { name: 'Russia', value: 550 }
-    ];
-  }
-
-  generatePerformanceData() {
-    const hours = Array.from({length: 24}, (_, i) => i);
-    return hours.map(hour => ({
-      hour: `${hour.toString().padStart(2, '0')}:00`,
-      responseTime: Math.random() * 2 + 0.5,
-      requests: Math.floor(Math.random() * 1000) + 100
-    }));
   }
 
   initRevenueChart() {
@@ -268,7 +199,7 @@ export class DashboardManager {
     const el = document.getElementById('userGrowthChart');
     if (!el) return;
 
-    const recent = this.data.users.slice(-7);
+    const recent = this.data.users;
     const options = {
       chart: { type: 'bar', height: 280, width: '100%', toolbar: { show: false } },
       series: [{ name: 'Products', data: recent.map(item => item.newUsers) }],
@@ -309,14 +240,15 @@ export class DashboardManager {
     const options = {
       chart: { type: 'donut', height: 280, width: '100%' },
       series: [
-        this.data.orders.completed,
+        this.data.orders.delivered,
+        this.data.orders.shipped,
         this.data.orders.processing,
+        this.data.orders.confirmed,
         this.data.orders.pending,
         this.data.orders.cancelled
       ],
-      labels: ['Completed', 'Processing', 'Pending', 'Cancelled'],
-      // Reserved status colours — these four slices are states, not series.
-      colors: [STATUS.success, STATUS.info, STATUS.warning, STATUS.danger],
+      labels: ['Delivered', 'Shipped', 'Processing', 'Confirmed', 'Pending', 'Cancelled'],
+      colors: [STATUS.success, STATUS.info, STATUS.info, STATUS.primary, STATUS.warning, STATUS.danger],
       legend: { position: 'bottom' },
       dataLabels: { enabled: false },
       plotOptions: { pie: { donut: { size: '60%' } } }
@@ -516,7 +448,7 @@ export class DashboardManager {
     this.cleanupFns.push(() => document.removeEventListener('click', onExportClick));
   }
 
-  updateChartPeriod(period) {
+  async updateChartPeriod(period) {
     const periods = { '7d': '7d', '30d': '30d', '90d': '90d', '1y': '1y' };
     const apiPeriod = periods[period];
     if (!apiPeriod) return;
