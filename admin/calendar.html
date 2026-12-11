@@ -77,7 +77,13 @@
 <form id="eventForm">
 <div class="calendar-form-grid">
 <label class="wide">Event title<input id="eventTitle" name="title" maxlength="100" required placeholder="e.g. Supplier payment"></label>
-<label>Category<select id="eventType" name="type"><option value="event">Event</option><option value="meeting">Meeting</option><option value="task">Task</option><option value="reminder">Reminder</option><option value="deadline">Deadline</option></select></label>
+<div class="wide category-field"><span class="category-field-label">Category</span><div class="calendar-category-options" role="radiogroup" aria-label="Event category">
+<label class="calendar-category-option"><input type="radio" name="type" value="event" checked><span class="category-option-dot event-event"></span><span>Event</span></label>
+<label class="calendar-category-option"><input type="radio" name="type" value="meeting"><span class="category-option-dot event-meeting"></span><span>Meeting</span></label>
+<label class="calendar-category-option"><input type="radio" name="type" value="task"><span class="category-option-dot event-task"></span><span>Task</span></label>
+<label class="calendar-category-option"><input type="radio" name="type" value="reminder"><span class="category-option-dot event-reminder"></span><span>Reminder</span></label>
+<label class="calendar-category-option"><input type="radio" name="type" value="deadline"><span class="category-option-dot event-deadline"></span><span>Deadline</span></label>
+</div></div>
 <label>Date<input id="eventDate" name="date" type="date" required></label>
 <label>Start time<input id="eventTime" name="time" type="time" value="09:00" required></label>
 <label>Duration<select id="eventDuration" name="duration"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option><option value="480">All day</option></select></label>
