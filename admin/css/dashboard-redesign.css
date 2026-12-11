@@ -941,3 +941,221 @@ html.admin-dark-theme .dashboard-date-filter small {
         min-width: 0;
     }
 }
+
+
+/* Metis-inspired Revenue Overview card — presentation only.
+   Existing MIZUMI API data, date controls and chart rendering remain untouched. */
+.metis-revenue-card {
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid #e6e9ef;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(31, 45, 61, .045);
+}
+.metis-revenue-header {
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 20px;
+    border-bottom: 1px solid #edf0f4;
+}
+.metis-revenue-header h2 {
+    margin: 0;
+    color: #344054;
+    font-family: var(--body);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.15px;
+}
+.metis-revenue-card .insights-range-switch {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 0;
+    padding: 2px;
+    border: 1px solid #dfe4eb;
+    border-radius: 5px;
+    background: #fff;
+}
+.metis-revenue-card .insights-range-switch button {
+    min-width: 42px;
+    min-height: 28px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: #667085;
+    font-size: 10px;
+    font-weight: 600;
+    transition: background .15s ease, color .15s ease;
+}
+.metis-revenue-card .insights-range-switch button.active {
+    background: #435f8c;
+    color: #fff;
+    box-shadow: none;
+}
+.metis-revenue-body {
+    padding: 18px 20px 14px;
+}
+.metis-revenue-card .sales-chart-summary {
+    margin: 0;
+    align-items: flex-end;
+}
+.metis-revenue-card .sales-chart-summary > div:first-child strong {
+    color: #26364b;
+    font-size: 26px;
+    font-weight: 650;
+    letter-spacing: -.8px;
+    line-height: 1.15;
+}
+.metis-revenue-card .sales-chart-summary > div:first-child span {
+    color: #8792a2;
+    font-size: 10px;
+}
+.metis-revenue-card .insights-metric-switch {
+    padding: 2px;
+    border: 1px solid #e4e8ee;
+    border-radius: 5px;
+    background: #f8f9fb;
+}
+.metis-revenue-card .insights-metric-switch button {
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: 3px;
+    color: #748094;
+    font-size: 10px;
+}
+.metis-revenue-card .insights-metric-switch button.active {
+    background: #fff;
+    color: #435f8c;
+    box-shadow: 0 1px 3px rgba(20, 34, 55, .12);
+}
+.metis-revenue-period {
+    margin: 5px 0 0;
+    color: #98a1af;
+    font-size: 10px;
+}
+.metis-revenue-card .insights-chart-wrap {
+    min-height: 320px;
+    margin: 10px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.metis-revenue-card .business-insights-chart {
+    min-height: 320px;
+}
+.metis-revenue-card .business-insights-chart svg {
+    width: 100%;
+    min-height: 320px;
+}
+.metis-revenue-card .chart-grid-line {
+    stroke: #edf0f4;
+    stroke-dasharray: 0;
+}
+.metis-revenue-card .chart-axis-label {
+    fill: #929baa;
+    font-size: 10px;
+}
+.metis-revenue-card .chart-line {
+    stroke: #5278ad;
+    stroke-width: 2.5;
+}
+.metis-revenue-card .chart-area {
+    fill: rgba(82, 120, 173, .12);
+}
+.metis-revenue-card .chart-point {
+    fill: #fff;
+    stroke: #5278ad;
+    stroke-width: 2;
+}
+.metis-revenue-card .sales-chart-foot {
+    padding-top: 11px;
+    border-top: 1px solid #edf0f4;
+    color: #8a94a3;
+    font-size: 10px;
+}
+.metis-revenue-card .sales-chart-foot i {
+    background: #5278ad;
+}
+.metis-revenue-card .chart-no-data {
+    margin-top: -28px;
+    color: #98a1af;
+    font-size: 11px;
+    text-align: center;
+    pointer-events: none;
+}
+html.admin-dark-theme .metis-revenue-card {
+    border-color: #35443a;
+    background: #202a24;
+}
+html.admin-dark-theme .metis-revenue-header {
+    border-bottom-color: #35443a;
+}
+html.admin-dark-theme .metis-revenue-header h2,
+html.admin-dark-theme .metis-revenue-card .sales-chart-summary > div:first-child strong {
+    color: #e1ebe2;
+}
+html.admin-dark-theme .metis-revenue-card .insights-range-switch,
+html.admin-dark-theme .metis-revenue-card .insights-metric-switch {
+    border-color: #405146;
+    background: #29372f;
+}
+html.admin-dark-theme .metis-revenue-card .insights-range-switch button,
+html.admin-dark-theme .metis-revenue-card .insights-metric-switch button {
+    color: #bac9bd;
+}
+html.admin-dark-theme .metis-revenue-card .insights-range-switch button.active {
+    background: #5278ad;
+    color: #fff;
+}
+html.admin-dark-theme .metis-revenue-card .insights-metric-switch button.active {
+    background: #405b48;
+    color: #e5efe6;
+}
+html.admin-dark-theme .metis-revenue-card .chart-grid-line,
+html.admin-dark-theme .metis-revenue-card .sales-chart-foot {
+    border-color: #35443a;
+    stroke: #39483e;
+}
+html.admin-dark-theme .metis-revenue-card .chart-axis-label,
+html.admin-dark-theme .metis-revenue-period,
+html.admin-dark-theme .metis-revenue-card .sales-chart-summary > div:first-child span {
+    fill: #a0ada3;
+    color: #a0ada3;
+}
+html.admin-dark-theme .metis-revenue-card .chart-line {
+    stroke: #83a8d7;
+}
+html.admin-dark-theme .metis-revenue-card .chart-area {
+    fill: rgba(131, 168, 215, .14);
+}
+html.admin-dark-theme .metis-revenue-card .chart-point {
+    fill: #202a24;
+    stroke: #83a8d7;
+}
+@media (max-width: 650px) {
+    .metis-revenue-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 11px;
+        padding: 15px;
+    }
+    .metis-revenue-header .insights-range-switch {
+        width: 100%;
+    }
+    .metis-revenue-header .insights-range-switch button {
+        flex: 1;
+    }
+    .metis-revenue-body {
+        padding: 15px;
+    }
+    .metis-revenue-card .insights-chart-wrap,
+    .metis-revenue-card .business-insights-chart,
+    .metis-revenue-card .business-insights-chart svg {
+        min-height: 260px;
+    }
+}
