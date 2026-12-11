@@ -100,28 +100,9 @@
                                 <i class="bi bi-arrows-fullscreen icon-hover"></i>
                             </button>
 
-                            <!-- Notifications -->
-                            <div class="dropdown me-2">
-                                <button class="btn btn-outline-secondary position-relative" 
-                                        type="button" 
-                                        data-bs-toggle="dropdown" 
-                                        aria-expanded="false">
-                                    <i class="bi bi-bell"></i>
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                        3
-                                    </span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><h6 class="dropdown-header">Notifications</h6></li>
-                                    <li><a class="dropdown-item" href="#">New user registered</a></li>
-                                    <li><a class="dropdown-item" href="#">Server status update</a></li>
-                                    <li><a class="dropdown-item" href="#">New message received</a></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item text-center" href="#">View all notifications</a></li>
-                                </ul>
-                            </div>
+                            <a class="btn btn-outline-secondary me-2" href="./messages.html" title="Customer inbox" aria-label="Customer inbox"><i class="bi bi-envelope"></i></a>
 
-                            <!-- User Menu -->
+                        <!-- User Menu -->
                             <div class="dropdown">
                                 <button class="btn btn-outline-secondary d-flex align-items-center" 
                                         type="button" 
@@ -136,10 +117,9 @@
                                     <i class="bi bi-chevron-down ms-1"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
-                                    <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                                                                        <li><a class="dropdown-item" href="./settings.html"><i class="bi bi-gear me-2"></i>Settings</a></li>
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                                    <li><a class="dropdown-item" href="./login.html" data-mizumi-logout><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
                                 </ul>
                             </div>
                         </div>
