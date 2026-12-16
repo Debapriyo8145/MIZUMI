@@ -1,4 +1,4 @@
-const EMAIL_REGEX = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const validateContactSubmission = (payload) => {
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
