@@ -131,10 +131,15 @@
             const facing = document.querySelector(".fish-facing");
             if (!fish || !facing) return;
 
-            const supportsChase = window.matchMedia(
-                "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+            const motionAllowed = window.matchMedia(
+                "(prefers-reduced-motion: no-preference)"
             ).matches;
-            if (!supportsChase) return;
+            if (!motionAllowed) return;
+
+            const supportsMouse = window.matchMedia(
+                "(hover: hover) and (pointer: fine)"
+            ).matches;
+            const supportsTouch = navigator.maxTouchPoints > 0 || "ontouchstart" in window;
 
             const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
             let x = pointer.x;
@@ -144,15 +149,11 @@
             let frameId = 0;
             let lastFrame = 0;
             let isFollowing = false;
+            let activeTouchId = null;
 
             const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-            function handlePointerMove(event) {
-                if (event.pointerType !== "mouse") return;
-
-                pointer.x = event.clientX;
-                pointer.y = event.clientY;
-
+            function wakeFish() {
                 if (!isFollowing) {
                     isFollowing = true;
                     fish.classList.add("is-active");
@@ -162,6 +163,45 @@
                     lastFrame = 0;
                     frameId = window.requestAnimationFrame(animateFish);
                 }
+            }
+
+            function updateTarget(event) {
+                pointer.x = event.clientX;
+                pointer.y = event.clientY;
+                wakeFish();
+            }
+
+            function handlePointerMove(event) {
+                if (event.pointerType === "mouse" && supportsMouse) {
+                    updateTarget(event);
+                    return;
+                }
+
+                // On touch screens, only follow the finger while it is held down.
+                if (
+                    event.pointerType === "touch" &&
+                    supportsTouch &&
+                    activeTouchId === event.pointerId
+                ) {
+                    updateTarget(event);
+                }
+            }
+
+            function handlePointerDown(event) {
+                if (
+                    !supportsTouch ||
+                    event.pointerType !== "touch" ||
+                    !event.isPrimary
+                ) return;
+
+                activeTouchId = event.pointerId;
+                updateTarget(event);
+            }
+
+            function handlePointerRelease(event) {
+                if (event.pointerId !== activeTouchId) return;
+                activeTouchId = null;
+                stopFollowing();
             }
 
             function animateFish(timestamp) {
@@ -181,7 +221,7 @@
                 const directionX = deltaX / distance;
                 const directionY = deltaY / distance;
 
-                // Keep the fish just behind the pointer, with its nose aimed at the cursor.
+                // Keep the fish just behind the pointer, with its nose aimed at the cursor or finger.
                 const chaseGap = clamp(fish.offsetWidth * 0.42, 58, 82);
                 const remainingChase = Math.max(0, distance - chaseGap);
                 let targetX = x + directionX * remainingChase;
@@ -259,9 +299,18 @@
             }
 
             window.addEventListener("pointermove", handlePointerMove, { passive: true });
-            window.addEventListener("blur", stopFollowing);
+            window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+            window.addEventListener("pointerup", handlePointerRelease, { passive: true });
+            window.addEventListener("pointercancel", handlePointerRelease, { passive: true });
+            window.addEventListener("blur", () => {
+                activeTouchId = null;
+                stopFollowing();
+            });
             document.addEventListener("visibilitychange", () => {
-                if (document.hidden) stopFollowing();
+                if (document.hidden) {
+                    activeTouchId = null;
+                    stopFollowing();
+                }
             });
             window.addEventListener("resize", () => {
                 x = clamp(x, 70, Math.max(70, window.innerWidth - 70));
