@@ -29,11 +29,14 @@
 
         <main id="main" class="error-main">
             <section class="error-copy" aria-labelledby="error-title">
-                <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE OFF THE CURRENT</p>
-                <p class="error-code">404 <span>PAGE NOT FOUND</span></p>
-                <h1 id="error-title">Looks like you've <em>drifted off course.</em></h1>
+                <p class="eyebrow"><span aria-hidden="true"></span> MIZUMI AQUATICS / WEBSITE ERROR</p>
+                <h1 id="error-title">
+                    <span class="error-number">404</span>
+                    <span class="error-title-text">Page Not Found</span>
+                </h1>
+                <p class="error-tagline">Looks like you've drifted off course.</p>
                 <p class="error-description">
-                    The page you're looking for may have moved, been removed,
+                    The page you requested may have moved, been removed,
                     or never existed. Let's get you back to familiar waters.
                 </p>
 
@@ -62,25 +65,42 @@
                 <svg class="fish-art" viewBox="0 0 520 340" role="presentation">
                     <defs>
                         <linearGradient id="fishBody" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#d5dfbd"></stop>
+                            <stop offset="0%" stop-color="#e1e8cf"></stop>
+                            <stop offset="56%" stop-color="#b7c9a8"></stop>
                             <stop offset="100%" stop-color="#78947b"></stop>
                         </linearGradient>
-                        <linearGradient id="fin" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#c5d6b6" stop-opacity=".9"></stop>
-                            <stop offset="100%" stop-color="#78947b" stop-opacity=".28"></stop>
+                        <linearGradient id="fishFin" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#d5e2c4" stop-opacity=".92"></stop>
+                            <stop offset="100%" stop-color="#78947b" stop-opacity=".24"></stop>
+                        </linearGradient>
+                        <linearGradient id="fishTail" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#78947b" stop-opacity=".45"></stop>
+                            <stop offset="100%" stop-color="#d5e2c4" stop-opacity=".9"></stop>
                         </linearGradient>
                     </defs>
-                    <path class="fish-tail" d="M139 166 70 111Q87 166 70 222Z" fill="url(#fin)"></path>
-                    <path class="fish-top-fin" d="M190 112Q232 55 310 91Q267 112 235 137Z" fill="url(#fin)"></path>
-                    <path class="fish-bottom-fin" d="M208 218Q263 278 322 224Q271 231 239 204Z" fill="url(#fin)"></path>
-                    <path class="fish-body" d="M116 168C155 91 277 75 378 139Q421 166 378 203C277 267 155 246 116 168Z" fill="url(#fishBody)"></path>
-                    <path d="M174 119Q203 165 174 218" fill="none" stroke="#496b5a" stroke-opacity=".48" stroke-width="3"></path>
-                    <path d="M196 128Q228 166 196 206M220 118Q251 166 220 218M245 113Q275 166 245 224" fill="none" stroke="#496b5a" stroke-opacity=".22" stroke-width="2"></path>
-                    <path d="M350 147Q370 166 350 187" fill="none" stroke="#496b5a" stroke-opacity=".42" stroke-width="3"></path>
-                    <circle cx="337" cy="151" r="7" fill="#25352f"></circle>
-                    <circle cx="339" cy="149" r="2" fill="#f8f7f1"></circle>
-                    <path d="M371 178Q383 184 394 177" fill="none" stroke="#496b5a" stroke-width="2.5" stroke-linecap="round"></path>
-                    <path d="M276 99Q303 75 327 92" fill="none" stroke="#e9eedc" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"></path>
+
+                    <!-- Tail and fins sit behind the body. -->
+                    <path class="fish-tail" d="M137 170 C105 149 72 119 40 96 C51 128 57 151 82 170 C57 189 51 212 40 244 C72 221 105 191 137 170Z" fill="url(#fishTail)"></path>
+                    <path class="fish-top-fin" d="M185 116 C215 65 283 48 349 106 C308 91 263 96 222 130Z" fill="url(#fishFin)"></path>
+                    <path class="fish-bottom-fin" d="M185 222 C220 271 289 281 350 228 C307 246 256 240 218 207Z" fill="url(#fishFin)"></path>
+
+                    <!-- Streamlined body with a clear head and tapered tail end. -->
+                    <path class="fish-body" d="M117 170 C151 108 235 77 316 94 C366 104 405 133 426 170 C405 207 366 236 316 246 C235 263 151 232 117 170Z" fill="url(#fishBody)"></path>
+
+                    <!-- Pectoral fin, gill, and lateral line give the fish more definition. -->
+                    <path class="fish-pectoral-fin" d="M252 166 C280 145 316 149 340 176 C316 202 281 204 252 166Z" fill="url(#fishFin)" stroke="#78947b" stroke-opacity=".35" stroke-width="1.5"></path>
+                    <path d="M344 132 C322 152 322 190 345 211" fill="none" stroke="#557461" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"></path>
+                    <path d="M151 171 C220 157 303 159 371 171" fill="none" stroke="#557461" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"></path>
+
+                    <!-- Subtle scale arcs. -->
+                    <path d="M185 137 Q203 170 185 204 M207 125 Q229 169 207 216 M231 117 Q252 169 231 224" fill="none" stroke="#66836f" stroke-opacity=".22" stroke-width="2"></path>
+
+                    <!-- Eye, nostril, and mouth. -->
+                    <circle cx="382" cy="151" r="7" fill="#25352f"></circle>
+                    <circle cx="384" cy="149" r="2.2" fill="#f8f7f1"></circle>
+                    <circle cx="405" cy="166" r="2" fill="#66836f" opacity=".7"></circle>
+                    <path d="M415 179 Q428 184 437 176" fill="none" stroke="#557461" stroke-width="2.5" stroke-linecap="round"></path>
+                    <path d="M276 98 Q306 77 330 97" fill="none" stroke="#f0f3e5" stroke-opacity=".72" stroke-width="3" stroke-linecap="round"></path>
                 </svg>
 
                 <div class="art-label">
