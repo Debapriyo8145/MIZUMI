@@ -62,6 +62,7 @@
                 <span class="bubble bubble-three"></span>
                 <span class="bubble bubble-four"></span>
 
+                <div class="fish-follow">
                 <svg class="fish-art" viewBox="0 0 520 340" role="presentation">
                     <defs>
                         <linearGradient id="fishBody" x1="0" y1="0" x2="1" y2="1">
@@ -102,6 +103,7 @@
                     <path d="M415 179 Q428 184 437 176" fill="none" stroke="#557461" stroke-width="2.5" stroke-linecap="round"></path>
                     <path d="M276 98 Q306 77 330 97" fill="none" stroke="#f0f3e5" stroke-opacity=".72" stroke-width="3" stroke-linecap="round"></path>
                 </svg>
+                </div>
 
                 <div class="art-label">
                     <span class="label-line"></span>
@@ -119,6 +121,32 @@
     <script>
         const year = document.getElementById("currentYear");
         if (year) year.textContent = new Date().getFullYear();
+
+        // Let the decorative fish gently follow the mouse within its own area.
+        const fishArt = document.querySelector(".error-art");
+        const fish = document.querySelector(".fish-follow");
+        const canFollowPointer = window.matchMedia(
+            "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+        ).matches;
+
+        if (fishArt && fish && canFollowPointer) {
+            fishArt.addEventListener("mousemove", (event) => {
+                const bounds = fishArt.getBoundingClientRect();
+                const pointerX = (event.clientX - bounds.left) / bounds.width - 0.5;
+                const pointerY = (event.clientY - bounds.top) / bounds.height - 0.5;
+
+                const moveX = Math.max(-42, Math.min(42, pointerX * 84));
+                const moveY = Math.max(-28, Math.min(28, pointerY * 56));
+
+                fish.style.setProperty("--fish-x", `${moveX.toFixed(1)}px`);
+                fish.style.setProperty("--fish-y", `${moveY.toFixed(1)}px`);
+            });
+
+            fishArt.addEventListener("mouseleave", () => {
+                fish.style.setProperty("--fish-x", "0px");
+                fish.style.setProperty("--fish-y", "0px");
+            });
+        }
     </script>
 </body>
 </html>
