@@ -72,7 +72,7 @@ test("Hero controller rejects invalid numeric and boolean values", async () => {
     }
 });
 
-test("Hero controller rejects unsafe URL schemes and accepts an empty optional image URL", async () => {
+test("Hero controller rejects unsafe URL schemes and accepts an empty optional image URL", async t => {
     const invalid = validHero();
     invalid.primaryButtonUrl = "data:text/html,bad";
     const res = response();
