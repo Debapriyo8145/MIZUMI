@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import { validateImageBuffer } from "../utils/imageValidation.js";
+import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
 import AboutPage from "../models/AboutPage.js";
 import { uploadDirectory } from "../config/uploads.js";
 
@@ -75,6 +75,7 @@ export async function uploadAboutImages(req,res) {
    const filename = sectionKey+"-"+randomUUID()+".webp";
    const destination = path.join(aboutDirectory,filename);
    destinations.push(destination);
+   await validateImageBuffer(file.buffer);
    await sharp(file.buffer, { limitInputPixels: 40000000, failOn: "error" }).rotate().resize({width:2000,height:1600,fit:"inside",withoutEnlargement:true}).webp({quality:85,effort:5}).toFile(destination);
    current.push("/uploads/products/about/"+filename);
   }
@@ -84,6 +85,9 @@ export async function uploadAboutImages(req,res) {
   return res.status(201).json({success:true,images:current});
  } catch(error){
   await Promise.all(destinations.map(file=>fs.unlink(file).catch(()=>{})));
+  if (error instanceof ImageValidationError) {
+   return res.status(400).json({success:false,message:error.message});
+  }
   console.error("About image upload:",error);
   return res.status(500).json({success:false,message:"Could not upload these images."});
  }
