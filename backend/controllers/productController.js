@@ -14,7 +14,7 @@ import sharp from "sharp";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
-import { validateImageBuffer } from "../utils/imageValidation.js";
+import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
 
 import {
     uploadDirectory,
@@ -978,8 +978,11 @@ export const uploadProductImage = async (req, res) => {
             await fs.unlink(savedFilePath).catch(() => {});
         }
 
-        console.error("Product image upload error:", error);
+        if (error instanceof ImageValidationError) {
+            return res.status(400).json({ success: false, message: error.message });
+        }
 
+        console.error("Product image upload error:", error);
         return res.status(500).json({
             success: false,
             message: "Unable to upload product image."
