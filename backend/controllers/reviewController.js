@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import { validateImageBuffer } from "../utils/imageValidation.js";
+import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
 import ReviewPhoto from "../models/ReviewPhoto.js";
 import { uploadDirectory } from "../config/uploads.js";
 const reviewDirectory = path.join(uploadDirectory, "reviews");
@@ -30,6 +30,9 @@ export async function uploadReviewPhoto(req, res) {
         return res.status(201).json({ success: true, message: "Review photo uploaded.", review });
     } catch (error) {
         if (destination) await fs.unlink(destination).catch(() => {});
+        if (error instanceof ImageValidationError) {
+            return res.status(400).json({ success: false, message: error.message });
+        }
         console.error("Upload review photo error:", error);
         return res.status(500).json({ success: false, message: "Could not upload this image." });
     }
