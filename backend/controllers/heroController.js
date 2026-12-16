@@ -1,6 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import sharp from "sharp";
+import { validateImageBuffer } from "../utils/imageValidation.js";
 
 import Hero from "../models/Hero.js";
 import { uploadDirectory } from "../config/uploads.js";
@@ -155,6 +156,8 @@ export async function uploadHeroImage(req, res) {
             });
         }
 
+        await validateImageBuffer(req.file.buffer);
+
         const imagePath = path.join(
             uploadDirectory,
             HERO_IMAGE_NAME
@@ -162,7 +165,7 @@ export async function uploadHeroImage(req, res) {
 
         await fs.mkdir(uploadDirectory, { recursive: true });
 
-        await sharp(req.file.buffer)
+        await sharp(req.file.buffer, { limitInputPixels: 40000000, failOn: "error" })
             .rotate()
             .resize({
                 width: 2400,
