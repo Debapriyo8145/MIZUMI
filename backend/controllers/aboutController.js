@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
 import AboutPage from "../models/AboutPage.js";
 import { isSafeContentUrl, sanitizeContentUrl } from "../utils/safeContentUrl.js";
+import { validateAboutPagePayload } from "../utils/aboutPageValidation.js";
 import { uploadDirectory } from "../config/uploads.js";
 
 const PAGE_ID = "about-page";
@@ -43,36 +44,27 @@ export async function getAboutPage(req,res) {
 
 export async function updateAboutPage(req,res) {
  try {
-  if (!Array.isArray(req.body.sections) || req.body.sections.length !== defaults.length) return res.status(400).json({success:false,message:"Invalid About page sections."});
-  const clean = [];
-  for (const base of defaults) {
-   const incoming = req.body.sections.find(s=>s.key===base.key);
-   if (!incoming) return res.status(400).json({success:false,message:"Missing section: "+base.key});
-   const section = { key:base.key };
-   for (const field of ["eyebrow","heading","description","imageAlt","caption","buttonText","buttonUrl","imageUrl"]) {
-    if (incoming[field] !== undefined) {
-     if ((field === "buttonUrl" || field === "imageUrl") &&
-         !isSafeContentUrl(incoming[field], { allowEmpty:true, maxLength:500 })) {
-      return res.status(400).json({success:false,message:`Invalid ${field}. Use an HTTPS URL or a relative path.`});
-     }
-     section[field] = String(incoming[field]).trim().slice(0, field==="description"?1500:field==="buttonUrl"||field==="imageUrl"?500:220);
-    }
-   }
-   const suppliedImages = Array.isArray(incoming.images)
-    ? incoming.images.filter(Boolean)
-    : (incoming.imageUrl ? [incoming.imageUrl] : []);
-   if (suppliedImages.some(url => !isSafeContentUrl(url, { maxLength:500 }))) {
-    return res.status(400).json({success:false,message:"Each About page image must be an HTTPS URL or a relative path."});
-   }
-   const images = suppliedImages.slice(0,5).map(url=>url.trim());
-   section.images = images;
-   section.imageUrl = images[0] || "";
-   section.isActive = incoming.isActive !== false;
-   clean.push(section);
+  const validation = validateAboutPagePayload(req.body, defaults);
+  if (!validation.valid) {
+   return res.status(400).json({
+    success:false,
+    message:"Invalid About page content.",
+    errors:validation.errors
+   });
   }
-  const page = await AboutPage.findByIdAndUpdate(PAGE_ID,{$set:{sections:clean}},{new:true,upsert:true,runValidators:true,setDefaultsOnInsert:true});
+  const page = await AboutPage.findByIdAndUpdate(
+   PAGE_ID,
+   {$set:{sections:validation.sections}},
+   {new:true,upsert:true,runValidators:true,setDefaultsOnInsert:true}
+  );
   return res.json({success:true,message:"About page content saved.",sections:page.sections});
- } catch(error){ console.error("Update About page:",error); return res.status(500).json({success:false,message:"Could not save About page content."}); }
+ } catch(error){
+  if (error.name === "ValidationError" || error.name === "CastError") {
+   return res.status(400).json({success:false,message:"Invalid About page content."});
+  }
+  console.error("Update About page:",error);
+  return res.status(500).json({success:false,message:"Could not save About page content."});
+ }
 }
 
 export async function uploadAboutImages(req,res) {

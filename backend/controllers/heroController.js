@@ -5,6 +5,7 @@ import { ImageValidationError, validateImageBuffer } from "../utils/imageValidat
 
 import Hero from "../models/Hero.js";
 import { isSafeContentUrl, sanitizeContentUrl } from "../utils/safeContentUrl.js";
+import { validateHeroPayload } from "../utils/heroValidation.js";
 import { uploadDirectory } from "../config/uploads.js";
 
 const HERO_ID = "homepage-hero";
@@ -83,69 +84,18 @@ export async function getHero(req, res) {
 // PUT /api/v1/hero
 export async function updateHero(req, res) {
     try {
-        const updates = {};
-
-        for (const field of allowedFields) {
-            if (req.body[field] !== undefined) {
-                updates[field] = req.body[field];
-            }
-        }
-
-        const numericFields = [
-            "imagePositionX",
-            "imagePositionY",
-            "overlayOpacity"
-        ];
-
-        for (const field of numericFields) {
-            if (updates[field] !== undefined) {
-                const value = Number(updates[field]);
-
-                if (!Number.isFinite(value) || value < 0 || value > 100) {
-                    return res.status(400).json({
-                        success: false,
-                        message: `${field} must be between 0 and 100.`
-                    });
-                }
-
-                updates[field] = value;
-            }
-        }
-
-        if (updates.isActive !== undefined &&
-            typeof updates.isActive !== "boolean") {
+        const validation = validateHeroPayload(req.body);
+        if (!validation.valid) {
             return res.status(400).json({
                 success: false,
-                message: "isActive must be true or false."
+                message: "Invalid homepage hero content.",
+                errors: validation.errors
             });
-        }
-
-        const urlLimits = {
-            primaryButtonUrl: 300,
-            secondaryButtonUrl: 300,
-            imageUrl: 1000
-        };
-        for (const [field, maxLength] of Object.entries(urlLimits)) {
-            if (updates[field] !== undefined && !isSafeContentUrl(updates[field], {
-                allowEmpty: true,
-                maxLength
-            })) {
-                return res.status(400).json({
-                    success: false,
-                    message: `${field} must be an HTTPS URL or a relative path.`
-                });
-            }
-        }
-
-        for (const field of Object.keys(updates)) {
-            if (typeof updates[field] === "string") {
-                updates[field] = updates[field].trim();
-            }
         }
 
         const hero = await Hero.findByIdAndUpdate(
             HERO_ID,
-            { $set: updates },
+            { $set: validation.updates },
             {
                 new: true,
                 runValidators: true,
@@ -161,11 +111,17 @@ export async function updateHero(req, res) {
         });
 
     } catch (error) {
-        console.error("Update hero error:", error);
+        if (error.name === "ValidationError" || error.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid homepage hero content."
+            });
+        }
 
+        console.error("Update hero error:", error);
         return res.status(500).json({
             success: false,
-            message: error.message || "Could not update homepage hero."
+            message: "Could not update homepage hero."
         });
     }
 }

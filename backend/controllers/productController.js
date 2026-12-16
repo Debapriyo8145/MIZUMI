@@ -1,6 +1,6 @@
 
 import Product from "../models/Product.js";
-import { PUBLIC_PRODUCT_EXCLUSION, toPublicProduct, toPublicProducts } from "../utils/publicProduct.js";
+import { PUBLIC_PRODUCT_PROJECTION, toPublicProduct, toPublicProducts } from "../utils/publicProduct.js";
 import mongoose from "mongoose";
 import { generateProductSku } from "../utils/skuGenerator.js";
 import {
@@ -284,7 +284,7 @@ export const getProducts = async (req, res) => {
         const totalProducts = await Product.countDocuments(filter);
 
         const products = await Product.find(filter)
-            .select(PUBLIC_PRODUCT_EXCLUSION)
+            .select(PUBLIC_PRODUCT_PROJECTION)
             .sort(sortOptions[sort])
             .skip((currentPage - 1) * pageSize)
             .limit(pageSize)
@@ -423,9 +423,7 @@ export const createProduct = async (req, res) => {
         try {
             normalizedSpecifications = await normalizeCategorySpecifications(
                 categorySlug,
-                specifications && typeof specifications === "object" && !Array.isArray(specifications)
-                    ? specifications
-                    : {}
+                specifications === undefined ? {} : specifications
             );
         } catch (specificationError) {
             return res.status(400).json({ success: false, message: specificationError.message });
@@ -543,7 +541,7 @@ export const getProductById = async (req, res) => {
         const product = await Product.findOne({
             _id: id,
             isActive: true
-        }).select(PUBLIC_PRODUCT_EXCLUSION);
+        }).select(PUBLIC_PRODUCT_PROJECTION);
 
         if (!product) {
             return res.status(404).json({
@@ -632,6 +630,17 @@ export const updateProduct = async (req, res) => {
                 }
             }
             updates.category = requestedCategory;
+        }
+
+        if ("specifications" in updates) {
+            try {
+                updates.specifications = await normalizeCategorySpecifications(
+                    updates.category || existingProduct.category,
+                    updates.specifications
+                );
+            } catch (specificationError) {
+                return res.status(400).json({ success: false, message: specificationError.message });
+            }
         }
 
         if ("shipping" in updates) {

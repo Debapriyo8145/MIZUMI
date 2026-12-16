@@ -165,9 +165,12 @@ export async function normalizeCategorySpecifications(slug, input = {}) {
     const category = await findActiveLeafProductCategory(slug);
     if (!category) throw new Error("This product category does not exist or is not a final-level category.");
     if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Product specifications must be an object.");
-    const normalized = { ...input };
-    for (const field of category.fields) {
-        if (field.visible === false) continue;
+    const visibleFields = category.fields.filter(field => field.visible !== false);
+    const allowedKeys = new Set(visibleFields.map(field => field.key));
+    const unsupportedKey = Object.keys(input).find(key => !allowedKeys.has(key));
+    if (unsupportedKey) throw new Error(`Unsupported product specification field: ${unsupportedKey}.`);
+    const normalized = {};
+    for (const field of visibleFields) {
         const value = input[field.key];
         const hasValue = value !== undefined && value !== null && !(typeof value === "string" && value.trim() === "");
         if (!hasValue) {
