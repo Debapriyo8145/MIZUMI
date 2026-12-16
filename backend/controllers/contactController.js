@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import ContactMessage from "../models/ContactMessage.js";
 import nodemailer from "nodemailer";
+import { validateContactSubmission } from "../utils/contactValidation.js";
 
 /* =========================================
    SUBMIT CONTACT MESSAGE
@@ -17,52 +18,29 @@ const mailTransporter = nodemailer.createTransport({
 
 export const submitContact = async (req, res) => {
     try {
+        const body = req.body && typeof req.body === "object" && !Array.isArray(req.body)
+            ? req.body
+            : {};
+
         // Honeypot field — real users never fill this.
         // Bots do. Silently accept to avoid tipping them off.
-        if (req.body.website && String(req.body.website).trim()) {
+        if (typeof body.website === "string" && body.website.trim()) {
             return res.status(201).json({
                 success: true,
                 message: "Your message has been received."
             });
         }
 
-        const { name, email, phone, topic, message } = req.body;
+        const validation = validateContactSubmission(body);
 
-        if (
-            !name?.trim() ||
-            !email?.trim() ||
-            !topic?.trim() ||
-            !message?.trim()
-        ) {
+        if (!validation.valid) {
             return res.status(400).json({
                 success: false,
-                message:
-                    "Please provide your name, email, enquiry type and message."
+                message: validation.message
             });
         }
 
-        if (message.trim().length < 10) {
-            return res.status(400).json({
-                success: false,
-                message: "Message must be at least 10 characters long."
-            });
-        }
-
-        if (message.trim().length > 2000) {
-            return res.status(400).json({
-                success: false,
-                message: "Message cannot exceed 2000 characters."
-            });
-        }
-
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!emailRegex.test(email.trim())) {
-            return res.status(400).json({
-                success: false,
-                message: "Please provide a valid email address."
-            });
-        }
+        const { name, email, phone, topic, message } = validation.data;
 
         const contact = await ContactMessage.create({
             name: name.trim(),
