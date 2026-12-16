@@ -7,17 +7,34 @@ export const adminLogin = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // Validate input
-        if (!email || !password) {
+        // Validate input types and bounds before calling string or bcrypt methods.
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !email.trim() ||
+            !password
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Email and password are required."
+                message: "A valid email and password are required."
             });
         }
 
-        // Find admin and explicitly include the hidden password field
+        const cleanEmail = email.trim().toLowerCase();
+        if (
+            cleanEmail.length > 254 ||
+            !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail) ||
+            Buffer.byteLength(password, "utf8") > 72
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid email and password."
+            });
+        }
+
+        // Find admin and explicitly include the hidden password field.
         const admin = await Admin.findOne({
-            email: email.toLowerCase().trim()
+            email: cleanEmail
         }).select("+password");
 
         // Use the same response for unknown email and wrong password
