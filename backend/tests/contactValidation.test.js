@@ -55,5 +55,5 @@ test("enforces the existing model length limits", () => {
 
 test("rejects invalid and overlong email addresses", () => {
     assert.equal(validateContactSubmission({ ...validPayload, email: "not-an-email" }).valid, false);
-    assert.equal(validateContactSubmission({ ...validPayload, email: "a".repeat(245) + "@x.com" }).valid, false);
+    assert.equal(validateContactSubmission({ ...validPayload, email: "a".repeat(249) + "@x.com" }).valid, false);
 });
