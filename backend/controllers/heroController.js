@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
 
 import Hero from "../models/Hero.js";
+import { isSafeContentUrl, sanitizeContentUrl } from "../utils/safeContentUrl.js";
 import { uploadDirectory } from "../config/uploads.js";
 
 const HERO_ID = "homepage-hero";
@@ -56,7 +57,13 @@ async function getOrCreateHero() {
 // GET /api/v1/hero
 export async function getHero(req, res) {
     try {
-        const hero = await getOrCreateHero();
+        const storedHero = await getOrCreateHero();
+        const hero = {
+            ...storedHero.toObject(),
+            primaryButtonUrl: sanitizeContentUrl(storedHero.primaryButtonUrl, { fallback: "shop.html", maxLength: 300 }),
+            secondaryButtonUrl: sanitizeContentUrl(storedHero.secondaryButtonUrl, { fallback: "#services", maxLength: 300 }),
+            imageUrl: sanitizeContentUrl(storedHero.imageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 })
+        };
 
         return res.status(200).json({
             success: true,
@@ -111,6 +118,23 @@ export async function updateHero(req, res) {
                 success: false,
                 message: "isActive must be true or false."
             });
+        }
+
+        const urlLimits = {
+            primaryButtonUrl: 300,
+            secondaryButtonUrl: 300,
+            imageUrl: 1000
+        };
+        for (const [field, maxLength] of Object.entries(urlLimits)) {
+            if (updates[field] !== undefined && !isSafeContentUrl(updates[field], {
+                allowEmpty: true,
+                maxLength
+            })) {
+                return res.status(400).json({
+                    success: false,
+                    message: `${field} must be an HTTPS URL or a relative path.`
+                });
+            }
         }
 
         for (const field of Object.keys(updates)) {

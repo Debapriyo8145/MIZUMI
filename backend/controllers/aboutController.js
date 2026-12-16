@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
 import AboutPage from "../models/AboutPage.js";
+import { isSafeContentUrl, sanitizeContentUrl } from "../utils/safeContentUrl.js";
 import { uploadDirectory } from "../config/uploads.js";
 
 const PAGE_ID = "about-page";
@@ -29,7 +30,10 @@ export async function getAboutPage(req,res) {
   const page = await getOrCreate();
   const sections = page.sections.map(section => {
    const item = section.toObject();
-   item.images = Array.isArray(item.images) && item.images.length ? item.images : (item.imageUrl ? [item.imageUrl] : []);
+   item.buttonUrl = sanitizeContentUrl(item.buttonUrl, { fallback:"#", allowEmpty:true, maxLength:500 });
+   item.imageUrl = sanitizeContentUrl(item.imageUrl, { fallback:"", allowEmpty:true, maxLength:500 });
+   const storedImages = Array.isArray(item.images) && item.images.length ? item.images : (item.imageUrl ? [item.imageUrl] : []);
+   item.images = storedImages.filter(url => isSafeContentUrl(url, { maxLength:500 })).map(url => url.trim());
    return item;
   });
   return res.json({success:true,sections});
@@ -46,9 +50,21 @@ export async function updateAboutPage(req,res) {
    if (!incoming) return res.status(400).json({success:false,message:"Missing section: "+base.key});
    const section = { key:base.key };
    for (const field of ["eyebrow","heading","description","imageAlt","caption","buttonText","buttonUrl","imageUrl"]) {
-    if (incoming[field] !== undefined) section[field] = String(incoming[field]).trim().slice(0, field==="description"?1500:field==="buttonUrl"?500:220);
+    if (incoming[field] !== undefined) {
+     if ((field === "buttonUrl" || field === "imageUrl") &&
+         !isSafeContentUrl(incoming[field], { allowEmpty:true, maxLength:500 })) {
+      return res.status(400).json({success:false,message:`Invalid ${field}. Use an HTTPS URL or a relative path.`});
+     }
+     section[field] = String(incoming[field]).trim().slice(0, field==="description"?1500:field==="buttonUrl"||field==="imageUrl"?500:220);
+    }
    }
-   const images = Array.isArray(incoming.images) ? incoming.images.filter(Boolean).slice(0,5).map(url=>String(url).slice(0,500)) : (incoming.imageUrl ? [String(incoming.imageUrl).slice(0,500)] : []);
+   const suppliedImages = Array.isArray(incoming.images)
+    ? incoming.images.filter(Boolean)
+    : (incoming.imageUrl ? [incoming.imageUrl] : []);
+   if (suppliedImages.some(url => !isSafeContentUrl(url, { maxLength:500 }))) {
+    return res.status(400).json({success:false,message:"Each About page image must be an HTTPS URL or a relative path."});
+   }
+   const images = suppliedImages.slice(0,5).map(url=>url.trim());
    section.images = images;
    section.imageUrl = images[0] || "";
    section.isActive = incoming.isActive !== false;

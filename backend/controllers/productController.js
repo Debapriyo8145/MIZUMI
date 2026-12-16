@@ -1,5 +1,6 @@
 
 import Product from "../models/Product.js";
+import { PUBLIC_PRODUCT_EXCLUSION, toPublicProduct, toPublicProducts } from "../utils/publicProduct.js";
 import mongoose from "mongoose";
 import { generateProductSku } from "../utils/skuGenerator.js";
 import {
@@ -283,6 +284,7 @@ export const getProducts = async (req, res) => {
         const totalProducts = await Product.countDocuments(filter);
 
         const products = await Product.find(filter)
+            .select(PUBLIC_PRODUCT_EXCLUSION)
             .sort(sortOptions[sort])
             .skip((currentPage - 1) * pageSize)
             .limit(pageSize)
@@ -295,7 +297,7 @@ export const getProducts = async (req, res) => {
             currentPage,
             totalPages: Math.ceil(totalProducts / pageSize),
             pageSize,
-            products
+            products: toPublicProducts(products)
         });
 
     } catch (error) {
@@ -541,7 +543,7 @@ export const getProductById = async (req, res) => {
         const product = await Product.findOne({
             _id: id,
             isActive: true
-        });
+        }).select(PUBLIC_PRODUCT_EXCLUSION);
 
         if (!product) {
             return res.status(404).json({
@@ -552,7 +554,7 @@ export const getProductById = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            product
+            product: toPublicProduct(product)
         });
 
     } catch (error) {
