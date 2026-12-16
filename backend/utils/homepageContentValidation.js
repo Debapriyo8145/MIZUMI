@@ -18,17 +18,17 @@ function validateStringFields(source, target, fields, path, errors) {
     if (source[field] === undefined) continue;
     const value = source[field];
     if (typeof value !== "string") {
-      errors.push(\`\${path}.\${field} must be a string.\`);
+      errors.push(`${path}.${field} must be a string.`);
       continue;
     }
     const max = field === "description" ? 1500 : URL_FIELDS.has(field) ? 1000 : 300;
     const trimmed = value.trim();
     if (trimmed.length > max) {
-      errors.push(\`\${path}.\${field} exceeds \${max} characters.\`);
+      errors.push(`${path}.${field} exceeds ${max} characters.`);
       continue;
     }
     if (URL_FIELDS.has(field) && trimmed && !validContentUrl(trimmed)) {
-      errors.push(\`\${path}.\${field} must be an HTTPS URL or a relative path.\`);
+      errors.push(`${path}.${field} must be an HTTPS URL or a relative path.`);
       continue;
     }
     target[field] = trimmed;
@@ -54,39 +54,39 @@ export function validateHomepageSections(input, defaults) {
   const clean = defaults.map(base => {
     const incoming = incomingByKey.get(base.key);
     if (!incoming) {
-      errors.push(\`Missing homepage section: \${base.key}\`);
+      errors.push(`Missing homepage section: ${base.key}`);
       return null;
     }
 
     const allowed = new Set(["key", "isActive", ...SECTION_FIELDS, ...(Array.isArray(base.items) ? ["items"] : [])]);
-    if (Object.keys(incoming).some(key => !allowed.has(key))) errors.push(\`Section \${base.key} contains unsupported fields.\`);
+    if (Object.keys(incoming).some(key => !allowed.has(key))) errors.push(`Section ${base.key} contains unsupported fields.`);
     if (incoming.isActive !== undefined && typeof incoming.isActive !== "boolean") {
-      errors.push(\`Section \${base.key}.isActive must be a boolean.\`);
+      errors.push(`Section ${base.key}.isActive must be a boolean.`);
     }
 
     const result = { ...base, isActive: incoming.isActive === undefined ? base.isActive : incoming.isActive };
-    validateStringFields(incoming, result, SECTION_FIELDS.filter(field => Object.hasOwn(base, field)), \`Section \${base.key}\`, errors);
+    validateStringFields(incoming, result, SECTION_FIELDS.filter(field => Object.hasOwn(base, field)), `Section ${base.key}`, errors);
 
     if (Array.isArray(base.items)) {
       if (incoming.items !== undefined && (!Array.isArray(incoming.items) || incoming.items.length !== base.items.length)) {
-        errors.push(\`Section \${base.key} must contain exactly \${base.items.length} items.\`);
+        errors.push(`Section ${base.key} must contain exactly ${base.items.length} items.`);
       } else if (incoming.items !== undefined) {
         result.items = base.items.map((defaultItem, index) => {
           const item = incoming.items[index];
           if (!isObject(item)) {
-            errors.push(\`Section \${base.key} item \${index + 1} must be an object.\`);
+            errors.push(`Section ${base.key} item ${index + 1} must be an object.`);
             return defaultItem;
           }
           if (Object.keys(item).some(key => !ITEM_FIELDS.includes(key) || !Object.hasOwn(defaultItem, key))) {
-            errors.push(\`Section \${base.key} item \${index + 1} contains unsupported fields.\`);
+            errors.push(`Section ${base.key} item ${index + 1} contains unsupported fields.`);
           }
           const next = { ...defaultItem };
-          validateStringFields(item, next, ITEM_FIELDS.filter(field => Object.hasOwn(defaultItem, field)), \`Section \${base.key} item \${index + 1}\`, errors);
+          validateStringFields(item, next, ITEM_FIELDS.filter(field => Object.hasOwn(defaultItem, field)), `Section ${base.key} item ${index + 1}`, errors);
           return next;
         });
       }
     } else if (incoming.items !== undefined) {
-      errors.push(\`Section \${base.key} does not support items.\`);
+      errors.push(`Section ${base.key} does not support items.`);
     }
     return result;
   });
