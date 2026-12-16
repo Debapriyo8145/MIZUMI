@@ -81,6 +81,7 @@ test("Hero controller rejects unsafe URL schemes and accepts an empty optional i
 
     const valid = validHero();
     valid.imageUrl = "";
+    t.mock.method(Hero, "findByIdAndUpdate", async (_id, update) => ({ ...update.$set }));
     const ok = response();
     await updateHero({ body: valid }, ok);
     assert.equal(ok.statusCode, 200);

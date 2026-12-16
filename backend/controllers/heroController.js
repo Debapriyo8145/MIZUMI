@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
 
 import Hero from "../models/Hero.js";
-import { isSafeContentUrl, sanitizeContentUrl } from "../utils/safeContentUrl.js";
+import { sanitizeContentUrl } from "../utils/safeContentUrl.js";
 import { validateHeroPayload } from "../utils/heroValidation.js";
 import { uploadDirectory } from "../config/uploads.js";
 
@@ -29,21 +29,6 @@ const defaultHero = {
     isActive: true
 };
 
-const allowedFields = [
-    "eyebrow",
-    "heading",
-    "description",
-    "primaryButtonText",
-    "primaryButtonUrl",
-    "secondaryButtonText",
-    "secondaryButtonUrl",
-    "heroNote",
-    "imageUrl",
-    "imagePositionX",
-    "imagePositionY",
-    "overlayOpacity",
-    "isActive"
-];
 
 async function getOrCreateHero() {
     let hero = await Hero.findById(HERO_ID);
