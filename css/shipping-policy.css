@@ -19,5 +19,9 @@
 [hidden]{display:none!important}
 @media(max-width:600px){.shipping-policy-page{padding:36px 0 55px}.shipping-policy-back{margin-bottom:26px}}
 
-.shipping-policy-page .policy-footer-nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:24px}
-.shipping-policy-page .policy-footer-nav .shipping-policy-contact{margin:0}
+
+.shipping-policy-page .policy-footer-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:26px 0 0;padding:0}
+.shipping-policy-page .policy-footer-nav .shipping-policy-contact{display:flex;align-items:center;min-height:42px;margin:0;padding:10px 12px;border:1px solid #e2e7df;border-radius:5px;background:#fff;color:#173d35;font-size:11px;line-height:1.45;text-decoration:none;transition:background .18s ease,border-color .18s ease}
+.shipping-policy-page .policy-footer-nav .shipping-policy-contact:hover{background:#f0f4ed;border-color:#bdcbbb}
+.shipping-policy-page .policy-footer-nav .shipping-policy-contact:focus-visible{outline:2px solid #78947b;outline-offset:3px}
+@media(max-width:600px){.shipping-policy-page .policy-footer-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shipping-policy-page .policy-footer-nav .shipping-policy-contact{min-height:40px;padding:9px;font-size:10px}}
