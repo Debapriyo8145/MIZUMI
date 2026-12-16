@@ -1,6 +1,7 @@
 import express from "express";
 import multer from "multer";
 import { protectAdmin } from "../middleware/authMiddleware.js";
+import { handleImageUpload } from "../middleware/handleImageUpload.js";
 import { getReviewPhotos, uploadReviewPhoto, deleteReviewPhoto } from "../controllers/reviewController.js";
 const router = express.Router();
 const upload = multer({
@@ -12,6 +13,6 @@ const upload = multer({
     }
 });
 router.get("/", getReviewPhotos);
-router.post("/", protectAdmin, upload.single("image"), uploadReviewPhoto);
+router.post("/", protectAdmin, handleImageUpload(upload.single("image")), uploadReviewPhoto);
 router.delete("/:id", protectAdmin, deleteReviewPhoto);
 export default router;
