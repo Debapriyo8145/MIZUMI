@@ -1,4 +1,5 @@
 import HomepageContent from "../models/HomepageContent.js";
+import { validateHomepageSections } from "../utils/homepageContentValidation.js";
 
 const PAGE_ID = "homepage-content";
 
@@ -34,32 +35,17 @@ export async function getHomepageContent(req,res) {
 
 export async function updateHomepageContent(req,res) {
  try {
-  if (!Array.isArray(req.body.sections) || req.body.sections.length !== defaults.length) {
-   return res.status(400).json({ success:false,message:"Invalid homepage section data." });
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+   return res.status(400).json({ success:false,message:"Invalid request body." });
   }
-  const clean = defaults.map(base => {
-   const incoming = req.body.sections.find(section => section.key === base.key);
-   if (!incoming) throw new Error("Missing homepage section: " + base.key);
-   const result = { ...base, isActive:incoming.isActive !== false };
-   for (const field of ["eyebrow","heading","description","buttonText","buttonUrl"]) {
-    if (incoming[field] !== undefined) result[field] = String(incoming[field]).trim().slice(0, field === "description" ? 1500 : field === "buttonUrl" ? 500 : 300);
-   }
-   if (Array.isArray(base.items)) {
-    result.items = base.items.map((defaultItem,index) => {
-     const item = incoming.items?.[index] || {};
-     const next = { ...defaultItem };
-     for (const field of ["title","description","imageUrl","imageAlt","url","buttonText","buttonUrl","tag","kicker"]) {
-      if (item[field] !== undefined) next[field] = String(item[field]).trim().slice(0,500);
-     }
-     return next;
-    });
-   }
-   return result;
-  });
-  const page = await HomepageContent.findByIdAndUpdate(PAGE_ID,{ $set:{sections:clean} },{new:true,upsert:true,runValidators:true,setDefaultsOnInsert:true});
+  const validation = validateHomepageSections(req.body.sections, defaults);
+  if (!validation.valid) {
+   return res.status(400).json({ success:false,message:"Invalid homepage content.",errors:validation.errors });
+  }
+  const page = await HomepageContent.findByIdAndUpdate(PAGE_ID,{ $set:{sections:validation.sections} },{new:true,upsert:true,runValidators:true,setDefaultsOnInsert:true});
   return res.json({success:true,message:"Homepage content saved.",sections:page.sections});
  } catch(error) {
   console.error("Update homepage content:",error);
-  return res.status(400).json({success:false,message:error.message || "Could not save homepage content."});
+  return res.status(500).json({success:false,message:"Could not save homepage content."});
  }
 }
