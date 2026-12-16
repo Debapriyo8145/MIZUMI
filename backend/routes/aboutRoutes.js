@@ -1,6 +1,7 @@
 import express from "express";
 import multer from "multer";
 import { protectAdmin } from "../middleware/authMiddleware.js";
+import { handleImageUpload } from "../middleware/handleImageUpload.js";
 import { getAboutPage, updateAboutPage, uploadAboutImages } from "../controllers/aboutController.js";
 
 const router = express.Router();
@@ -14,5 +15,5 @@ const upload = multer({
 });
 router.get("/",getAboutPage);
 router.put("/",protectAdmin,updateAboutPage);
-router.post("/images/:key",protectAdmin,upload.array("images",5),uploadAboutImages);
+router.post("/images/:key",protectAdmin,handleImageUpload(upload.array("images",5)),uploadAboutImages);
 export default router;
