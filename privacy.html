@@ -39,8 +39,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <h2>9. Children's privacy</h2><p>Our website is intended for people who can lawfully make purchases. A parent or lawful guardian should make purchases on behalf of a child where required by applicable law. Please contact us if you believe a child has provided personal information inappropriately.</p>
 <h2>10. Changes to this policy</h2><p>We may update this Privacy Policy as our website, business processes or legal requirements change. The latest version and update date will be published on this page.</p>
 <h2>11. Contact us</h2><p>For privacy questions or requests, visit our <a href="contact.html">Contact page</a> and mention that your query concerns privacy or personal information.</p>
-</article><a class="policy-back" href="checkout.html">← Back to checkout</a>
+</article>
+<a class="policy-back" id="policyBackLink" href="index.html">← Back to previous page</a>
 <p class="policy-back"><a href="shipping-policy.html">Read Shipping &amp; Delivery Policy →</a></p>
 </main></div><script src="js/store-settings.js" defer></script>
-  <script src="js/nav-active.js" defer></script>
+<script>
+/* Return to the same-site page that opened this policy. Fall back to the homepage
+   when the policy is opened directly or from another website. */
+(function () {
+  const backLink = document.getElementById('policyBackLink');
+  if (!backLink || !document.referrer) return;
+
+  try {
+    const previousPage = new URL(document.referrer);
+    const currentPage = new URL(window.location.href);
+    if (previousPage.origin === currentPage.origin &&
+        previousPage.href !== currentPage.href) {
+      backLink.href = previousPage.href;
+    }
+  } catch (error) {
+    // Keep the safe homepage fallback when the referrer cannot be parsed.
+  }
+})();
+</script>
+<script src="js/nav-active.js" defer></script>
 </body></html>
