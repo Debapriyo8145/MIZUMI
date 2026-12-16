@@ -23,7 +23,7 @@ export const adminLogin = async (req, res) => {
         const cleanEmail = email.trim().toLowerCase();
         if (
             cleanEmail.length > 254 ||
-            !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail) ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
             Buffer.byteLength(password, "utf8") > 72
         ) {
             return res.status(400).json({
