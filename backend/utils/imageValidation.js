@@ -1,5 +1,12 @@
 import sharp from "sharp";
 
+export class ImageValidationError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = "ImageValidationError";
+    }
+}
+
 export const ALLOWED_IMAGE_FORMATS = Object.freeze(["jpeg", "png", "webp"]);
 export const MAX_IMAGE_PIXELS = 40_000_000;
 
@@ -9,7 +16,7 @@ export const MAX_IMAGE_PIXELS = 40_000_000;
  */
 export async function validateImageBuffer(buffer) {
     if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
-        throw new Error("The uploaded file is empty or invalid.");
+        throw new ImageValidationError("The uploaded file is empty or invalid.");
     }
 
     let metadata;
@@ -19,16 +26,16 @@ export async function validateImageBuffer(buffer) {
             failOn: "error"
         }).metadata();
     } catch {
-        throw new Error("The uploaded file is not a valid supported image.");
+        throw new ImageValidationError("The uploaded file is not a valid supported image.");
     }
 
     if (!ALLOWED_IMAGE_FORMATS.includes(metadata.format)) {
-        throw new Error("Only valid JPG, PNG and WEBP images are allowed.");
+        throw new ImageValidationError("Only valid JPG, PNG and WEBP images are allowed.");
     }
 
     if (!metadata.width || !metadata.height ||
         metadata.width * metadata.height > MAX_IMAGE_PIXELS) {
-        throw new Error("Image dimensions are too large. Please upload a smaller image.");
+        throw new ImageValidationError("Image dimensions are too large. Please upload a smaller image.");
     }
 
     return metadata;
