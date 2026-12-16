@@ -74,7 +74,6 @@ export const getAdminSettings = async (req, res) => {
     }
 };
 
-const validUrl = value => !value || /^https:\/\//i.test(value);
 
 export const updateSettings = async (req, res) => {
     try {
