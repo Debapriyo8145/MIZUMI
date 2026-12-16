@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import {
     validateImageBuffer,
+    ImageValidationError,
     ALLOWED_IMAGE_FORMATS,
     MAX_IMAGE_PIXELS
 } from "../utils/imageValidation.js";
@@ -37,4 +38,12 @@ test("rejects image formats outside the supported allowlist", async () => {
 
 test("defines a finite decoded-pixel limit", () => {
     assert.equal(MAX_IMAGE_PIXELS, 40_000_000);
+});
+
+
+test("uses a typed validation error for invalid image content", async () => {
+    await assert.rejects(
+        () => validateImageBuffer(Buffer.from("not an image")),
+        error => error instanceof ImageValidationError
+    );
 });
