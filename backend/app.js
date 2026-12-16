@@ -1,7 +1,5 @@
 
 import "dotenv/config";
-console.log("FRONTEND_URL loaded:", process.env.FRONTEND_URL);
-console.log("Working directory:", process.cwd());
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -40,14 +38,25 @@ const PORT = process.env.PORT || 5000;
 // CORS CONFIGURATION
 // =====================================================
 
-const allowedOrigins = [
-    "http://localhost:5500",
-    "http://127.0.0.1:5500",
-];
+const allowedOrigins = new Set();
+
+if (process.env.FRONTEND_URL) {
+    try {
+        allowedOrigins.add(new URL(process.env.FRONTEND_URL).origin);
+    } catch {
+        throw new Error("FRONTEND_URL must be a valid absolute URL.");
+    }
+}
+
+// Local development origins are never enabled in production.
+if (process.env.NODE_ENV !== "production") {
+    allowedOrigins.add("http://localhost:5500");
+    allowedOrigins.add("http://127.0.0.1:5500");
+}
 
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin || allowedOrigins.has(origin)) {
             return callback(null, true);
         }
 
@@ -60,8 +69,8 @@ app.use(cors({
 // SECURITY AND REQUEST MIDDLEWARE
 // =====================================================
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb", parameterLimit: 100 }));
 app.use(cookieParser());
 
 app.use(helmet({
