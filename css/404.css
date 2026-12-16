@@ -130,41 +130,45 @@ a:focus-visible {
     box-shadow: 0 0 14px rgba(181, 154, 104, .7);
 }
 
-.error-code {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 0 0 12px;
-    color: var(--sage-bright);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .22em;
-}
-.error-code span {
-    color: rgba(248, 247, 241, .52);
-    font-size: 9px;
-    letter-spacing: .19em;
-}
-
 .error-copy h1 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
     max-width: 610px;
     margin: 0;
-    color: var(--ivory);
     font-family: var(--heading);
-    font-size: clamp(48px, 6vw, 82px);
     font-weight: 600;
-    line-height: .98;
-    letter-spacing: -.025em;
 }
-.error-copy h1 em {
+
+.error-number {
     display: block;
     color: var(--sage-bright);
-    font-weight: 500;
+    font-size: clamp(88px, 10vw, 132px);
+    line-height: .76;
+    letter-spacing: -.075em;
+}
+
+.error-title-text {
+    display: block;
+    color: var(--ivory);
+    font-size: clamp(42px, 4.7vw, 66px);
+    line-height: 1;
+    letter-spacing: -.045em;
+}
+
+.error-tagline {
+    margin: 17px 0 0;
+    color: var(--sage-bright);
+    font-family: var(--heading);
+    font-size: clamp(22px, 2.3vw, 30px);
+    font-style: italic;
+    line-height: 1.15;
 }
 
 .error-description {
     max-width: 440px;
-    margin: 25px 0 0;
+    margin: 17px 0 0;
     color: rgba(248, 247, 241, .69);
     font-size: 14px;
     line-height: 1.9;
@@ -249,9 +253,11 @@ a:focus-visible {
 }
 .fish-tail,
 .fish-top-fin,
-.fish-bottom-fin { transform-box: fill-box; transform-origin: center; }
+.fish-bottom-fin,
+.fish-pectoral-fin { transform-box: fill-box; transform-origin: center; }
 .fish-tail { animation: tail-sway 2.4s ease-in-out infinite; }
 .fish-top-fin { animation: fin-sway 3.2s ease-in-out infinite; }
+.fish-pectoral-fin { animation: fin-sway 3.8s ease-in-out infinite reverse; }
 
 .bubble {
     position: absolute;
@@ -317,7 +323,8 @@ a:focus-visible {
     .error-art { min-height: 350px; }
     .art-orbit { width: min(36vw, 310px); }
     .art-glow { width: min(36vw, 340px); }
-    .error-copy h1 { font-size: clamp(46px, 6.2vw, 68px); }
+    .error-number { font-size: clamp(86px, 9vw, 112px); }
+    .error-title-text { font-size: clamp(40px, 4.8vw, 54px); }
 }
 
 @media (max-width: 680px) {
@@ -329,8 +336,11 @@ a:focus-visible {
     .error-main { grid-template-columns: 1fr; gap: 4px; padding: 58px 0 42px; }
     .error-copy { max-width: 560px; }
     .eyebrow { margin-bottom: 22px; font-size: 9px; }
-    .error-copy h1 { max-width: 540px; font-size: clamp(48px, 11vw, 70px); }
-    .error-description { margin-top: 19px; font-size: 13px; }
+    .error-copy h1 { max-width: 540px; gap: 7px; }
+    .error-number { font-size: clamp(88px, 18vw, 116px); }
+    .error-title-text { font-size: clamp(40px, 9vw, 56px); }
+    .error-tagline { margin-top: 13px; font-size: clamp(21px, 5.5vw, 27px); }
+    .error-description { margin-top: 16px; font-size: 13px; }
     .error-actions { margin-top: 26px; }
     .error-art { min-height: 290px; margin-top: 8px; }
     .art-orbit { width: min(67vw, 290px); }
