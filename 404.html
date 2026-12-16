@@ -165,43 +165,76 @@
                 }
             }
 
-            function updateTarget(event) {
-                pointer.x = event.clientX;
-                pointer.y = event.clientY;
+            function updateTarget(clientX, clientY) {
+                pointer.x = clientX;
+                pointer.y = clientY;
                 wakeFish();
             }
 
             function handlePointerMove(event) {
+                // Desktop mouse behaviour stays unchanged.
                 if (event.pointerType === "mouse" && supportsMouse) {
-                    updateTarget(event);
-                    return;
-                }
-
-                // On touch screens, only follow the finger while it is held down.
-                if (
-                    event.pointerType === "touch" &&
-                    supportsTouch &&
-                    activeTouchId === event.pointerId
-                ) {
-                    updateTarget(event);
+                    updateTarget(event.clientX, event.clientY);
                 }
             }
 
-            function handlePointerDown(event) {
-                if (
-                    !supportsTouch ||
-                    event.pointerType !== "touch" ||
-                    !event.isPrimary
-                ) return;
+            function handleTouchStart(event) {
+                if (!supportsTouch || activeTouchId !== null || !event.changedTouches.length) return;
 
-                activeTouchId = event.pointerId;
-                updateTarget(event);
+                const touch = event.changedTouches[0];
+                activeTouchId = touch.identifier;
+                updateTarget(touch.clientX, touch.clientY);
             }
 
-            function handlePointerRelease(event) {
-                if (event.pointerId !== activeTouchId) return;
-                activeTouchId = null;
-                stopFollowing();
+            function handleTouchMove(event) {
+                if (activeTouchId === null) return;
+
+                let activeTouch = null;
+                for (const touch of event.changedTouches) {
+                    if (touch.identifier === activeTouchId) {
+                        activeTouch = touch;
+                        break;
+                    }
+                }
+
+                // Prevent the browser from turning this held drag into a scroll gesture.
+                if (!activeTouch) {
+                    for (const touch of event.touches) {
+                        if (touch.identifier === activeTouchId) {
+                            activeTouch = touch;
+                            break;
+                        }
+                    }
+                }
+
+                if (!activeTouch) return;
+
+                if (event.cancelable) event.preventDefault();
+                updateTarget(activeTouch.clientX, activeTouch.clientY);
+            }
+
+            function handleTouchEnd(event) {
+                if (activeTouchId === null) return;
+
+                for (const touch of event.changedTouches) {
+                    if (touch.identifier === activeTouchId) {
+                        activeTouchId = null;
+                        stopFollowing();
+                        return;
+                    }
+                }
+            }
+
+            function handleTouchCancel(event) {
+                if (activeTouchId === null) return;
+
+                for (const touch of event.changedTouches) {
+                    if (touch.identifier === activeTouchId) {
+                        activeTouchId = null;
+                        stopFollowing();
+                        return;
+                    }
+                }
             }
 
             function animateFish(timestamp) {
@@ -298,10 +331,17 @@
                 velocityY = 0;
             }
 
-            window.addEventListener("pointermove", handlePointerMove, { passive: true });
-            window.addEventListener("pointerdown", handlePointerDown, { passive: true });
-            window.addEventListener("pointerup", handlePointerRelease, { passive: true });
-            window.addEventListener("pointercancel", handlePointerRelease, { passive: true });
+            if (supportsMouse) {
+                window.addEventListener("pointermove", handlePointerMove, { passive: true });
+            }
+
+            if (supportsTouch) {
+                window.addEventListener("touchstart", handleTouchStart, { passive: true });
+                window.addEventListener("touchmove", handleTouchMove, { passive: false });
+                window.addEventListener("touchend", handleTouchEnd, { passive: true });
+                window.addEventListener("touchcancel", handleTouchCancel, { passive: true });
+            }
+
             window.addEventListener("blur", () => {
                 activeTouchId = null;
                 stopFollowing();
