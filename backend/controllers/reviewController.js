@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
+import { validateImageBuffer } from "../utils/imageValidation.js";
 import ReviewPhoto from "../models/ReviewPhoto.js";
 import { uploadDirectory } from "../config/uploads.js";
 const reviewDirectory = path.join(uploadDirectory, "reviews");
@@ -20,10 +21,11 @@ export async function uploadReviewPhoto(req, res) {
     let destination;
     try {
         if (!req.file) return res.status(400).json({ success: false, message: "Please choose an image." });
+        await validateImageBuffer(req.file.buffer);
         await fs.mkdir(reviewDirectory, { recursive: true });
         const filename = randomUUID() + ".webp";
         destination = path.join(reviewDirectory, filename);
-        await sharp(req.file.buffer).rotate().resize({ width: 1800, height: 1800, fit: "inside", withoutEnlargement: true }).webp({ quality: 85, effort: 5 }).toFile(destination);
+        await sharp(req.file.buffer, { limitInputPixels: 40000000, failOn: "error" }).rotate().resize({ width: 1800, height: 1800, fit: "inside", withoutEnlargement: true }).webp({ quality: 85, effort: 5 }).toFile(destination);
         const review = await ReviewPhoto.create({ imageUrl: "/uploads/products/reviews/" + filename });
         return res.status(201).json({ success: true, message: "Review photo uploaded.", review });
     } catch (error) {
