@@ -138,4 +138,15 @@ app.get("/api/v1/health", (req, res) => {
     });
 });
 
+// =====================================================
+// JSON 404 HANDLER — MUST REMAIN AFTER ALL ROUTES
+// =====================================================
+
+app.use((req, res) => {
+    return res.status(404).json({
+        success: false,
+        message: "API endpoint not found."
+    });
+});
+
 export default app;

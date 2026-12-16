@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#25352f">
+    <meta name="robots" content="noindex, follow">
+    <title>Page Not Found | MIZUMI Aquatics</title>
+    <meta name="description" content="This page could not be found. Find your way back to MIZUMI Aquatics and explore our freshwater fish and aquarium essentials.">
+    <link rel="icon" type="image/png" href="/backend/img/logo/mizumi_mark_white.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/404.css">
+</head>
+<body>
+    <div class="error-page">
+        <a class="skip-link" href="#main">Skip to content</a>
+
+        <header class="error-header">
+            <a class="brand" href="/index.html" aria-label="MIZUMI Aquatics home">
+                <img src="/backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics">
+            </a>
+            <nav class="header-links" aria-label="Main navigation">
+                <a href="/shop.html">Explore the shop</a>
+                <a href="/index.html">Home</a>
+            </nav>
+        </header>
+
+        <main id="main" class="error-main">
+            <section class="error-copy" aria-labelledby="error-title">
+                <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE OFF THE CURRENT</p>
+                <p class="error-code">404 <span>PAGE NOT FOUND</span></p>
+                <h1 id="error-title">Looks like you've <em>drifted off course.</em></h1>
+                <p class="error-description">
+                    The page you're looking for may have moved, been removed,
+                    or never existed. Let's get you back to familiar waters.
+                </p>
+
+                <div class="error-actions">
+                    <a class="button button-primary" href="/shop.html?category=fish">
+                        Explore freshwater fish
+                        <svg viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M3.5 10h12M10 4.5l5.5 5.5-5.5 5.5"></path>
+                        </svg>
+                    </a>
+                    <a class="button button-secondary" href="/index.html">Back to home</a>
+                </div>
+
+                <p class="help-text">Still need a hand? <a href="/contact.html">Talk to our team</a>.</p>
+            </section>
+
+            <div class="error-art" aria-hidden="true">
+                <div class="art-glow"></div>
+                <div class="art-orbit orbit-one"></div>
+                <div class="art-orbit orbit-two"></div>
+                <span class="bubble bubble-one"></span>
+                <span class="bubble bubble-two"></span>
+                <span class="bubble bubble-three"></span>
+                <span class="bubble bubble-four"></span>
+
+                <svg class="fish-art" viewBox="0 0 520 340" role="presentation">
+                    <defs>
+                        <linearGradient id="fishBody" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#d5dfbd"></stop>
+                            <stop offset="100%" stop-color="#78947b"></stop>
+                        </linearGradient>
+                        <linearGradient id="fin" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#c5d6b6" stop-opacity=".9"></stop>
+                            <stop offset="100%" stop-color="#78947b" stop-opacity=".28"></stop>
+                        </linearGradient>
+                    </defs>
+                    <path class="fish-tail" d="M139 166 70 111Q87 166 70 222Z" fill="url(#fin)"></path>
+                    <path class="fish-top-fin" d="M190 112Q232 55 310 91Q267 112 235 137Z" fill="url(#fin)"></path>
+                    <path class="fish-bottom-fin" d="M208 218Q263 278 322 224Q271 231 239 204Z" fill="url(#fin)"></path>
+                    <path class="fish-body" d="M116 168C155 91 277 75 378 139Q421 166 378 203C277 267 155 246 116 168Z" fill="url(#fishBody)"></path>
+                    <path d="M174 119Q203 165 174 218" fill="none" stroke="#496b5a" stroke-opacity=".48" stroke-width="3"></path>
+                    <path d="M196 128Q228 166 196 206M220 118Q251 166 220 218M245 113Q275 166 245 224" fill="none" stroke="#496b5a" stroke-opacity=".22" stroke-width="2"></path>
+                    <path d="M350 147Q370 166 350 187" fill="none" stroke="#496b5a" stroke-opacity=".42" stroke-width="3"></path>
+                    <circle cx="337" cy="151" r="7" fill="#25352f"></circle>
+                    <circle cx="339" cy="149" r="2" fill="#f8f7f1"></circle>
+                    <path d="M371 178Q383 184 394 177" fill="none" stroke="#496b5a" stroke-width="2.5" stroke-linecap="round"></path>
+                    <path d="M276 99Q303 75 327 92" fill="none" stroke="#e9eedc" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"></path>
+                </svg>
+
+                <div class="art-label">
+                    <span class="label-line"></span>
+                    <span>FIND YOUR WAY BACK</span>
+                </div>
+                <div class="art-bottom-note">INSPIRED BY NATURE. CREATED FOR AQUATIC LIFE.</div>
+            </div>
+        </main>
+
+        <footer class="error-footer">
+            <span>© <span id="currentYear">2026</span> MIZUMI Aquatics</span>
+            <span>Inspired by Nature. Created for Aquatic Life.</span>
+        </footer>
+    </div>
+    <script>
+        const year = document.getElementById("currentYear");
+        if (year) year.textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>
