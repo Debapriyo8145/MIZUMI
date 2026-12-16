@@ -18,3 +18,6 @@
 .shipping-policy-contact{display:inline-block;margin-top:5px}
 [hidden]{display:none!important}
 @media(max-width:600px){.shipping-policy-page{padding:36px 0 55px}.shipping-policy-back{margin-bottom:26px}}
+
+.shipping-policy-page .policy-footer-nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:24px}
+.shipping-policy-page .policy-footer-nav .shipping-policy-contact{margin:0}
