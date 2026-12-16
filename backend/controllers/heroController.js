@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import sharp from "sharp";
-import { validateImageBuffer } from "../utils/imageValidation.js";
+import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
 
 import Hero from "../models/Hero.js";
 import { uploadDirectory } from "../config/uploads.js";
@@ -200,8 +200,11 @@ export async function uploadHeroImage(req, res) {
         });
 
     } catch (error) {
-        console.error("Hero image upload error:", error);
+        if (error instanceof ImageValidationError) {
+            return res.status(400).json({ success: false, message: error.message });
+        }
 
+        console.error("Hero image upload error:", error);
         return res.status(500).json({
             success: false,
             message: "Could not upload hero image."
