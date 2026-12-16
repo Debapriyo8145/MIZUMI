@@ -2,6 +2,7 @@ import express from "express";
 import multer from "multer";
 
 import { protectAdmin } from "../middleware/authMiddleware.js";
+import { handleImageUpload } from "../middleware/handleImageUpload.js";
 
 import {
     getHero,
@@ -44,7 +45,7 @@ router.put("/", protectAdmin, updateHero);
 router.post(
     "/image",
     protectAdmin,
-    upload.single("image"),
+    handleImageUpload(upload.single("image")),
     uploadHeroImage
 );
 
