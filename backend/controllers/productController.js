@@ -14,6 +14,7 @@ import sharp from "sharp";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
+import { validateImageBuffer } from "../utils/imageValidation.js";
 
 import {
     uploadDirectory,
@@ -870,14 +871,7 @@ export const uploadProductImage = async (req, res) => {
         }
 
         // Verify the actual image content.
-        const metadata = await sharp(req.file.buffer).metadata();
-
-        if (!["jpeg", "png", "webp"].includes(metadata.format)) {
-            return res.status(400).json({
-                success: false,
-                message: "Only valid JPG, PNG and WEBP images are allowed."
-            });
-        }
+        await validateImageBuffer(req.file.buffer);
 
         // Generate a unique filename.
         const filename = `${randomUUID()}.webp`;
@@ -1052,10 +1046,7 @@ export const uploadProductGallery = async (req, res) => {
         }
 
         for (const file of req.files) {
-            const metadata = await sharp(file.buffer, { limitInputPixels: 40000000 }).metadata();
-            if (!["jpeg", "png", "webp"].includes(metadata.format)) {
-                throw new Error("One of the files is not a valid JPG, PNG or WEBP image.");
-            }
+            await validateImageBuffer(file.buffer);
 
             const filename = `${randomUUID()}.webp`;
             const destination = path.join(uploadDirectory, filename);
