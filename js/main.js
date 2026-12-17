@@ -1188,9 +1188,136 @@ function initializeHomepage() {
     setupCartEvents();
     setupNewsletter();
     setupOrderProcessCarousel();
+    setupHomepageInactivityScroll();
 
     // Shopping cart
     updateCart();
+}
+
+/* -------------------- HOMEPAGE IDLE SCROLL -------------------- */
+
+function setupHomepageInactivityScroll() {
+    const freshwaterSection = document.getElementById("fish");
+    const freshwaterProducts = document.getElementById("fishProducts");
+
+    // This behaviour belongs only to the homepage.
+    if (!freshwaterSection || !freshwaterProducts) return;
+
+    const IDLE_DELAY = 4 * 60 * 1000;
+    const TOP_THRESHOLD = 180;
+    let inactivityTimer = null;
+    let hasAutoScrolled = false;
+
+    const isFormElement = element => {
+        if (!(element instanceof Element)) return false;
+
+        return Boolean(
+            element.closest("form") ||
+            element.isContentEditable ||
+            element.matches(
+                "input, textarea, select, [role='textbox'], [contenteditable='true']"
+            )
+        );
+    };
+
+    const isFormActive = () => isFormElement(document.activeElement);
+
+    function clearInactivityTimer() {
+        if (inactivityTimer !== null) {
+            window.clearTimeout(inactivityTimer);
+            inactivityTimer = null;
+        }
+    }
+
+    function scrollToFreshwaterIfEligible() {
+        inactivityTimer = null;
+
+        if (hasAutoScrolled || document.hidden || isFormActive()) return;
+
+        // Do not pull visitors away after they have explored beyond the top area.
+        hasAutoScrolled = true;
+        if (window.scrollY > TOP_THRESHOLD) return;
+
+        const stickyNavigation = document.querySelector(".main-nav");
+        const navigationHeight = stickyNavigation
+            ? stickyNavigation.getBoundingClientRect().height
+            : 0;
+        const sectionTop =
+            freshwaterSection.getBoundingClientRect().top +
+            window.scrollY -
+            navigationHeight -
+            12;
+
+        const prefersReducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        window.scrollTo({
+            top: Math.max(0, sectionTop),
+            behavior: prefersReducedMotion ? "auto" : "smooth"
+        });
+    }
+
+    function scheduleInactivityTimer() {
+        clearInactivityTimer();
+
+        if (
+            hasAutoScrolled ||
+            document.hidden ||
+            isFormActive()
+        ) return;
+
+        inactivityTimer = window.setTimeout(
+            scrollToFreshwaterIfEligible,
+            IDLE_DELAY
+        );
+    }
+
+    function handleActivity() {
+        scheduleInactivityTimer();
+    }
+
+    document.addEventListener("focusin", event => {
+        if (isFormElement(event.target)) {
+            clearInactivityTimer();
+            return;
+        }
+
+        handleActivity();
+    });
+
+    document.addEventListener("focusout", () => {
+        // Wait until the next focus target is known (for example, moving
+        // between fields in the same form must keep the timer paused).
+        window.setTimeout(scheduleInactivityTimer, 0);
+    });
+
+    [
+        "pointermove",
+        "pointerdown",
+        "click",
+        "keydown",
+        "wheel",
+        "scroll",
+        "touchstart",
+        "touchmove",
+        "input",
+        "change"
+    ].forEach(eventName => {
+        window.addEventListener(eventName, handleActivity, { passive: true });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            clearInactivityTimer();
+        } else {
+            // Background time never counts toward the four-minute idle period.
+            scheduleInactivityTimer();
+        }
+    });
+
+    // Start the four-minute clock after the homepage has initialized.
+    scheduleInactivityTimer();
 }
 
 /* -------------------- START APPLICATION -------------------- */
