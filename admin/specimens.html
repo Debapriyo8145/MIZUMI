@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Premium Specimens | MIZUMI Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/admin-theme.css"><link rel="stylesheet" href="css/admin-dark-theme.css"><link rel="stylesheet" href="css/admin-unified-ui.css"><link rel="stylesheet" href="css/specimens.css">
+<script src="js/specimens.js" defer></script><script src="js/admin-theme.js" defer></script>
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+<aside class="admin-sidebar" id="adminSidebar">
+<a href="index.html" class="brand"><img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo"></a>
+<div class="sidebar-divider"></div><div class="sidebar-label">STORE MANAGEMENT</div>
+<nav class="sidebar-nav">
+<a href="index.html" class="sidebar-link"><span class="nav-symbol">◈</span><span>Overview</span></a>
+<a href="products.html" class="sidebar-link"><span class="nav-symbol">▦</span><span>Products</span></a>
+<a href="specimens.html" class="sidebar-link active"><span class="nav-symbol">✧</span><span>Premium Specimens</span></a>
+<a href="orders.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Orders</span></a>
+<a href="messages.html" class="sidebar-link"><span class="nav-symbol">✉</span><span>Messages</span></a>
+</nav>
+<div class="sidebar-bottom"><div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div><a href="../index.html" class="sidebar-website-link">↗ View storefront</a></div>
+</aside>
+<main class="admin-main">
+<header class="admin-topbar"><div class="topbar-left"><button class="mobile-menu-button" id="mobileMenuButton" type="button">☰</button><div class="breadcrumb"><span>Store management</span><span class="breadcrumb-separator">/</span><strong>Premium Specimens</strong></div></div><div class="topbar-right"><div class="admin-user"><div class="admin-avatar">A</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store Admin</small></div></div><button class="logout-button" id="logoutButton" type="button">Sign out ↗</button></div></header>
+<div class="specimens-content">
+<section class="specimens-heading"><div><span class="section-eyebrow">INDIVIDUAL FISH INVENTORY</span><h1>MIZUMI Premium Specimens<span>.</span></h1><p>Manage individually photographed, uniquely identified fish specimens.</p></div><button class="specimen-primary" id="newSpecimen">＋ Add specimen</button></section>
+<section class="specimen-stats"><article><small>Total specimens</small><strong id="statTotal">—</strong></article><article><small>Available</small><strong id="statAvailable">—</strong></article><article><small>Reserved</small><strong id="statReserved">—</strong></article><article><small>Sold</small><strong id="statSold">—</strong></article></section>
+<div class="specimen-toolbar"><input id="searchSpecimens" type="search" placeholder="Search ID, species or variety"><select id="statusFilter"><option value="all">All statuses</option><option>available</option><option>reserved</option><option>sold</option><option>quarantined</option><option>removed</option></select></div>
+<div id="specimenMessage" class="specimen-message" role="status"></div>
+<div id="specimenGrid" class="specimen-grid"><p class="specimen-empty">Loading specimen inventory…</p></div>
+</div>
+</main>
+</div>
+<div class="specimen-modal" id="specimenModal" aria-hidden="true"><div class="specimen-modal-backdrop" data-close></div><section class="specimen-modal-panel" role="dialog" aria-modal="true" aria-labelledby="formTitle"><header><div><span class="section-eyebrow">SPECIMEN RECORD</span><h2 id="formTitle">Add specimen</h2></div><button type="button" data-close aria-label="Close">×</button></header>
+<form id="specimenForm">
+<input type="hidden" id="recordId">
+<div class="specimen-form-grid">
+<label>Specimen ID <input id="specimenId" maxlength="32" placeholder="Auto-generated if blank"></label>
+<label>Title * <input id="title" required maxlength="160" placeholder="e.g. Red Dragon Flowerhorn"></label>
+<label>Species * <input id="species" required maxlength="120" placeholder="Flowerhorn"></label>
+<label>Variety <input id="variety" maxlength="120"></label>
+<label>Grade <input id="grade" maxlength="80" placeholder="Show grade / High grade"></label>
+<label>Sex <select id="sex"><option value="unknown">Unknown</option><option value="male">Male</option><option value="female">Female</option><option value="not_applicable">Not applicable</option></select></label>
+<label>Size <input id="sizeValue" type="number" min="0" step="0.1" placeholder="e.g. 12"></label>
+<label>Unit <select id="sizeUnit"><option value="cm">cm</option><option value="inch">inch</option></select></label>
+<label>Selling price (₹) * <input id="price" type="number" min="0" step="0.01" required></label>
+<label>Acquisition cost (₹) <input id="acquisitionCost" type="number" min="0" step="0.01"></label>
+<label class="wide">Image URLs (one per line, up to 8) <textarea id="images" rows="3" placeholder="https://…"></textarea></label>
+<label class="wide">Video URL <input id="videoUrl" type="url" placeholder="https://…"></label>
+<label class="wide">Description <textarea id="description" rows="3" maxlength="3000"></textarea></label>
+<label class="wide">Care notes <textarea id="careNotes" rows="2" maxlength="2000"></textarea></label>
+<label class="wide">Internal notes (admin only) <textarea id="internalNotes" rows="2" maxlength="2000"></textarea></label>
+<label class="wide specimen-check"><input id="published" type="checkbox"> Publish this specimen in the customer collection</label>
+</div>
+<div class="specimen-form-actions"><button type="button" class="specimen-secondary" data-close>Cancel</button><button type="submit" class="specimen-primary" id="saveSpecimen">Save specimen</button></div>
+<p id="formError" class="specimen-error" role="alert"></p>
+</form></section></div>
+</body></html>
