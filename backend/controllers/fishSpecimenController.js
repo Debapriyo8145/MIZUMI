@@ -1,0 +1,169 @@
+import mongoose from "mongoose";
+import FishSpecimen from "../models/FishSpecimen.js";
+import { generateSpecimenId } from "../utils/specimenIdGenerator.js";
+
+const STATUSES = new Set(["available", "reserved", "sold", "quarantined", "removed"]);
+const SEXES = new Set(["male", "female", "unknown", "not_applicable"]);
+
+function cleanText(value, max = 3000) {
+    return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function normalizeImages(value) {
+    if (!Array.isArray(value)) return [];
+    return value.slice(0, 8).map(item => {
+        const url = cleanText(item, 1000);
+        if (!url) return "";
+        let parsed;
+        try { parsed = new URL(url); } catch { throw new Error("Each specimen image must be a valid URL."); }
+        if (!["https:", "http:"].includes(parsed.protocol)) throw new Error("Invalid specimen image URL.");
+        return url;
+    }).filter(Boolean);
+}
+
+function normalizePayload(body, { creating = false } = {}) {
+    const species = cleanText(body.species, 120);
+    const title = cleanText(body.title, 160);
+    const price = Number(body.price);
+    if (!species) throw new Error("Species is required.");
+    if (!title) throw new Error("Specimen title is required.");
+    if (!Number.isFinite(price) || price < 0 || price > 10000000) throw new Error("Enter a valid selling price.");
+
+    const sizeValue = body.size?.value === "" || body.size?.value == null ? null : Number(body.size.value);
+    if (sizeValue !== null && (!Number.isFinite(sizeValue) || sizeValue < 0 || sizeValue > 10000)) {
+        throw new Error("Enter a valid specimen size.");
+    }
+
+    const payload = {
+        species,
+        title,
+        variety: cleanText(body.variety, 120),
+        grade: cleanText(body.grade, 80),
+        sex: SEXES.has(body.sex) ? body.sex : "unknown",
+        size: {
+            value: sizeValue,
+            unit: body.size?.unit === "inch" ? "inch" : "cm",
+            notes: cleanText(body.size?.notes, 200)
+        },
+        price,
+        description: cleanText(body.description, 3000),
+        images: normalizeImages(body.images),
+        videoUrl: cleanText(body.videoUrl, 1000),
+        careNotes: cleanText(body.careNotes, 2000),
+        isPublished: body.isPublished === true
+    };
+
+    if (body.acquisitionCost !== undefined) {
+        const cost = Number(body.acquisitionCost);
+        if (!Number.isFinite(cost) || cost < 0 || cost > 10000000) throw new Error("Enter a valid acquisition cost.");
+        payload.acquisitionCost = cost;
+    }
+    if (body.internalNotes !== undefined) payload.internalNotes = cleanText(body.internalNotes, 2000);
+
+    if (creating) {
+        payload.specimenId = cleanText(body.specimenId, 32).toUpperCase();
+        if (payload.specimenId && !/^[A-Z0-9-]+$/.test(payload.specimenId)) {
+            throw new Error("Specimen ID may contain only letters, numbers and hyphens.");
+        }
+    }
+    return payload;
+}
+
+function publicFields(query) {
+    return query.select("specimenId species variety title grade sex size price description images videoUrl status isPublished careNotes createdAt updatedAt");
+}
+
+export async function getPublicSpecimens(req, res) {
+    try {
+        const filter = { isPublished: true, status: "available" };
+        if (req.query.species) filter.species = new RegExp(String(req.query.species).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+        const specimens = await publicFields(FishSpecimen.find(filter)).sort({ createdAt: -1 }).lean();
+        return res.json({ success: true, count: specimens.length, specimens });
+    } catch (error) {
+        console.error("Get public specimens:", error);
+        return res.status(500).json({ success: false, message: "Unable to load premium specimens." });
+    }
+}
+
+export async function getPublicSpecimenById(req, res) {
+    try {
+        const specimen = await publicFields(FishSpecimen.findOne({
+            specimenId: String(req.params.specimenId).toUpperCase(),
+            isPublished: true,
+            status: "available"
+        })).lean();
+        if (!specimen) return res.status(404).json({ success: false, message: "This specimen is unavailable." });
+        return res.json({ success: true, specimen });
+    } catch (error) {
+        console.error("Get public specimen:", error);
+        return res.status(500).json({ success: false, message: "Unable to load this specimen." });
+    }
+}
+
+export async function getAdminSpecimens(req, res) {
+    try {
+        const specimens = await FishSpecimen.find({})
+            .select("+acquisitionCost +internalNotes")
+            .sort({ updatedAt: -1 })
+            .lean();
+        return res.json({ success: true, count: specimens.length, specimens });
+    } catch (error) {
+        console.error("Get admin specimens:", error);
+        return res.status(500).json({ success: false, message: "Unable to load specimen inventory." });
+    }
+}
+
+export async function createSpecimen(req, res) {
+    try {
+        const payload = normalizePayload(req.body, { creating: true });
+        if (!payload.specimenId) payload.specimenId = await generateSpecimenId();
+        const specimen = await FishSpecimen.create(payload);
+        const result = await FishSpecimen.findById(specimen._id).select("+acquisitionCost +internalNotes").lean();
+        return res.status(201).json({ success: true, specimen: result });
+    } catch (error) {
+        if (error.code === 11000) return res.status(409).json({ success: false, message: "That specimen ID is already in use." });
+        return res.status(400).json({ success: false, message: error.message || "Unable to create specimen." });
+    }
+}
+
+export async function updateSpecimen(req, res) {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, message: "Invalid specimen record." });
+        const payload = normalizePayload(req.body);
+        const current = await FishSpecimen.findById(req.params.id);
+        if (!current) return res.status(404).json({ success: false, message: "Specimen not found." });
+        if (current.status === "sold") {
+            return res.status(409).json({ success: false, message: "Sold specimen records are locked to preserve sales history." });
+        }
+        if (req.body.specimenId !== undefined) {
+            const id = cleanText(req.body.specimenId, 32).toUpperCase();
+            if (!/^[A-Z0-9-]+$/.test(id)) throw new Error("Invalid specimen ID.");
+            current.specimenId = id;
+        }
+        Object.assign(current, payload);
+        await current.save();
+        const result = await FishSpecimen.findById(current._id).select("+acquisitionCost +internalNotes").lean();
+        return res.json({ success: true, specimen: result });
+    } catch (error) {
+        if (error.code === 11000) return res.status(409).json({ success: false, message: "That specimen ID is already in use." });
+        return res.status(400).json({ success: false, message: error.message || "Unable to update specimen." });
+    }
+}
+
+export async function updateSpecimenStatus(req, res) {
+    try {
+        const status = cleanText(req.body.status, 30);
+        if (!STATUSES.has(status)) return res.status(400).json({ success: false, message: "Invalid specimen status." });
+        const specimen = await FishSpecimen.findById(req.params.id);
+        if (!specimen) return res.status(404).json({ success: false, message: "Specimen not found." });
+        if (specimen.status === "sold" && status !== "sold") {
+            return res.status(409).json({ success: false, message: "Sold specimens cannot be made available again through this endpoint." });
+        }
+        specimen.status = status;
+        if (status === "sold") specimen.soldAt = new Date();
+        await specimen.save();
+        return res.json({ success: true, specimen: await FishSpecimen.findById(specimen._id).select("+acquisitionCost +internalNotes").lean() });
+    } catch (error) {
+        return res.status(400).json({ success: false, message: error.message || "Unable to update status." });
+    }
+}
