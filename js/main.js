@@ -1206,6 +1206,7 @@ function setupHomepageInactivityScroll() {
     const IDLE_DELAY = 4 * 60 * 1000;
     const TOP_THRESHOLD = 180;
     let inactivityTimer = null;
+    let scrollAnimationFrame = null;
     let hasAutoScrolled = false;
 
     const isFormElement = element => {
@@ -1248,14 +1249,48 @@ function setupHomepageInactivityScroll() {
             navigationHeight -
             12;
 
+        const targetTop = Math.max(0, sectionTop);
+        const startTop = window.scrollY;
+        const distance = targetTop - startTop;
+
         const prefersReducedMotion = window.matchMedia(
             "(prefers-reduced-motion: reduce)"
         ).matches;
 
-        window.scrollTo({
-            top: Math.max(0, sectionTop),
-            behavior: prefersReducedMotion ? "auto" : "smooth"
-        });
+        if (prefersReducedMotion || Math.abs(distance) < 2) {
+            window.scrollTo({ top: targetTop, behavior: "auto" });
+            return;
+        }
+
+        // Use a deliberately gentle, distance-based animation instead of
+        // the browser's fast default smooth-scroll timing.
+        const duration = Math.min(
+            5200,
+            Math.max(3200, Math.abs(distance) / 0.42)
+        );
+        const startTime = performance.now();
+
+        function easeInOutCubic(progress) {
+            return progress < 0.5
+                ? 4 * progress * progress * progress
+                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        }
+
+        function animateScroll(now) {
+            const progress = Math.min((now - startTime) / duration, 1);
+            const easedProgress = easeInOutCubic(progress);
+            const nextTop = startTop + distance * easedProgress;
+
+            window.scrollTo({ top: nextTop, behavior: "auto" });
+
+            if (progress < 1) {
+                scrollAnimationFrame = window.requestAnimationFrame(animateScroll);
+            } else {
+                scrollAnimationFrame = null;
+            }
+        }
+
+        scrollAnimationFrame = window.requestAnimationFrame(animateScroll);
     }
 
     function scheduleInactivityTimer() {
@@ -1276,6 +1311,18 @@ function setupHomepageInactivityScroll() {
     function handleActivity() {
         scheduleInactivityTimer();
     }
+
+    function cancelAutoScroll() {
+        if (scrollAnimationFrame === null) return;
+
+        window.cancelAnimationFrame(scrollAnimationFrame);
+        scrollAnimationFrame = null;
+    }
+
+    // Let visitors take control immediately if they interact during the scroll.
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach(eventName => {
+        window.addEventListener(eventName, cancelAutoScroll, { passive: true });
+    });
 
     document.addEventListener("focusin", event => {
         if (isFormElement(event.target)) {
