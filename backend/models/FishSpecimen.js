@@ -108,7 +108,6 @@ const fishSpecimenSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-fishSpecimenSchema.index({ specimenId: 1 }, { unique: true });
 fishSpecimenSchema.index({ isPublished: 1, status: 1, createdAt: -1 });
 
 const FishSpecimen = mongoose.model("FishSpecimen", fishSpecimenSchema);
