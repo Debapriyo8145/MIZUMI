@@ -1,4 +1,10 @@
 import mongoose from "mongoose";
+import sharp from "sharp";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import fs from "node:fs/promises";
+import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
+import { uploadDirectory, publicApiUrl } from "../config/uploads.js";
 import FishSpecimen from "../models/FishSpecimen.js";
 import { generateSpecimenId } from "../utils/specimenIdGenerator.js";
 
@@ -165,5 +171,43 @@ export async function updateSpecimenStatus(req, res) {
         return res.json({ success: true, specimen: await FishSpecimen.findById(specimen._id).select("+acquisitionCost +internalNotes").lean() });
     } catch (error) {
         return res.status(400).json({ success: false, message: error.message || "Unable to update status." });
+    }
+}
+
+export async function uploadSpecimenImages(req, res) {
+    const savedFiles = [];
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, message: "Invalid specimen record." });
+        if (!req.files?.length) return res.status(400).json({ success: false, message: "Select at least one image." });
+        const specimen = await FishSpecimen.findById(req.params.id);
+        if (!specimen) return res.status(404).json({ success: false, message: "Specimen not found." });
+        if (specimen.status === "sold") return res.status(409).json({ success: false, message: "Sold specimen images are locked." });
+        if (specimen.images.length + req.files.length > 8) return res.status(400).json({ success: false, message: "A specimen can have up to 8 images." });
+
+        for (const file of req.files) {
+            await validateImageBuffer(file.buffer);
+            const filename = `${randomUUID()}.webp`;
+            const filepath = path.join(uploadDirectory, filename);
+            await sharp(file.buffer, { limitInputPixels: 40000000 })
+                .rotate()
+                .resize({ width: 1200, height: 1200, fit: "inside", withoutEnlargement: true })
+                .webp({ quality: 82, effort: 5 })
+                .toFile(filepath);
+            const stats = await fs.stat(filepath);
+            if (stats.size > 5 * 1024 * 1024) {
+                await fs.unlink(filepath).catch(() => {});
+                throw new Error("An optimized image exceeds the 5 MB limit.");
+            }
+            savedFiles.push({ filename, url: `${publicApiUrl}/uploads/products/${filename}` });
+        }
+        specimen.images.push(...savedFiles.map(file => file.url));
+        await specimen.save();
+        return res.status(201).json({ success: true, images: specimen.images });
+    } catch (error) {
+        for (const file of savedFiles) await fs.unlink(path.join(uploadDirectory, file.filename)).catch(() => {});
+        if (error instanceof ImageValidationError) return res.status(400).json({ success: false, message: error.message });
+        if (error.code === 11000) return res.status(409).json({ success: false, message: "Specimen conflict." });
+        console.error("Upload specimen images:", error);
+        return res.status(400).json({ success: false, message: error.message || "Unable to upload specimen images." });
     }
 }
