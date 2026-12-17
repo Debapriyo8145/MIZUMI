@@ -48,7 +48,7 @@
 <label>Unit <select id="sizeUnit"><option value="cm">cm</option><option value="inch">inch</option></select></label>
 <label>Selling price (₹) * <input id="price" type="number" min="0" step="0.01" required></label>
 <label>Acquisition cost (₹) <input id="acquisitionCost" type="number" min="0" step="0.01"></label>
-<label class="wide">Image URLs (one per line, up to 8) <textarea id="images" rows="3" placeholder="https://…"></textarea></label>
+<label class="wide">Upload specimen photos (JPG, PNG, WEBP; up to 8 total) <input id="imageFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><label class="wide">Or image URLs (one per line) <textarea id="images" rows="3" placeholder="https://…"></textarea></label>
 <label class="wide">Video URL <input id="videoUrl" type="url" placeholder="https://…"></label>
 <label class="wide">Description <textarea id="description" rows="3" maxlength="3000"></textarea></label>
 <label class="wide">Care notes <textarea id="careNotes" rows="2" maxlength="2000"></textarea></label>
