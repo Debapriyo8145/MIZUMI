@@ -42,3 +42,49 @@
 .product-card .product-image,.shop-product-media,.wishlist-card-media,.related-product-card img,.ps-card>img{
   border-radius:17px 17px 0 0!important;
 }
+
+
+/* Premium specimens mobile navigation — matching soft neumorphic style */
+@media (max-width: 800px) {
+  .ps-nav {
+    gap: 14px;
+    padding: 13px 5%;
+  }
+  .ps-nav nav {
+    order: 3;
+    width: 100%;
+    justify-content: stretch;
+    gap: 9px;
+    padding: 13px;
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 20px;
+    background: #edf1eb;
+    box-shadow: 7px 7px 17px rgba(37,53,47,.13),
+                -7px -7px 17px rgba(255,255,255,.96);
+  }
+  .ps-nav nav a {
+    flex: 1 1 calc(50% - 9px);
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 12px;
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: 13px;
+    background: #edf1eb;
+    color: #35483d;
+    text-align: center;
+    font-size: 11px;
+    box-shadow: 4px 4px 9px rgba(37,53,47,.12),
+                -4px -4px 9px rgba(255,255,255,.95);
+  }
+  .ps-nav nav a.active {
+    border-bottom: 0;
+    color: #173d35;
+    box-shadow: inset 3px 3px 7px rgba(37,53,47,.13),
+                inset -3px -3px 7px rgba(255,255,255,.95);
+  }
+}
+@media (max-width: 540px) {
+  .ps-nav nav { flex-wrap: wrap; }
+}
