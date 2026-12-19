@@ -157,6 +157,7 @@ async function loadProduct() {
     currentProduct = result.product;
 
     renderProduct(currentProduct);
+    window.mizumiMerchandising?.trackProductView(currentProduct);
     window.mizumiAnalytics?.trackProductView(currentProduct);
     renderWishlistState();
     loadRelatedProducts(currentProduct);
@@ -168,6 +169,7 @@ function renderProduct(product) {
     const category = String(product.category || "").toLowerCase();
     const available = Number(product.stock) > 0;
 
+    $("productContent").dataset.productId = String(product._id || "");
     $("productContent").hidden = false;
     $("productLoading").hidden = true;
     $("productError").hidden = true;

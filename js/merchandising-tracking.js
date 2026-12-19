@@ -17,9 +17,9 @@
 
   const consent = () => { try { return localStorage.getItem(CONSENT); } catch (_) { return null; } };
   function uuid() {
-    if (crypto && crypto.randomUUID) return crypto.randomUUID();
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
     const a = new Uint8Array(16);
-    if (crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
     else for (let i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256);
     a[6]=(a[6]&15)|64; a[8]=(a[8]&63)|128;
     const h=Array.from(a,x=>x.toString(16).padStart(2,"0")).join("");

@@ -184,7 +184,7 @@ function renderShopProduct(product) {
         `;
 
     return `
-        <article class="shop-product-card">
+        <article class="shop-product-card" data-product-id="${shopEscape(product.id)}">
 
             <div class="shop-product-media">
 
