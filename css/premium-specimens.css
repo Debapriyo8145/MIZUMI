@@ -153,13 +153,13 @@
     font-size: 15px;
     font-weight: 900;
     line-height: 1;
-    content: "\\f015";
+    content: "\f015";
   }
 
-  .ps-nav nav a[href="premium-specimens.html"]::before { content: "\\f3a5"; }
-  .ps-nav nav a[href="shop.html"]::before { content: "\\f54e"; }
-  .ps-nav nav a[href="services.html"]::before { content: "\\f0ad"; }
-  .ps-nav nav a[href="contact.html"]::before { content: "\\f0e0"; }
+  .ps-nav nav a[href="premium-specimens.html"]::before { content: "\f3a5"; }
+  .ps-nav nav a[href="shop.html"]::before { content: "\f54e"; }
+  .ps-nav nav a[href="services.html"]::before { content: "\f0ad"; }
+  .ps-nav nav a[href="contact.html"]::before { content: "\f0e0"; }
 
   .ps-nav nav a.active,
   .ps-nav nav a[aria-current="page"] {
