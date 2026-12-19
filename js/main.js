@@ -551,41 +551,26 @@ function createProductCard(product) {
                     <p>${escapeHTML(product.description)}</p>
 
                     <div class="product-bottom">
+                        <div class="product-price-wrap">
+                            <span class="product-price">${formatPrice(product.price)}</span>
+                            <small class="product-availability ${isAvailable ? "is-available" : "is-unavailable"}">
+                                ${isAvailable ? "Available to enquire" : "Currently unavailable"}
+                            </small>
+                        </div>
 
-                        <span class="product-price">
-                            ${formatPrice(product.price)}
-                        </span>
-
-                        <button
-                            class="add-cart"
-                            type="button"
-                            data-add-to-cart="${escapeHTML(product.id)}"
-                            aria-label="Add ${escapeHTML(product.name)} to cart"
-                            ${!isAvailable ? "disabled" : ""}
-                        >
-                            <i
-                                class="fa-solid fa-plus"
-                                aria-hidden="true"
-                            ></i>
-                        </button>
-
+                        <div class="product-card-actions">
+                            <a href="${productUrl}" class="homepage-details-link">
+                                Details <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </a>
+                            <button class="add-cart" type="button"
+                                data-add-to-cart="${escapeHTML(product.id)}"
+                                aria-label="Add ${escapeHTML(product.name)} to cart"
+                                ${!isAvailable ? "disabled" : ""}>
+                                <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                                <span>Add</span>
+                            </button>
+                        </div>
                     </div>
-
-                    <div class="homepage-product-actions">
-                        <a
-                            href="${productUrl}"
-                            class="homepage-details-link"
-                        >
-                            View Details
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-
-                    ${
-                        !isAvailable
-                            ? '<small class="text-muted">Currently unavailable</small>'
-                            : ""
-                    }
 
                 </div>
 
