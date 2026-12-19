@@ -57,6 +57,20 @@
         headers:{"Content-Type":"application/json","Accept":"application/json"},
         body:JSON.stringify({events:batch})
       });
+      if(response.status===409) {
+        const data=await response.json().catch(()=>({}));
+        if(data.rotateVisitorId===true) {
+          queue=[];
+          identityReady=false;
+          stopImpressions();
+          localStorage.setItem(VISITOR,uuid());
+          sessionStorage.setItem(SESSION,uuid());
+          localStorage.removeItem(LINKED_CUSTOMER);
+          syncVisitorIdentity(true).then(ready=>{if(ready) startImpressions();});
+          return;
+        }
+        throw new Error(data.message || "Activity identity conflict.");
+      }
       if(!response.ok) throw new Error("HTTP "+response.status);
     } catch(error) {
       if(consent()==="granted") queue=batch.concat(queue).slice(-100);
@@ -77,6 +91,8 @@
           headers:{"Content-Type":"application/json","Accept":"application/json"},
           body:JSON.stringify({visitorId})
         });
+        let data=await response.json().catch(()=>({}));
+
         if(response.status===401) {
           // A logged-out browser must not keep adding activity to its previous account.
           if(localStorage.getItem(LINKED_CUSTOMER)) {
@@ -84,28 +100,38 @@
             sessionStorage.setItem(SESSION,uuid());
             localStorage.removeItem(LINKED_CUSTOMER);
           }
-          if(data.customerId) localStorage.setItem(LINKED_CUSTOMER,String(data.customerId));
-        identityReady=true; lastIdentitySyncAt=Date.now(); return true;
+          identityReady=true;
+          lastIdentitySyncAt=Date.now();
+          return true;
         }
-        let data=await response.json().catch(()=>({}));
+
         if(response.status===409 && data.rotateVisitorId===true) {
           queue=[];
           stopImpressions();
-          visitorId=uuid();
-          localStorage.setItem(VISITOR,visitorId);
+          localStorage.setItem(VISITOR,uuid());
           sessionStorage.setItem(SESSION,uuid());
+          localStorage.removeItem(LINKED_CUSTOMER);
+          visitorId=getId(localStorage,VISITOR);
           response=await fetch(API+"/profile/link",{
             method:"POST",credentials:"include",
             headers:{"Content-Type":"application/json","Accept":"application/json"},
             body:JSON.stringify({visitorId})
           });
-          if(response.status===401) {
-            identityReady=true; lastIdentitySyncAt=Date.now(); return true;
-          }
           data=await response.json().catch(()=>({}));
+          if(response.status===401) {
+            identityReady=true;
+            lastIdentitySyncAt=Date.now();
+            return true;
+          }
         }
-        if(!response.ok || data.success!==true) throw new Error(data.message || "Could not link personalisation identity.");
-        identityReady=true; lastIdentitySyncAt=Date.now(); return true;
+
+        if(!response.ok || data.success!==true) {
+          throw new Error(data.message || "Could not link personalisation identity.");
+        }
+        if(data.customerId) localStorage.setItem(LINKED_CUSTOMER,String(data.customerId));
+        identityReady=true;
+        lastIdentitySyncAt=Date.now();
+        return true;
       } catch(error) {
         identityReady=false;
         console.debug("MIZUMI customer identity sync is unavailable.",error);

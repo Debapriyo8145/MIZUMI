@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import CustomerEvent from "../../models/CustomerEvent.js";
 import Product from "../../models/Product.js";
 import FishSpecimen from "../../models/FishSpecimen.js";
+import CustomerVisitorIdentity from "../../models/CustomerVisitorIdentity.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PRODUCT_EVENT_TYPES = new Set(["product_impression", "product_click", "product_view", "wishlist_add", "cart_add"]);
@@ -56,11 +57,31 @@ export function normalizeEventPayload(raw) {
     return normalized;
 }
 
+export function assertVisitorIdentityOwnership(visitorIds, customerId, linkedIdentities = []) {
+    const owners = new Map(linkedIdentities.map(item => [String(item.visitorId), String(item.customerId)]));
+    for (const visitorId of visitorIds) {
+        const ownerId = owners.get(String(visitorId));
+        if (!ownerId && customerId) {
+            throw Object.assign(new Error("This browser identity must be linked to your account before activity can be recorded."),
+                { statusCode: 409, code: "VISITOR_ID_NOT_LINKED" });
+        }
+        if (ownerId && (!customerId || ownerId !== String(customerId))) {
+            throw Object.assign(new Error("This browser identity belongs to a different customer account."),
+                { statusCode: 409, code: "VISITOR_ID_ALREADY_LINKED" });
+        }
+    }
+}
+
 export async function ingestCustomerEvents(rawEvents, customerId = null) {
     if (!Array.isArray(rawEvents) || rawEvents.length < 1 || rawEvents.length > 20) {
         throw clientError("Submit between 1 and 20 events per request.");
     }
     const normalized = rawEvents.map(normalizeEventPayload);
+    const visitorIds = [...new Set(normalized.map(event => event.visitorId))];
+    const linkedIdentities = await CustomerVisitorIdentity.find({
+        visitorId: { $in: visitorIds }
+    }).select("visitorId customerId").lean();
+    assertVisitorIdentityOwnership(visitorIds, customerId, linkedIdentities);
     const prepared = [];
 
     for (const event of normalized) {

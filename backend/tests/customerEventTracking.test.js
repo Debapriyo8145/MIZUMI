@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import CustomerEvent from "../models/CustomerEvent.js";
 import Product from "../models/Product.js";
-import { ingestCustomerEvents, normalizeEventPayload } from "../services/merchandising/eventTrackingService.js";
+import { assertVisitorIdentityOwnership, ingestCustomerEvents, normalizeEventPayload } from "../services/merchandising/eventTrackingService.js";
 
 const base = {
     eventId: "123e4567-e89b-42d3-a456-426614174000",
@@ -64,11 +64,13 @@ test("rejects unsafe page paths", () => {
 test("deduplicates ingestion retries and derives product category from MongoDB", async () => {
     const originalFindOne = Product.findOne;
     const originalUpdateOne = CustomerEvent.updateOne;
+    const originalIdentityFind = CustomerVisitorIdentity.find;
     const productObjectId = new mongoose.Types.ObjectId("64b000000000000000000001");
     const customerObjectId = new mongoose.Types.ObjectId("64b000000000000000000002");
     const inserted = new Set();
     const savedDocuments = [];
 
+    CustomerVisitorIdentity.find = () => ({ select: () => ({ lean: async () => [] }) });
     Product.findOne = () => ({
         select: () => ({
             lean: async () => ({ _id: productObjectId, category: "fish" })
@@ -100,7 +102,18 @@ test("deduplicates ingestion retries and derives product category from MongoDB",
     } finally {
         Product.findOne = originalFindOne;
         CustomerEvent.updateOne = originalUpdateOne;
+        CustomerVisitorIdentity.find = originalIdentityFind;
     }
+});
+
+test("prevents a browser identity from being linked to two customer accounts", () => {
+    const visitorId = base.visitorId;
+    const owner = "64b000000000000000000099";
+    const other = "64b000000000000000000098";
+    assert.doesNotThrow(() => assertVisitorIdentityOwnership([visitorId], owner, [{ visitorId, customerId: owner }]));
+    assert.throws(() => assertVisitorIdentityOwnership([visitorId], other, [{ visitorId, customerId: owner }]), error => error.statusCode === 409);
+    assert.throws(() => assertVisitorIdentityOwnership([visitorId], null, [{ visitorId, customerId: owner }]), error => error.statusCode === 409);
+    assert.throws(() => assertVisitorIdentityOwnership([visitorId], owner, []), error => error.statusCode === 409);
 });
 
 test("rejects event batches larger than twenty", async () => {
