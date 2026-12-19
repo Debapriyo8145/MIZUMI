@@ -52,7 +52,7 @@ const customerProfileSchema = new mongoose.Schema({
     }
 }, { timestamps: true, versionKey: false });
 
-customerProfileSchema.index({ visitorIds: 1 }, { unique: true, sparse: true });
+customerProfileSchema.index({ visitorIds: 1 });
 customerProfileSchema.index({ updatedAt: -1 });
 
 const CustomerProfile = mongoose.models.CustomerProfile ||

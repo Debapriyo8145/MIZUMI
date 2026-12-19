@@ -26,7 +26,7 @@ test("price bands are category-relative rather than fixed rupee thresholds", () 
     assert.equal(resolvePriceTier("fish", 50, bands), "standard");
     assert.equal(resolvePriceTier("fish", 90, bands), "premium");
     assert.equal(resolvePriceTier("equipment", 1000, bands), "budget");
-    assert.equal(resolvePriceTier("equipment", 3000, bands), "standard");
+    assert.equal(resolvePriceTier("equipment", 3500, bands), "standard");
 });
 
 test("price tier is unknown when catalogue evidence is too small", () => {

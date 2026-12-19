@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import CustomerProfile from "../../models/CustomerProfile.js";
+import CustomerVisitorIdentity from "../../models/CustomerVisitorIdentity.js";
 import CustomerEvent from "../../models/CustomerEvent.js";
 import Product from "../../models/Product.js";
 import FishSpecimen from "../../models/FishSpecimen.js";
@@ -239,38 +240,35 @@ export async function linkCustomerVisitor(customerIdValue, visitorIdValue) {
     const visitorId = String(visitorIdValue || "").trim();
     if (!UUID_PATTERN.test(visitorId)) throw badRequest("Invalid visitor identifier.");
 
-    const alreadyLinked = await CustomerProfile.findOne({
-        visitorIds: visitorId,
-        customerId: { $ne: customerId }
-    }).select("_id").lean();
-
-    if (alreadyLinked) {
-        throw Object.assign(new Error("This browser identity is already linked to another customer. A new personalisation identity is required."),
-            { statusCode: 409, code: "VISITOR_ID_ALREADY_LINKED" });
-    }
-
     const existing = await CustomerProfile.findOne({ customerId }).select("visitorIds").lean();
     if (existing?.visitorIds?.length >= 100 && !existing.visitorIds.includes(visitorId)) {
         throw Object.assign(new Error("This account has reached its browser identity limit."), { statusCode: 409 });
     }
 
     try {
-        const linkedProfile = await CustomerProfile.findOneAndUpdate(
-            { customerId },
-            { $addToSet: { visitorIds: visitorId } },
-            { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
-        ).select("visitorIds").lean();
-        return {
-            customerId: String(customerId),
-            visitorIdentityCount: linkedProfile?.visitorIds?.length || 0
-        };
+        await CustomerVisitorIdentity.findOneAndUpdate(
+            { visitorId, customerId },
+            { $setOnInsert: { visitorId, customerId } },
+            { upsert: true, new: true, setDefaultsOnInsert: true }
+        );
     } catch (error) {
         if (error?.code === 11000) {
-            throw Object.assign(new Error("This browser identity is already linked to another customer."),
+            throw Object.assign(new Error("This browser identity is already linked to another customer. A new personalisation identity is required."),
                 { statusCode: 409, code: "VISITOR_ID_ALREADY_LINKED" });
         }
         throw error;
     }
+
+    const linkedProfile = await CustomerProfile.findOneAndUpdate(
+        { customerId },
+        { $addToSet: { visitorIds: visitorId } },
+        { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
+    ).select("visitorIds").lean();
+
+    return {
+        customerId: String(customerId),
+        visitorIdentityCount: linkedProfile?.visitorIds?.length || 0
+    };
 }
 
 export async function rebuildCustomerIntelligence(customerIdValue, now = new Date()) {

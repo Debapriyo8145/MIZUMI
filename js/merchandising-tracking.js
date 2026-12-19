@@ -5,6 +5,7 @@
   const CONSENT = "mizumi_merchandising_consent";
   const VISITOR = "mizumi_merchandising_visitor";
   const SESSION = "mizumi_merchandising_session";
+  const LINKED_CUSTOMER = "mizumi_merchandising_linked_customer";
   const LIMIT = 20;
   const CARD_SELECTOR = ".product-card[data-product-id],.shop-product-card[data-product-id],.wishlist-card[data-product-id],.ps-card[data-id]";
   let queue = [];
@@ -77,7 +78,14 @@
           body:JSON.stringify({visitorId})
         });
         if(response.status===401) {
-          identityReady=true; lastIdentitySyncAt=Date.now(); return true;
+          // A logged-out browser must not keep adding activity to its previous account.
+          if(localStorage.getItem(LINKED_CUSTOMER)) {
+            localStorage.setItem(VISITOR,uuid());
+            sessionStorage.setItem(SESSION,uuid());
+            localStorage.removeItem(LINKED_CUSTOMER);
+          }
+          if(data.customerId) localStorage.setItem(LINKED_CUSTOMER,String(data.customerId));
+        identityReady=true; lastIdentitySyncAt=Date.now(); return true;
         }
         let data=await response.json().catch(()=>({}));
         if(response.status===409 && data.rotateVisitorId===true) {
@@ -208,7 +216,7 @@
       syncVisitorIdentity(true).then(ready=>{if(ready) startImpressions();});
     });
     banner.querySelector(".mizumi-consent-decline").addEventListener("click",()=>{
-      try{localStorage.setItem(CONSENT,"denied");localStorage.removeItem(VISITOR);sessionStorage.removeItem(SESSION);}catch(_){}
+      try{localStorage.setItem(CONSENT,"denied");localStorage.removeItem(VISITOR);localStorage.removeItem(LINKED_CUSTOMER);sessionStorage.removeItem(SESSION);}catch(_){}
       queue=[];identityReady=false;stopImpressions();banner.remove();banner=null;
     });
     document.body.appendChild(banner);

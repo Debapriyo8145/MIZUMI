@@ -14,7 +14,7 @@ export async function getMyIntelligence(req, res) {
 export async function linkMyVisitorIdentity(req, res) {
     try {
         const profile = await linkCustomerVisitor(req.customer._id, req.body?.visitorId);
-        return res.status(200).json({ success: true, linked: true, profile });
+        return res.status(200).json({ success: true, linked: true, customerId: String(req.customer._id), visitorIdentityCount: profile.visitorIdentityCount });
     } catch (error) {
         if (error.statusCode === 400 || error.statusCode === 409 || error.statusCode === 503) {
             return res.status(error.statusCode).json({
