@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<script>try{if(localStorage.getItem("mizumiAdminTheme")==="dark")document.documentElement.classList.add("admin-dark-theme");}catch(e){}</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | MIZUMI Aquatics</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/admin-theme.css">
+<link rel="stylesheet" href="css/admin-dark-theme.css">
+    <link rel="stylesheet" href="css/dashboard-redesign.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="js/dashboard.js" defer></script>
+  <link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
+<script src="js/admin-theme.js" defer></script>
+    <link rel="stylesheet" href="css/admin-unified-ui.css">
+</head>
+
+<body class="admin-body">
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar" id="adminSidebar">
+
+            <a href="index.html" class="brand" aria-label="MIZUMI Aquatics home">
+                <img
+                    src="../backend/img/logo/mizumi-logo-white.svg"
+                    alt="MIZUMI Aquatics"
+                    class="brand-logo"
+                >
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-label">STORE MANAGEMENT</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="index.html" class="sidebar-link active">
+                    <span class="nav-symbol">◈</span><span>Overview</span>
+                </a>
+                <a href="products.html" class="sidebar-link ">
+                    <span class="nav-symbol">▦</span><span>Products</span>
+                </a>
+                <a href="orders.html" class="sidebar-link ">
+                    <span class="nav-symbol">▤</span><span>Orders</span>
+                </a>
+                <a href="calendar.html" class="sidebar-link">
+                    <span class="nav-symbol">▦</span><span>Calendar</span>
+                </a>
+                <a href="messages.html" class="sidebar-link ">
+                    <span class="nav-symbol">✉</span><span>Messages</span>
+                    <span class="messages-nav-count" id="sidebarNewMessages">0</span>
+                </a>
+                <div class="sidebar-group ">
+                    <button type="button" class="sidebar-group-toggle " aria-expanded="false">
+                        <span class="nav-symbol">✎</span><span>Update content</span><span class="sidebar-group-chevron">⌄</span>
+                    </button>
+                    <div class="sidebar-subnav">
+                        <a href="announcement.html" class="sidebar-sublink ">Announcement</a>
+                        <a href="index-manager.html" class="sidebar-sublink">Index Manager</a>
+                        <a href="reviews.html" class="sidebar-sublink ">Review Manager</a>
+<a href="about.html" class="sidebar-sublink">About Page Manager</a>
+                    </div>
+                </div>
+                <a href="#" class="sidebar-link disabled" aria-disabled="true">
+                    <span class="nav-symbol">♙</span><span>Customers</span><small>SOON</small>
+                </a>
+            </nav>
+
+            <div class="sidebar-label sidebar-label-secondary">
+                BUSINESS
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="analytics.html" class="sidebar-link">
+                    <span class="nav-symbol">▥</span>
+                    <span>Analytics overview</span>
+                </a>
+                <a href="sales-analytics.html" class="sidebar-link">
+                    <span class="nav-symbol">▤</span>
+                    <span>Sales analytics</span>
+                </a>
+                <a href="customer-analytics.html" class="sidebar-link">
+                    <span class="nav-symbol">♙</span>
+                    <span>Customer analytics</span>
+                </a>
+<a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a>
+
+            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-store-card">
+                    <span class="store-status-dot"></span>
+
+                    <div>
+                        <strong>MIZUMI Store</strong>
+                        <small>Administration panel</small>
+                    </div>
+                </div>
+
+                <a href="../index.html" class="sidebar-website-link">
+                    <span>↗</span>
+                    View storefront
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN AREA -->
+        <main class="admin-main">
+
+            <!-- TOPBAR -->
+            <header class="admin-topbar">
+
+                <div class="topbar-left">
+
+                    <button
+                        type="button"
+                        class="mobile-menu-button"
+                        id="mobileMenuButton"
+                        aria-label="Open navigation"
+                        aria-expanded="false"
+                    >
+                        ☰
+                    </button>
+
+                    <div class="breadcrumb">
+                        <span>Administration</span>
+                        <span class="breadcrumb-separator">/</span>
+                        <strong>Overview</strong>
+                    </div>
+
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="admin-user">
+                        <div class="admin-avatar">A</div>
+
+                        <div class="admin-user-info">
+                            <strong id="adminEmail">Administrator</strong>
+                            <small>Store Admin</small>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="logout-button"
+                        id="logoutButton"
+                    >
+                        Sign out <span>↗</span>
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- DASHBOARD CONTENT -->
+            <div class="dashboard-content">
+
+                <!-- DASHBOARD INTRO -->
+                <section class="dashboard-heading dashboard-intro">
+                    <div>
+                        <span class="section-eyebrow">STORE OVERVIEW</span>
+                        <h1>Good to see you<span>.</span></h1>
+                        <p>Your MIZUMI Aquatics store at a glance. Track sales, orders and stock from one place.</p>
+                    </div>
+                    <div class="dashboard-date dashboard-date-filter">
+                        <label for="dashboardSummaryRange">SHOW DATA FOR</label>
+                        <select id="dashboardSummaryRange" aria-label="Choose dashboard summary date range">
+                            <option value="today">Today</option>
+                            <option value="30d">Last 30 days</option>
+                            <option value="6m">Last 6 months</option>
+                            <option value="1y">Last year</option>
+                            <option value="date">Specific date</option>
+                        </select>
+                        <input id="dashboardSummaryDate" type="date" aria-label="Choose a specific date" hidden>
+                        <small id="dashboardSummaryLabel">7 December 2026</small>
+                    </div>
+                </section>
+
+                <!-- LIVE STORE KPIs -->
+                <section class="dashboard-kpi-grid" aria-label="Store performance summary">
+                    <article class="dashboard-kpi-card">
+                        <div class="dashboard-kpi-top"><span>Total revenue</span><span class="dashboard-kpi-icon revenue">₹</span></div>
+                        <strong id="dashboardRevenue">—</strong>
+                        <small>Successfully paid orders</small>
+                    </article>
+                    <article class="dashboard-kpi-card">
+                        <div class="dashboard-kpi-top"><span>Orders</span><span class="dashboard-kpi-icon orders">▤</span></div>
+                        <strong id="dashboardOrders">—</strong>
+                        <small>All recorded orders</small>
+                    </article>
+                    <article class="dashboard-kpi-card">
+                        <div class="dashboard-kpi-top"><span>Paid orders</span><span class="dashboard-kpi-icon paid">✓</span></div>
+                        <strong id="dashboardPaidOrders">—</strong>
+                        <small>Payment confirmed</small>
+                    </article>
+                    <article class="dashboard-kpi-card">
+                        <div class="dashboard-kpi-top"><span>Stock alerts</span><span class="dashboard-kpi-icon stock">!</span></div>
+                        <strong id="dashboardStockAlerts">—</strong>
+                        <small id="dashboardStockNote">Low and out-of-stock products</small>
+                    </article>
+                </section>
+
+                <!-- SALES TREND + INVENTORY -->
+                <section class="dashboard-primary-grid">
+                    <article class="dashboard-surface sales-overview-panel metis-revenue-card">
+                        <div class="metis-revenue-header">
+                            <h2>Revenue Overview</h2>
+                            <div class="insights-range-switch" role="group" aria-label="Revenue date range">
+                                <button type="button" class="active" data-insights-range="7">7D</button>
+                                <button type="button" data-insights-range="30">30D</button>
+                                <button type="button" data-insights-range="lifetime">Lifetime</button>
+                            </div>
+                        </div>
+                        <div class="metis-revenue-body">
+                            <div class="sales-chart-summary">
+                                <div>
+                                    <strong id="salesChartTotal">₹0</strong>
+                                    <span id="insightsChartTitle">Sales</span>
+                                </div>
+                                <div class="insights-metric-switch" role="group" aria-label="Chart metric">
+                                    <button type="button" class="active" data-insights-metric="sales">Sales</button>
+                                    <button type="button" data-insights-metric="orders">Orders</button>
+                                </div>
+                            </div>
+                            <p class="metis-revenue-period" id="insightsDateRange">Daily performance over the last 7 days</p>
+                            <div class="insights-chart-wrap">
+                                <div id="businessInsightsChart" class="business-insights-chart" aria-live="polite">
+                                    <div class="insights-loading">Loading revenue overview…</div>
+                                </div>
+                            </div>
+                            <div class="sales-chart-foot">
+                                <span><i></i> <span id="revenueLegendLabel">Sales</span></span>
+                                <span id="salesChartFootnote">Paid orders only</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <aside class="dashboard-surface inventory-panel">
+                        <div class="dashboard-panel-heading compact">
+                            <div><span class="panel-eyebrow">INVENTORY</span><h2>Stock alerts</h2><p>Products that need attention</p></div>
+                            <a class="dashboard-view-link" href="products.html">View all</a>
+                        </div>
+                        <a class="inventory-alert-row" href="products.html?availability=out-of-stock">
+                            <span class="inventory-alert-icon out">!</span>
+                            <span class="inventory-alert-copy"><strong>Out of stock</strong><small>Unavailable products</small></span>
+                            <b id="outOfStockCount">—</b>
+                        </a>
+                        <a class="inventory-alert-row" href="products.html?availability=low-stock">
+                            <span class="inventory-alert-icon low">⌁</span>
+                            <span class="inventory-alert-copy"><strong>Low stock</strong><small>5 or fewer units left</small></span>
+                            <b id="lowStockCount">—</b>
+                        </a>
+                        <div class="inventory-panel-footer"><span>Pending orders</span><strong id="pendingOrdersCount">—</strong><a href="orders.html">Review orders →</a></div>
+                    </aside>
+                </section>
+
+                <!-- RECENT ORDERS -->
+                <section class="dashboard-surface recent-orders-panel dashboard-orders-bottom">
+                    <div class="dashboard-panel-heading compact">
+                        <div><span class="panel-eyebrow">LATEST ACTIVITY</span><h2>Recent orders</h2><p>Latest customer purchases</p></div>
+                        <a class="dashboard-view-link" href="orders.html">View all</a>
+                    </div>
+                    <div class="dashboard-table-wrap">
+                        <table class="dashboard-recent-table">
+                            <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+                            <tbody id="dashboardRecentOrders"><tr><td colspan="5" class="dashboard-table-state">Loading recent orders…</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- TOP PRODUCTS AT THE BOTTOM OF OVERVIEW -->
+                <section class="dashboard-surface top-products-panel dashboard-products-bottom">
+                    <div class="dashboard-panel-heading compact">
+                        <div><span class="panel-eyebrow">YOUR CATALOGUE</span><h2>Top products</h2><p>Products from your store, newest additions first</p></div>
+                        <a class="dashboard-view-link" href="products.html">View all products</a>
+                    </div>
+                    <div class="dashboard-product-list" id="dashboardTopProducts"><div class="dashboard-table-state">Loading products…</div></div>
+                </section>
+
+                <!-- ORDER / LABEL QUICK LINKS -->
+                <section class="dashboard-quick-links">
+                    <a href="orders.html"><span>▤</span><div><strong>Pending orders</strong><small>Manage customer orders</small></div><b id="pendingOrdersQuick">—</b></a>
+                    <a href="orders.html"><span>▱</span><div><strong>Shipping labels</strong><small>Courier label integration</small></div><b>—</b></a>
+                    <a href="settings.html"><span>⚙</span><div><strong>Store settings</strong><small>Manage store preferences</small></div><b>→</b></a>
+                </section>
+
+                <!-- FOOTER -->
+                <footer class="admin-footer">
+
+                    <span>
+                        © 2026 MIZUMI Aquatics. All rights reserved.
+                    </span>
+
+                    <span>
+                        Made for aquatic enthusiasts.
+                    </span>
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+
+<script>
+document.querySelectorAll(".sidebar-group-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+        const group = button.closest(".sidebar-group");
+        const isOpen = group.classList.toggle("is-open");
+        button.setAttribute("aria-expanded", String(isOpen));
+    });
+});
+</script>
+</body>
+</html>

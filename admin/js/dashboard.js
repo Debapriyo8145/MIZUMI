@@ -1,0 +1,383 @@
+// MIZUMI AQUATICS — ADMIN DASHBOARD
+"use strict";
+
+const API_URL = "http://localhost:5000/api/v1";
+const TOKEN_KEY = "mizumiAdminToken";
+const EMAIL_KEY = "mizumiAdminEmail";
+const token = sessionStorage.getItem(TOKEN_KEY);
+const email = sessionStorage.getItem(EMAIL_KEY);
+
+if (!token) window.location.replace("login.html");
+
+const $ = selector => document.querySelector(selector);
+const state = { range: 7, metric: "sales", insights: null, summaryRange: "today", summaryDate: "" };
+
+const adminEmailElement = $("#adminEmail");
+if (adminEmailElement && email) adminEmailElement.textContent = email;
+
+const summaryRangeSelect = $("#dashboardSummaryRange");
+const summaryDateInput = $("#dashboardSummaryDate");
+const summaryLabel = $("#dashboardSummaryLabel");
+
+function formatLongDate(value) {
+    const date = value ? new Date(`${value}T12:00:00`) : new Date();
+    return new Intl.DateTimeFormat("en-IN", {
+        day: "numeric", month: "long", year: "numeric"
+    }).format(date);
+}
+
+function updateSummaryDateControls() {
+    const isSpecificDate = state.summaryRange === "date";
+    if (summaryDateInput) {
+        summaryDateInput.hidden = !isSpecificDate;
+        summaryDateInput.max = getDateKey(new Date());
+        if (isSpecificDate && !summaryDateInput.value) {
+            summaryDateInput.value = getDateKey(new Date());
+            state.summaryDate = summaryDateInput.value;
+        }
+    }
+    if (summaryLabel) {
+        const labels = {
+            today: formatLongDate(),
+            "30d": "Last 30 days",
+            "6m": "Last 6 months",
+            "1y": "Last year",
+            date: state.summaryDate ? formatLongDate(state.summaryDate) : "Select a date"
+        };
+        summaryLabel.textContent = labels[state.summaryRange] || "Today";
+    }
+}
+
+async function apiRequest(endpoint) {
+    const response = await fetch(`${API_URL}${endpoint}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" }
+    });
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(EMAIL_KEY);
+        window.location.replace("login.html");
+        throw new Error("Your session has expired.");
+    }
+    if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to load dashboard data.");
+    }
+    return data;
+}
+
+function formatMoney(value) {
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency", currency: "INR", maximumFractionDigits: 0
+    }).format(Number(value) || 0);
+}
+
+function formatShortDate(dateKey) {
+    const [year, month, day] = dateKey.split("-").map(Number);
+    return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" })
+        .format(new Date(year, month - 1, day));
+}
+
+function getDateKey(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+function completeDailySeries(daily, days) {
+    if (days === "lifetime") {
+        return (daily || []).map(item => ({
+            date: item.date,
+            orders: Number(item.orders) || 0,
+            sales: Number(item.sales) || 0
+        }));
+    }
+    const lookup = new Map((daily || []).map(item => [item.date, item]));
+    const result = [];
+    const today = new Date();
+    for (let offset = days - 1; offset >= 0; offset--) {
+        const date = new Date(today);
+        date.setDate(today.getDate() - offset);
+        const key = getDateKey(date);
+        const item = lookup.get(key);
+        result.push({
+            date: key,
+            orders: Number(item?.orders) || 0,
+            sales: Number(item?.sales) || 0
+        });
+    }
+    return result;
+}
+
+let dashboardChartInstance = null;
+
+function renderInsightsChart() {
+    const container = $("#businessInsightsChart");
+    const data = state.insights;
+    if (!container || !data) return;
+    if (!window.ApexCharts) {
+        container.innerHTML = '<div class="insights-loading">Chart library could not be loaded.</div>';
+        return;
+    }
+
+    const points = completeDailySeries(data.daily, state.range);
+    if (!points.length) {
+        if (dashboardChartInstance) { dashboardChartInstance.destroy(); dashboardChartInstance = null; }
+        container.innerHTML = '<div class="insights-loading">No order history available yet.</div>';
+        return;
+    }
+
+    const isOrders = state.metric === "orders";
+    const values = points.map(item => isOrders ? item.orders : item.sales);
+    const axisColor = document.documentElement.classList.contains("admin-dark-theme") ? "#a0ada3" : "#78817a";
+    const gridColor = document.documentElement.classList.contains("admin-dark-theme") ? "#3a4b3e" : "#e9ece5";
+    const categories = points.map(item => state.range === "lifetime"
+        ? new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit" }).format(new Date(item.date + "T06:00:00+05:30"))
+        : formatShortDate(item.date));
+    const options = {
+        series: [{ name: isOrders ? "Orders" : "Sales", data: values }],
+        chart: {
+            height: 320, width: "100%", type: "area",
+            toolbar: { show: false }, zoom: { enabled: false },
+            redrawOnParentResize: true, redrawOnWindowResize: true,
+            animations: { enabled: true, easing: "easeinout", speed: 650 },
+            foreColor: axisColor
+        },
+        dataLabels: { enabled: false },
+        stroke: { curve: "smooth", width: 2.5 },
+        colors: ["#2563eb"],
+        fill: { type: "gradient", gradient: { shadeIntensity: 1, opacityFrom: .4, opacityTo: .08, stops: [0, 90, 100] } },
+        markers: { size: 0, hover: { size: 6 } },
+        xaxis: {
+            categories, tickAmount: Math.min(categories.length, 12),
+            labels: { style: { fontSize: "12px", colors: axisColor }, hideOverlappingLabels: true },
+            axisBorder: { show: false }, axisTicks: { show: false },
+            crosshairs: { show: true, stroke: { color: "#9aa7b5", width: 1, dashArray: 4 } }
+        },
+        yaxis: {
+            min: 0,
+            labels: { formatter: value => isOrders ? Math.round(value).toLocaleString("en-IN") : formatMoney(value), style: { fontSize: "12px", colors: axisColor } }
+        },
+        grid: { borderColor: gridColor, strokeDashArray: 3, padding: { left: 8, right: 12 } },
+        legend: { show: false },
+        tooltip: {
+            shared: true, intersect: false,
+            x: { formatter: (value, { dataPointIndex }) => {
+                const point = points[dataPointIndex];
+                return point ? (state.range === "lifetime"
+                    ? new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" }).format(new Date(point.date + "T06:00:00+05:30"))
+                    : formatLongDate(point.date)) : "";
+            }},
+            y: { formatter: value => isOrders ? Number(value).toLocaleString("en-IN") + " orders" : formatMoney(value) }
+        },
+        noData: { text: "No sales data available" },
+        responsive: [
+            { breakpoint: 1200, options: { chart: { height: 300 } } },
+            { breakpoint: 768, options: { chart: { height: 270 }, xaxis: { labels: { rotate: -45, rotateAlways: true } } } }
+        ]
+    };
+
+    if (dashboardChartInstance) {
+        dashboardChartInstance.updateOptions(options, true, true);
+    } else {
+        container.innerHTML = "";
+        dashboardChartInstance = new ApexCharts(container, options);
+        dashboardChartInstance.render();
+    }
+
+    $("#insightsChartTitle").textContent = isOrders ? "Orders" : "Sales";
+    const chartTotal = $("#salesChartTotal");
+    if (chartTotal) chartTotal.textContent = isOrders
+        ? Number(data.totalOrders || 0).toLocaleString("en-IN")
+        : formatMoney(data.sales);
+    const footnote = $("#salesChartFootnote");
+    if (footnote) footnote.textContent = isOrders ? "All order statuses" : "Paid orders only";
+    const legendLabel = $("#revenueLegendLabel");
+    if (legendLabel) legendLabel.textContent = isOrders ? "Orders" : "Sales";
+}
+
+function renderDashboardStats(stats) {
+    $("#pendingOrdersCount").textContent = stats.pendingOrders ?? 0;
+    $("#pendingOrdersQuick").textContent = stats.pendingOrders ?? 0;
+    $("#outOfStockCount").textContent = stats.outOfStockProducts ?? 0;
+    $("#lowStockCount").textContent = stats.lowStockProducts ?? 0;
+
+    const summary = stats.summary || stats;
+    $("#dashboardRevenue").textContent = formatMoney(summary.revenue);
+    $("#dashboardOrders").textContent = Number(summary.totalOrders || 0).toLocaleString("en-IN");
+    $("#dashboardPaidOrders").textContent = Number(summary.paidOrders || 0).toLocaleString("en-IN");
+    const stockAlerts = Number(stats.outOfStockProducts || 0) + Number(stats.lowStockProducts || 0);
+    $("#dashboardStockAlerts").textContent = stockAlerts.toLocaleString("en-IN");
+    $("#dashboardStockNote").textContent = `${Number(stats.outOfStockProducts || 0)} out of stock · ${Number(stats.lowStockProducts || 0)} low stock`;
+
+    state.insights = stats.insights || null;
+    if (state.insights) {
+        $("#insightsDateRange").textContent = state.range === "lifetime"
+            ? "Monthly performance since the first recorded order"
+            : `Daily performance over the last ${state.range} days`;
+        renderInsightsChart();
+    }
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
+
+function formatOrderDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+    return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(date);
+}
+
+function renderRecentOrders(orders) {
+    const body = $("#dashboardRecentOrders");
+    if (!body) return;
+    if (!orders.length) {
+        body.innerHTML = '<tr><td colspan="5" class="dashboard-table-state">No orders have been placed yet.</td></tr>';
+        return;
+    }
+    body.innerHTML = orders.slice(0, 5).map(order => {
+        const status = String(order.orderStatus || "pending").toLowerCase();
+        return `<tr>
+            <td><strong>${escapeHTML(order.orderNumber || "Order")}</strong></td>
+            <td>${escapeHTML(order.customer?.name || "Customer")}</td>
+            <td>${formatOrderDate(order.createdAt)}</td>
+            <td><strong>${formatMoney(order.total)}</strong></td>
+            <td><span class="dashboard-order-status ${escapeHTML(status)}">${escapeHTML(status)}</span></td>
+        </tr>`;
+    }).join("");
+}
+
+function resolveProductImage(image) {
+    const value = String(image || "").trim();
+    if (!value) return "";
+    if (/^https?:\/\//i.test(value)) return value;
+    const origin = API_URL.replace(/\/api\/v1\/?$/, "");
+    return value.startsWith("/") ? origin + value : origin + "/" + value.replace(/^\.\//, "");
+}
+
+function renderRecentProducts(products) {
+    const container = $("#dashboardTopProducts");
+    if (!container) return;
+    if (!products.length) {
+        container.innerHTML = '<div class="dashboard-table-state">No active products found.</div>';
+        return;
+    }
+    container.innerHTML = products.slice(0, 5).map(product => {
+        const image = resolveProductImage(product.image);
+        const visual = image
+            ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name || "Product")}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false">`
+            : "";
+        return `<a class="dashboard-product-item" href="products.html">
+            <span class="dashboard-product-thumb">${visual}<span class="dashboard-product-placeholder" ${image ? "hidden" : ""}>◈</span></span>
+            <span class="dashboard-product-info"><strong>${escapeHTML(product.name || "Product")}</strong><small>${escapeHTML(product.category || "Uncategorised")}</small></span>
+            <span class="dashboard-product-price">${formatMoney(product.price)}</span>
+        </a>`;
+    }).join("");
+}
+
+async function loadDashboardCollections() {
+    const ordersTarget = $("#dashboardRecentOrders");
+    const productsTarget = $("#dashboardTopProducts");
+    try {
+        const [ordersResult, productsResult] = await Promise.all([
+            apiRequest("/orders?limit=5&page=1"),
+            apiRequest("/products?limit=4&page=1&sort=newest")
+        ]);
+        renderRecentOrders(Array.isArray(ordersResult.orders) ? ordersResult.orders : []);
+        renderRecentProducts(Array.isArray(productsResult.products) ? productsResult.products : []);
+    } catch (error) {
+        console.error("Dashboard collections error:", error);
+        if (ordersTarget) ordersTarget.innerHTML = '<tr><td colspan="5" class="dashboard-table-state">Recent orders could not be loaded.</td></tr>';
+        if (productsTarget) productsTarget.innerHTML = '<div class="dashboard-table-state">Products could not be loaded.</div>';
+    }
+}
+
+async function loadDashboard() {
+    $("#businessInsightsChart").innerHTML = '<div class="insights-loading">Loading sales overview…</div>';
+    try {
+        const params = new URLSearchParams({
+            range: String(state.range),
+            summaryRange: state.summaryRange
+        });
+        if (state.summaryRange === "date" && state.summaryDate) {
+            params.set("summaryDate", state.summaryDate);
+        }
+        const data = await apiRequest(`/orders/stats?${params.toString()}`);
+        renderDashboardStats(data.stats || {});
+    } catch (error) {
+        console.error("Dashboard loading error:", error);
+        ["#pendingOrdersCount", "#outOfStockCount", "#lowStockCount"].forEach(id => {
+            const element = $(id);
+            if (element) element.textContent = "—";
+        });
+        $("#businessInsightsChart").innerHTML = '<div class="insights-error">Business insights could not be loaded. Refresh the page or check the backend connection.</div>';
+    }
+}
+
+summaryRangeSelect?.addEventListener("change", () => {
+    state.summaryRange = summaryRangeSelect.value;
+    updateSummaryDateControls();
+    loadDashboard();
+});
+
+summaryDateInput?.addEventListener("change", () => {
+    if (!summaryDateInput.value) return;
+    state.summaryDate = summaryDateInput.value;
+    updateSummaryDateControls();
+    loadDashboard();
+});
+
+updateSummaryDateControls();
+
+document.querySelectorAll("[data-insights-range]").forEach(button => {
+    button.addEventListener("click", () => {
+        state.range = button.dataset.insightsRange === "lifetime" ? "lifetime" : Number(button.dataset.insightsRange) === 30 ? 30 : 7;
+        document.querySelectorAll("[data-insights-range]").forEach(item =>
+            item.classList.toggle("active", item === button)
+        );
+        loadDashboard();
+    });
+});
+
+document.querySelectorAll("[data-insights-metric]").forEach(button => {
+    button.addEventListener("click", () => {
+        state.metric = button.dataset.insightsMetric === "sales" ? "sales" : "orders";
+        document.querySelectorAll("[data-insights-metric]").forEach(item =>
+            item.classList.toggle("active", item === button)
+        );
+        renderInsightsChart();
+    });
+});
+
+const logoutButton = $("#logoutButton");
+logoutButton?.addEventListener("click", () => {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(EMAIL_KEY);
+    window.location.replace("login.html");
+});
+
+const adminSidebar = $("#adminSidebar");
+const sidebarBackdrop = $("#sidebarBackdrop");
+const mobileMenuButton = $("#mobileMenuButton");
+
+function closeSidebar() {
+    adminSidebar?.classList.remove("open");
+    sidebarBackdrop?.classList.remove("show");
+    mobileMenuButton?.setAttribute("aria-expanded", "false");
+}
+
+mobileMenuButton?.addEventListener("click", () => {
+    const open = adminSidebar?.classList.toggle("open");
+    sidebarBackdrop?.classList.toggle("show", Boolean(open));
+    mobileMenuButton.setAttribute("aria-expanded", String(Boolean(open)));
+});
+sidebarBackdrop?.addEventListener("click", closeSidebar);
+
+if (token) {
+    loadDashboard();
+    loadDashboardCollections();
+}

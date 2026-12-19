@@ -1,0 +1,155 @@
+/* MIZUMI Aquatics — customer wishlist */
+(() => {
+  const API = "http://localhost:5000/api/v1";
+  const WISHLIST_KEY = "mizumi_wishlist";
+  const CART_KEY = "mizumi_cart";
+  const money = value => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value) || 0);
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" }[c]));
+
+  function readList(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch { return []; }
+  }
+
+  function updateWishlistCount() {
+    const count = readList(WISHLIST_KEY).length;
+    document.querySelectorAll(".wishlist-nav-count").forEach(el => {
+      el.textContent = count;
+      el.classList.toggle("d-none", count === 0);
+    });
+    const label = document.getElementById("wishlistItemCount");
+    if (label) label.textContent = `(${count} ${count === 1 ? "item" : "items"})`;
+  }
+
+  function updateCartCount() {
+    const cart = readList(CART_KEY);
+    const count = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+    document.querySelectorAll("#cartNavCount, .cart-nav-count").forEach(el => el.textContent = count);
+  }
+
+  function feedback(message) {
+    const el = document.getElementById("wishlistFeedback");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("is-visible");
+    clearTimeout(feedback.timer);
+    feedback.timer = setTimeout(() => el.classList.remove("is-visible"), 2600);
+  }
+
+  function renderEmpty() {
+    document.getElementById("wishlistGrid").innerHTML = "";
+    document.getElementById("wishlistEmpty").hidden = false;
+    document.getElementById("wishlistGrid").setAttribute("aria-busy", "false");
+  }
+
+  function card(product) {
+    const id = String(product._id || product.id);
+    const image = product.image
+      ? `<img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy">`
+      : '<span class="wishlist-image-placeholder"><i class="fa-solid fa-fish"></i></span>';
+    const inStock = Number(product.stock) > 0;
+    return `
+      <article class="wishlist-card" data-product-id="${escapeHTML(id)}">
+        <div class="wishlist-card-media">
+          <a href="product_view.html?id=${encodeURIComponent(id)}">${image}</a>
+          <button type="button" class="wishlist-remove" data-wishlist-remove="${escapeHTML(id)}" aria-label="Remove ${escapeHTML(product.name)} from wishlist"><i class="fa-solid fa-heart"></i></button>
+        </div>
+        <div class="wishlist-card-body">
+          <span class="wishlist-product-type">${escapeHTML(product.subcategory || product.category || "MIZUMI collection")}</span>
+          <h3><a href="product_view.html?id=${encodeURIComponent(id)}">${escapeHTML(product.name)}</a></h3>
+          <p>${escapeHTML(product.description || "")}</p>
+          <div class="wishlist-card-bottom"><strong>${money(product.price)}</strong><span class="${inStock ? "is-available" : "is-unavailable"}">${inStock ? "Available to enquire" : "Currently unavailable"}</span></div>
+          <div class="wishlist-card-actions">
+            <a href="product_view.html?id=${encodeURIComponent(id)}" class="wishlist-details">View details</a>
+            <button type="button" class="wishlist-add" data-wishlist-add="${escapeHTML(id)}" ${inStock ? "" : "disabled"}>${inStock ? "Add to bag" : "Sold out"}</button>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  async function loadWishlist() {
+    const grid = document.getElementById("wishlistGrid");
+    const ids = readList(WISHLIST_KEY).map(String);
+    updateWishlistCount();
+    if (!ids.length) { renderEmpty(); return; }
+
+    document.getElementById("wishlistEmpty").hidden = true;
+    grid.setAttribute("aria-busy", "true");
+    grid.innerHTML = '<p class="wishlist-status">Loading your saved products…</p>';
+
+    const results = await Promise.all(ids.map(async id => {
+      try {
+        const response = await fetch(`${API}/products/${encodeURIComponent(id)}`);
+        const data = await response.json();
+        if (!response.ok || !data.success || !data.product) return null;
+        return data.product;
+      } catch (error) {
+        console.error("Wishlist product load failed:", id, error);
+        return null;
+      }
+    }));
+
+    const products = results.filter(Boolean);
+    const validIds = products.map(product => String(product._id || product.id));
+    if (validIds.length !== ids.length) {
+      localStorage.setItem(WISHLIST_KEY, JSON.stringify(validIds));
+      updateWishlistCount();
+    }
+    if (!products.length) { renderEmpty(); return; }
+
+    grid.innerHTML = products.map(card).join("");
+    grid.setAttribute("aria-busy", "false");
+  }
+
+  function addToCart(id) {
+    const productCard = document.querySelector(`.wishlist-card[data-product-id="${CSS.escape(id)}"]`);
+    if (!productCard) return;
+    const saved = readList(CART_KEY);
+    const existing = saved.find(item => String(item.productId) === id);
+    if (existing) existing.quantity = Number(existing.quantity || 0) + 1;
+    else {
+      const product = productCard;
+      const title = product.querySelector("h3")?.textContent || "";
+      const priceText = product.querySelector(".wishlist-card-bottom strong")?.textContent || "";
+      const price = Number(priceText.replace(/[^\d.]/g, "")) || 0;
+      const image = product.querySelector("img")?.src || "";
+      saved.push({ productId: id, name: title, price, image, quantity: 1 });
+    }
+    localStorage.setItem(CART_KEY, JSON.stringify(saved));
+    updateCartCount();
+    feedback("Added to your shopping bag.");
+  }
+
+  document.addEventListener("click", event => {
+    const remove = event.target.closest("[data-wishlist-remove]");
+    if (remove) {
+      const id = remove.dataset.wishlistRemove;
+      localStorage.setItem(WISHLIST_KEY, JSON.stringify(readList(WISHLIST_KEY).filter(item => String(item) !== id)));
+      loadWishlist();
+      feedback("Removed from your wishlist.");
+      return;
+    }
+    const add = event.target.closest("[data-wishlist-add]");
+    if (add) addToCart(add.dataset.wishlistAdd);
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const toggle = document.getElementById("wishlistMobileToggle");
+    const links = document.getElementById("wishlistNavLinks");
+    toggle?.addEventListener("click", () => {
+      const open = links.classList.toggle("show");
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+    });
+    document.getElementById("wishlistYear").textContent = new Date().getFullYear();
+    updateCartCount();
+    loadWishlist();
+  });
+
+  window.addEventListener("storage", event => {
+    if (event.key === WISHLIST_KEY) { updateWishlistCount(); loadWishlist(); }
+    if (event.key === CART_KEY) updateCartCount();
+  });
+})();

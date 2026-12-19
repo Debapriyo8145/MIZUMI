@@ -1,0 +1,1252 @@
+/* =====================================================
+   MIZUMI ADMIN — DASHBOARD REDESIGN
+   Inspired by the supplied ecommerce dashboard reference.
+   Scoped to admin/index.html only.
+===================================================== */
+
+.dashboard-content {
+    width: min(1560px, 100%);
+    padding: 34px clamp(22px, 3.3vw, 52px) 30px;
+}
+
+.dashboard-heading.dashboard-intro {
+    align-items: center;
+    padding: 2px 0 25px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e7ece7;
+}
+
+.dashboard-intro h1 {
+    margin: 7px 0 8px;
+    font-family: var(--body);
+    font-size: clamp(34px, 3.2vw, 43px);
+    font-weight: 700;
+    letter-spacing: -1.8px;
+    line-height: 1.08;
+}
+
+.dashboard-intro h1 span {
+    color: #15966b;
+}
+
+.dashboard-intro p {
+    max-width: 580px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.dashboard-intro .dashboard-date {
+    min-width: 185px;
+    padding: 13px 16px;
+    border: 1px solid #e7ece7;
+    border-radius: 12px;
+    background: #fff;
+    text-align: left;
+}
+
+.dashboard-intro .dashboard-date strong {
+    font-family: var(--body);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* KPI strip */
+.dashboard-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.dashboard-kpi-card {
+    min-width: 0;
+    padding: 17px 18px 16px;
+    border: 1px solid #e7ece8;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(22, 55, 45, .035);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.dashboard-kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: #d1e1d5;
+    box-shadow: 0 10px 24px rgba(22, 55, 45, .07);
+}
+
+.dashboard-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #7a887f;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.dashboard-kpi-icon {
+    width: 31px;
+    height: 31px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.dashboard-kpi-icon.revenue { background: #e4f4ed; color: #18865f; }
+.dashboard-kpi-icon.orders { background: #eaf0ff; color: #4778d1; }
+.dashboard-kpi-icon.paid { background: #e6f5ef; color: #269b78; }
+.dashboard-kpi-icon.stock { background: #fff3e5; color: #c17c2c; }
+
+.dashboard-kpi-card > strong {
+    display: block;
+    margin-top: 11px;
+    color: #182c24;
+    font-size: clamp(23px, 2.2vw, 29px);
+    font-weight: 700;
+    letter-spacing: -.8px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-kpi-card > small {
+    display: block;
+    margin-top: 6px;
+    color: #87938b;
+    font-size: 10px;
+}
+
+/* Main two-column dashboard */
+.dashboard-primary-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(260px, .9fr);
+    gap: 16px;
+    margin-bottom: 17px;
+}
+
+.dashboard-surface {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #e7ece8;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(22, 55, 45, .035);
+}
+
+.dashboard-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.dashboard-panel-heading h2 {
+    margin-top: 5px;
+    color: #1b3027;
+    font-family: var(--body);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -.35px;
+}
+
+.dashboard-panel-heading p {
+    margin-top: 4px;
+    color: #8a968e;
+    font-size: 10px;
+}
+
+.dashboard-panel-heading .panel-eyebrow {
+    color: #82988a;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+}
+
+.dashboard-view-link {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border: 1px solid #e8eee9;
+    border-radius: 7px;
+    color: #3b745c;
+    font-size: 9px;
+    font-weight: 700;
+    transition: background .18s ease, border-color .18s ease;
+}
+
+.dashboard-view-link:hover {
+    background: #eff7f1;
+    border-color: #d2e4d7;
+}
+
+/* Sales chart */
+.sales-overview-panel {
+    padding-bottom: 15px;
+}
+
+.sales-overview-panel .dashboard-panel-heading {
+    align-items: center;
+}
+
+.sales-overview-panel .insights-range-switch {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid #e9eee9;
+    border-radius: 8px;
+    background: #f8faf8;
+}
+
+.sales-overview-panel .insights-range-switch button {
+    min-height: 27px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #78877e;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.sales-overview-panel .insights-range-switch button.active {
+    background: #e3f1e8;
+    color: #246b4c;
+    box-shadow: none;
+}
+
+.sales-chart-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 7px 0 3px;
+}
+
+.sales-chart-summary > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.sales-chart-summary > div:first-child strong {
+    color: #172c23;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -.8px;
+}
+
+.sales-chart-summary > div:first-child span {
+    color: #89958d;
+    font-size: 9px;
+}
+
+.sales-chart-summary .insights-metric-switch {
+    display: inline-flex;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 7px;
+    background: #f2f6f2;
+}
+
+.sales-chart-summary .insights-metric-switch button {
+    min-height: 25px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #78877e;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.sales-chart-summary .insights-metric-switch button.active {
+    background: #fff;
+    color: #276c4e;
+    box-shadow: 0 1px 4px rgba(20, 50, 35, .09);
+}
+
+.sales-overview-panel .insights-chart-wrap {
+    min-height: 245px;
+    margin: 7px 0 0;
+    padding: 6px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.sales-overview-panel .business-insights-chart {
+    min-height: 225px;
+}
+
+.sales-overview-panel .business-insights-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.sales-overview-panel .chart-grid-line {
+    stroke: #edf1ee;
+    stroke-dasharray: 3 4;
+}
+
+.sales-overview-panel .chart-axis-label {
+    fill: #929d96;
+    font-family: var(--body);
+    font-size: 10px;
+}
+
+.sales-overview-panel .chart-line {
+    stroke: #378bdc;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sales-overview-panel .chart-area {
+    fill: rgba(63, 143, 220, .12);
+}
+
+.sales-overview-panel .chart-point {
+    fill: #fff;
+    stroke: #378bdc;
+    stroke-width: 2;
+}
+
+.sales-chart-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 9px;
+    border-top: 1px solid #f0f3f0;
+    color: #89958d;
+    font-size: 9px;
+}
+
+.sales-chart-foot > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.sales-chart-foot i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #378bdc;
+}
+
+/* Inventory alerts */
+.inventory-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.inventory-panel .dashboard-panel-heading {
+    margin-bottom: 12px;
+}
+
+.inventory-alert-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 72px;
+    padding: 12px 0;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.inventory-alert-row:hover .inventory-alert-copy strong {
+    color: #16835e;
+}
+
+.inventory-alert-icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.inventory-alert-icon.out { background: #fff0ed; color: #c56c5d; }
+.inventory-alert-icon.low { background: #fff5e8; color: #c28a3d; }
+
+.inventory-alert-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.inventory-alert-copy strong {
+    color: #304239;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.inventory-alert-copy small {
+    color: #929d96;
+    font-size: 9px;
+}
+
+.inventory-alert-row > b {
+    color: #b47c3a;
+    font-size: 17px;
+}
+
+.inventory-panel-footer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 7px 12px;
+    align-items: center;
+    margin-top: auto;
+    padding: 15px 12px 0;
+}
+
+.inventory-panel-footer span {
+    color: #849188;
+    font-size: 10px;
+}
+
+.inventory-panel-footer strong {
+    color: #263d31;
+    font-size: 17px;
+}
+
+.inventory-panel-footer a {
+    grid-column: 1 / -1;
+    color: #34795a;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+/* Lower tables and product list */
+.dashboard-secondary-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(270px, 1fr);
+    gap: 16px;
+    margin-bottom: 17px;
+}
+
+.dashboard-panel-heading.compact {
+    align-items: center;
+    margin-bottom: 13px;
+}
+
+.dashboard-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.dashboard-recent-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.dashboard-recent-table th {
+    padding: 10px 9px;
+    background: #f7f9f7;
+    color: #849188;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .6px;
+}
+
+.dashboard-recent-table td {
+    padding: 12px 9px;
+    border-bottom: 1px solid #eef2ef;
+    color: #65746b;
+    font-size: 9px;
+}
+
+.dashboard-recent-table td strong {
+    color: #34483d;
+    font-size: 9px;
+}
+
+.dashboard-recent-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.dashboard-order-status {
+    display: inline-flex;
+    padding: 4px 7px;
+    border-radius: 999px;
+    background: #edf1ee;
+    color: #63746a;
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.dashboard-order-status.pending { background: #fff4e5; color: #a8752e; }
+.dashboard-order-status.confirmed,
+.dashboard-order-status.processing { background: #eaf1ff; color: #4775c5; }
+.dashboard-order-status.shipped { background: #e8f1ff; color: #3e78ba; }
+.dashboard-order-status.delivered { background: #e5f4eb; color: #278052; }
+.dashboard-order-status.cancelled { background: #fbeceb; color: #b65b53; }
+
+.dashboard-table-state {
+    padding: 22px 10px !important;
+    color: #8b978f !important;
+    font-size: 10px !important;
+    text-align: center;
+}
+
+.dashboard-product-list {
+    display: grid;
+    gap: 0;
+}
+
+.dashboard-product-item {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    padding: 10px 0;
+    border-bottom: 1px solid #eef2ef;
+}
+
+.dashboard-product-item:last-child {
+    border-bottom: 0;
+}
+
+.dashboard-product-thumb {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #f1f5f1;
+    color: #8ba294;
+}
+
+.dashboard-product-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dashboard-product-placeholder {
+    color: #73917f;
+    font-size: 19px;
+}
+
+.dashboard-product-placeholder[hidden] {
+    display: none;
+}
+
+.dashboard-product-info {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dashboard-product-info strong {
+    overflow: hidden;
+    color: #35493e;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dashboard-product-info small {
+    color: #929d96;
+    font-size: 8px;
+    text-transform: capitalize;
+}
+
+.dashboard-product-price {
+    color: #247d57;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dashboard-quick-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.dashboard-quick-links > a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    padding: 13px 15px;
+    border: 1px solid #e7ece8;
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color .18s ease, transform .18s ease;
+}
+
+.dashboard-quick-links > a:hover {
+    transform: translateY(-2px);
+    border-color: #cfe0d2;
+}
+
+.dashboard-quick-links > a > span {
+    color: #39805f;
+    font-size: 17px;
+}
+
+.dashboard-quick-links > a > div {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.dashboard-quick-links strong {
+    color: #34483d;
+    font-size: 10px;
+}
+
+.dashboard-quick-links small {
+    color: #929d96;
+    font-size: 8px;
+}
+
+.dashboard-quick-links b {
+    color: #34795a;
+    font-size: 13px;
+}
+
+/* Hide old legacy dashboard blocks if cached markup remains */
+.dashboard-todo-section,
+.business-insights-panel:not(.sales-overview-panel) {
+    display: none;
+}
+
+/* Responsive layout */
+@media (max-width: 1100px) {
+    .dashboard-primary-grid,
+    .dashboard-secondary-grid {
+        grid-template-columns: minmax(0, 1.4fr) minmax(250px, 1fr);
+    }
+    .dashboard-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 850px) {
+    .dashboard-primary-grid,
+    .dashboard-secondary-grid {
+        grid-template-columns: 1fr;
+    }
+    .inventory-panel {
+        min-height: 230px;
+    }
+}
+
+@media (max-width: 650px) {
+    .dashboard-content {
+        padding: 24px 16px;
+    }
+    .dashboard-heading.dashboard-intro {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+        padding-bottom: 19px;
+    }
+    .dashboard-intro h1 {
+        font-size: 35px;
+    }
+    .dashboard-intro .dashboard-date {
+        width: 100%;
+        min-width: 0;
+    }
+    .dashboard-kpi-grid {
+        gap: 9px;
+    }
+    .dashboard-kpi-card {
+        padding: 13px;
+    }
+    .dashboard-kpi-card > strong {
+        font-size: 22px;
+    }
+    .dashboard-surface {
+        padding: 15px;
+    }
+    .sales-overview-panel .dashboard-panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .sales-overview-panel .insights-range-switch {
+        width: 100%;
+    }
+    .sales-overview-panel .insights-range-switch button {
+        flex: 1;
+    }
+    .sales-chart-summary > div:first-child strong {
+        font-size: 22px;
+    }
+    .dashboard-quick-links {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 400px) {
+    .dashboard-kpi-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .dashboard-kpi-top {
+        font-size: 9px;
+    }
+    .dashboard-kpi-icon {
+        width: 27px;
+        height: 27px;
+    }
+    .dashboard-panel-heading h2 {
+        font-size: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-kpi-card,
+    .dashboard-view-link,
+    .dashboard-quick-links > a {
+        transition: none;
+    }
+}
+
+/* Dark mode companion styles */
+html.admin-dark-theme .dashboard-intro {
+    border-bottom-color: #34443a;
+}
+html.admin-dark-theme .dashboard-intro .dashboard-date,
+html.admin-dark-theme .dashboard-kpi-card,
+html.admin-dark-theme .dashboard-surface,
+html.admin-dark-theme .dashboard-quick-links > a {
+    background: #202a24;
+    border-color: #35443a;
+    color: #e3ebe4;
+    box-shadow: 0 7px 22px rgba(0, 0, 0, .13);
+}
+html.admin-dark-theme .dashboard-intro .dashboard-date strong,
+html.admin-dark-theme .dashboard-kpi-card > strong,
+html.admin-dark-theme .dashboard-panel-heading h2,
+html.admin-dark-theme .sales-chart-summary > div:first-child strong,
+html.admin-dark-theme .inventory-panel-footer strong,
+html.admin-dark-theme .dashboard-recent-table td strong,
+html.admin-dark-theme .dashboard-product-info strong,
+html.admin-dark-theme .dashboard-quick-links strong {
+    color: #e1ebe2;
+}
+html.admin-dark-theme .dashboard-kpi-top,
+html.admin-dark-theme .dashboard-kpi-card > small,
+html.admin-dark-theme .dashboard-panel-heading p,
+html.admin-dark-theme .inventory-alert-copy small,
+html.admin-dark-theme .sales-chart-summary > div:first-child span,
+html.admin-dark-theme .dashboard-recent-table td,
+html.admin-dark-theme .dashboard-product-info small,
+html.admin-dark-theme .dashboard-quick-links small {
+    color: #a0ada3;
+}
+html.admin-dark-theme .dashboard-view-link,
+html.admin-dark-theme .sales-overview-panel .insights-range-switch,
+html.admin-dark-theme .sales-chart-summary .insights-metric-switch {
+    background: #29372f;
+    border-color: #405146;
+    color: #cbd9ce;
+}
+html.admin-dark-theme .sales-overview-panel .insights-range-switch button,
+html.admin-dark-theme .sales-chart-summary .insights-metric-switch button {
+    color: #bac9bd;
+}
+html.admin-dark-theme .sales-overview-panel .insights-range-switch button.active {
+    background: #3b5946;
+    color: #e1eee2;
+}
+html.admin-dark-theme .sales-chart-summary .insights-metric-switch button.active {
+    background: #405b48;
+    color: #e5efe6;
+}
+html.admin-dark-theme .sales-overview-panel .chart-grid-line {
+    stroke: #39483e;
+}
+html.admin-dark-theme .sales-overview-panel .chart-axis-label {
+    fill: #a0ada3;
+}
+html.admin-dark-theme .sales-overview-panel .chart-line {
+    stroke: #70a9e8;
+}
+html.admin-dark-theme .sales-overview-panel .chart-area {
+    fill: rgba(112, 169, 232, .12);
+}
+html.admin-dark-theme .sales-overview-panel .chart-point {
+    fill: #202a24;
+    stroke: #70a9e8;
+}
+html.admin-dark-theme .inventory-alert-row,
+html.admin-dark-theme .dashboard-recent-table td,
+html.admin-dark-theme .dashboard-product-item,
+html.admin-dark-theme .sales-chart-foot {
+    border-color: #35443a;
+}
+html.admin-dark-theme .inventory-alert-copy strong,
+html.admin-dark-theme .dashboard-quick-links b,
+html.admin-dark-theme .dashboard-product-price,
+html.admin-dark-theme .inventory-panel-footer a {
+    color: #a8c9ac;
+}
+html.admin-dark-theme .inventory-panel-footer span,
+html.admin-dark-theme .dashboard-table-state,
+html.admin-dark-theme .sales-chart-foot {
+    color: #a0ada3 !important;
+}
+html.admin-dark-theme .dashboard-recent-table th {
+    background: #29372f;
+    color: #bdcabe;
+}
+html.admin-dark-theme .dashboard-order-status {
+    background: #35443a;
+    color: #dce6de;
+}
+html.admin-dark-theme .dashboard-order-status.pending { background: #4a3b29; color: #f0c98e; }
+html.admin-dark-theme .dashboard-order-status.confirmed,
+html.admin-dark-theme .dashboard-order-status.processing,
+html.admin-dark-theme .dashboard-order-status.shipped { background: #293c54; color: #a9c9f0; }
+html.admin-dark-theme .dashboard-order-status.delivered { background: #244334; color: #a9dbb9; }
+html.admin-dark-theme .dashboard-order-status.cancelled { background: #4b302d; color: #e7b2a9; }
+html.admin-dark-theme .dashboard-product-thumb {
+    background: #29372f;
+}
+html.admin-dark-theme .dashboard-product-info strong,
+html.admin-dark-theme .inventory-panel-footer strong,
+html.admin-dark-theme .dashboard-quick-links strong {
+    color: #e1ebe2;
+}
+
+
+/* Bottom overview sections */
+.dashboard-orders-bottom,
+.dashboard-products-bottom {
+    width: 100%;
+    margin-bottom: 17px;
+}
+.dashboard-products-bottom .dashboard-product-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+.dashboard-products-bottom .dashboard-product-item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #edf1ee;
+    border-radius: 10px;
+    background: #fff;
+}
+.dashboard-products-bottom .dashboard-product-thumb {
+    width: 100%;
+    height: 150px;
+    border-radius: 8px;
+}
+.dashboard-products-bottom .dashboard-product-info {
+    gap: 5px;
+}
+.dashboard-products-bottom .dashboard-product-info strong {
+    font-size: 11px;
+}
+.dashboard-products-bottom .dashboard-product-info small {
+    font-size: 9px;
+}
+.dashboard-products-bottom .dashboard-product-price {
+    margin-top: auto;
+    font-size: 12px;
+}
+html.admin-dark-theme .dashboard-products-bottom .dashboard-product-item {
+    background: #202a24;
+    border-color: #35443a;
+}
+@media (max-width: 1100px) {
+    .dashboard-products-bottom .dashboard-product-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 650px) {
+    .dashboard-products-bottom .dashboard-product-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+    .dashboard-products-bottom .dashboard-product-thumb {
+        height: 120px;
+    }
+}
+
+
+/* Dashboard KPI date-range control */
+.dashboard-intro .dashboard-date-filter {
+    display: flex;
+    min-width: 205px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+}
+.dashboard-date-filter label {
+    color: #819087;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+.dashboard-date-filter select,
+.dashboard-date-filter input {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 9px;
+    border: 1px solid #e3eae4;
+    border-radius: 7px;
+    background: #fff;
+    color: #263b30;
+    font: inherit;
+    font-size: 11px;
+}
+.dashboard-date-filter small {
+    color: #87948b;
+    font-size: 9px;
+}
+.dashboard-date-filter input[hidden] {
+    display: none;
+}
+html.admin-dark-theme .dashboard-date-filter select,
+html.admin-dark-theme .dashboard-date-filter input {
+    border-color: #405146;
+    background: #29372f;
+    color: #e1ebe2;
+}
+html.admin-dark-theme .dashboard-date-filter label,
+html.admin-dark-theme .dashboard-date-filter small {
+    color: #a0ada3;
+}
+@media (max-width: 650px) {
+    .dashboard-intro .dashboard-date-filter {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+
+/* Metis-inspired Revenue Overview card — presentation only.
+   Existing MIZUMI API data, date controls and chart rendering remain untouched. */
+.metis-revenue-card {
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid #e6e9ef;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(31, 45, 61, .045);
+}
+.metis-revenue-header {
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 20px;
+    border-bottom: 1px solid #edf0f4;
+}
+.metis-revenue-header h2 {
+    margin: 0;
+    color: #344054;
+    font-family: var(--body);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.15px;
+}
+.metis-revenue-card .insights-range-switch {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 0;
+    padding: 2px;
+    border: 1px solid #dfe4eb;
+    border-radius: 5px;
+    background: #fff;
+}
+.metis-revenue-card .insights-range-switch button {
+    min-width: 42px;
+    min-height: 28px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: #667085;
+    font-size: 10px;
+    font-weight: 600;
+    transition: background .15s ease, color .15s ease;
+}
+.metis-revenue-card .insights-range-switch button.active {
+    background: #435f8c;
+    color: #fff;
+    box-shadow: none;
+}
+.metis-revenue-body {
+    padding: 18px 20px 14px;
+}
+.metis-revenue-card .sales-chart-summary {
+    margin: 0;
+    align-items: flex-end;
+}
+.metis-revenue-card .sales-chart-summary > div:first-child strong {
+    color: #26364b;
+    font-size: 26px;
+    font-weight: 650;
+    letter-spacing: -.8px;
+    line-height: 1.15;
+}
+.metis-revenue-card .sales-chart-summary > div:first-child span {
+    color: #8792a2;
+    font-size: 10px;
+}
+.metis-revenue-card .insights-metric-switch {
+    padding: 2px;
+    border: 1px solid #e4e8ee;
+    border-radius: 5px;
+    background: #f8f9fb;
+}
+.metis-revenue-card .insights-metric-switch button {
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: 3px;
+    color: #748094;
+    font-size: 10px;
+}
+.metis-revenue-card .insights-metric-switch button.active {
+    background: #fff;
+    color: #435f8c;
+    box-shadow: 0 1px 3px rgba(20, 34, 55, .12);
+}
+.metis-revenue-period {
+    margin: 5px 0 0;
+    color: #98a1af;
+    font-size: 10px;
+}
+.metis-revenue-card .insights-chart-wrap {
+    min-height: 320px;
+    margin: 10px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.metis-revenue-card .business-insights-chart {
+    min-height: 320px;
+}
+.metis-revenue-card .business-insights-chart svg {
+    display: block;
+    width: 100%;
+    height: 320px;
+    min-height: 320px;
+}
+.metis-revenue-card .chart-grid-line {
+    stroke: #edf0f4;
+    stroke-dasharray: 0;
+}
+.metis-revenue-card .chart-axis-label {
+    fill: #929baa;
+    font-size: 10px;
+}
+.metis-revenue-card .chart-line {
+    stroke: #5278ad;
+    stroke-width: 2.5;
+}
+.metis-revenue-card .chart-area {
+    fill: url(#mizumiRevenueAreaGradient);
+}
+.metis-revenue-card .chart-point {
+    fill: #fff;
+    stroke: #5278ad;
+    stroke-width: 2;
+}
+.metis-revenue-card .sales-chart-foot {
+    padding-top: 11px;
+    border-top: 1px solid #edf0f4;
+    color: #8a94a3;
+    font-size: 10px;
+}
+.metis-revenue-card .sales-chart-foot i {
+    background: #5278ad;
+}
+.metis-revenue-card .chart-no-data {
+    margin-top: -28px;
+    color: #98a1af;
+    font-size: 11px;
+    text-align: center;
+    pointer-events: none;
+}
+html.admin-dark-theme .metis-revenue-card {
+    border-color: #35443a;
+    background: #202a24;
+}
+html.admin-dark-theme .metis-revenue-header {
+    border-bottom-color: #35443a;
+}
+html.admin-dark-theme .metis-revenue-header h2,
+html.admin-dark-theme .metis-revenue-card .sales-chart-summary > div:first-child strong {
+    color: #e1ebe2;
+}
+html.admin-dark-theme .metis-revenue-card .insights-range-switch,
+html.admin-dark-theme .metis-revenue-card .insights-metric-switch {
+    border-color: #405146;
+    background: #29372f;
+}
+html.admin-dark-theme .metis-revenue-card .insights-range-switch button,
+html.admin-dark-theme .metis-revenue-card .insights-metric-switch button {
+    color: #bac9bd;
+}
+html.admin-dark-theme .metis-revenue-card .insights-range-switch button.active {
+    background: #5278ad;
+    color: #fff;
+}
+html.admin-dark-theme .metis-revenue-card .insights-metric-switch button.active {
+    background: #405b48;
+    color: #e5efe6;
+}
+html.admin-dark-theme .metis-revenue-card .chart-grid-line,
+html.admin-dark-theme .metis-revenue-card .sales-chart-foot {
+    border-color: #35443a;
+    stroke: #39483e;
+}
+html.admin-dark-theme .metis-revenue-card .chart-axis-label,
+html.admin-dark-theme .metis-revenue-period,
+html.admin-dark-theme .metis-revenue-card .sales-chart-summary > div:first-child span {
+    fill: #a0ada3;
+    color: #a0ada3;
+}
+html.admin-dark-theme .metis-revenue-card .chart-line {
+    stroke: #83a8d7;
+}
+html.admin-dark-theme .metis-revenue-card .chart-area {
+    fill: url(#mizumiRevenueAreaGradient);
+}
+html.admin-dark-theme .metis-revenue-card .chart-point {
+    fill: #202a24;
+    stroke: #83a8d7;
+}
+@media (max-width: 650px) {
+    .metis-revenue-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 11px;
+        padding: 15px;
+    }
+    .metis-revenue-header .insights-range-switch {
+        width: 100%;
+    }
+    .metis-revenue-header .insights-range-switch button {
+        flex: 1;
+    }
+    .metis-revenue-body {
+        padding: 15px;
+    }
+    .metis-revenue-card .insights-chart-wrap,
+    .metis-revenue-card .business-insights-chart,
+    .metis-revenue-card .business-insights-chart svg {
+        min-height: 260px;
+    }
+}
+
+
+/* Interactive chart hover — crosshair and Metis-style value tooltip */
+.metis-revenue-card .business-insights-chart {
+    position: relative;
+}
+.metis-revenue-card .business-insights-chart svg {
+    cursor: crosshair;
+    touch-action: pan-y;
+}
+.metis-revenue-card .chart-hover-guide {
+    stroke: #aeb8c7;
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+    pointer-events: none;
+}
+.metis-revenue-card .chart-hover-dot {
+    fill: #5278ad;
+    stroke: #fff;
+    stroke-width: 2.5;
+    pointer-events: none;
+}
+.metis-revenue-card .chart-hover-tooltip {
+    position: absolute;
+    z-index: 5;
+    display: none;
+    min-width: 150px;
+    padding: 10px 12px;
+    border: 1px solid #e3e7ed;
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(25, 39, 58, .14);
+    color: #344054;
+    font-size: 11px;
+    line-height: 1.4;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 12px));
+}
+.metis-revenue-card .chart-hover-tooltip.is-visible {
+    display: grid;
+    gap: 7px;
+}
+.metis-revenue-card .chart-tooltip-date {
+    padding-bottom: 6px;
+    border-bottom: 1px solid #edf0f4;
+    color: #667085;
+    font-weight: 600;
+}
+.metis-revenue-card .chart-tooltip-value {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+.metis-revenue-card .chart-tooltip-value i {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #5278ad;
+}
+.metis-revenue-card .chart-tooltip-value strong {
+    font-weight: 500;
+}
+.metis-revenue-card .chart-tooltip-value b {
+    margin-left: auto;
+    color: #26364b;
+    font-weight: 700;
+}
+html.admin-dark-theme .metis-revenue-card .chart-hover-guide {
+    stroke: #788b9d;
+}
+html.admin-dark-theme .metis-revenue-card .chart-hover-dot {
+    fill: #83a8d7;
+    stroke: #202a24;
+}
+html.admin-dark-theme .metis-revenue-card .chart-hover-tooltip {
+    border-color: #405146;
+    background: #29372f;
+    color: #e1ebe2;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .28);
+}
+html.admin-dark-theme .metis-revenue-card .chart-tooltip-date {
+    border-bottom-color: #405146;
+    color: #bac9bd;
+}
+html.admin-dark-theme .metis-revenue-card .chart-tooltip-value b {
+    color: #e1ebe2;
+}

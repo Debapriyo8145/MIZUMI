@@ -1,0 +1,111 @@
+/* MIZUMI AQUATICS — CATEGORY PICKER */
+
+.catalog-upload-content {
+    width: min(1450px, 100%);
+    margin: 0 auto;
+    padding: 38px 4.2% 26px;
+    color: var(--ink);
+}
+.catalog-upload-heading {
+    display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:24px;
+}
+.catalog-upload-heading h1 {
+    margin:10px 0 7px; color:var(--forest); font:600 54px/1 var(--heading);
+}
+.catalog-upload-heading h1 span { color:var(--gold); }
+.catalog-upload-heading p { color:var(--muted); font-size:13px; line-height:1.7; }
+.catalog-back-link {
+    padding-bottom:5px; border-bottom:1px solid var(--sage); color:var(--forest);
+    font-size:12px; font-weight:700; white-space:nowrap;
+}
+.product-workflow-tabs {
+    display:flex; align-items:stretch; gap:5px; margin:0 0 22px;
+    border-bottom:1px solid var(--border); overflow-x:auto;
+}
+.product-workflow-tab {
+    min-height:45px; padding:0 17px; display:inline-flex; align-items:center; justify-content:center;
+    flex:0 0 auto; border:0; border-bottom:2px solid transparent; background:transparent;
+    color:var(--muted); font:600 12px var(--body); text-decoration:none; white-space:nowrap;
+}
+.product-workflow-tab.active { border-bottom-color:var(--forest); color:var(--forest); }
+.catalog-category-picker-card {
+    min-width:0; padding:22px; background:var(--white); border:1px solid var(--border);
+}
+.catalog-picker-toolbar { display:flex; justify-content:space-between; align-items:center; gap:18px; }
+.catalog-picker-toolbar h2 {
+    margin-top:6px; color:var(--forest); font:600 29px/1.1 var(--heading);
+}
+.catalog-picker-search {
+    width:min(420px,48%); min-height:44px; padding:0 12px; display:flex; align-items:center; gap:10px;
+    border:1px solid var(--border); background:#fff; color:var(--muted);
+}
+.catalog-picker-search > span { font-size:20px; }
+.catalog-picker-search input { width:100%; min-width:0; min-height:40px; border:0; outline:0; background:transparent; color:var(--ink); font:12px var(--body); }
+.catalog-picker-search button { border:0; background:transparent; color:var(--forest); font:700 10px var(--body); cursor:pointer; }
+.catalog-picker-search button[hidden] { display:none; }
+.catalog-category-breadcrumb {
+    min-height:42px; margin:14px 0 12px; padding:9px 12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px;
+    border:1px solid var(--border); background:#f4f5f1; color:var(--forest); font-size:11px;
+}
+.catalog-category-breadcrumb span { color:var(--muted); font-size:9px; font-weight:700; letter-spacing:.7px; }
+.catalog-category-columns {
+    display:flex; align-items:stretch; gap:9px; min-height:220px; max-height:470px;
+    padding-bottom:6px; overflow-x:auto; overflow-y:hidden;
+}
+.catalog-category-column {
+    flex:0 0 245px; min-width:215px; display:flex; flex-direction:column;
+    border:1px solid var(--border); background:#fbfbf8;
+}
+.catalog-category-column-heading {
+    min-height:42px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    border-bottom:1px solid var(--border); background:#e9ede7; color:var(--forest); font-size:12px;
+}
+.catalog-category-column-heading small { color:var(--muted); font-size:10px; }
+.catalog-category-column-list { display:grid; align-content:start; min-height:170px; overflow-y:auto; }
+.catalog-category-option {
+    width:100%; min-height:54px; padding:9px 14px; display:flex; align-items:center; gap:12px;
+    border:0; border-bottom:1px solid var(--border); background:#fff; color:var(--ink);
+    text-align:left; cursor:pointer; transition:background .16s,color .16s;
+}
+.catalog-category-option:hover { background:#f3f6f0; }
+.catalog-category-option.selected { background:#3f2bbb; color:#fff; }
+.catalog-category-option.inactive { opacity:.5; cursor:not-allowed; }
+.catalog-category-option-copy { min-width:0; flex:1; display:grid; gap:3px; }
+.catalog-category-option-copy strong { font-size:12px; line-height:1.35; }
+.catalog-category-option-copy small { color:var(--muted); font-size:9px; line-height:1.35; }
+.catalog-category-option.selected .catalog-category-option-copy small { color:rgba(255,255,255,.78); }
+.catalog-category-option-arrow { font-size:19px; }
+.catalog-category-empty,.catalog-loading { padding:18px 12px; color:var(--muted); font-size:11px; line-height:1.6; }
+.catalog-category-search-results { flex-basis:420px; }
+.catalog-picker-footer {
+    margin-top:18px; padding-top:16px; display:flex; align-items:center; justify-content:space-between; gap:20px;
+    border-top:1px solid var(--border);
+}
+.catalog-picker-footer p { max-width:580px; color:var(--muted); font-size:11px; line-height:1.6; }
+.catalog-picker-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+.catalog-button-primary,.catalog-button-plain {
+    min-height:42px; padding:0 17px; display:inline-flex; align-items:center; justify-content:center;
+    border:1px solid var(--forest); font:700 11px var(--body); text-decoration:none; cursor:pointer;
+}
+.catalog-button-primary { background:var(--forest); color:#fff; }
+.catalog-button-primary:hover { background:var(--sage); border-color:var(--sage); }
+.catalog-button-primary:disabled { opacity:.42; cursor:not-allowed; }
+.catalog-button-plain { background:transparent; color:var(--forest); }
+.catalog-button-plain:hover { background:var(--ivory); }
+@media(max-width:800px) {
+    .catalog-upload-content { padding:30px 20px 20px; }
+    .catalog-picker-toolbar,.catalog-picker-footer { align-items:stretch; flex-direction:column; }
+    .catalog-picker-search { width:100%; }
+    .catalog-picker-actions { justify-content:stretch; }
+    .catalog-picker-actions > * { flex:1; }
+}
+@media(max-width:520px) {
+    .catalog-upload-content { padding:26px 14px 18px; }
+    .catalog-upload-heading { align-items:flex-start; flex-direction:column; }
+    .catalog-upload-heading h1 { font-size:44px; }
+    .catalog-category-picker-card { padding:14px 11px; }
+    .catalog-category-column { flex-basis:215px; min-width:205px; }
+    .catalog-category-columns { max-height:360px; }
+    .catalog-picker-actions { flex-direction:column; }
+    .catalog-picker-actions > * { width:100%; }
+}

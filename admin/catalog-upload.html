@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+<script>try{if(localStorage.getItem("mizumiAdminTheme")==="dark")document.documentElement.classList.add("admin-dark-theme");}catch(e){}</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalog Upload | MIZUMI Aquatics</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/catalog-upload.css">
+    <link rel="stylesheet" href="css/admin-theme.css">
+<link rel="stylesheet" href="css/admin-dark-theme.css">
+    <script src="js/catalog-upload.js" defer></script>
+  <link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
+<script src="js/admin-theme.js" defer></script>
+    <link rel="stylesheet" href="css/admin-unified-ui.css">
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+    <aside class="admin-sidebar" id="adminSidebar">
+        <a href="index.html" class="brand" aria-label="MIZUMI Aquatics home">
+            <img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo">
+        </a>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-label">STORE MANAGEMENT</div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link"><span class="nav-symbol">◈</span><span>Overview</span></a>
+            <a href="products.html" class="sidebar-link active"><span class="nav-symbol">▦</span><span>Products</span></a>
+            <a href="orders.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Orders</span></a>
+            <a href="messages.html" class="sidebar-link"><span class="nav-symbol">✉</span><span>Messages</span></a>
+            <div class="sidebar-group">
+                <button type="button" class="sidebar-group-toggle" aria-expanded="false">
+                    <span class="nav-symbol">✎</span><span>Update content</span><span class="sidebar-group-chevron">⌄</span>
+                </button>
+                <div class="sidebar-subnav">
+                    <a href="announcement.html" class="sidebar-sublink">Announcement</a>
+                    <a href="hero.html" class="sidebar-sublink">Hero Manager</a>
+                    <a href="reviews.html" class="sidebar-sublink">Review Manager</a>
+                    <a href="about.html" class="sidebar-sublink">About Page Manager</a>
+                </div>
+            </div>
+        </nav>
+        <div class="sidebar-label sidebar-label-secondary">BUSINESS</div>
+        <nav class="sidebar-nav">
+            <a href="analytics.html" class="sidebar-link"><span class="nav-symbol">▥</span><span>Analytics</span></a>
+            <a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a>
+            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div>
+            <a href="../index.html" class="sidebar-website-link"><span>↗</span>View storefront</a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <button type="button" class="mobile-menu-button" id="mobileMenuButton" aria-label="Open navigation" aria-expanded="false">☰</button>
+                <div class="breadcrumb">
+                    <span>Administration</span><span class="breadcrumb-separator">/</span>
+                    <a href="products.html">Products</a><span class="breadcrumb-separator">/</span>
+                    <strong>Catalog upload</strong>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="admin-user"><div class="admin-avatar">A</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store Admin</small></div></div>
+                <button type="button" class="logout-button" id="logoutButton">Sign out <span>↗</span></button>
+            </div>
+        </header>
+
+        <div class="catalog-upload-content">
+            <section class="catalog-upload-heading">
+                <div>
+                    <span class="section-eyebrow">PRODUCT SETUP · CATEGORY SELECTION</span>
+                    <h1>Select a category<span>.</span></h1>
+                    <p>Choose the final category where this product belongs. Product varieties will be entered as product names on the next page.</p>
+                </div>
+                <a href="products.html" class="catalog-back-link">← Back to catalogue</a>
+            </section>
+
+            <nav class="product-workflow-tabs" aria-label="Product management sections">
+                <a class="product-workflow-tab" href="products.html">Product catalogue</a>
+                <a class="product-workflow-tab active" href="catalog-upload.html" aria-current="page">Add product</a>
+            </nav>
+
+            <section class="catalog-category-picker-card">
+                <div class="catalog-picker-toolbar">
+                    <div>
+                        <span class="panel-eyebrow">YOUR PRODUCT CATEGORIES</span>
+                        <h2>Browse category levels</h2>
+                    </div>
+                    <label class="catalog-picker-search">
+                        <span aria-hidden="true">⌕</span>
+                        <input type="search" id="categorySearch" placeholder="Search categories..." autocomplete="off">
+                        <button type="button" id="clearCategorySearch" hidden>Clear</button>
+                    </label>
+                </div>
+                <div class="catalog-category-breadcrumb" id="categoryBreadcrumb">
+                    <span>SELECTED PATH</span>
+                    <strong>Select a category to begin.</strong>
+                </div>
+                <div class="catalog-category-columns" id="categoryColumns" aria-label="Cascading product categories">
+                    <div class="catalog-loading">Loading categories...</div>
+                </div>
+                <div class="catalog-picker-footer">
+                    <p id="categorySelectionHint">Select a category. Categories with children open another level; only final-level categories can be used for products.</p>
+                    <div class="catalog-picker-actions">
+                        <button type="button" class="catalog-button-primary" id="continueToDetails" disabled>Continue to product details →</button>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="admin-footer">
+                <span>© 2026 MIZUMI Aquatics. All rights reserved.</span>
+                <span>Made for aquatic enthusiasts.</span>
+            </footer>
+        </div>
+    </main>
+</div>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="catalog-upload-toast" id="catalogToast" role="status" aria-live="polite"></div>
+
+<script>
+document.querySelectorAll(".sidebar-group-toggle").forEach(button => {
+    button.addEventListener("click", () => {
+        const group = button.closest(".sidebar-group");
+        const isOpen = group.classList.toggle("is-open");
+        button.setAttribute("aria-expanded", String(isOpen));
+    });
+});
+</script>
+</body>
+</html>

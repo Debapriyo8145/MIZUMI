@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173d35">
+<title>Shipping &amp; Delivery Policy | MIZUMI Aquatics</title>
+<meta name="description" content="Read MIZUMI Aquatics shipping, delivery, live aquatic packing and dispatch information.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/shipping-policy.css">
+<script src="js/shipping-policy.js" defer></script>
+<script src="js/store-settings.js" defer></script>
+  <link rel="icon" type="image/png" href="backend/img/logo/mizumi_mark_white.png">
+</head>
+<body>
+<main class="shipping-policy-page">
+    <div class="shipping-policy-wrap">
+        <a class="shipping-policy-back" href="index.html">← Back to MIZUMI Aquatics</a>
+        <div class="shipping-policy-eyebrow">MIZUMI AQUATICS</div>
+        <h1>Shipping &amp; Delivery</h1>
+        <p class="shipping-policy-lead">Delivery information for aquarium equipment, live fish, shrimp and aquatic plants.</p>
+        <p id="shippingPolicyLoadStatus" class="shipping-policy-load">Loading current delivery information…</p>
+
+        <section class="shipping-policy-card" aria-labelledby="shipping-process-heading">
+            <span class="shipping-policy-kicker">HOW SHIPPING WORKS</span>
+            <h2 id="shipping-process-heading">From order to delivery</h2>
+            <ol>
+                <li><strong>Order review:</strong> We check the items ordered, stock availability, destination PIN code and whether a suitable courier can carry the shipment.</li>
+                <li><strong>Shipping confirmation:</strong> Delivery availability, the estimated delivery window and applicable shipping charges are confirmed after checking the destination and parcel requirements. An order is not a promise of delivery to every PIN code.</li>
+                <li><strong>Packing and dispatch:</strong> Once the shipment is ready and the delivery arrangements are confirmed, we pack the items appropriately and hand the parcel to the selected delivery service.</li>
+                <li><strong>In transit:</strong> Delivery time is an estimate, not a guaranteed arrival date. Courier capacity, route conditions, weather, service interruptions and destination restrictions can affect transit.</li>
+                <li><strong>At delivery:</strong> Please make sure someone is available at the delivery address to receive and check the parcel promptly.</li>
+            </ol>
+        </section>
+
+        <section class="shipping-policy-card shipping-policy-live" aria-labelledby="live-shipping-guide-heading">
+            <span class="shipping-policy-kicker">LIVE FISH &amp; AQUATIC ANIMALS</span>
+            <h2 id="live-shipping-guide-heading">How we ship live fish, shrimp and other aquatic stock</h2>
+            <p>Live animals need special handling. Live-stock orders are accepted for shipping only when the destination, available transport service and current conditions are suitable for safe transit.</p>
+            <ul>
+                <li><strong>Before dispatch:</strong> We check destination serviceability and transport conditions. We may contact you to confirm details or explain available options.</li>
+                <li><strong>Special packing:</strong> Live aquatic stock is packed separately from ordinary equipment and accessories, using suitable fish bags, water and protective outer packaging as appropriate for the shipment.</li>
+                <li><strong>Weather and safety:</strong> Extreme heat, cold, heavy rain, transport disruption or other conditions that could put the animals at risk may delay dispatch. We may hold a shipment until it is safer to send.</li>
+                <li><strong>Delivery address:</strong> Provide a complete address and an active phone number. Ensure that someone can receive the parcel as soon as the courier attempts delivery. Missed delivery attempts or an unreachable recipient can put live animals at risk.</li>
+                <li><strong>On arrival:</strong> Open and check the package promptly. Follow the acclimation and care instructions supplied with the shipment. Do not release new arrivals directly into the aquarium without appropriate acclimation.</li>
+                <li><strong>Arrival problems:</strong> If an animal arrives dead, damaged or incorrect, contact us immediately and follow the evidence and reporting instructions in our <a href="refund-policy.html">Refund &amp; DOA Policy</a>. Keep the packaging and take clear photos or video where possible.</li>
+            </ul>
+            <p><strong>Please note:</strong> Live aquatic shipping is not available to every location or on every date. We will confirm whether we can safely ship to your PIN code before dispatch.</p>
+        </section>
+
+        <section class="shipping-policy-card" aria-labelledby="equipment-shipping-heading">
+            <span class="shipping-policy-kicker">AQUARIUM EQUIPMENT &amp; ACCESSORIES</span>
+            <h2 id="equipment-shipping-heading">How we ship non-live products</h2>
+            <ul>
+                <li>Equipment, accessories and other non-live products are packed according to their size, weight and handling needs.</li>
+                <li>Fragile items may require additional protective packaging. Large or bulky items may need a different courier or delivery arrangement.</li>
+                <li>Shipping cost and availability depend on the packed parcel dimensions, weight, destination PIN code and courier serviceability.</li>
+                <li>Check the parcel and its contents when delivered. Report visible damage, missing items or an incorrect product through our <a href="contact.html">Contact page</a>.</li>
+            </ul>
+        </section>
+
+        <section class="shipping-policy-card" aria-labelledby="delivery-estimate-heading">
+            <span class="shipping-policy-kicker">ESTIMATES, DELAYS &amp; CUSTOMER RESPONSIBILITY</span>
+            <h2 id="delivery-estimate-heading">What you should know</h2>
+            <ul>
+                <li>Processing time is the time needed to prepare an order. Transit time is the time taken by the courier after dispatch. They are different stages.</li>
+                <li>Any delivery window shown on this page or shared by our team is an estimate, not a guaranteed courier commitment.</li>
+                <li>Dispatch may be postponed if stock, packaging, courier availability, weather or other safe-shipping conditions require it.</li>
+                <li>Please provide accurate delivery details and keep your phone available for delivery-related calls.</li>
+                <li>If your parcel is delayed, appears damaged or has a tracking issue, contact MIZUMI with your order details.</li>
+            </ul>
+        </section>
+
+        <section class="shipping-policy-card" id="standardDeliveryPolicy" hidden>
+            <span class="shipping-policy-kicker">EQUIPMENT &amp; ACCESSORIES</span>
+            <h2>Standard delivery</h2>
+            <p id="standardDeliveryTime" class="shipping-policy-time"></p>
+            <p id="standardDispatchDays" class="shipping-policy-muted"></p>
+            <p id="standardCoverage"></p>
+            <div id="standardPolicyText" class="shipping-policy-copy"></div>
+        </section>
+
+        <section class="shipping-policy-card shipping-policy-live" id="liveAquaticDeliveryPolicy" hidden>
+            <span class="shipping-policy-kicker">LIVE AQUATIC STOCK</span>
+            <h2 id="live-aquatic">Fish, shrimp &amp; aquatic plants</h2>
+            <p id="liveDeliveryTime" class="shipping-policy-time"></p>
+            <p id="liveDispatchDays" class="shipping-policy-muted"></p>
+            <p id="liveCoverage"></p>
+            <div id="livePolicyText" class="shipping-policy-copy"></div>
+            <div id="liveWeatherNotice" class="shipping-policy-alert" hidden></div>
+            <h3>Live arrival instructions</h3>
+            <div id="liveArrivalPolicy" class="shipping-policy-copy"></div>
+        </section>
+
+        <section class="shipping-policy-card" id="shippingPolicyFallback">
+            <h2>Need a delivery estimate?</h2>
+            <p>Delivery availability, courier acceptance and shipping charges depend on the products, final packed parcel measurements and destination PIN code. Contact MIZUMI before dispatch for confirmation.</p>
+            <a href="contact.html">Contact MIZUMI Aquatics →</a>
+        </section>
+
+        <p class="shipping-policy-footnote">Delivery ranges are estimates, not guaranteed courier commitments. Orders may be delayed or held where courier serviceability, weather or safe transport conditions require it. Shipping charges are confirmed after packing and before dispatch.</p>
+        <a class="shipping-policy-contact" href="contact.html">Questions about an order? Contact us.</a>
+        <nav class="policy-footer-nav" aria-label="Policy navigation">
+<a class="shipping-policy-contact" href="index.html">← Back to MIZUMI Aquatics</a>
+<a class="shipping-policy-contact" href="shipping-policy.html">Shipping &amp; Delivery</a>
+
+<a class="shipping-policy-contact" href="refund-policy.html">Returns &amp; Refunds</a>
+<a class="shipping-policy-contact" href="privacy.html">Privacy Policy</a>
+<a class="shipping-policy-contact" href="terms.html">Terms &amp; Conditions</a>
+<a class="shipping-policy-contact" href="contact.html">Contact MIZUMI →</a>
+</nav>
+    </div>
+</main>
+  <script src="js/nav-active.js" defer></script>
+</body>
+</html>

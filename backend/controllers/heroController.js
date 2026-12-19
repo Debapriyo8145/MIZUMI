@@ -1,0 +1,178 @@
+import fs from "fs/promises";
+import path from "path";
+import sharp from "sharp";
+import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
+
+import Hero from "../models/Hero.js";
+import { sanitizeContentUrl } from "../utils/safeContentUrl.js";
+import { validateHeroPayload } from "../utils/heroValidation.js";
+import { uploadDirectory } from "../config/uploads.js";
+
+const HERO_ID = "homepage-hero";
+const HERO_IMAGE_NAME = "homepage-hero.webp";
+
+const defaultHero = {
+    _id: HERO_ID,
+    eyebrow: "A WORLD BENEATH THE SURFACE",
+    heading: "Bring Nature Into Your Living Space.",
+    description:
+        "Discover extraordinary freshwater fish, thoughtfully selected aquarium essentials and everything you need to create your own underwater world.",
+    primaryButtonText: "Explore Our Collection",
+    primaryButtonUrl: "shop.html",
+    secondaryButtonText: "Our Services",
+    secondaryButtonUrl: "#services",
+    heroNote: "INSPIRED BY NATURE. CREATED FOR AQUATIC LIFE.",
+    imageUrl: "",
+    imagePositionX: 50,
+    imagePositionY: 48,
+    overlayOpacity: 65,
+    isActive: true
+};
+
+
+async function getOrCreateHero() {
+    let hero = await Hero.findById(HERO_ID);
+
+    if (!hero) {
+        hero = await Hero.create(defaultHero);
+    }
+
+    return hero;
+}
+
+// GET /api/v1/hero
+export async function getHero(req, res) {
+    try {
+        const storedHero = await getOrCreateHero();
+        const hero = {
+            ...storedHero.toObject(),
+            primaryButtonUrl: sanitizeContentUrl(storedHero.primaryButtonUrl, { fallback: "shop.html", maxLength: 300 }),
+            secondaryButtonUrl: sanitizeContentUrl(storedHero.secondaryButtonUrl, { fallback: "#services", maxLength: 300 }),
+            imageUrl: sanitizeContentUrl(storedHero.imageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 })
+        };
+
+        return res.status(200).json({
+            success: true,
+            hero
+        });
+
+    } catch (error) {
+        console.error("Get hero error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not load homepage hero."
+        });
+    }
+}
+
+// PUT /api/v1/hero
+export async function updateHero(req, res) {
+    try {
+        const validation = validateHeroPayload(req.body);
+        if (!validation.valid) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid homepage hero content.",
+                errors: validation.errors
+            });
+        }
+
+        const hero = await Hero.findByIdAndUpdate(
+            HERO_ID,
+            { $set: validation.updates },
+            {
+                new: true,
+                runValidators: true,
+                upsert: true,
+                setDefaultsOnInsert: true
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Homepage hero updated successfully.",
+            hero
+        });
+
+    } catch (error) {
+        if (error.name === "ValidationError" || error.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid homepage hero content."
+            });
+        }
+
+        console.error("Update hero error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Could not update homepage hero."
+        });
+    }
+}
+
+// POST /api/v1/hero/image
+export async function uploadHeroImage(req, res) {
+    try {
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select an image."
+            });
+        }
+
+        await validateImageBuffer(req.file.buffer);
+
+        const imagePath = path.join(
+            uploadDirectory,
+            HERO_IMAGE_NAME
+        );
+
+        await fs.mkdir(uploadDirectory, { recursive: true });
+
+        await sharp(req.file.buffer, { limitInputPixels: 40000000, failOn: "error" })
+            .rotate()
+            .resize({
+                width: 2400,
+                withoutEnlargement: true
+            })
+            .webp({
+                quality: 85,
+                effort: 5
+            })
+            .toFile(imagePath);
+
+        const imageUrl =
+            `/uploads/products/${HERO_IMAGE_NAME}?v=${Date.now()}`;
+
+        const hero = await Hero.findByIdAndUpdate(
+            HERO_ID,
+            {
+                $set: { imageUrl }
+            },
+            {
+                new: true,
+                upsert: true,
+                setDefaultsOnInsert: true
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Hero image uploaded successfully.",
+            imageUrl,
+            hero
+        });
+
+    } catch (error) {
+        if (error instanceof ImageValidationError) {
+            return res.status(400).json({ success: false, message: error.message });
+        }
+
+        console.error("Hero image upload error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Could not upload hero image."
+        });
+    }
+}

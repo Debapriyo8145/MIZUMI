@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Verify Email | MIZUMI Aquatics</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f3f6f3; color: #17211d; font-family: Arial, sans-serif; }
+        main { width: min(100%, 480px); padding: 38px; background: #fff; border: 1px solid #e4ebe5; border-radius: 14px; text-align: center; box-shadow: 0 16px 45px rgba(20, 50, 35, .08); }
+        h1 { margin: 0 0 12px; font-size: 26px; }
+        p { line-height: 1.6; color: #5c6b63; }
+        button, a { display: inline-block; margin-top: 14px; padding: 13px 22px; border: 0; border-radius: 7px; background: #123f35; color: #fff; text-decoration: none; font-weight: 700; cursor: pointer; }
+        button:disabled { opacity: .6; cursor: wait; }
+        #status { min-height: 28px; }
+    </style>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-MN7JHL39');</script>
+<!-- End Google Tag Manager -->
+  <link rel="icon" type="image/png" href="backend/img/logo/mizumi_mark_white.png">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MN7JHL39"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+    <main>
+        <h1>MIZUMI Aquatics</h1>
+        <p id="status" role="status" aria-live="polite">Ready to verify your email address.</p>
+        <button id="verifyButton" type="button">Verify email address</button>
+        <p><a id="accountLink" href="account.html" hidden>Open my account</a></p>
+    </main>
+    <script>
+        const API_BASE_URL = "http://localhost:5000/api/v1";
+        const statusElement = document.getElementById("status");
+        const verifyButton = document.getElementById("verifyButton");
+        const accountLink = document.getElementById("accountLink");
+        const token = new URLSearchParams(window.location.search).get("token");
+
+        verifyButton.addEventListener("click", async () => {
+            if (!token) {
+                statusElement.textContent = "This verification link is invalid or incomplete. Request a new link from the account page.";
+                verifyButton.hidden = true;
+                return;
+            }
+
+            verifyButton.disabled = true;
+            statusElement.textContent = "Verifying your email...";
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/customer-auth/verify-email`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({ token })
+                });
+                const result = await response.json();
+
+                if (!response.ok) throw new Error(result.message || "Verification failed.");
+
+                statusElement.textContent = result.message || "Email verified. Signing you in...";
+                verifyButton.hidden = true;
+                accountLink.hidden = false;
+                window.setTimeout(() => {
+                    window.location.replace("account.html");
+                }, 1200);
+            } catch (error) {
+                statusElement.textContent = error.message;
+                verifyButton.disabled = false;
+            }
+        });
+
+        if (!token) {
+            statusElement.textContent = "This verification link is invalid or incomplete. Request a new link from the account page.";
+            verifyButton.hidden = true;
+        }
+    </script>
+    <p style="text-align:center;margin:24px 12px;font-size:12px;line-height:2"><a href="shipping-policy.html">Shipping &amp; Delivery</a> ·  · <a href="refund-policy.html">Refund Policy</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact MIZUMI</a></p>
+<script src="js/store-settings.js" defer></script>
+  <script src="js/nav-active.js" defer></script>
+</body>
+</html>
