@@ -260,7 +260,7 @@
       display: inline-flex;
       align-items: center;
       gap: 15px;
-      background: var(--sage);
+      background: var(--forest);
       color: white;
       border: 1px solid var(--sage);
       padding: 15px 25px;
@@ -272,8 +272,9 @@
     }
 
     .btn-primary-custom:hover {
+      border: 1px solid var(--sage);
       background: var(--forest);
-      border-color: var(--forest);
+      /* border-color: var(--forest); */
       color: white;
       transform: translateY(-2px);
     }
