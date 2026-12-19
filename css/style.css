@@ -2049,77 +2049,6 @@ html body :is(strong, b) {
 
 
 /* =========================================================
-   MOBILE NAVIGATION — SOFT NEUMORPHIC MENU
-   Desktop navigation remains unchanged.
-========================================================= */
-@media (max-width: 767px) {
-  .main-nav .nav-links.show {
-    top: calc(100% + 9px);
-    left: 12px;
-    width: calc(100% - 24px);
-    max-height: min(72vh, 560px);
-    overflow-y: auto;
-    padding: 17px;
-    gap: 10px;
-    align-items: stretch;
-    border: 1px solid rgba(255,255,255,.9);
-    border-radius: 22px;
-    background: #edf1eb;
-    box-shadow: 9px 9px 22px rgba(37,53,47,.16),
-                -9px -9px 22px rgba(255,255,255,.96);
-  }
-
-  .main-nav .nav-links.show li {
-    width: 100%;
-    padding: 0;
-    border: 0;
-  }
-
-  .main-nav .nav-links.show li a {
-    display: flex;
-    align-items: center;
-    min-height: 46px;
-    width: 100%;
-    padding: 12px 16px;
-    border: 1px solid rgba(255,255,255,.8);
-    border-radius: 14px;
-    background: #edf1eb;
-    color: #35483d;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.35;
-    text-decoration: none;
-    box-shadow: 4px 4px 9px rgba(37,53,47,.12),
-                -4px -4px 9px rgba(255,255,255,.95);
-    transition: box-shadow .2s ease, color .2s ease, transform .2s ease;
-  }
-
-  .main-nav .nav-links.show li a:active {
-    transform: translateY(1px);
-  }
-
-  .main-nav .nav-links.show li a.active,
-  .main-nav .nav-links.show li a[aria-current="page"] {
-    color: #173d35 !important;
-    background: #e8eee7;
-    box-shadow: inset 3px 3px 7px rgba(37,53,47,.13),
-                inset -3px -3px 7px rgba(255,255,255,.95);
-  }
-
-  .main-nav .nav-links.show li a:focus-visible {
-    outline: 2px solid #78947b;
-    outline-offset: 3px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .main-nav .nav-links.show li a {
-    transition: none;
-  }
-}
-
-
-/* =========================================================
    MIZUMI MOBILE BOTTOM NAVIGATION
    Persistent neumorphic dock; original links are unchanged.
    Desktop navigation is intentionally unaffected.
@@ -2224,8 +2153,6 @@ html body :is(strong, b) {
   .main-nav .nav-links a[href="services.html"]::before,
   .main-nav .nav-links a[href="index.html#services"]::before { content: "\f0ad"; }
   .main-nav .nav-links a[href="about.html"]::before { content: "\f05a"; }
-  .main-nav .nav-links a[href="contact.html"],
-  .main-nav .nav-links a[href="index.html#contact"] { }
   .main-nav .nav-links a[href="contact.html"]::before,
   .main-nav .nav-links a[href="index.html#contact"]::before { content: "\f0e0"; }
   .main-nav .nav-links a[href="account.html#ordersSection"]::before { content: "\f466"; }
@@ -2322,4 +2249,20 @@ html body :is(strong, b) {
 
 @media (prefers-reduced-motion: reduce) {
   .main-nav .nav-links li a { transition: none !important; }
+}
+
+/* Policy pages do not load the icon font; use native text glyphs here. */
+@media (max-width: 767px) {
+  .policy-footer-nav a::before {
+    font-family: Arial, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 16px !important;
+    content: "⌂";
+  }
+  .policy-footer-nav a[href="shop.html"]::before { content: "⌂"; }
+  .policy-footer-nav a[href="shipping-policy.html"]::before { content: "↗"; }
+  .policy-footer-nav a[href="refund-policy.html"]::before { content: "↶"; }
+  .policy-footer-nav a[href="privacy.html"]::before,
+  .policy-footer-nav a[href="terms.html"]::before { content: "▤"; }
+  .policy-footer-nav a[href="contact.html"]::before { content: "✉"; }
 }
