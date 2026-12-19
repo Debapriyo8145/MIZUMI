@@ -2117,3 +2117,209 @@ html body :is(strong, b) {
     transition: none;
   }
 }
+
+
+/* =========================================================
+   MIZUMI MOBILE BOTTOM NAVIGATION
+   Persistent neumorphic dock; original links are unchanged.
+   Desktop navigation is intentionally unaffected.
+========================================================= */
+@media (max-width: 767px) {
+  body {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .main-nav .mobile-toggle {
+    display: none !important;
+  }
+
+  .main-nav .nav-links,
+  .main-nav .nav-links.show {
+    position: fixed !important;
+    top: auto !important;
+    right: 12px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    left: 12px !important;
+    z-index: 3000 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: space-around !important;
+    gap: 2px !important;
+    width: auto !important;
+    max-width: 620px;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: 8px 6px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    list-style: none !important;
+    border: 1px solid rgba(255,255,255,.95) !important;
+    border-radius: 21px !important;
+    background: #edf1eb !important;
+    box-shadow: 8px 8px 20px rgba(37,53,47,.17),
+                -8px -8px 20px rgba(255,255,255,.98) !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .main-nav .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .main-nav .nav-links li {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  .main-nav .nav-links li a {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+    min-height: 58px !important;
+    width: 100% !important;
+    padding: 6px 3px !important;
+    border: 1px solid transparent !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    color: #5f6c61 !important;
+    font-size: 8px !important;
+    font-weight: 600 !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+    text-decoration: none !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    box-shadow: none !important;
+    transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+  }
+
+  .main-nav .nav-links li a::before {
+    display: block;
+    flex: 0 0 auto;
+    font-family: "Font Awesome 6 Free";
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+    color: currentColor;
+    content: "\f015";
+  }
+
+  /* Icon mapping follows each existing navigation destination. */
+  .main-nav .nav-links a[href="shop.html"]::before { content: "\f54e"; }
+  .main-nav .nav-links a[href*="category=fish"]::before { content: "\f578"; }
+  .main-nav .nav-links a[href*="category=plants"]::before { content: "\f4d8"; }
+  .main-nav .nav-links a[href*="category=equipment"]::before { content: "\f013"; }
+  .main-nav .nav-links a[href*="category=food"]::before { content: "\f2e7"; }
+  .main-nav .nav-links a[href="premium-specimens.html"]::before { content: "\f3a5"; }
+  .main-nav .nav-links a[href="services.html"]::before,
+  .main-nav .nav-links a[href="index.html#services"]::before { content: "\f0ad"; }
+  .main-nav .nav-links a[href="about.html"]::before { content: "\f05a"; }
+  .main-nav .nav-links a[href="contact.html"],
+  .main-nav .nav-links a[href="index.html#contact"] { }
+  .main-nav .nav-links a[href="contact.html"]::before,
+  .main-nav .nav-links a[href="index.html#contact"]::before { content: "\f0e0"; }
+  .main-nav .nav-links a[href="account.html#ordersSection"]::before { content: "\f466"; }
+  .main-nav .nav-links a[href="account.html"]::before { content: "\f007"; }
+  .main-nav .nav-links a[href="wishlist.html"]::before { content: "\f004"; }
+  .main-nav .nav-links a[href="cart.html"]::before { content: "\f07a"; }
+  .main-nav .nav-links a[href="checkout.html"]::before { content: "\f023"; }
+  .main-nav .nav-links a[href="privacy.html"]::before,
+  .main-nav .nav-links a[href="terms.html"]::before { content: "\f15c"; }
+  .main-nav .nav-links a[href="refund-policy.html"]::before { content: "\f2f1"; }
+  .main-nav .nav-links a[href="shipping-policy.html"]::before { content: "\f0d1"; }
+
+  .main-nav .nav-links li a.active,
+  .main-nav .nav-links li a[aria-current="page"] {
+    color: #173d35 !important;
+    background: #e6ece4 !important;
+    border-color: rgba(255,255,255,.95) !important;
+    box-shadow: inset 3px 3px 7px rgba(37,53,47,.15),
+                inset -3px -3px 7px rgba(255,255,255,.98) !important;
+  }
+
+  .main-nav .nav-links li a:focus-visible {
+    outline: 2px solid #78947b !important;
+    outline-offset: 2px;
+  }
+
+  /* Footer policy links become the same persistent bottom dock. */
+  .policy-page:has(.policy-footer-nav),
+  .shipping-policy-page:has(.policy-footer-nav) {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .policy-footer-nav {
+    position: fixed !important;
+    top: auto !important;
+    right: 12px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    left: 12px !important;
+    z-index: 3000 !important;
+    display: flex !important;
+    justify-content: space-around !important;
+    gap: 2px !important;
+    margin: 0 auto !important;
+    padding: 8px 6px !important;
+    overflow-x: auto !important;
+    border: 1px solid rgba(255,255,255,.95) !important;
+    border-radius: 21px !important;
+    background: #edf1eb !important;
+    box-shadow: 8px 8px 20px rgba(37,53,47,.17),
+                -8px -8px 20px rgba(255,255,255,.98) !important;
+    scrollbar-width: none;
+  }
+
+  .policy-footer-nav::-webkit-scrollbar { display: none; }
+
+  .policy-footer-nav a {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+    min-height: 58px !important;
+    padding: 6px 3px !important;
+    border: 1px solid transparent !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    color: #5f6c61 !important;
+    font-size: 7px !important;
+    font-weight: 600 !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+    text-decoration: none !important;
+    white-space: normal !important;
+    box-shadow: none !important;
+  }
+
+  .policy-footer-nav a::before {
+    font-family: "Font Awesome 6 Free";
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+    content: "\f015";
+  }
+
+  .policy-footer-nav a[href="shop.html"]::before { content: "\f54e"; }
+  .policy-footer-nav a[href="shipping-policy.html"]::before { content: "\f0d1"; }
+  .policy-footer-nav a[href="refund-policy.html"]::before { content: "\f2f1"; }
+  .policy-footer-nav a[href="privacy.html"]::before,
+  .policy-footer-nav a[href="terms.html"]::before { content: "\f15c"; }
+  .policy-footer-nav a[href="contact.html"]::before { content: "\f0e0"; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-nav .nav-links li a { transition: none !important; }
+}
