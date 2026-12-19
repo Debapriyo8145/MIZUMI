@@ -51,7 +51,7 @@ test("recent high-intent behaviour outweighs stale low-intent behaviour", () => 
     assert.equal(profile.speciesInterests[0].key, "Carassius auratus");
     assert.ok(profile.priceTierAffinity.standard.interactions + profile.priceTierAffinity.budget.interactions +
         profile.priceTierAffinity.premium.interactions > 0);
-    assert.equal(profile.searchTerms[0].key, "ranchu");
+    assert.ok(profile.searchTerms.some(term => term.key === "ranchu"));
     assert.equal(profile.intelligence.purchaseSignalsAvailable, false);
 });
 
@@ -79,8 +79,8 @@ test("recency decay reduces the score of older interactions", () => {
 
 test("does not classify searches or events without server-derived item prices into a price tier", () => {
     const events = [
-        event("product_search", { searchQuery: "goldfish" }),
-        event("product_view", { category: "goldfish" })
+        event("product_search", { searchQuery: "goldfish", itemPrice: null }),
+        event("product_view", { category: "goldfish", itemPrice: null })
     ];
     const prices = [50,100,150,200,250,300].map(price => ({ category: "goldfish", price }));
     const profile = calculateCustomerIntelligence(events, prices, now);

@@ -89,6 +89,7 @@ export function buildPriceBands(priceRows = []) {
 }
 
 export function resolvePriceTier(category, price, bands) {
+    if (price === null || price === undefined || price === "") return null;
     const value = Number(price);
     if (!Number.isFinite(value) || value < 0 || (bands?.all?.sampleSize || 0) < 3) return null;
     const key = String(category || "").trim().toLowerCase() || "__uncategorized__";
@@ -142,6 +143,7 @@ function buildTierAffinity(events, bands, now, halfLifeDays) {
     const halfLifeMs = halfLifeDays * DAY_MS;
 
     for (const event of events) {
+        if (event.itemPrice === null || event.itemPrice === undefined || event.itemPrice === "") continue;
         const price = Number(event.itemPrice);
         if (!Number.isFinite(price) || price < 0) continue;
         const tier = resolvePriceTier(event.category, price, bands);
@@ -252,14 +254,16 @@ export async function linkCustomerVisitor(customerIdValue, visitorIdValue) {
         throw Object.assign(new Error("This account has reached its browser identity limit."), { statusCode: 409 });
     }
 
-    await CustomerProfile.updateOne(
-        { customerId },
-        { $addToSet: { visitorIds: visitorId } },
-        { upsert: true, setDefaultsOnInsert: true }
-    );
-
     try {
-        return await rebuildCustomerIntelligence(customerId);
+        const linkedProfile = await CustomerProfile.findOneAndUpdate(
+            { customerId },
+            { $addToSet: { visitorIds: visitorId } },
+            { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
+        ).select("visitorIds").lean();
+        return {
+            customerId: String(customerId),
+            visitorIdentityCount: linkedProfile?.visitorIds?.length || 0
+        };
     } catch (error) {
         if (error?.code === 11000) {
             throw Object.assign(new Error("This browser identity is already linked to another customer."),

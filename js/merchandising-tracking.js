@@ -12,6 +12,9 @@
   let observer = null;
   let mutationObserver = null;
   let sending = false;
+  let identityReady = false;
+  let identitySyncInFlight = null;
+  let lastIdentitySyncAt = 0;
   let searchTimers = new WeakMap();
   const seen = new Set();
 
@@ -31,7 +34,7 @@
     return id;
   }
   function enqueue(eventType,fields) {
-    if(consent()!=="granted") return;
+    if(consent()!=="granted" || !identityReady) return;
     try {
       queue.push({
         eventId:uuid(),
@@ -59,6 +62,53 @@
       console.debug("MIZUMI activity event request failed.",error);
     } finally { sending=false; }
   }
+  async function syncVisitorIdentity(force = false) {
+    if(consent()!=="granted") return false;
+    if(identitySyncInFlight) return identitySyncInFlight;
+    if(!force && identityReady && Date.now()-lastIdentitySyncAt<15000) return true;
+
+    identitySyncInFlight=(async()=>{
+      identityReady=false;
+      try {
+        let visitorId=getId(localStorage,VISITOR);
+        let response=await fetch(API+"/profile/link",{
+          method:"POST",credentials:"include",
+          headers:{"Content-Type":"application/json","Accept":"application/json"},
+          body:JSON.stringify({visitorId})
+        });
+        if(response.status===401) {
+          identityReady=true; lastIdentitySyncAt=Date.now(); return true;
+        }
+        let data=await response.json().catch(()=>({}));
+        if(response.status===409 && data.rotateVisitorId===true) {
+          queue=[];
+          stopImpressions();
+          visitorId=uuid();
+          localStorage.setItem(VISITOR,visitorId);
+          sessionStorage.setItem(SESSION,uuid());
+          response=await fetch(API+"/profile/link",{
+            method:"POST",credentials:"include",
+            headers:{"Content-Type":"application/json","Accept":"application/json"},
+            body:JSON.stringify({visitorId})
+          });
+          if(response.status===401) {
+            identityReady=true; lastIdentitySyncAt=Date.now(); return true;
+          }
+          data=await response.json().catch(()=>({}));
+        }
+        if(!response.ok || data.success!==true) throw new Error(data.message || "Could not link personalisation identity.");
+        identityReady=true; lastIdentitySyncAt=Date.now(); return true;
+      } catch(error) {
+        identityReady=false;
+        console.debug("MIZUMI customer identity sync is unavailable.",error);
+        return false;
+      } finally {
+        identitySyncInFlight=null;
+      }
+    })();
+    return identitySyncInFlight;
+  }
+
   function idOf(value) {
     if(typeof value==="string") return value;
     return value ? String(value._id || value.id || value.productId || "") : "";
@@ -154,15 +204,17 @@
     banner.innerHTML='<div class="mizumi-consent-copy"><strong>Personalise MIZUMI product discovery?</strong><p>With your permission, MIZUMI can use products you view, search, save and add to your bag to improve product ordering. Activity may be linked to your customer account while signed in. This is optional.</p><a href="privacy.html">Read our Privacy Policy</a></div><div class="mizumi-consent-actions"><button type="button" class="mizumi-consent-accept">Allow</button><button type="button" class="mizumi-consent-decline">Decline</button></div>';
     banner.querySelector(".mizumi-consent-accept").addEventListener("click",()=>{
       try{localStorage.setItem(CONSENT,"granted");}catch(_){}
-      banner.remove();banner=null;startImpressions();
+      banner.remove();banner=null;
+      syncVisitorIdentity(true).then(ready=>{if(ready) startImpressions();});
     });
     banner.querySelector(".mizumi-consent-decline").addEventListener("click",()=>{
       try{localStorage.setItem(CONSENT,"denied");localStorage.removeItem(VISITOR);sessionStorage.removeItem(SESSION);}catch(_){}
-      queue=[];stopImpressions();banner.remove();banner=null;
+      queue=[];identityReady=false;stopImpressions();banner.remove();banner=null;
     });
     document.body.appendChild(banner);
   }
   function openPreferences() {
+    identityReady=false;queue=[];stopImpressions();
     try{localStorage.removeItem(CONSENT);}catch(_){}
     showBanner();
   }
@@ -170,13 +222,21 @@
     document.addEventListener("click",handleClick,true);
     document.addEventListener("input",handleSearch,true);
     document.querySelectorAll("[data-merchandising-consent-manage]").forEach(button=>button.addEventListener("click",openPreferences));
-    if(consent()==="granted") startImpressions();
+    if(consent()==="granted") syncVisitorIdentity(true).then(ready=>{if(ready) startImpressions();});
     else if(consent()!=="denied") showBanner();
+    window.addEventListener("focus",()=>{
+      if(consent()==="granted") syncVisitorIdentity(false).then(ready=>{if(ready) startImpressions();});
+    });
+    document.addEventListener("visibilitychange",()=>{
+      if(document.visibilityState==="visible" && consent()==="granted") {
+        syncVisitorIdentity(false).then(ready=>{if(ready) startImpressions();});
+      }
+    });
     setInterval(()=>flush(false),5000);
     document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden") flush(true);});
     window.addEventListener("pagehide",()=>flush(true));
   }
-  window.mizumiMerchandising={trackProductView,trackCartAdd,trackWishlistAdd,trackSpecimenView,flush};
+  window.mizumiMerchandising={trackProductView,trackCartAdd,trackWishlistAdd,trackSpecimenView,flush,syncVisitorIdentity};
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initialize,{once:true});
   else initialize();
 })();
