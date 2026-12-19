@@ -5,6 +5,14 @@ import { optionalProtectCustomer, protectCustomer } from "../middleware/customer
 import { getMyIntelligence, linkMyVisitorIdentity } from "../controllers/customerIntelligenceController.js";
 
 const router = express.Router();
+const profileLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 15,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { success: false, message: "Too many profile refresh requests. Please try again shortly." }
+});
+
 const eventLimiter = rateLimit({
     windowMs: 60 * 1000,
     limit: 60,
@@ -14,6 +22,6 @@ const eventLimiter = rateLimit({
 });
 
 router.post("/", eventLimiter, optionalProtectCustomer, ingestEvents);
-router.get("/profile", protectCustomer, getMyIntelligence);
+router.get("/profile", profileLimiter, protectCustomer, getMyIntelligence);
 router.post("/profile/link", eventLimiter, protectCustomer, linkMyVisitorIdentity);
 export default router;

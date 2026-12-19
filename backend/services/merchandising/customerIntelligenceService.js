@@ -241,6 +241,7 @@ export async function linkCustomerVisitor(customerIdValue, visitorIdValue) {
     if (!UUID_PATTERN.test(visitorId)) throw badRequest("Invalid visitor identifier.");
 
     const existing = await CustomerProfile.findOne({ customerId }).select("visitorIds").lean();
+    const isNewVisitorForCustomer = !existing?.visitorIds?.includes(visitorId);
     if (existing?.visitorIds?.length >= 100 && !existing.visitorIds.includes(visitorId)) {
         throw Object.assign(new Error("This account has reached its browser identity limit."), { statusCode: 409 });
     }
@@ -265,10 +266,17 @@ export async function linkCustomerVisitor(customerIdValue, visitorIdValue) {
         { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
     ).select("visitorIds").lean();
 
-    return {
+    const result = {
         customerId: String(customerId),
         visitorIdentityCount: linkedProfile?.visitorIds?.length || 0
     };
+
+    // The first authenticated link folds pre-login anonymous events into the account profile.
+    if (isNewVisitorForCustomer) {
+        const rebuilt = await rebuildCustomerIntelligence(customerId);
+        result.eventsAnalyzed = rebuilt.intelligence.eventsAnalyzed;
+    }
+    return result;
 }
 
 export async function rebuildCustomerIntelligence(customerIdValue, now = new Date()) {
