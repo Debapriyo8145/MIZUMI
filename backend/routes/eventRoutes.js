@@ -1,7 +1,8 @@
 import express from "express";
 import rateLimit from "express-rate-limit";
 import { ingestEvents } from "../controllers/eventController.js";
-import { optionalProtectCustomer } from "../middleware/customerAuthMiddleware.js";
+import { optionalProtectCustomer, protectCustomer } from "../middleware/customerAuthMiddleware.js";
+import { getMyIntelligence, linkMyVisitorIdentity } from "../controllers/customerIntelligenceController.js";
 
 const router = express.Router();
 const eventLimiter = rateLimit({
@@ -13,4 +14,6 @@ const eventLimiter = rateLimit({
 });
 
 router.post("/", eventLimiter, optionalProtectCustomer, ingestEvents);
+router.get("/profile", protectCustomer, getMyIntelligence);
+router.post("/profile/link", eventLimiter, protectCustomer, linkMyVisitorIdentity);
 export default router;

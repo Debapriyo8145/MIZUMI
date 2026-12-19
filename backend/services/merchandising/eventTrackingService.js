@@ -72,17 +72,22 @@ export async function ingestCustomerEvents(rawEvents, customerId = null) {
         };
         if (event.productId) {
             const product = await Product.findOne({ _id: event.productId, isActive: true })
-                .select("_id category").lean();
+                .select("_id category subcategory price specifications.scientificName").lean();
             if (!product) throw clientError("A product in the event is unavailable.");
             document.product = product._id;
             document.category = product.category || "";
+            document.subcategory = product.subcategory || "";
+            document.species = String(product.specifications?.scientificName || "").trim().slice(0, 120);
+            document.itemPrice = Number.isFinite(Number(product.price)) ? Number(product.price) : null;
         }
         if (event.specimenId) {
             const specimen = await FishSpecimen.findOne({ specimenId: event.specimenId })
-                .select("_id species").lean();
+                .select("_id species price").lean();
             if (!specimen) throw clientError("A specimen in the event could not be found.");
             document.specimen = specimen._id;
-            document.category = specimen.species || "";
+            document.category = "premium-specimens";
+            document.species = specimen.species || "";
+            document.itemPrice = Number.isFinite(Number(specimen.price)) ? Number(specimen.price) : null;
         }
         if (event.searchQuery) document.searchQuery = event.searchQuery;
         prepared.push(document);

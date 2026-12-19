@@ -13,6 +13,9 @@ const customerEventSchema = new mongoose.Schema({
     product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", default: null },
     specimen: { type: mongoose.Schema.Types.ObjectId, ref: "FishSpecimen", default: null },
     category: { type: String, trim: true, maxlength: 120, default: "" },
+    subcategory: { type: String, trim: true, maxlength: 120, default: "" },
+    species: { type: String, trim: true, maxlength: 120, default: "" },
+    itemPrice: { type: Number, min: 0, default: null },
     searchQuery: { type: String, trim: true, maxlength: 120, default: "" },
     sourcePage: { type: String, trim: true, maxlength: 160, default: "/" }
 }, { timestamps: true, versionKey: false, strict: "throw" });

@@ -16,7 +16,7 @@ export async function linkMyVisitorIdentity(req, res) {
         const profile = await linkCustomerVisitor(req.customer._id, req.body?.visitorId);
         return res.status(200).json({ success: true, linked: true, profile });
     } catch (error) {
-        if (error.statusCode === 400 || error.statusCode === 409) {
+        if (error.statusCode === 400 || error.statusCode === 409 || error.statusCode === 503) {
             return res.status(error.statusCode).json({
                 success: false,
                 code: error.code || "INVALID_VISITOR_ID",

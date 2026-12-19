@@ -50,6 +50,9 @@ jobs:
           node --check backend/services/merchandising/eventTrackingService.js
           node --check backend/controllers/eventController.js
           node --check backend/routes/eventRoutes.js
+          node --check backend/models/CustomerProfile.js
+          node --check backend/services/merchandising/customerIntelligenceService.js
+          node --check backend/controllers/customerIntelligenceController.js
           node --check js/merchandising-tracking.js
           node --check js/shop.js
           node --check js/product-view.js

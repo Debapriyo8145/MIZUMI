@@ -90,7 +90,7 @@ export function buildPriceBands(priceRows = []) {
 
 export function resolvePriceTier(category, price, bands) {
     const value = Number(price);
-    if (!Number.isFinite(value) || value < 0 || !bands?.all?.sampleSize) return null;
+    if (!Number.isFinite(value) || value < 0 || (bands?.all?.sampleSize || 0) < 3) return null;
     const key = String(category || "").trim().toLowerCase() || "__uncategorized__";
     const band = bands.byCategory?.get(key) || bands.all;
     if (band.lowerUpper === null || band.upperUpper === null) return null;
@@ -248,9 +248,6 @@ export async function linkCustomerVisitor(customerIdValue, visitorIdValue) {
     }
 
     const existing = await CustomerProfile.findOne({ customerId }).select("visitorIds").lean();
-    if (!existing && await CustomerProfile.countDocuments({}) > 5000000) {
-        throw Object.assign(new Error("Customer intelligence storage is temporarily unavailable."), { statusCode: 503 });
-    }
     if (existing?.visitorIds?.length >= 100 && !existing.visitorIds.includes(visitorId)) {
         throw Object.assign(new Error("This account has reached its browser identity limit."), { statusCode: 409 });
     }
@@ -261,7 +258,15 @@ export async function linkCustomerVisitor(customerIdValue, visitorIdValue) {
         { upsert: true, setDefaultsOnInsert: true }
     );
 
-    return rebuildCustomerIntelligence(customerId);
+    try {
+        return await rebuildCustomerIntelligence(customerId);
+    } catch (error) {
+        if (error?.code === 11000) {
+            throw Object.assign(new Error("This browser identity is already linked to another customer."),
+                { statusCode: 409, code: "VISITOR_ID_ALREADY_LINKED" });
+        }
+        throw error;
+    }
 }
 
 export async function rebuildCustomerIntelligence(customerIdValue, now = new Date()) {
