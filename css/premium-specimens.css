@@ -88,3 +88,89 @@
 @media (max-width: 540px) {
   .ps-nav nav { flex-wrap: wrap; }
 }
+
+/* Premium specimens: persistent mobile bottom dock */
+@media (max-width: 800px) {
+  body {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom));
+  }
+
+  .ps-nav {
+    position: relative;
+    min-height: 72px;
+    padding: 12px 5%;
+  }
+
+  .ps-nav nav {
+    position: fixed;
+    top: auto;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 12px;
+    z-index: 3000;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    gap: 3px;
+    width: auto;
+    margin: 0 auto;
+    padding: 8px 6px;
+    overflow-x: auto;
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 21px;
+    background: #edf1eb;
+    box-shadow: 8px 8px 20px rgba(37,53,47,.17),
+                -8px -8px 20px rgba(255,255,255,.98);
+    scrollbar-width: none;
+  }
+
+  .ps-nav nav::-webkit-scrollbar { display: none; }
+
+  .ps-nav nav a {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 6px 3px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: transparent;
+    color: #5f6c61;
+    font-size: 8px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+    box-shadow: none;
+  }
+
+  .ps-nav nav a::before {
+    font-family: "Font Awesome 6 Free";
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+    content: "\\f015";
+  }
+
+  .ps-nav nav a[href="premium-specimens.html"]::before { content: "\\f3a5"; }
+  .ps-nav nav a[href="shop.html"]::before { content: "\\f54e"; }
+  .ps-nav nav a[href="services.html"]::before { content: "\\f0ad"; }
+  .ps-nav nav a[href="contact.html"]::before { content: "\\f0e0"; }
+
+  .ps-nav nav a.active,
+  .ps-nav nav a[aria-current="page"] {
+    color: #173d35;
+    border-color: rgba(255,255,255,.95);
+    background: #e6ece4;
+    box-shadow: inset 3px 3px 7px rgba(37,53,47,.15),
+                inset -3px -3px 7px rgba(255,255,255,.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-nav nav a { transition: none; }
+}
