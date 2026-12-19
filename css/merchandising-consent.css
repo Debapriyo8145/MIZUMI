@@ -1,0 +1,17 @@
+.mizumi-consent-banner {
+  position:fixed; z-index:12000; inset:auto 18px 18px 18px;
+  display:flex; align-items:center; justify-content:space-between; gap:22px;
+  max-width:920px; margin-left:auto; padding:18px 20px;
+  color:#f7f5ed; background:#25352f; border:1px solid rgba(247,245,237,.2);
+  border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.24);
+  font:14px/1.5 system-ui,sans-serif;
+}
+.mizumi-consent-copy{min-width:0}
+.mizumi-consent-copy strong{display:block;margin-bottom:5px;font-size:15px}
+.mizumi-consent-copy p{margin:0 0 5px;color:rgba(247,245,237,.88)}
+.mizumi-consent-copy a{color:#f7f5ed;text-decoration:underline;text-underline-offset:3px}
+.mizumi-consent-actions{display:flex;flex:0 0 auto;gap:8px}
+.mizumi-consent-actions button{min-height:40px;padding:8px 15px;border:1px solid rgba(247,245,237,.65);border-radius:8px;color:#f7f5ed;background:transparent;font:inherit;font-weight:650;cursor:pointer}
+.mizumi-consent-actions .mizumi-consent-accept{color:#25352f;background:#f7f5ed}
+.mizumi-consent-actions button:focus-visible{outline:3px solid #d9c99c;outline-offset:3px}
+@media(max-width:640px){.mizumi-consent-banner{inset:auto 10px 10px;display:block;padding:15px}.mizumi-consent-actions{margin-top:12px}.mizumi-consent-actions button{flex:1}}
