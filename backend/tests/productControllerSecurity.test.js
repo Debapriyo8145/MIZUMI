@@ -51,7 +51,7 @@ test("public product listing controller uses the DB allowlist and preserves stor
     t.mock.method(Product, "find", () => query);
 
     const res = response();
-    await getProducts({ query: {} }, res);
+    await getProducts({ query: { sort: "name" } }, res);
     assert.equal(res.statusCode, 200);
     assert.equal(selectedProjection, PUBLIC_PRODUCT_PROJECTION);
     assert.equal(res.body.products.length, 1);
