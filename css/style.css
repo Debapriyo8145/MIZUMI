@@ -2044,5 +2044,5 @@ html body :is(strong, b) {
   border:0!important;outline:0!important;box-shadow:none!important;
 }
 .product-card .product-image,.shop-product-media,.wishlist-card-media,.related-product-card img,.ps-card>img{
-  border-radius:17px 17px 8px 8px!important;
+  border-radius:17px 17px 0 0!important;
 }
