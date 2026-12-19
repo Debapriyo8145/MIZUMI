@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import CustomerEvent from "../models/CustomerEvent.js";
 import Product from "../models/Product.js";
+import CustomerVisitorIdentity from "../models/CustomerVisitorIdentity.js";
 import { assertVisitorIdentityOwnership, ingestCustomerEvents, normalizeEventPayload } from "../services/merchandising/eventTrackingService.js";
 
 const base = {
@@ -70,10 +71,10 @@ test("deduplicates ingestion retries and derives product category from MongoDB",
     const inserted = new Set();
     const savedDocuments = [];
 
-    CustomerVisitorIdentity.find = () => ({ select: () => ({ lean: async () => [] }) });
+    CustomerVisitorIdentity.find = () => ({ select: () => ({ lean: async () => [{ visitorId: base.visitorId, customerId: customerObjectId }] }) });
     Product.findOne = () => ({
         select: () => ({
-            lean: async () => ({ _id: productObjectId, category: "fish" })
+            lean: async () => ({ _id: productObjectId, category: "fish", subcategory: "Betta", price: 125, specifications: { scientificName: "Betta splendens" } })
         })
     });
     CustomerEvent.updateOne = async (filter, update) => {
@@ -97,6 +98,9 @@ test("deduplicates ingestion retries and derives product category from MongoDB",
         assert.deepEqual(first, { accepted: 1, duplicates: 0 });
         assert.deepEqual(retry, { accepted: 0, duplicates: 1 });
         assert.equal(savedDocuments[0].category, "fish");
+        assert.equal(savedDocuments[0].subcategory, "Betta");
+        assert.equal(savedDocuments[0].species, "Betta splendens");
+        assert.equal(savedDocuments[0].itemPrice, 125);
         assert.equal(String(savedDocuments[0].customerId), String(customerObjectId));
         assert.equal(Object.hasOwn(savedDocuments[0], "price"), false);
     } finally {
