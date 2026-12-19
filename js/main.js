@@ -15,6 +15,21 @@ const MIZUMI_CONFIG = {
     productsPerSection: 8
 };
 
+function mizumiPersonalizationRequestOptions() {
+    const headers = { Accept: "application/json" };
+    try {
+        if (localStorage.getItem("mizumi_merchandising_consent") === "granted") {
+            const visitorId = localStorage.getItem("mizumi_merchandising_visitor") || "";
+            if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)) {
+                headers["X-MIZUMI-Visitor-Id"] = visitorId;
+            }
+        }
+    } catch (_) {
+        // Product browsing must remain available when storage is disabled.
+    }
+    return { credentials: "include", headers };
+}
+
 /* -------------------- DOM HELPERS -------------------- */
 
 const $ = (selector, parent = document) =>
@@ -377,8 +392,8 @@ async function loadProducts() {
 
         do {
             const response = await fetch(
-                MIZUMI_CONFIG.apiBaseUrl + "/products?limit=" + pageSize + "&page=" + page + "&sort=featured",
-                { headers: { Accept: "application/json" } }
+                MIZUMI_CONFIG.apiBaseUrl + "/products?limit=" + pageSize + "&page=" + page + "&sort=automatic",
+                mizumiPersonalizationRequestOptions()
             );
 
             if (!response.ok) {
@@ -1020,7 +1035,7 @@ function setupSearch() {
             input.setAttribute("aria-expanded", "true");
 
             try {
-                const response = await fetch(`${MIZUMI_CONFIG.apiBaseUrl}/products?search=${encodeURIComponent(query)}&limit=5&page=1`);
+                const response = await fetch(`${MIZUMI_CONFIG.apiBaseUrl}/products?search=${encodeURIComponent(query)}&limit=5&page=1`, mizumiPersonalizationRequestOptions());
                 const data = await response.json();
                 if (!response.ok || requestId !== activeRequest) return;
                 const products = Array.isArray(data.products) ? data.products

@@ -9,11 +9,12 @@ import {
     uploadSpecimenImages
 } from "../controllers/fishSpecimenController.js";
 import { protectAdmin } from "../middleware/authMiddleware.js";
+import { optionalProtectCustomer } from "../middleware/customerAuthMiddleware.js";
 import uploadProductImageMiddleware from "../middleware/imageUpload.js";
 
 const router = express.Router();
 
-router.get("/", getPublicSpecimens);
+router.get("/", optionalProtectCustomer, getPublicSpecimens);
 router.get("/admin", protectAdmin, getAdminSpecimens);
 router.get("/:specimenId", getPublicSpecimenById);
 router.post("/", protectAdmin, createSpecimen);

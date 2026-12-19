@@ -14,6 +14,21 @@ const MIZUMI_SHOP_CONFIG = {
     wishlistStorageKey: "mizumi_wishlist"
 };
 
+function mizumiPersonalizationRequestOptions() {
+    const headers = { Accept: "application/json" };
+    try {
+        if (localStorage.getItem("mizumi_merchandising_consent") === "granted") {
+            const visitorId = localStorage.getItem("mizumi_merchandising_visitor") || "";
+            if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)) {
+                headers["X-MIZUMI-Visitor-Id"] = visitorId;
+            }
+        }
+    } catch (_) {
+        // Product browsing must remain available when storage is disabled.
+    }
+    return { credentials: "include", headers };
+}
+
 // Products are loaded from the Node.js API.
 let shopProducts = [];
 let shopRequestSequence = 0;
@@ -26,7 +41,7 @@ const shopState = {
     inStock: false,
     outStock: false,
     types: [],
-    sort: "featured",
+    sort: "automatic",
     page: 1,
     totalProducts: 0,
     totalPages: 1,
@@ -64,9 +79,15 @@ const shopEscape = value =>
 
 
 async function shopApiRequest(endpoint, options = {}) {
+    const defaults = mizumiPersonalizationRequestOptions();
     const response = await fetch(
         `${MIZUMI_SHOP_CONFIG.apiBaseUrl}${endpoint}`,
-        options
+        {
+            ...defaults,
+            ...options,
+            credentials: options.credentials || "include",
+            headers: { ...defaults.headers, ...(options.headers || {}) }
+        }
     );
 
     const data = await response.json().catch(() => ({}));
@@ -762,7 +783,7 @@ function initShopPage() {
             searchInput.setAttribute("aria-expanded", "true");
 
             try {
-                const response = await fetch(`${MIZUMI_SHOP_CONFIG.apiBaseUrl}/products?search=${encodeURIComponent(query)}&limit=5&page=1`);
+                const response = await fetch(`${MIZUMI_SHOP_CONFIG.apiBaseUrl}/products?search=${encodeURIComponent(query)}&limit=5&page=1`, mizumiPersonalizationRequestOptions());
                 const data = await response.json();
                 if (!response.ok || requestId !== suggestionRequestId) return;
                 const products = Array.isArray(data.products) ? data.products

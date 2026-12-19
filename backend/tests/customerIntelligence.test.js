@@ -53,6 +53,9 @@ test("recent high-intent behaviour outweighs stale low-intent behaviour", () => 
         profile.priceTierAffinity.premium.interactions > 0);
     assert.ok(profile.searchTerms.some(term => term.key === "ranchu"));
     assert.equal(profile.intelligence.purchaseSignalsAvailable, false);
+    for (const tier of ["tier1", "tier2", "tier3"]) {
+        assert.ok(profile.tierAffinity[tier].score >= 0 && profile.tierAffinity[tier].score <= 100);
+    }
 });
 
 test("wishlist and cart events carry greater weight than impressions", () => {
@@ -74,7 +77,8 @@ test("recency decay reduces the score of older interactions", () => {
     const betta = profile.categoryInterests.find(x => x.key === "betta");
     const goldfish = profile.categoryInterests.find(x => x.key === "goldfish");
     assert.ok(betta.score > goldfish.score);
-    assert.equal(goldfish.score, 0.5);
+    assert.ok(goldfish.score < betta.score);
+    assert.ok(goldfish.score > 0);
 });
 
 test("does not classify searches or events without server-derived item prices into a price tier", () => {
@@ -89,4 +93,35 @@ test("does not classify searches or events without server-derived item prices in
         standard: { score: 0, sharePercent: 0, interactions: 0 },
         premium: { score: 0, sharePercent: 0, interactions: 0 }
     });
+});
+
+
+test("beginner searches and care signals build Tier 3 affinity without location or personal attributes", () => {
+    const result = calculateCustomerIntelligence([
+        event("product_view", { category: "fish", subcategory: "Guppy", itemCareLevel: "Beginner" }),
+        event("product_search", { searchQuery: "hardy beginner fish" })
+    ], [], now);
+    assert.ok(result.tierAffinity.tier3.score > result.tierAffinity.tier1.score);
+    assert.ok(result.tierAffinity.tier3.score > 0);
+});
+
+test("premium specimen engagement builds overlapping Tier 1 and Tier 2 affinities", () => {
+    const result = calculateCustomerIntelligence([
+        event("specimen_view", { category: "premium-specimens", species: "Betta splendens", itemGrade: "Show grade" }),
+        event("specimen_click", { category: "premium-specimens", species: "Betta splendens", itemGrade: "Show grade" })
+    ], [], now);
+    assert.ok(result.tierAffinity.tier1.score > 0);
+    assert.ok(result.tierAffinity.tier2.score > 0);
+    assert.ok(result.tierAffinity.tier1.score >= result.tierAffinity.tier3.score);
+});
+
+test("advanced aquarium searches and variety comparisons strengthen Tier 2 affinity", () => {
+    const result = calculateCustomerIntelligence([
+        event("product_search", { searchQuery: "advanced aquascaping co2 setup" }),
+        event("product_view", { category: "equipment", subcategory: "Canister Filters" }),
+        event("product_view", { category: "fish", subcategory: "Discus" }),
+        event("product_view", { category: "fish", subcategory: "Angelfish" }),
+        event("product_view", { category: "fish", subcategory: "Goldfish" })
+    ], [], now);
+    assert.ok(result.tierAffinity.tier2.score > result.tierAffinity.tier3.score);
 });

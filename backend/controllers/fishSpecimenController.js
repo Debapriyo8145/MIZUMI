@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
 import { uploadDirectory, publicApiUrl } from "../config/uploads.js";
 import FishSpecimen from "../models/FishSpecimen.js";
+import { rankSpecimensAutomatically } from "../services/merchandising/automaticRankingService.js";
 import { generateSpecimenId } from "../utils/specimenIdGenerator.js";
 
 const STATUSES = new Set(["available", "reserved", "sold", "quarantined", "removed"]);
@@ -81,10 +82,56 @@ function publicFields(query) {
 
 export async function getPublicSpecimens(req, res) {
     try {
+        // Availability is a hard eligibility rule for individual fish.
         const filter = { isPublished: true, status: "available" };
-        if (req.query.species) filter.species = new RegExp(String(req.query.species).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-        const specimens = await publicFields(FishSpecimen.find(filter)).sort({ createdAt: -1 }).lean();
-        return res.json({ success: true, count: specimens.length, specimens });
+        if (req.query.species) {
+            const escaped = String(req.query.species).replace(/[.*+?^$()|[\]\\{}]/g, "\\$&");
+            filter.species = new RegExp(escaped, "i");
+        }
+
+        const sort = String(req.query.sort || "automatic");
+        if (!["automatic", "featured", "newest", "price-low", "price-high"].includes(sort)) {
+            return res.status(400).json({ success: false, message: "Invalid specimen sorting option." });
+        }
+
+        res.set("Cache-Control", "private, no-store");
+        res.vary("Cookie");
+        res.vary("X-MIZUMI-Visitor-Id");
+
+        let query = publicFields(FishSpecimen.find(filter));
+        let specimens;
+        let ranking = { mode: "manual", personalized: false, strategyVersion: 1 };
+
+        if (sort === "automatic" || sort === "featured") {
+            try {
+                const candidates = await query.lean();
+                const result = await rankSpecimensAutomatically(candidates, {
+                    customerId: req.customer?._id || null,
+                    visitorId: req.get("X-MIZUMI-Visitor-Id")
+                });
+                specimens = result.specimens;
+                ranking = {
+                    mode: "automatic",
+                    personalized: result.personalized,
+                    strategyVersion: result.strategyVersion
+                };
+            } catch (rankingError) {
+                console.error("Automatic specimen ranking unavailable; using newest-first fallback:", rankingError);
+                specimens = await publicFields(FishSpecimen.find(filter))
+                    .sort({ createdAt: -1, _id: 1 })
+                    .lean();
+                ranking = { mode: "automatic-fallback", personalized: false, strategyVersion: 1 };
+            }
+        } else {
+            const sortOptions = {
+                newest: { createdAt: -1, _id: 1 },
+                "price-low": { price: 1, _id: 1 },
+                "price-high": { price: -1, _id: 1 }
+            };
+            specimens = await query.sort(sortOptions[sort]).lean();
+        }
+
+        return res.json({ success: true, count: specimens.length, ranking, specimens });
     } catch (error) {
         console.error("Get public specimens:", error);
         return res.status(500).json({ success: false, message: "Unable to load premium specimens." });

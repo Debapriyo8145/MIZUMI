@@ -13,16 +13,34 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const EVENT_WEIGHTS = Object.freeze({
-    product_impression: 0.12,
-    product_click: 0.40,
-    product_view: 1,
-    wishlist_add: 1.8,
-    cart_add: 2.6,
-    specimen_impression: 0.15,
-    specimen_click: 0.5,
-    specimen_view: 1.2,
-    product_search: 0.55,
-    specimen_search: 0.65
+    product_impression: 1,
+    product_click: 2,
+    product_view: 3,
+    product_search: 4,
+    wishlist_add: 6,
+    cart_add: 8,
+    specimen_impression: 1,
+    specimen_click: 2,
+    specimen_view: 3,
+    specimen_search: 4,
+    // Reserved for trusted backend integrations; browser event ingestion rejects these.
+    purchase: 12,
+    repeat_purchase: 15
+});
+
+const EVENT_HALF_LIFE_DAYS = Object.freeze({
+    product_impression: 7,
+    product_click: 7,
+    product_view: 7,
+    specimen_impression: 7,
+    specimen_click: 7,
+    specimen_view: 7,
+    product_search: 14,
+    specimen_search: 14,
+    wishlist_add: 30,
+    cart_add: 14,
+    purchase: 90,
+    repeat_purchase: 90
 });
 
 const SEARCH_STOP_WORDS = new Set([
@@ -101,82 +119,159 @@ export function resolvePriceTier(category, price, bands) {
     return "premium";
 }
 
-function aggregateInterests(events, field, now, halfLifeDays, bands = null) {
-    const scores = new Map();
-    const halfLifeMs = halfLifeDays * DAY_MS;
+function effectiveEventWeight(event, now) {
+    const eventTime = safeDate(event?.createdAt);
+    const baseWeight = EVENT_WEIGHTS[event?.eventType] || 0;
+    if (!eventTime || baseWeight <= 0) return 0;
+    const halfLifeDays = EVENT_HALF_LIFE_DAYS[event.eventType] || RECENCY_HALF_LIFE_DAYS;
+    const ageMs = Math.max(0, now.getTime() - eventTime.getTime());
+    return baseWeight * Math.pow(0.5, ageMs / (halfLifeDays * DAY_MS));
+}
 
+function aggregateInterests(events, field, now) {
+    const scores = new Map();
     for (const event of events) {
         const key = String(event[field] || "").trim();
         if (!key) continue;
         const eventTime = safeDate(event.createdAt);
-        if (!eventTime) continue;
-        const ageMs = Math.max(0, now.getTime() - eventTime.getTime());
-        const decay = Math.pow(0.5, ageMs / halfLifeMs);
-        const weight = (EVENT_WEIGHTS[event.eventType] || 0) * decay;
-        if (weight <= 0) continue;
-
-        const existing = scores.get(key) || { score: 0, interactions: 0, lastSeenAt: eventTime };
-        existing.score += weight;
-        existing.interactions += 1;
-        if (eventTime > existing.lastSeenAt) existing.lastSeenAt = eventTime;
-        scores.set(key, existing);
+        const weight = effectiveEventWeight(event, now);
+        if (!eventTime || weight <= 0) continue;
+        const row = scores.get(key) || { score: 0, interactions: 0, lastSeenAt: eventTime };
+        row.score += weight;
+        row.interactions += 1;
+        if (eventTime > row.lastSeenAt) row.lastSeenAt = eventTime;
+        scores.set(key, row);
     }
-
-    const total = [...scores.values()].reduce((sum, item) => sum + item.score, 0);
+    const total = [...scores.values()].reduce((sum, row) => sum + row.score, 0);
     return [...scores.entries()]
-        .map(([key, value]) => ({
+        .map(([key, row]) => ({
             key,
-            score: round(value.score),
-            sharePercent: total > 0 ? percent(value.score / total * 100) : 0,
-            interactions: value.interactions,
-            lastSeenAt: value.lastSeenAt
+            score: round(row.score),
+            sharePercent: total > 0 ? percent(row.score / total * 100) : 0,
+            interactions: row.interactions,
+            lastSeenAt: row.lastSeenAt
         }))
         .sort((a, b) => b.score - a.score || a.key.localeCompare(b.key))
         .slice(0, 20);
 }
 
-function buildTierAffinity(events, bands, now, halfLifeDays) {
+function buildPriceTierAffinity(events, bands, now) {
     const scores = {
         budget: { score: 0, interactions: 0 },
         standard: { score: 0, interactions: 0 },
         premium: { score: 0, interactions: 0 }
     };
-    const halfLifeMs = halfLifeDays * DAY_MS;
-
     for (const event of events) {
         if (event.itemPrice === null || event.itemPrice === undefined || event.itemPrice === "") continue;
         const price = Number(event.itemPrice);
         if (!Number.isFinite(price) || price < 0) continue;
         const tier = resolvePriceTier(event.category, price, bands);
         if (!tier) continue;
-        const eventTime = safeDate(event.createdAt);
-        if (!eventTime) continue;
-        const ageMs = Math.max(0, now.getTime() - eventTime.getTime());
-        const decay = Math.pow(0.5, ageMs / halfLifeMs);
-        const score = (EVENT_WEIGHTS[event.eventType] || 0) * decay;
-        if (score <= 0) continue;
-        scores[tier].score += score;
+        const weight = effectiveEventWeight(event, now);
+        if (weight <= 0) continue;
+        scores[tier].score += weight;
         scores[tier].interactions += 1;
     }
-
-    const total = Object.values(scores).reduce((sum, item) => sum + item.score, 0);
-    return Object.fromEntries(Object.entries(scores).map(([tier, value]) => [tier, {
-        score: round(value.score),
-        sharePercent: total > 0 ? percent(value.score / total * 100) : 0,
-        interactions: value.interactions
+    const total = Object.values(scores).reduce((sum, row) => sum + row.score, 0);
+    return Object.fromEntries(Object.entries(scores).map(([tier, row]) => [tier, {
+        score: round(row.score),
+        sharePercent: total > 0 ? percent(row.score / total * 100) : 0,
+        interactions: row.interactions
     }]));
 }
 
-function buildSearchTerms(events, now, halfLifeDays) {
+function buildCustomerTierAffinity(events, bands, now) {
+    const scores = {
+        tier1: { score: 0, interactions: 0 },
+        tier2: { score: 0, interactions: 0 },
+        tier3: { score: 0, interactions: 0 }
+    };
+    const varieties = new Set();
+
+    for (const event of events) {
+        const weight = effectiveEventWeight(event, now);
+        if (weight <= 0) continue;
+
+        const type = String(event.eventType || "");
+        const search = String(event.searchQuery || "").toLowerCase();
+        const text = [
+            search, event.category, event.subcategory, event.species,
+            event.itemTitle, event.itemVariety, event.itemGrade, event.itemCareLevel
+        ].filter(Boolean).join(" ").toLowerCase();
+        const specimenActivity = type.startsWith("specimen_") || event.category === "premium-specimens";
+        const beginnerIntent = /\b(beginner|starter|easy[- ]care|hardy|low[- ]maintenance|first[- ]aquarium)\b/.test(text);
+        const developingIntent = /\b(aquascap\w*|co2|canister|sump|planted[- ]tank|upgrade|intermediate|advanced|comparison|compare)\b/.test(text);
+        const collectorIntent = /\b(rare|show[- ]grade|high[- ]grade|collector|exhibition|champion)\b/.test(text);
+
+        const priceTier = event.itemPrice === null || event.itemPrice === undefined
+            ? null
+            : resolvePriceTier(event.category, event.itemPrice, bands);
+
+        const signal = { tier1: 0, tier2: 0, tier3: 0 };
+        if (specimenActivity) {
+            signal.tier1 = 1;
+            signal.tier2 = 0.45;
+            signal.tier3 = 0.05;
+        }
+        if (collectorIntent) {
+            signal.tier1 = Math.max(signal.tier1, 0.95);
+            signal.tier2 = Math.max(signal.tier2, 0.35);
+        }
+        if (developingIntent) {
+            signal.tier2 = Math.max(signal.tier2, 0.85);
+            signal.tier1 = Math.max(signal.tier1, 0.25);
+        }
+        if (beginnerIntent) {
+            signal.tier3 = Math.max(signal.tier3, 0.85);
+            signal.tier2 = Math.max(signal.tier2, 0.15);
+        }
+
+        const category = String(event.category || "").toLowerCase();
+        if (/equipment|aquascap|plant/.test(category)) {
+            signal.tier2 = Math.max(signal.tier2, 0.45);
+            signal.tier3 = Math.max(signal.tier3, 0.15);
+        }
+        if (priceTier === "budget") signal.tier3 = Math.max(signal.tier3, 0.25);
+        if (priceTier === "standard") signal.tier2 = Math.max(signal.tier2, 0.30);
+        if (priceTier === "premium") {
+            signal.tier2 = Math.max(signal.tier2, 0.35);
+            signal.tier1 = Math.max(signal.tier1, 0.15);
+        }
+
+        for (const tier of ["tier1", "tier2", "tier3"]) {
+            if (signal[tier] > 0) {
+                scores[tier].score += weight * signal[tier];
+                scores[tier].interactions += 1;
+            }
+        }
+
+        if (type.startsWith("product_") || type === "wishlist_add" || type === "cart_add") {
+            const variety = String(event.subcategory || event.species || "").trim().toLowerCase();
+            if (variety) varieties.add(variety);
+        }
+    }
+
+    if (varieties.size >= 3) {
+        scores.tier2.score += Math.min(5, (varieties.size - 2) * 1.5);
+        scores.tier2.interactions += 1;
+    }
+
+    const total = Object.values(scores).reduce((sum, row) => sum + row.score, 0);
+    return Object.fromEntries(Object.entries(scores).map(([tier, row]) => [tier, {
+        score: row.score > 0 ? round(100 * row.score / (row.score + 10)) : 0,
+        sharePercent: total > 0 ? percent(row.score / total * 100) : 0,
+        interactions: row.interactions
+    }]));
+}
+
+function buildSearchTerms(events, now) {
     const scores = new Map();
-    const halfLifeMs = halfLifeDays * DAY_MS;
     for (const event of events) {
         if (!["product_search", "specimen_search"].includes(event.eventType)) continue;
         const query = String(event.searchQuery || "").toLowerCase();
         const eventTime = safeDate(event.createdAt);
-        if (!query || !eventTime) continue;
-        const decay = Math.pow(0.5, Math.max(0, now.getTime() - eventTime.getTime()) / halfLifeMs);
-        const weight = (EVENT_WEIGHTS[event.eventType] || 0) * decay;
+        const weight = effectiveEventWeight(event, now);
+        if (!query || !eventTime || weight <= 0) continue;
         const terms = query.split(/[^a-z0-9-]+/i).filter(term =>
             term.length >= 2 && term.length <= 32 && !SEARCH_STOP_WORDS.has(term) && !/^\d+$/.test(term)
         );
@@ -188,14 +283,14 @@ function buildSearchTerms(events, now, halfLifeDays) {
             scores.set(term, row);
         }
     }
-    const total = [...scores.values()].reduce((sum, item) => sum + item.score, 0);
+    const total = [...scores.values()].reduce((sum, row) => sum + row.score, 0);
     return [...scores.entries()]
-        .map(([key, value]) => ({
+        .map(([key, row]) => ({
             key,
-            score: round(value.score),
-            sharePercent: total > 0 ? percent(value.score / total * 100) : 0,
-            interactions: value.interactions,
-            lastSeenAt: value.lastSeenAt
+            score: round(row.score),
+            sharePercent: total > 0 ? percent(row.score / total * 100) : 0,
+            interactions: row.interactions,
+            lastSeenAt: row.lastSeenAt
         }))
         .sort((a, b) => b.score - a.score || a.key.localeCompare(b.key))
         .slice(0, 12);
@@ -218,11 +313,12 @@ export function calculateCustomerIntelligence(events = [], priceRows = [], nowVa
     const firstActivityAt = firstDates.length ? new Date(Math.min(...firstDates.map(date => date.getTime()))) : null;
 
     return {
-        categoryInterests: aggregateInterests(recentEvents, "category", now, RECENCY_HALF_LIFE_DAYS),
-        subcategoryInterests: aggregateInterests(recentEvents, "subcategory", now, RECENCY_HALF_LIFE_DAYS),
-        speciesInterests: aggregateInterests(recentEvents, "species", now, RECENCY_HALF_LIFE_DAYS),
-        searchTerms: buildSearchTerms(recentEvents, now, RECENCY_HALF_LIFE_DAYS),
-        priceTierAffinity: buildTierAffinity(recentEvents, bands, now, RECENCY_HALF_LIFE_DAYS),
+        categoryInterests: aggregateInterests(recentEvents, "category", now),
+        subcategoryInterests: aggregateInterests(recentEvents, "subcategory", now),
+        speciesInterests: aggregateInterests(recentEvents, "species", now),
+        searchTerms: buildSearchTerms(recentEvents, now),
+        priceTierAffinity: buildPriceTierAffinity(recentEvents, bands, now),
+        tierAffinity: buildCustomerTierAffinity(recentEvents, bands, now),
         intelligence: {
             eventsAnalyzed: recentEvents.length,
             lookbackDays: LOOKBACK_DAYS,
@@ -333,6 +429,11 @@ function getEmptyCustomerIntelligence(now = new Date()) {
             budget: { score: 0, sharePercent: 0, interactions: 0 },
             standard: { score: 0, sharePercent: 0, interactions: 0 },
             premium: { score: 0, sharePercent: 0, interactions: 0 }
+        },
+        tierAffinity: {
+            tier1: { score: 0, sharePercent: 0, interactions: 0 },
+            tier2: { score: 0, sharePercent: 0, interactions: 0 },
+            tier3: { score: 0, sharePercent: 0, interactions: 0 }
         },
         intelligence: {
             eventsAnalyzed: 0,

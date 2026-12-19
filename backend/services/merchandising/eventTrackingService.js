@@ -93,22 +93,30 @@ export async function ingestCustomerEvents(rawEvents, customerId = null) {
         };
         if (event.productId) {
             const product = await Product.findOne({ _id: event.productId, isActive: true })
-                .select("_id category subcategory price specifications.scientificName").lean();
+                .select("_id name category subcategory price care specifications.scientificName specifications.careLevel").lean();
             if (!product) throw clientError("A product in the event is unavailable.");
             document.product = product._id;
             document.category = product.category || "";
             document.subcategory = product.subcategory || "";
             document.species = String(product.specifications?.scientificName || "").trim().slice(0, 120);
             document.itemPrice = Number.isFinite(Number(product.price)) ? Number(product.price) : null;
+            // Ignore the Product schema's default "Beginner" label; only explicit care data is a tier signal.
+            const explicitCare = String(product.specifications?.careLevel || "").trim();
+            const legacyCare = String(product.care || "").trim();
+            document.itemCareLevel = (explicitCare || (legacyCare.toLowerCase() !== "beginner" ? legacyCare : "")).slice(0, 80);
+            document.itemTitle = String(product.name || "").trim().slice(0, 160);
         }
         if (event.specimenId) {
             const specimen = await FishSpecimen.findOne({ specimenId: event.specimenId })
-                .select("_id species price").lean();
+                .select("_id species price grade variety title").lean();
             if (!specimen) throw clientError("A specimen in the event could not be found.");
             document.specimen = specimen._id;
             document.category = "premium-specimens";
             document.species = specimen.species || "";
             document.itemPrice = Number.isFinite(Number(specimen.price)) ? Number(specimen.price) : null;
+            document.itemGrade = String(specimen.grade || "").trim().slice(0, 80);
+            document.itemVariety = String(specimen.variety || "").trim().slice(0, 120);
+            document.itemTitle = String(specimen.title || "").trim().slice(0, 160);
         }
         if (event.searchQuery) document.searchQuery = event.searchQuery;
         prepared.push(document);

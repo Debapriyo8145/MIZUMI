@@ -1,5 +1,6 @@
 
 import Product from "../models/Product.js";
+import { rankProductsAutomatically } from "../services/merchandising/automaticRankingService.js";
 import { PUBLIC_PRODUCT_PROJECTION, toPublicProduct, toPublicProducts } from "../utils/publicProduct.js";
 import mongoose from "mongoose";
 import { generateProductSku } from "../utils/skuGenerator.js";
@@ -248,26 +249,25 @@ export const getProducts = async (req, res) => {
             });
         }
 
-        // Sorting
+        // "featured" remains a backwards-compatible alias for automatic ranking.
         const sortOptions = {
-            featured: { createdAt: -1 },
-            newest: { createdAt: -1 },
-            "price-low": { price: 1 },
-            "price-high": { price: -1 },
-            name: { name: 1 }
+            automatic: { createdAt: -1, _id: 1 },
+            featured: { createdAt: -1, _id: 1 },
+            newest: { createdAt: -1, _id: 1 },
+            "price-low": { price: 1, _id: 1 },
+            "price-high": { price: -1, _id: 1 },
+            name: { name: 1, _id: 1 }
         };
 
-        if (!sortOptions[sort]) {
+        if (!Object.hasOwn(sortOptions, sort)) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid sorting option."
             });
         }
 
-        // Pagination
         const currentPage = Number(page);
         const pageSize = Number(limit);
-
         if (
             !Number.isInteger(currentPage) ||
             !Number.isInteger(pageSize) ||
@@ -282,13 +282,65 @@ export const getProducts = async (req, res) => {
         }
 
         const totalProducts = await Product.countDocuments(filter);
+        const skip = (currentPage - 1) * pageSize;
+        const useAutomaticRanking = sort === "automatic" || sort === "featured";
+        let products = [];
+        let ranking = { mode: "manual", personalized: false, strategyVersion: 1 };
 
-        const products = await Product.find(filter)
-            .select(PUBLIC_PRODUCT_PROJECTION)
-            .sort(sortOptions[sort])
-            .skip((currentPage - 1) * pageSize)
-            .limit(pageSize)
-            .lean();
+        if (useAutomaticRanking) {
+            // Personalized ordering must never enter a shared CDN/browser cache.
+            res.set("Cache-Control", "private, no-store");
+            res.vary("Cookie");
+            res.vary("X-MIZUMI-Visitor-Id");
+
+            try {
+                // Rank the whole filtered catalogue before slicing, or page ordering becomes inconsistent.
+                const candidates = await Product.find(filter)
+                    .select(PUBLIC_PRODUCT_PROJECTION)
+                    .limit(10001)
+                    .lean();
+
+                if (totalProducts <= 10000 && candidates.length <= 10000) {
+                    const result = await rankProductsAutomatically(candidates, {
+                        customerId: req.customer?._id || null,
+                        visitorId: req.get("X-MIZUMI-Visitor-Id"),
+                        categoryFilter: category && category !== "all" ? category : ""
+                    });
+                    products = result.products.slice(skip, skip + pageSize);
+                    ranking = {
+                        mode: "automatic",
+                        personalized: result.personalized,
+                        strategyVersion: result.strategyVersion
+                    };
+                } else {
+                    console.warn("Automatic ranking candidate limit reached; using newest-first fallback.");
+                    products = await Product.find(filter)
+                        .select(PUBLIC_PRODUCT_PROJECTION)
+                        .sort({ createdAt: -1, _id: 1 })
+                        .skip(skip)
+                        .limit(pageSize)
+                        .lean();
+                    ranking = { mode: "automatic-fallback", personalized: false, strategyVersion: 1 };
+                }
+            } catch (rankingError) {
+                // Catalogue browsing must remain available when optional ranking signals fail.
+                console.error("Automatic product ranking unavailable; using newest-first fallback:", rankingError);
+                products = await Product.find(filter)
+                    .select(PUBLIC_PRODUCT_PROJECTION)
+                    .sort({ createdAt: -1, _id: 1 })
+                    .skip(skip)
+                    .limit(pageSize)
+                    .lean();
+                ranking = { mode: "automatic-fallback", personalized: false, strategyVersion: 1 };
+            }
+        } else {
+            products = await Product.find(filter)
+                .select(PUBLIC_PRODUCT_PROJECTION)
+                .sort(sortOptions[sort])
+                .skip(skip)
+                .limit(pageSize)
+                .lean();
+        }
 
         return res.status(200).json({
             success: true,
@@ -297,6 +349,7 @@ export const getProducts = async (req, res) => {
             currentPage,
             totalPages: Math.ceil(totalProducts / pageSize),
             pageSize,
+            ranking,
             products: toPublicProducts(products)
         });
 

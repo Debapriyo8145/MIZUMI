@@ -74,7 +74,7 @@ test("deduplicates ingestion retries and derives product category from MongoDB",
     CustomerVisitorIdentity.find = () => ({ select: () => ({ lean: async () => [{ visitorId: base.visitorId, customerId: customerObjectId }] }) });
     Product.findOne = () => ({
         select: () => ({
-            lean: async () => ({ _id: productObjectId, category: "fish", subcategory: "Betta", price: 125, specifications: { scientificName: "Betta splendens" } })
+            lean: async () => ({ _id: productObjectId, name: "Betta splendens", category: "fish", subcategory: "Betta", price: 125, care: "Intermediate", specifications: { scientificName: "Betta splendens" } })
         })
     });
     CustomerEvent.updateOne = async (filter, update) => {
@@ -101,6 +101,8 @@ test("deduplicates ingestion retries and derives product category from MongoDB",
         assert.equal(savedDocuments[0].subcategory, "Betta");
         assert.equal(savedDocuments[0].species, "Betta splendens");
         assert.equal(savedDocuments[0].itemPrice, 125);
+        assert.equal(savedDocuments[0].itemCareLevel, "Intermediate");
+        assert.equal(savedDocuments[0].itemTitle, "Betta splendens");
         assert.equal(String(savedDocuments[0].customerId), String(customerObjectId));
         assert.equal(Object.hasOwn(savedDocuments[0], "price"), false);
     } finally {

@@ -9,7 +9,7 @@ const interestSchema = new mongoose.Schema({
 }, { _id: false });
 
 const tierAffinitySchema = new mongoose.Schema({
-    score: { type: Number, min: 0, default: 0 },
+    score: { type: Number, min: 0, max: 100, default: 0 },
     sharePercent: { type: Number, min: 0, max: 100, default: 0 },
     interactions: { type: Number, min: 0, default: 0 }
 }, { _id: false });
@@ -40,6 +40,12 @@ const customerProfileSchema = new mongoose.Schema({
         budget: { type: tierAffinitySchema, default: () => ({}) },
         standard: { type: tierAffinitySchema, default: () => ({}) },
         premium: { type: tierAffinitySchema, default: () => ({}) }
+    },
+    // Independent behavioural affinities; customers are never locked to one tier.
+    tierAffinity: {
+        tier1: { type: tierAffinitySchema, default: () => ({}) },
+        tier2: { type: tierAffinitySchema, default: () => ({}) },
+        tier3: { type: tierAffinitySchema, default: () => ({}) }
     },
     intelligence: {
         eventsAnalyzed: { type: Number, min: 0, default: 0 },

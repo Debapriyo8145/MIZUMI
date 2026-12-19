@@ -16,6 +16,10 @@ const customerEventSchema = new mongoose.Schema({
     subcategory: { type: String, trim: true, maxlength: 120, default: "" },
     species: { type: String, trim: true, maxlength: 120, default: "" },
     itemPrice: { type: Number, min: 0, default: null },
+    itemCareLevel: { type: String, trim: true, maxlength: 80, default: "" },
+    itemGrade: { type: String, trim: true, maxlength: 80, default: "" },
+    itemVariety: { type: String, trim: true, maxlength: 120, default: "" },
+    itemTitle: { type: String, trim: true, maxlength: 160, default: "" },
     searchQuery: { type: String, trim: true, maxlength: 120, default: "" },
     sourcePage: { type: String, trim: true, maxlength: 160, default: "/" }
 }, { timestamps: true, versionKey: false, strict: "throw" });

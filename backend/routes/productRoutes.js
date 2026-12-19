@@ -14,6 +14,7 @@ import {
 } from "../controllers/productController.js";
 
 import { protectAdmin } from "../middleware/authMiddleware.js";
+import { optionalProtectCustomer } from "../middleware/customerAuthMiddleware.js";
 import uploadProductImageMiddleware from "../middleware/imageUpload.js";
 
 const router = express.Router();
@@ -22,7 +23,7 @@ const router = express.Router();
 router.get("/admin", protectAdmin, getAdminProducts);
 
 // Public product routes
-router.get("/", getProducts);
+router.get("/", optionalProtectCustomer, getProducts);
 router.get("/:id", getProductById);
 
 // Admin product routes

@@ -13,6 +13,21 @@ const PRODUCT_CONFIG = {
     cartKey: "mizumi_cart"
 };
 
+function mizumiPersonalizationRequestOptions() {
+    const headers = { Accept: "application/json" };
+    try {
+        if (localStorage.getItem("mizumi_merchandising_consent") === "granted") {
+            const visitorId = localStorage.getItem("mizumi_merchandising_visitor") || "";
+            if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)) {
+                headers["X-MIZUMI-Visitor-Id"] = visitorId;
+            }
+        }
+    } catch (_) {
+        // Product browsing must remain available when storage is disabled.
+    }
+    return { credentials: "include", headers };
+}
+
 const PRODUCT_FIELDS = {
     fish: {
         title: "Fish care & specifications",
@@ -573,7 +588,8 @@ async function loadRelatedProducts(product) {
         ].includes(category) ? "plants" : category;
 
         const response = await fetch(
-            `${PRODUCT_CONFIG.apiBaseUrl}/products?category=${encodeURIComponent(relatedCategory)}&limit=50&sort=featured`
+            `${PRODUCT_CONFIG.apiBaseUrl}/products?category=${encodeURIComponent(relatedCategory)}&limit=50&sort=automatic`,
+            mizumiPersonalizationRequestOptions()
         );
 
         const result = await response.json();
