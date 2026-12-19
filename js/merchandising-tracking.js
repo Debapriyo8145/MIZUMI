@@ -108,6 +108,7 @@
   function stopImpressions() {
     observer?.disconnect(); mutationObserver?.disconnect();
     observer=null; mutationObserver=null; seen.clear();
+    document.querySelectorAll(CARD_SELECTOR).forEach(element=>delete element.dataset.merchandisingObserved);
   }
   function productPageId() { return String(document.getElementById("productContent")?.dataset.productId||""); }
 
@@ -127,7 +128,7 @@
     }
     const specimen=target.closest(".ps-card[data-id]");
     if(specimen) { enqueue("specimen_click",{specimenId:specimen.dataset.id}); return; }
-    const link=target.closest(".product-card a[href*='product_view.html'],.shop-product-card a[href*='product_view.html'],.wishlist-card a[href*='product_view.html']");
+    const link=target.closest(".product-card a[href*='product_view.html'],.shop-product-card a[href*='product_view.html'],.wishlist-card a[href*='product_view.html'],.search-suggestion-item[href*='product_view.html']");
     if(link) {
       const card=link.closest(".product-card,.shop-product-card,.wishlist-card");
       let id=card?.dataset.productId || "";

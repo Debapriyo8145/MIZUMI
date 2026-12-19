@@ -50,8 +50,8 @@ export function normalizeEventPayload(raw) {
         }
         // Avoid retaining obvious email addresses or phone numbers typed into search.
         normalized.searchQuery = searchQuery
-            .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[redacted]")
-            .replace(/\\+?\\d[\\d\\s().-]{7,}\\d/g, "[redacted]");
+            .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted]")
+            .replace(/\+?\d[\d\s().-]{7,}\d/g, "[redacted]");
     }
     return normalized;
 }
