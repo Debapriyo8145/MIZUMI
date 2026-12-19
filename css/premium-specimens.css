@@ -21,14 +21,13 @@
 @media(max-width:767px){.footer .footer-bottom{flex-direction:column}.footer{padding-top:48px}}
 
 
-/* Premium specimen cards — same two-card storefront treatment */
-.ps-card{position:relative;min-height:350px;overflow:hidden;border:5px solid #fff;border-radius:28px;background:#fff;box-shadow:0 12px 34px rgba(49,34,62,.1);transition:transform .25s ease,box-shadow .25s ease}
-.ps-card:hover{transform:translateY(-5px);box-shadow:0 18px 42px rgba(49,34,62,.17)}
-.ps-card>img{display:block;width:100%;height:270px;object-fit:cover;transition:transform .55s ease}
-.ps-card-body{position:relative;z-index:2;padding:15px;background:#fff}
-.ps-card h3{font-size:14px;line-height:1.3;color:#252333}
-.ps-card p{font-size:10px;color:#85828e}
-.ps-card:nth-child(even)>img{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.ps-card:nth-child(even) .ps-card-body{position:absolute;left:0;right:0;bottom:0;padding:65px 15px 14px;color:#fff;background:linear-gradient(180deg,transparent,rgba(91,95,145,.92))}
-.ps-card:nth-child(even) .ps-id,.ps-card:nth-child(even) h3,.ps-card:nth-child(even) p,.ps-card:nth-child(even) .ps-card-bottom{color:#fff}
-@media(max-width:700px){.ps-card{border-width:4px;border-radius:22px;min-height:325px}}
+/* Premium specimen listing card — aligned with MIZUMI's unified white product card */
+.ps-card{display:flex;flex-direction:column;position:relative;min-width:0;overflow:hidden;padding:5px;border:1px solid #e9ebe7;border-radius:22px;background:#fff;box-shadow:0 5px 18px rgba(23,35,27,.07);transition:transform .22s ease,box-shadow .22s ease}
+.ps-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(23,35,27,.12)}
+.ps-card>img{display:block;width:100%;aspect-ratio:1/1.04;height:auto;object-fit:cover;border-radius:16px 16px 9px 9px}
+.ps-card-body{display:flex;flex:1;flex-direction:column;padding:11px 7px 7px;background:#fff}
+.ps-card .ps-id{margin-bottom:5px;color:#737c72;font-size:8px;font-weight:700}
+.ps-card h3{margin:0 0 5px;color:#252b26;font-size:13px;font-weight:600}
+.ps-card p{margin:0 0 9px;color:#858a84;font-size:9px;line-height:1.45}
+.ps-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:auto;padding-top:7px;color:#252b26;font-size:11px;font-weight:700}
+@media(max-width:600px){.ps-card{padding:4px;border-radius:18px}.ps-card>img{border-radius:13px 13px 7px 7px}.ps-card-body{padding:9px 5px 5px}.ps-card h3{font-size:11px}.ps-card p{font-size:8px}}
