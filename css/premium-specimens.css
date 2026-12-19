@@ -31,3 +31,14 @@
 .ps-card p{margin:0 0 9px;color:#858a84;font-size:9px;line-height:1.45}
 .ps-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:auto;padding-top:7px;color:#252b26;font-size:11px;font-weight:700}
 @media(max-width:600px){.ps-card{padding:4px;border-radius:18px}.ps-card>img{border-radius:13px 13px 7px 7px}.ps-card-body{padding:9px 5px 5px}.ps-card h3{font-size:11px}.ps-card p{font-size:8px}}
+
+
+
+/* Product images sit flush inside the card — no white inset/frame around the image */
+.product-card,.shop-product-card,.related-product-card,.wishlist-card,.ps-card{padding:0!important}
+.product-card .product-image,.shop-product-media,.wishlist-card-media,.related-product-card img,.ps-card>img{
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+.product-card .product-image,.shop-product-media,.wishlist-card-media,.related-product-card img,.ps-card>img{
+  border-radius:17px 17px 8px 8px!important;
+}
