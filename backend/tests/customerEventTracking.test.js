@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeEventPayload } from "../services/merchandising/eventTrackingService.js";
+import mongoose from "mongoose";
+import CustomerEvent from "../models/CustomerEvent.js";
+import Product from "../models/Product.js";
+import { ingestCustomerEvents, normalizeEventPayload } from "../services/merchandising/eventTrackingService.js";
 
 const base = {
     eventId: "123e4567-e89b-42d3-a456-426614174000",
@@ -45,6 +48,64 @@ test("rejects too-short or overlong search queries", () => {
     assert.throws(() => normalizeEventPayload({ ...base, eventType: "product_search", searchQuery: "x".repeat(121) }), /between 2 and 120/);
 });
 
+test("redacts obvious contact details from search text", () => {
+    const result = normalizeEventPayload({
+        ...base,
+        eventType: "product_search",
+        searchQuery: "email debu@example.com phone 9876543210"
+    });
+    assert.equal(result.searchQuery, "email [redacted] phone [redacted]");
+});
+
 test("rejects unsafe page paths", () => {
     assert.throws(() => normalizeEventPayload({ ...base, sourcePage: "/../admin", eventType: "product_search", searchQuery: "fish" }), /Invalid source page/);
+});
+
+test("deduplicates ingestion retries and derives product category from MongoDB", async () => {
+    const originalFindOne = Product.findOne;
+    const originalUpdateOne = CustomerEvent.updateOne;
+    const productObjectId = new mongoose.Types.ObjectId("64b000000000000000000001");
+    const customerObjectId = new mongoose.Types.ObjectId("64b000000000000000000002");
+    const inserted = new Set();
+    const savedDocuments = [];
+
+    Product.findOne = () => ({
+        select: () => ({
+            lean: async () => ({ _id: productObjectId, category: "fish" })
+        })
+    });
+    CustomerEvent.updateOne = async (filter, update) => {
+        if (inserted.has(filter.eventId)) return { upsertedCount: 0, upsertedId: null };
+        inserted.add(filter.eventId);
+        savedDocuments.push(update.$setOnInsert);
+        return { upsertedCount: 1, upsertedId: productObjectId };
+    };
+
+    try {
+        const event = {
+            ...base,
+            eventType: "product_impression",
+            productId: String(productObjectId),
+            category: "forged-category",
+            price: 1
+        };
+        const first = await ingestCustomerEvents([event], customerObjectId);
+        const retry = await ingestCustomerEvents([event], customerObjectId);
+
+        assert.deepEqual(first, { accepted: 1, duplicates: 0 });
+        assert.deepEqual(retry, { accepted: 0, duplicates: 1 });
+        assert.equal(savedDocuments[0].category, "fish");
+        assert.equal(String(savedDocuments[0].customerId), String(customerObjectId));
+        assert.equal(Object.hasOwn(savedDocuments[0], "price"), false);
+    } finally {
+        Product.findOne = originalFindOne;
+        CustomerEvent.updateOne = originalUpdateOne;
+    }
+});
+
+test("rejects event batches larger than twenty", async () => {
+    await assert.rejects(
+        () => ingestCustomerEvents(Array.from({ length: 21 }, () => ({}))),
+        /between 1 and 20 events/
+    );
 });

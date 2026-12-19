@@ -42,7 +42,15 @@ jobs:
           node --check admin/js/analytics.js
           node --check admin/js/sales-analytics.js
           node --check admin/js/customer-analytics.js
-      - name: Check changed backend and admin module syntax
+      - name: Check changed backend, admin and merchandising module syntax
         run: |
           node --check backend/controllers/productController.js
           node --check backend/routes/productRoutes.js
+          node --check backend/models/CustomerEvent.js
+          node --check backend/services/merchandising/eventTrackingService.js
+          node --check backend/controllers/eventController.js
+          node --check backend/routes/eventRoutes.js
+          node --check js/merchandising-tracking.js
+          node --check js/shop.js
+          node --check js/product-view.js
+          node --check js/premium-specimens.js

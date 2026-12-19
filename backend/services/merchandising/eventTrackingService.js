@@ -48,7 +48,10 @@ export function normalizeEventPayload(raw) {
         if (searchQuery.length < 2 || searchQuery.length > 120) {
             throw clientError("Search queries must contain between 2 and 120 characters.");
         }
-        normalized.searchQuery = searchQuery;
+        // Avoid retaining obvious email addresses or phone numbers typed into search.
+        normalized.searchQuery = searchQuery
+            .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[redacted]")
+            .replace(/\\+?\\d[\\d\\s().-]{7,}\\d/g, "[redacted]");
     }
     return normalized;
 }
