@@ -504,3 +504,14 @@
 .shop-product-price{margin-right:auto}
 @media(max-width:900px){.shop-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.shop-product-grid{gap:12px 9px}}
+
+
+
+/* Product images sit flush inside the card — no white inset/frame around the image */
+.product-card,.shop-product-card,.related-product-card,.wishlist-card,.ps-card{padding:0!important}
+.product-card .product-image,.shop-product-media,.wishlist-card-media,.related-product-card img,.ps-card>img{
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+.product-card .product-image,.shop-product-media,.wishlist-card-media,.related-product-card img,.ps-card>img{
+  border-radius:17px 17px 8px 8px!important;
+}
