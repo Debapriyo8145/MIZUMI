@@ -2029,3 +2029,16 @@ html body :is(strong, b) {
 .product-card{height:100%}
 .product-card .product-info{gap:0}
 .product-card .product-bottom{align-items:center}
+
+/* Homepage card footer: price/status with compact Details + Add actions */
+.product-bottom{display:flex;flex-direction:column;align-items:stretch!important;gap:8px!important}
+.product-price-wrap{display:flex;flex-direction:column;gap:2px;min-width:0}
+.product-availability{font-size:8px;color:#7a8278;line-height:1.2}
+.product-availability.is-unavailable{color:#a14c4c}
+.product-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.product-card-actions .homepage-details-link,.product-card-actions .add-cart{flex:1;min-width:0!important}
+.product-card-actions .add-cart{width:auto;height:31px;padding:7px 9px!important}
+@media(max-width:600px){
+ .product-card-actions{gap:4px}
+ .product-card-actions .homepage-details-link,.product-card-actions .add-cart{padding:6px 7px!important;font-size:8px!important}
+}
