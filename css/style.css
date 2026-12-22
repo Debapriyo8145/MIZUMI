@@ -2282,15 +2282,25 @@ html body :is(strong, b) {
    Scoped to index.html via .home-page. Other pages retain
    their existing button styling until separately approved.
 ========================================================= */
+/* =========================================================
+   Home page buttons
+   Primary: solid deep green | Secondary: outlined | Filters: chips
+   ========================================================= */
+
+/* 1. Tokens */
 .home-page {
-  --home-button-surface: #edf1eb;
-  --home-button-ink: #25352f;
-  --home-button-shadow: 7px 7px 15px rgba(37,53,47,.13),
-                        -7px -7px 15px rgba(255,255,255,.92);
-  --home-button-pressed: inset 3px 3px 7px rgba(37,53,47,.14),
-                         inset -3px -3px 7px rgba(255,255,255,.96);
+  --btn-deep: #173d35;
+  --btn-deep-hover: #245446;
+  --btn-leaf: #315c49;
+  --btn-mint: #dce8df;
+  --btn-surface: #ffffff;
+  --btn-line: #b9ccbd;
+  --btn-focus: #78947b;
+  --btn-shadow: 0 6px 16px rgba(23, 61, 53, .22);
+  --btn-ease: .2s ease;
 }
 
+/* 2. Shared shape */
 .home-page .btn-primary-custom,
 .home-page .btn-outline-custom,
 .home-page .order-process-button,
@@ -2298,106 +2308,159 @@ html body :is(strong, b) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 11px;
+  gap: 12px;
   min-height: 48px;
-  padding: 9px 20px 9px 22px;
-  border: 1px solid rgba(255,255,255,.82) !important;
+  padding: 8px 10px 8px 24px;
+  border: 1.5px solid transparent !important;
   border-radius: 999px !important;
-  background: var(--home-button-surface) !important;
-  color: var(--home-button-ink) !important;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .04em;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .01em;
   line-height: 1.2;
   text-decoration: none;
   text-transform: none;
-  box-shadow: var(--home-button-shadow);
-  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  cursor: pointer;
+  transition: background-color var(--btn-ease), border-color var(--btn-ease),
+              box-shadow var(--btn-ease), transform var(--btn-ease);
 }
 
+/* Even padding when a button has no icon */
+.home-page .btn-primary-custom:not(:has(> i)),
+.home-page .btn-outline-custom:not(:has(> i)),
+.home-page .order-process-button:not(:has(> i)),
+.home-page .store-directions-button:not(:has(> i)) {
+  padding-inline: 24px;
+}
+
+/* 3. Primary */
+.home-page .btn-primary-custom,
+.home-page .order-process-button {
+  background: var(--btn-deep) !important;
+  border-color: var(--btn-deep) !important;
+  color: #fff !important;
+  box-shadow: var(--btn-shadow);
+}
+
+/* 4. Secondary */
+.home-page .btn-outline-custom,
+.home-page .store-directions-button {
+  background: var(--btn-surface) !important;
+  border-color: var(--btn-line) !important;
+  color: var(--btn-deep) !important;
+}
+
+/* 5. Icon bubble */
 .home-page .btn-primary-custom > i,
 .home-page .btn-outline-custom > i,
 .home-page .order-process-button > i,
 .home-page .store-directions-button > i {
   display: inline-grid;
   place-items: center;
-  flex: 0 0 27px;
-  width: 27px;
-  height: 27px;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
   margin: 0;
   border-radius: 50%;
-  background: #dce8df;
-  color: #315c49;
-  font-size: 10px;
+  background: var(--btn-mint);
+  color: var(--btn-leaf);
+  font-size: 12px;
   line-height: 1;
+  transition: transform var(--btn-ease);
 }
 
-.home-page .btn-primary-custom:hover,
-.home-page .btn-outline-custom:hover,
-.home-page .order-process-button:hover,
-.home-page .store-directions-button:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255,255,255,.96) !important;
-  background: #f2f5f0 !important;
-  color: #173d35 !important;
-  box-shadow: 9px 9px 18px rgba(37,53,47,.15),
-              -9px -9px 18px rgba(255,255,255,.96);
+/* 6. Filter chips */
+.home-page .filter-btn {
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--btn-line) !important;
+  border-radius: 999px !important;
+  background: var(--btn-surface) !important;
+  color: var(--btn-leaf) !important;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--btn-ease), border-color var(--btn-ease),
+              color var(--btn-ease), transform var(--btn-ease);
 }
 
+.home-page .filter-btn.active {
+  background: var(--btn-deep) !important;
+  border-color: var(--btn-deep) !important;
+  color: #fff !important;
+}
+
+/* 7. Hover (mouse only, so it doesn't stick on phones) */
+@media (hover: hover) {
+  .home-page .btn-primary-custom:hover,
+  .home-page .order-process-button:hover {
+    background: var(--btn-deep-hover) !important;
+    border-color: var(--btn-deep-hover) !important;
+    color: #fff !important;
+    transform: translateY(-2px);
+  }
+
+  .home-page .btn-outline-custom:hover,
+  .home-page .store-directions-button:hover {
+    background: #f2f6f2 !important;
+    border-color: var(--btn-deep) !important;
+    color: var(--btn-deep) !important;
+    transform: translateY(-2px);
+  }
+
+  .home-page .btn-primary-custom:hover > i,
+  .home-page .btn-outline-custom:hover > i,
+  .home-page .order-process-button:hover > i,
+  .home-page .store-directions-button:hover > i {
+    transform: translateX(3px);
+  }
+
+  .home-page .filter-btn:not(.active):hover {
+    background: var(--btn-mint) !important;
+    border-color: var(--btn-focus) !important;
+    color: var(--btn-deep) !important;
+  }
+}
+
+/* 8. Press, focus, disabled */
 .home-page .btn-primary-custom:active,
 .home-page .btn-outline-custom:active,
 .home-page .order-process-button:active,
-.home-page .store-directions-button:active {
-  transform: translateY(0);
-  box-shadow: var(--home-button-pressed);
+.home-page .store-directions-button:active,
+.home-page .filter-btn:active {
+  transform: scale(.97);
+  box-shadow: none;
 }
 
 .home-page .btn-primary-custom:focus-visible,
 .home-page .btn-outline-custom:focus-visible,
 .home-page .order-process-button:focus-visible,
-.home-page .store-directions-button:focus-visible {
-  outline: 2px solid #78947b;
-  outline-offset: 4px;
-}
-
-/* Fish category filters: raised pills with an inset selected state. */
-.home-page .filter-btn {
-  min-height: 38px;
-  padding: 8px 15px;
-  border: 1px solid rgba(255,255,255,.86) !important;
-  border-radius: 999px !important;
-  background: var(--home-button-surface) !important;
-  color: #526358 !important;
-  font-size: 10px;
-  font-weight: 600;
-  box-shadow: 4px 4px 9px rgba(37,53,47,.11),
-              -4px -4px 9px rgba(255,255,255,.93);
-  transition: transform .18s ease, box-shadow .18s ease, color .18s ease;
-}
-
-.home-page .filter-btn:hover {
-  transform: translateY(-1px);
-  border-color: rgba(255,255,255,.96) !important;
-  background: #edf1eb !important;
-  color: #25352f !important;
-  box-shadow: 6px 6px 11px rgba(37,53,47,.12),
-              -6px -6px 11px rgba(255,255,255,.96);
-}
-
-.home-page .filter-btn.active,
-.home-page .filter-btn.active:hover {
-  transform: none;
-  border-color: rgba(255,255,255,.95) !important;
-  background: #e7ede5 !important;
-  color: #173d35 !important;
-  box-shadow: var(--home-button-pressed);
-}
-
+.home-page .store-directions-button:focus-visible,
 .home-page .filter-btn:focus-visible {
-  outline: 2px solid #78947b;
+  outline: 2px solid var(--btn-focus);
   outline-offset: 3px;
 }
 
+.home-page .btn-primary-custom:disabled,
+.home-page .btn-outline-custom:disabled,
+.home-page .order-process-button:disabled,
+.home-page .store-directions-button:disabled,
+.home-page .filter-btn:disabled {
+  opacity: .5;
+  pointer-events: none;
+}
+
+/* 9. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .home-page .btn-primary-custom,
+  .home-page .btn-outline-custom,
+  .home-page .order-process-button,
+  .home-page .store-directions-button,
+  .home-page .filter-btn,
+  .home-page [class*="btn"] > i,
+  .home-page [class*="button"] > i {
+    transition: none;
+  }
+}
 /* Product card actions: soft secondary and dark forest primary. */
 .home-page .product-card-actions .homepage-details-link,
 .home-page .product-card-actions .add-cart {
