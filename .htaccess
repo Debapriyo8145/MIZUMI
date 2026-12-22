@@ -1,2 +1,44 @@
 # Hostinger static-site custom 404 page
 ErrorDocument 404 /404.html
+
+# =========================================================
+# TEXT ASSET COMPRESSION
+# Prefer Brotli when the Apache module is available.
+# Fall back to gzip (mod_deflate) otherwise.
+# Raster images, WOFF/WOFF2 fonts and other pre-compressed
+# formats are intentionally excluded.
+# =========================================================
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/javascript application/javascript application/json application/manifest+json application/xml text/xml image/svg+xml
+</IfModule>
+
+<IfModule !mod_brotli.c>
+    <IfModule mod_deflate.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/manifest+json application/xml text/xml image/svg+xml
+    </IfModule>
+</IfModule>
+
+# =========================================================
+# BROWSER CACHING
+# CSS/JS references carry a build query (?v=YYYYMMDD-NN),
+# so they can be cached for one year as immutable.
+# Bump the query version whenever an asset is changed.
+# HTML always revalidates so new asset URLs are discovered.
+# =========================================================
+<IfModule mod_headers.c>
+    <FilesMatch "\.(?:html?)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+
+    <FilesMatch "\.(?:css|js)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    <FilesMatch "\.(?:jpe?g|png|gif|webp|avif|svg|ico)$">
+        Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+    </FilesMatch>
+
+    <FilesMatch "\.(?:woff2?|ttf|otf)$">
+        Header set Cache-Control "public, max-age=604800, must-revalidate"
+    </FilesMatch>
+</IfModule>
