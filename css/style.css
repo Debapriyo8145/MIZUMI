@@ -2275,3 +2275,296 @@ html body :is(strong, b) {
     display: flex !important;
   }
 }
+
+
+/* =========================================================
+   HOMEPAGE — SOFT NEUMORPHIC BUTTON SYSTEM
+   Scoped to index.html via .home-page. Other pages retain
+   their existing button styling until separately approved.
+========================================================= */
+.home-page {
+  --home-button-surface: #edf1eb;
+  --home-button-ink: #25352f;
+  --home-button-shadow: 7px 7px 15px rgba(37,53,47,.13),
+                        -7px -7px 15px rgba(255,255,255,.92);
+  --home-button-pressed: inset 3px 3px 7px rgba(37,53,47,.14),
+                         inset -3px -3px 7px rgba(255,255,255,.96);
+}
+
+.home-page .btn-primary-custom,
+.home-page .btn-outline-custom,
+.home-page .order-process-button,
+.home-page .store-directions-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 9px 20px 9px 22px;
+  border: 1px solid rgba(255,255,255,.82) !important;
+  border-radius: 999px !important;
+  background: var(--home-button-surface) !important;
+  color: var(--home-button-ink) !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: none;
+  box-shadow: var(--home-button-shadow);
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.home-page .btn-primary-custom > i,
+.home-page .btn-outline-custom > i,
+.home-page .order-process-button > i,
+.home-page .store-directions-button > i {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  margin: 0;
+  border-radius: 50%;
+  background: #dce8df;
+  color: #315c49;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.home-page .btn-primary-custom:hover,
+.home-page .btn-outline-custom:hover,
+.home-page .order-process-button:hover,
+.home-page .store-directions-button:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,.96) !important;
+  background: #f2f5f0 !important;
+  color: #173d35 !important;
+  box-shadow: 9px 9px 18px rgba(37,53,47,.15),
+              -9px -9px 18px rgba(255,255,255,.96);
+}
+
+.home-page .btn-primary-custom:active,
+.home-page .btn-outline-custom:active,
+.home-page .order-process-button:active,
+.home-page .store-directions-button:active {
+  transform: translateY(0);
+  box-shadow: var(--home-button-pressed);
+}
+
+.home-page .btn-primary-custom:focus-visible,
+.home-page .btn-outline-custom:focus-visible,
+.home-page .order-process-button:focus-visible,
+.home-page .store-directions-button:focus-visible {
+  outline: 2px solid #78947b;
+  outline-offset: 4px;
+}
+
+/* Fish category filters: raised pills with an inset selected state. */
+.home-page .filter-btn {
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid rgba(255,255,255,.86) !important;
+  border-radius: 999px !important;
+  background: var(--home-button-surface) !important;
+  color: #526358 !important;
+  font-size: 10px;
+  font-weight: 600;
+  box-shadow: 4px 4px 9px rgba(37,53,47,.11),
+              -4px -4px 9px rgba(255,255,255,.93);
+  transition: transform .18s ease, box-shadow .18s ease, color .18s ease;
+}
+
+.home-page .filter-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255,255,255,.96) !important;
+  background: #edf1eb !important;
+  color: #25352f !important;
+  box-shadow: 6px 6px 11px rgba(37,53,47,.12),
+              -6px -6px 11px rgba(255,255,255,.96);
+}
+
+.home-page .filter-btn.active,
+.home-page .filter-btn.active:hover {
+  transform: none;
+  border-color: rgba(255,255,255,.95) !important;
+  background: #e7ede5 !important;
+  color: #173d35 !important;
+  box-shadow: var(--home-button-pressed);
+}
+
+.home-page .filter-btn:focus-visible {
+  outline: 2px solid #78947b;
+  outline-offset: 3px;
+}
+
+/* Product card actions: soft secondary and dark forest primary. */
+.home-page .product-card-actions .homepage-details-link,
+.home-page .product-card-actions .add-cart {
+  min-height: 34px !important;
+  padding: 7px 11px !important;
+  border: 1px solid rgba(255,255,255,.88) !important;
+  border-radius: 999px !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: .02em;
+  text-transform: none;
+  box-shadow: 4px 4px 9px rgba(37,53,47,.12),
+              -4px -4px 9px rgba(255,255,255,.94) !important;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.home-page .product-card-actions .homepage-details-link {
+  justify-content: center;
+  gap: 7px;
+  background: var(--home-button-surface) !important;
+  color: #344b3d !important;
+}
+
+.home-page .product-card-actions .homepage-details-link i {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #dce8df;
+  color: #315c49;
+  font-size: 9px;
+}
+
+.home-page .product-card-actions .add-cart {
+  justify-content: center;
+  gap: 6px;
+  background: #25352f !important;
+  color: #f8f7f1 !important;
+  box-shadow: 4px 4px 9px rgba(20,38,30,.22),
+              -3px -3px 8px rgba(255,255,255,.86) !important;
+}
+
+.home-page .product-card-actions .homepage-details-link:hover,
+.home-page .product-card-actions .add-cart:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.home-page .product-card-actions .homepage-details-link:active,
+.home-page .product-card-actions .add-cart:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: inset 2px 2px 5px rgba(20,38,30,.2),
+              inset -2px -2px 5px rgba(255,255,255,.28) !important;
+}
+
+.home-page .product-card-actions .add-cart:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+/* Header action icons become small raised circular controls. */
+.home-page .nav-actions .nav-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 50%;
+  background: #edf1eb;
+  color: #344b3d;
+  box-shadow: 4px 4px 9px rgba(37,53,47,.12),
+              -4px -4px 9px rgba(255,255,255,.94);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.home-page .nav-actions .nav-icon:hover {
+  transform: translateY(-1px);
+  box-shadow: 6px 6px 11px rgba(37,53,47,.13),
+              -6px -6px 11px rgba(255,255,255,.97);
+}
+
+.home-page .nav-actions .nav-icon:active {
+  transform: none;
+  box-shadow: var(--home-button-pressed);
+}
+
+/* Icon-only submit controls use the same circular treatment. */
+.home-page .newsletter-input button,
+.home-page #searchPanel button {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.88);
+  border-radius: 50%;
+  background: #edf1eb;
+  color: #315c49;
+  box-shadow: 4px 4px 9px rgba(37,53,47,.13),
+              -4px -4px 9px rgba(255,255,255,.18);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.home-page .newsletter-input button:hover,
+.home-page #searchPanel button:hover {
+  transform: translateY(-1px);
+  box-shadow: 6px 6px 12px rgba(20,38,30,.2),
+              -4px -4px 9px rgba(255,255,255,.22);
+}
+
+.home-page .newsletter-input button:active,
+.home-page #searchPanel button:active {
+  transform: none;
+  box-shadow: inset 2px 2px 5px rgba(20,38,30,.2),
+              inset -2px -2px 5px rgba(255,255,255,.25);
+}
+
+/* Keep the design comfortable on narrow screens. */
+@media (max-width: 600px) {
+  .home-page .btn-primary-custom,
+  .home-page .btn-outline-custom,
+  .home-page .order-process-button,
+  .home-page .store-directions-button {
+    min-height: 43px;
+    padding: 7px 13px 7px 15px;
+    gap: 8px;
+    font-size: 10px;
+  }
+
+  .home-page .btn-primary-custom > i,
+  .home-page .btn-outline-custom > i,
+  .home-page .order-process-button > i,
+  .home-page .store-directions-button > i {
+    flex-basis: 25px;
+    width: 25px;
+    height: 25px;
+    font-size: 9px;
+  }
+
+  .home-page .filter-btn {
+    min-height: 35px;
+    padding: 7px 12px;
+  }
+
+  .home-page .nav-actions .nav-icon {
+    width: 33px;
+    height: 33px;
+  }
+
+  .home-page .product-card-actions .homepage-details-link,
+  .home-page .product-card-actions .add-cart {
+    min-height: 30px !important;
+    padding: 6px 8px !important;
+    font-size: 8px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .btn-primary-custom,
+  .home-page .btn-outline-custom,
+  .home-page .filter-btn,
+  .home-page .product-card-actions .homepage-details-link,
+  .home-page .product-card-actions .add-cart,
+  .home-page .nav-actions .nav-icon,
+  .home-page .newsletter-input button,
+  .home-page #searchPanel button {
+    transition: none !important;
+  }
+}
