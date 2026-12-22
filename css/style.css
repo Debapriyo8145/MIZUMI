@@ -2285,8 +2285,6 @@ html body :is(strong, b) {
 .home-page {
   --home-button-surface: #edf1eb;
   --home-button-ink: #25352f;
-  --home-button-shadow: 7px 7px 15px rgba(37,53,47,.13),
-                        -7px -7px 15px rgba(255,255,255,.92);
   --home-button-pressed: inset 3px 3px 7px rgba(37,53,47,.14),
                          inset -3px -3px 7px rgba(255,255,255,.96);
 }
@@ -2311,7 +2309,6 @@ html body :is(strong, b) {
   line-height: 1.2;
   text-decoration: none;
   text-transform: none;
-  box-shadow: var(--home-button-shadow);
   transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
 }
 
@@ -2340,8 +2337,6 @@ html body :is(strong, b) {
   border-color: rgba(255,255,255,.96) !important;
   background: #f2f5f0 !important;
   color: #173d35 !important;
-  box-shadow: 9px 9px 18px rgba(37,53,47,.15),
-              -9px -9px 18px rgba(255,255,255,.96);
 }
 
 .home-page .btn-primary-custom:active,
@@ -2380,8 +2375,6 @@ html body :is(strong, b) {
   border-color: rgba(255,255,255,.96) !important;
   background: #edf1eb !important;
   color: #25352f !important;
-  box-shadow: 6px 6px 11px rgba(37,53,47,.12),
-              -6px -6px 11px rgba(255,255,255,.96);
 }
 
 .home-page .filter-btn.active,
@@ -2390,7 +2383,6 @@ html body :is(strong, b) {
   border-color: rgba(255,255,255,.95) !important;
   background: #e7ede5 !important;
   color: #173d35 !important;
-  box-shadow: var(--home-button-pressed);
 }
 
 .home-page .filter-btn:focus-visible {
@@ -2409,8 +2401,6 @@ html body :is(strong, b) {
   font-weight: 700 !important;
   letter-spacing: .02em;
   text-transform: none;
-  box-shadow: 4px 4px 9px rgba(37,53,47,.12),
-              -4px -4px 9px rgba(255,255,255,.94) !important;
   transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
 }
 
