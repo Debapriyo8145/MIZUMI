@@ -1,0 +1,447 @@
+/* MIZUMI — shared customer-facing button system
+   Based on the approved homepage button design.
+   Loaded last on every public page; admin UI intentionally excluded. */
+body:not(.admin-body) {
+  --btn-deep: #173d35;
+  --btn-deep-hover: #245446;
+  --btn-leaf: #315c49;
+  --btn-mint: #dce8df;
+  --btn-surface: #ffffff;
+  --btn-line: #b9ccbd;
+  --btn-focus: #78947b;
+  --btn-shadow: 0 6px 16px rgba(23, 61, 53, .22);
+  --btn-ease: .2s ease;
+}
+
+/* Shared primary and secondary button shape */
+body:not(.admin-body) .btn-primary-custom,
+body:not(.admin-body) .btn-outline-custom,
+body:not(.admin-body) .order-process-button,
+body:not(.admin-body) .store-directions-button,
+body:not(.admin-body) .product-primary-link,
+body:not(.admin-body) .product-add-button,
+body:not(.admin-body) .contact-submit,
+body:not(.admin-body) .enquiry-submit,
+body:not(.admin-body) .cart-primary-link,
+body:not(.admin-body) .cart-checkout-btn,
+body:not(.admin-body) .checkout-place-btn,
+body:not(.admin-body) .checkout-primary-btn,
+body:not(.admin-body) .account-submit,
+body:not(.admin-body) .wishlist-primary-link,
+body:not(.admin-body) .shipping-policy-contact,
+body:not(.admin-body) .button-primary,
+body:not(.admin-body) .button-secondary,
+body:not(.admin-body) .product-back-link,
+body:not(.admin-body) .cart-back-link,
+body:not(.admin-body) .cart-continue-link,
+body:not(.admin-body) .back-to-cart,
+body:not(.admin-body) .address-save-secondary,
+body:not(.admin-body) .order-back-button,
+body:not(.admin-body) .policy-back,
+body:not(.admin-body) .shipping-policy-back,
+body:not(.admin-body) .shop-filter-mobile-toggle,
+body:not(.admin-body) .ps-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 10px 8px 24px;
+  border: 1.5px solid transparent !important;
+  border-radius: 999px !important;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+  transition: background-color var(--btn-ease), border-color var(--btn-ease),
+              box-shadow var(--btn-ease), transform var(--btn-ease);
+}
+
+/* Keep text-only buttons balanced */
+body:not(.admin-body) .btn-primary-custom:not(:has(> i)),
+body:not(.admin-body) .btn-outline-custom:not(:has(> i)),
+body:not(.admin-body) .order-process-button:not(:has(> i)),
+body:not(.admin-body) .store-directions-button:not(:has(> i)),
+body:not(.admin-body) .product-primary-link:not(:has(> i)),
+body:not(.admin-body) .product-add-button:not(:has(> i)),
+body:not(.admin-body) .contact-submit:not(:has(> i)),
+body:not(.admin-body) .enquiry-submit:not(:has(> i)),
+body:not(.admin-body) .cart-primary-link:not(:has(> i)),
+body:not(.admin-body) .cart-checkout-btn:not(:has(> i)),
+body:not(.admin-body) .checkout-place-btn:not(:has(> i)),
+body:not(.admin-body) .checkout-primary-btn:not(:has(> i)),
+body:not(.admin-body) .account-submit:not(:has(> i)),
+body:not(.admin-body) .wishlist-primary-link:not(:has(> i)),
+body:not(.admin-body) .shipping-policy-contact:not(:has(> i)),
+body:not(.admin-body) .button-primary:not(:has(> i)),
+body:not(.admin-body) .button-secondary:not(:has(> i)),
+body:not(.admin-body) .product-back-link:not(:has(> i)),
+body:not(.admin-body) .cart-back-link:not(:has(> i)),
+body:not(.admin-body) .cart-continue-link:not(:has(> i)),
+body:not(.admin-body) .back-to-cart:not(:has(> i)),
+body:not(.admin-body) .address-save-secondary:not(:has(> i)),
+body:not(.admin-body) .order-back-button:not(:has(> i)),
+body:not(.admin-body) .policy-back:not(:has(> i)),
+body:not(.admin-body) .shipping-policy-back:not(:has(> i)),
+body:not(.admin-body) .shop-filter-mobile-toggle:not(:has(> i)),
+body:not(.admin-body) .ps-back:not(:has(> i)) {
+  padding-inline: 24px;
+}
+
+/* Primary actions */
+body:not(.admin-body) .btn-primary-custom,
+body:not(.admin-body) .order-process-button,
+body:not(.admin-body) .product-primary-link,
+body:not(.admin-body) .product-add-button,
+body:not(.admin-body) .contact-submit,
+body:not(.admin-body) .enquiry-submit,
+body:not(.admin-body) .cart-primary-link,
+body:not(.admin-body) .cart-checkout-btn,
+body:not(.admin-body) .checkout-place-btn,
+body:not(.admin-body) .checkout-primary-btn,
+body:not(.admin-body) .account-submit,
+body:not(.admin-body) .wishlist-primary-link,
+body:not(.admin-body) .shipping-policy-contact,
+body:not(.admin-body) .button-primary {
+  background: var(--btn-deep) !important;
+  border-color: var(--btn-deep) !important;
+  color: #fff !important;
+  box-shadow: var(--btn-shadow);
+}
+
+/* Secondary actions */
+body:not(.admin-body) .btn-outline-custom,
+body:not(.admin-body) .store-directions-button,
+body:not(.admin-body) .button-secondary,
+body:not(.admin-body) .product-back-link,
+body:not(.admin-body) .cart-back-link,
+body:not(.admin-body) .cart-continue-link,
+body:not(.admin-body) .back-to-cart,
+body:not(.admin-body) .address-save-secondary,
+body:not(.admin-body) .order-back-button,
+body:not(.admin-body) .policy-back,
+body:not(.admin-body) .shipping-policy-back,
+body:not(.admin-body) .shop-filter-mobile-toggle,
+body:not(.admin-body) .ps-back {
+  background: var(--btn-surface) !important;
+  border-color: var(--btn-line) !important;
+  color: var(--btn-deep) !important;
+}
+
+/* Icon bubbles */
+body:not(.admin-body) .btn-primary-custom > i,
+body:not(.admin-body) .btn-outline-custom > i,
+body:not(.admin-body) .order-process-button > i,
+body:not(.admin-body) .store-directions-button > i,
+body:not(.admin-body) .product-primary-link > i,
+body:not(.admin-body) .product-add-button > i,
+body:not(.admin-body) .contact-submit > i,
+body:not(.admin-body) .enquiry-submit > i,
+body:not(.admin-body) .cart-primary-link > i,
+body:not(.admin-body) .cart-checkout-btn > i,
+body:not(.admin-body) .checkout-place-btn > i,
+body:not(.admin-body) .checkout-primary-btn > i,
+body:not(.admin-body) .account-submit > i,
+body:not(.admin-body) .wishlist-primary-link > i,
+body:not(.admin-body) .shipping-policy-contact > i,
+body:not(.admin-body) .button-primary > i,
+body:not(.admin-body) .button-secondary > i,
+body:not(.admin-body) .product-back-link > i,
+body:not(.admin-body) .cart-back-link > i,
+body:not(.admin-body) .cart-continue-link > i,
+body:not(.admin-body) .back-to-cart > i,
+body:not(.admin-body) .address-save-secondary > i,
+body:not(.admin-body) .order-back-button > i,
+body:not(.admin-body) .policy-back > i,
+body:not(.admin-body) .shipping-policy-back > i,
+body:not(.admin-body) .shop-filter-mobile-toggle > i,
+body:not(.admin-body) .ps-back > i {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--btn-mint);
+  color: var(--btn-leaf);
+  font-size: 12px;
+  line-height: 1;
+  transition: transform var(--btn-ease);
+}
+
+/* Filter chips */
+body:not(.admin-body) .filter-btn {
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--btn-line) !important;
+  border-radius: 999px !important;
+  background: var(--btn-surface) !important;
+  color: var(--btn-leaf) !important;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--btn-ease), border-color var(--btn-ease),
+              color var(--btn-ease), transform var(--btn-ease);
+}
+body:not(.admin-body) .filter-btn.active {
+  background: var(--btn-deep) !important;
+  border-color: var(--btn-deep) !important;
+  color: #fff !important;
+}
+
+/* Hover: only on devices that actually support hover */
+@media (hover: hover) {
+  body:not(.admin-body) .btn-primary-custom:hover,
+  body:not(.admin-body) .order-process-button:hover,
+  body:not(.admin-body) .product-primary-link:hover,
+  body:not(.admin-body) .product-add-button:hover:not(:disabled),
+  body:not(.admin-body) .contact-submit:hover,
+  body:not(.admin-body) .enquiry-submit:hover,
+  body:not(.admin-body) .cart-primary-link:hover,
+  body:not(.admin-body) .cart-checkout-btn:hover,
+  body:not(.admin-body) .checkout-place-btn:hover,
+  body:not(.admin-body) .checkout-primary-btn:hover,
+  body:not(.admin-body) .account-submit:hover,
+  body:not(.admin-body) .wishlist-primary-link:hover,
+  body:not(.admin-body) .shipping-policy-contact:hover,
+  body:not(.admin-body) .button-primary:hover {
+    background: var(--btn-deep-hover) !important;
+    border-color: var(--btn-deep-hover) !important;
+    color: #fff !important;
+    transform: translateY(-2px);
+  }
+  body:not(.admin-body) .btn-outline-custom:hover,
+  body:not(.admin-body) .store-directions-button:hover,
+  body:not(.admin-body) .button-secondary:hover,
+  body:not(.admin-body) .product-back-link:hover,
+  body:not(.admin-body) .cart-back-link:hover,
+  body:not(.admin-body) .cart-continue-link:hover,
+  body:not(.admin-body) .back-to-cart:hover,
+  body:not(.admin-body) .address-save-secondary:hover,
+  body:not(.admin-body) .order-back-button:hover,
+  body:not(.admin-body) .policy-back:hover,
+  body:not(.admin-body) .shipping-policy-back:hover,
+  body:not(.admin-body) .shop-filter-mobile-toggle:hover,
+  body:not(.admin-body) .ps-back:hover {
+    background: #f2f6f2 !important;
+    border-color: var(--btn-deep) !important;
+    color: var(--btn-deep) !important;
+    transform: translateY(-2px);
+  }
+  body:not(.admin-body) .btn-primary-custom:hover > i,
+  body:not(.admin-body) .btn-outline-custom:hover > i,
+  body:not(.admin-body) .order-process-button:hover > i,
+  body:not(.admin-body) .store-directions-button:hover > i,
+  body:not(.admin-body) .product-primary-link:hover > i,
+  body:not(.admin-body) .product-add-button:hover > i,
+  body:not(.admin-body) .contact-submit:hover > i,
+  body:not(.admin-body) .enquiry-submit:hover > i,
+  body:not(.admin-body) .cart-primary-link:hover > i,
+  body:not(.admin-body) .cart-checkout-btn:hover > i,
+  body:not(.admin-body) .checkout-place-btn:hover > i,
+  body:not(.admin-body) .checkout-primary-btn:hover > i,
+  body:not(.admin-body) .account-submit:hover > i,
+  body:not(.admin-body) .wishlist-primary-link:hover > i,
+  body:not(.admin-body) .shipping-policy-contact:hover > i,
+  body:not(.admin-body) .button-primary:hover > i,
+  body:not(.admin-body) .button-secondary:hover > i,
+  body:not(.admin-body) .product-back-link:hover > i,
+  body:not(.admin-body) .cart-back-link:hover > i,
+  body:not(.admin-body) .cart-continue-link:hover > i,
+  body:not(.admin-body) .back-to-cart:hover > i,
+  body:not(.admin-body) .address-save-secondary:hover > i,
+  body:not(.admin-body) .order-back-button:hover > i,
+  body:not(.admin-body) .policy-back:hover > i,
+  body:not(.admin-body) .shipping-policy-back:hover > i,
+  body:not(.admin-body) .shop-filter-mobile-toggle:hover > i,
+  body:not(.admin-body) .ps-back:hover > i {
+    transform: translateX(3px);
+  }
+  body:not(.admin-body) .filter-btn:not(.active):hover {
+    background: var(--btn-mint) !important;
+    border-color: var(--btn-focus) !important;
+    color: var(--btn-deep) !important;
+  }
+}
+
+/* Press, focus and disabled states */
+body:not(.admin-body) .btn-primary-custom:active,
+body:not(.admin-body) .btn-outline-custom:active,
+body:not(.admin-body) .order-process-button:active,
+body:not(.admin-body) .store-directions-button:active,
+body:not(.admin-body) .product-primary-link:active,
+body:not(.admin-body) .product-add-button:active,
+body:not(.admin-body) .contact-submit:active,
+body:not(.admin-body) .enquiry-submit:active,
+body:not(.admin-body) .cart-primary-link:active,
+body:not(.admin-body) .cart-checkout-btn:active,
+body:not(.admin-body) .checkout-place-btn:active,
+body:not(.admin-body) .checkout-primary-btn:active,
+body:not(.admin-body) .account-submit:active,
+body:not(.admin-body) .wishlist-primary-link:active,
+body:not(.admin-body) .shipping-policy-contact:active,
+body:not(.admin-body) .button-primary:active,
+body:not(.admin-body) .button-secondary:active,
+body:not(.admin-body) .product-back-link:active,
+body:not(.admin-body) .cart-back-link:active,
+body:not(.admin-body) .cart-continue-link:active,
+body:not(.admin-body) .back-to-cart:active,
+body:not(.admin-body) .address-save-secondary:active,
+body:not(.admin-body) .order-back-button:active,
+body:not(.admin-body) .policy-back:active,
+body:not(.admin-body) .shipping-policy-back:active,
+body:not(.admin-body) .shop-filter-mobile-toggle:active,
+body:not(.admin-body) .ps-back:active,
+body:not(.admin-body) .filter-btn:active {
+  transform: scale(.97);
+  box-shadow: none;
+}
+body:not(.admin-body) .btn-primary-custom:focus-visible,
+body:not(.admin-body) .btn-outline-custom:focus-visible,
+body:not(.admin-body) .order-process-button:focus-visible,
+body:not(.admin-body) .store-directions-button:focus-visible,
+body:not(.admin-body) .product-primary-link:focus-visible,
+body:not(.admin-body) .product-add-button:focus-visible,
+body:not(.admin-body) .contact-submit:focus-visible,
+body:not(.admin-body) .enquiry-submit:focus-visible,
+body:not(.admin-body) .cart-primary-link:focus-visible,
+body:not(.admin-body) .cart-checkout-btn:focus-visible,
+body:not(.admin-body) .checkout-place-btn:focus-visible,
+body:not(.admin-body) .checkout-primary-btn:focus-visible,
+body:not(.admin-body) .account-submit:focus-visible,
+body:not(.admin-body) .wishlist-primary-link:focus-visible,
+body:not(.admin-body) .shipping-policy-contact:focus-visible,
+body:not(.admin-body) .button-primary:focus-visible,
+body:not(.admin-body) .button-secondary:focus-visible,
+body:not(.admin-body) .product-back-link:focus-visible,
+body:not(.admin-body) .cart-back-link:focus-visible,
+body:not(.admin-body) .cart-continue-link:focus-visible,
+body:not(.admin-body) .back-to-cart:focus-visible,
+body:not(.admin-body) .address-save-secondary:focus-visible,
+body:not(.admin-body) .order-back-button:focus-visible,
+body:not(.admin-body) .policy-back:focus-visible,
+body:not(.admin-body) .shipping-policy-back:focus-visible,
+body:not(.admin-body) .shop-filter-mobile-toggle:focus-visible,
+body:not(.admin-body) .ps-back:focus-visible,
+body:not(.admin-body) .filter-btn:focus-visible {
+  outline: 2px solid var(--btn-focus);
+  outline-offset: 3px;
+}
+body:not(.admin-body) .btn-primary-custom:disabled,
+body:not(.admin-body) .btn-outline-custom:disabled,
+body:not(.admin-body) .order-process-button:disabled,
+body:not(.admin-body) .store-directions-button:disabled,
+body:not(.admin-body) .product-primary-link:disabled,
+body:not(.admin-body) .product-add-button:disabled,
+body:not(.admin-body) .contact-submit:disabled,
+body:not(.admin-body) .enquiry-submit:disabled,
+body:not(.admin-body) .cart-primary-link:disabled,
+body:not(.admin-body) .cart-checkout-btn:disabled,
+body:not(.admin-body) .checkout-place-btn:disabled,
+body:not(.admin-body) .checkout-primary-btn:disabled,
+body:not(.admin-body) .account-submit:disabled,
+body:not(.admin-body) .wishlist-primary-link:disabled,
+body:not(.admin-body) .shipping-policy-contact:disabled,
+body:not(.admin-body) .button-primary:disabled,
+body:not(.admin-body) .button-secondary:disabled,
+body:not(.admin-body) .filter-btn:disabled {
+  opacity: .5;
+  pointer-events: none;
+}
+
+/* Narrow screens */
+@media (max-width: 600px) {
+  body:not(.admin-body) .btn-primary-custom,
+  body:not(.admin-body) .btn-outline-custom,
+  body:not(.admin-body) .order-process-button,
+  body:not(.admin-body) .store-directions-button,
+  body:not(.admin-body) .product-primary-link,
+  body:not(.admin-body) .product-add-button,
+  body:not(.admin-body) .contact-submit,
+  body:not(.admin-body) .enquiry-submit,
+  body:not(.admin-body) .cart-primary-link,
+  body:not(.admin-body) .cart-checkout-btn,
+  body:not(.admin-body) .checkout-place-btn,
+  body:not(.admin-body) .checkout-primary-btn,
+  body:not(.admin-body) .account-submit,
+  body:not(.admin-body) .wishlist-primary-link,
+  body:not(.admin-body) .shipping-policy-contact,
+  body:not(.admin-body) .button-primary,
+  body:not(.admin-body) .button-secondary,
+  body:not(.admin-body) .product-back-link,
+  body:not(.admin-body) .cart-back-link,
+  body:not(.admin-body) .cart-continue-link,
+  body:not(.admin-body) .back-to-cart,
+  body:not(.admin-body) .address-save-secondary,
+  body:not(.admin-body) .order-back-button,
+  body:not(.admin-body) .policy-back,
+  body:not(.admin-body) .shipping-policy-back,
+  body:not(.admin-body) .shop-filter-mobile-toggle,
+  body:not(.admin-body) .ps-back {
+    min-height: 43px;
+    padding: 7px 13px 7px 15px;
+    gap: 8px;
+    font-size: 10px;
+  }
+  body:not(.admin-body) .btn-primary-custom > i,
+  body:not(.admin-body) .btn-outline-custom > i,
+  body:not(.admin-body) .order-process-button > i,
+  body:not(.admin-body) .store-directions-button > i,
+  body:not(.admin-body) .product-primary-link > i,
+  body:not(.admin-body) .product-add-button > i,
+  body:not(.admin-body) .contact-submit > i,
+  body:not(.admin-body) .enquiry-submit > i,
+  body:not(.admin-body) .cart-primary-link > i,
+  body:not(.admin-body) .cart-checkout-btn > i,
+  body:not(.admin-body) .checkout-place-btn > i,
+  body:not(.admin-body) .checkout-primary-btn > i,
+  body:not(.admin-body) .account-submit > i,
+  body:not(.admin-body) .wishlist-primary-link > i,
+  body:not(.admin-body) .shipping-policy-contact > i,
+  body:not(.admin-body) .button-primary > i,
+  body:not(.admin-body) .button-secondary > i {
+    flex-basis: 25px;
+    width: 25px;
+    height: 25px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  body:not(.admin-body) .btn-primary-custom,
+  body:not(.admin-body) .btn-outline-custom,
+  body:not(.admin-body) .order-process-button,
+  body:not(.admin-body) .store-directions-button,
+  body:not(.admin-body) .product-primary-link,
+  body:not(.admin-body) .product-add-button,
+  body:not(.admin-body) .contact-submit,
+  body:not(.admin-body) .enquiry-submit,
+  body:not(.admin-body) .cart-primary-link,
+  body:not(.admin-body) .cart-checkout-btn,
+  body:not(.admin-body) .checkout-place-btn,
+  body:not(.admin-body) .checkout-primary-btn,
+  body:not(.admin-body) .account-submit,
+  body:not(.admin-body) .wishlist-primary-link,
+  body:not(.admin-body) .shipping-policy-contact,
+  body:not(.admin-body) .button-primary,
+  body:not(.admin-body) .button-secondary,
+  body:not(.admin-body) .product-back-link,
+  body:not(.admin-body) .cart-back-link,
+  body:not(.admin-body) .cart-continue-link,
+  body:not(.admin-body) .back-to-cart,
+  body:not(.admin-body) .address-save-secondary,
+  body:not(.admin-body) .order-back-button,
+  body:not(.admin-body) .policy-back,
+  body:not(.admin-body) .shipping-policy-back,
+  body:not(.admin-body) .shop-filter-mobile-toggle,
+  body:not(.admin-body) .ps-back,
+  body:not(.admin-body) .filter-btn,
+  body:not(.admin-body) [class*="btn"] > i,
+  body:not(.admin-body) [class*="button"] > i {
+    transition: none;
+  }
+}
