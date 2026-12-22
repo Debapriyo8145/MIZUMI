@@ -1,0 +1,87 @@
+
+/* Minimal document foundation previously inherited from css/style.css. */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "DM Sans", sans-serif;
+  color: #25352f;
+  background: #fff;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+button { font-family: inherit; }
+
+.policy-page{background:#f8f7f1;color:#25352f;font-family:"DM Sans",sans-serif;min-height:70vh;padding:64px 0 85px}.policy-wrap{max-width:900px;margin:auto;padding:0 22px}.policy-eyebrow{color:#78947b;font-size:10px;font-weight:800;letter-spacing:2.5px}.policy-page h1{font:600 clamp(40px,6vw,58px)/1.1 "Cormorant Garamond",serif;color:#173d35;margin:12px 0}.policy-lead{color:#78817a;font-size:14px;line-height:1.8;margin-bottom:32px}.policy-card{background:#fff;border:1px solid #e8e9e1;border-radius:5px;padding:clamp(22px,4vw,38px)}.policy-card h2{font:600 25px "Cormorant Garamond",serif;color:#173d35;margin:30px 0 10px}.policy-card h2:first-child{margin-top:0}.policy-card p,.policy-card li{font-size:13px;line-height:1.85;color:#59665e}.policy-card ul{padding-left:21px}.policy-card a{color:#173d35;text-decoration:underline;text-underline-offset:3px}.policy-date{font-size:11px;color:#92988f;margin-bottom:22px}.policy-footer-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:26px 0 0;padding:0}
+.policy-footer-nav .policy-back{display:flex;align-items:center;min-height:42px;margin:0;padding:10px 12px;border:1px solid #e2e7df;border-radius:5px;background:#fff;color:#173d35;font-size:11px;line-height:1.45;text-decoration:none;transition:background .18s ease,border-color .18s ease}
+.policy-footer-nav .policy-back:hover{background:#f0f4ed;border-color:#bdcbbb}
+.policy-footer-nav .policy-back:focus-visible{outline:2px solid #78947b;outline-offset:3px}
+@media(max-width:600px){.policy-footer-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.policy-footer-nav .policy-back{min-height:40px;padding:9px;font-size:10px}}
+
+/* Return/refund policy callout. */
+.policy-highlight{padding:16px 18px;border-left:3px solid #78947b;background:#f4f7f1;margin:18px 0}.policy-highlight p{margin:0}
+
+/* Mobile policy navigation dock, retained from the shared storefront CSS. */
+@media (max-width: 767px) {
+  .policy-page:has(.policy-footer-nav) {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom)) !important;
+  }
+  .policy-footer-nav {
+    position: fixed !important;
+    top: auto !important;
+    right: 12px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    left: 12px !important;
+    z-index: 3000 !important;
+    display: flex !important;
+    justify-content: space-around !important;
+    gap: 2px !important;
+    margin: 0 auto !important;
+    padding: 8px 6px !important;
+    overflow-x: auto !important;
+    border: 1px solid rgba(255,255,255,.95) !important;
+    border-radius: 21px !important;
+    background: #edf1eb !important;
+    box-shadow: 8px 8px 20px rgba(37,53,47,.17),
+                -8px -8px 20px rgba(255,255,255,.98) !important;
+    scrollbar-width: none;
+  }
+  .policy-footer-nav::-webkit-scrollbar { display: none; }
+  .policy-footer-nav a {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+    min-height: 58px !important;
+    padding: 6px 3px !important;
+    border: 1px solid transparent !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    color: #5f6c61 !important;
+    font-size: 7px !important;
+    font-weight: 600 !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+    text-decoration: none !important;
+    white-space: normal !important;
+    box-shadow: none !important;
+  }
+  .policy-footer-nav a::before {
+    font-family: Arial, sans-serif !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    content: "⌂";
+  }
+  .policy-footer-nav a[href="shop.html"]::before { content: "⌂"; }
+  .policy-footer-nav a[href="shipping-policy.html"]::before { content: "↗"; }
+  .policy-footer-nav a[href="refund-policy.html"]::before { content: "↶"; }
+  .policy-footer-nav a[href="privacy.html"],
+  .policy-footer-nav a[href="terms.html"] { }
+  .policy-footer-nav a[href="privacy.html"]::before,
+  .policy-footer-nav a[href="terms.html"]::before { content: "▤"; }
+  .policy-footer-nav a[href="contact.html"]::before { content: "✉"; }
+}
