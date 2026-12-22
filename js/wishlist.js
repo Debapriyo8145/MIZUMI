@@ -46,24 +46,32 @@
 
   function card(product) {
     const id = String(product._id || product.id);
-    const image = product.image
-      ? `<img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy">`
-      : '<span class="wishlist-image-placeholder"><i class="fa-solid fa-fish"></i></span>';
+    const productUrl = `product_view.html?id=${encodeURIComponent(id)}`;
     const inStock = Number(product.stock) > 0;
+    const image = product.image
+      ? `<a class="shop-product-detail-link" href="${productUrl}" aria-label="View ${escapeHTML(product.name)} details"><img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy"></a>`
+      : `<a class="shop-product-image-placeholder shop-product-detail-link" href="${productUrl}" aria-label="View ${escapeHTML(product.name)} details"><i class="fa-solid fa-fish"></i></a>`;
+    const savedTag = product.tag || (inStock ? "Available" : "Sold out");
+
     return `
-      <article class="wishlist-card" data-product-id="${escapeHTML(id)}">
-        <div class="wishlist-card-media">
-          <a href="product_view.html?id=${encodeURIComponent(id)}">${image}</a>
-          <button type="button" class="wishlist-remove" data-wishlist-remove="${escapeHTML(id)}" aria-label="Remove ${escapeHTML(product.name)} from wishlist"><i class="fa-solid fa-heart"></i></button>
+      <article class="shop-product-card wishlist-card" data-product-id="${escapeHTML(id)}">
+        <div class="shop-product-media">
+          ${image}
+          <span class="shop-product-badge ${inStock ? "" : "sold"}">${escapeHTML(savedTag)}</span>
+          <button type="button" class="shop-wishlist wishlist-remove" data-wishlist-remove="${escapeHTML(id)}" aria-label="Remove ${escapeHTML(product.name)} from wishlist"><i class="fa-solid fa-heart"></i></button>
         </div>
-        <div class="wishlist-card-body">
-          <span class="wishlist-product-type">${escapeHTML(product.subcategory || product.category || "MIZUMI collection")}</span>
-          <h3><a href="product_view.html?id=${encodeURIComponent(id)}">${escapeHTML(product.name)}</a></h3>
-          <p>${escapeHTML(product.description || "")}</p>
-          <div class="wishlist-card-bottom"><strong>${money(product.price)}</strong><span class="${inStock ? "is-available" : "is-unavailable"}">${inStock ? "Available to enquire" : "Currently unavailable"}</span></div>
-          <div class="wishlist-card-actions">
-            <a href="product_view.html?id=${encodeURIComponent(id)}" class="wishlist-details">View details</a>
-            <button type="button" class="wishlist-add" data-wishlist-add="${escapeHTML(id)}" ${inStock ? "" : "disabled"}>${inStock ? "Add to bag" : "Sold out"}</button>
+        <div class="shop-product-info wishlist-card-body">
+          <span class="shop-product-type wishlist-product-type">${escapeHTML(product.subcategory || product.category || "MIZUMI collection")}</span>
+          <h3><a class="shop-product-title-link" href="${productUrl}">${escapeHTML(product.name)}</a></h3>
+          <p class="shop-product-description">${escapeHTML(product.description || "")}</p>
+          <div class="shop-product-meta">
+            <span><i class="fa-solid fa-ruler-combined"></i> ${escapeHTML(product.size || "—")}</span>
+            <span><i class="fa-solid fa-seedling"></i> ${escapeHTML(product.care || "—")}</span>
+          </div>
+          <div class="shop-product-bottom wishlist-card-bottom">
+            <span class="shop-product-price"><span class="wishlist-price-value">${money(product.price)}</span><small class="${inStock ? "is-available" : "is-unavailable"}">${inStock ? "Available to enquire" : "Currently unavailable"}</small></span>
+            <a class="shop-view-details wishlist-details" href="${productUrl}">Details <i class="fa-solid fa-arrow-right"></i></a>
+            <button type="button" class="shop-add-btn wishlist-add" data-wishlist-add="${escapeHTML(id)}" ${inStock ? "" : "disabled"}>${inStock ? '<i class="fa-solid fa-bag-shopping"></i> Add' : "Sold out"}</button>
           </div>
         </div>
       </article>`;
@@ -112,7 +120,7 @@
     else {
       const product = productCard;
       const title = product.querySelector("h3")?.textContent || "";
-      const priceText = product.querySelector(".wishlist-card-bottom strong")?.textContent || "";
+      const priceText = product.querySelector(".wishlist-price-value")?.textContent || "";
       const price = Number(priceText.replace(/[^\d.]/g, "")) || 0;
       const image = product.querySelector("img")?.src || "";
       saved.push({ productId: id, name: title, price, image, quantity: 1 });
