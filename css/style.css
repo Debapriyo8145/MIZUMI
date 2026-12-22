@@ -2266,3 +2266,14 @@ html body :is(strong, b) {
   .policy-footer-nav a[href="terms.html"]::before { content: "▤"; }
   .policy-footer-nav a[href="contact.html"]::before { content: "✉"; }
 }
+
+
+/* Keep the Shop Home shortcut exclusive to the mobile bottom dock. */
+.main-nav .nav-links li.mobile-home-link {
+  display: none;
+}
+@media (max-width: 767px) {
+  .main-nav .nav-links li.mobile-home-link {
+    display: flex !important;
+  }
+}
