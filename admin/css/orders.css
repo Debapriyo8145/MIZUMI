@@ -4,31 +4,13 @@
    Matches Products Page & Admin Dashboard
 ===================================================== */
 
-:root {
-    --forest: #173d35;
-    --forest-dark: #102e28;
-    --sage: #78947b;
-    --sage-light: #e5ebdf;
-    --ivory: #f8f7f1;
-    --cream: #eeede2;
-    --white: #ffffff;
-    --ink: #25352f;
-    --muted: #78817a;
-    --border: #e8e9e1;
-    --gold: #b59a68;
 
-    --heading: "Cormorant Garamond", serif;
-    --body: "DM Sans", sans-serif;
-}
 
 /* =====================================================
    ADMIN SHELL — MATCH DASHBOARD
 ===================================================== */
 
-.admin-layout {
-    min-height: 100vh;
-    display: flex;
-}
+
 
 .admin-sidebar {
     width: 255px;
@@ -158,10 +140,7 @@
     font-weight: 700;
 }
 
-.sidebar-bottom {
-    margin-top: auto;
-    padding-top: 35px;
-}
+
 
 .sidebar-store-link,
 .sidebar-logout {
@@ -205,29 +184,11 @@
 
 /* MAIN AREA */
 
-.admin-main {
-    min-width: 0;
-    flex: 1;
-}
 
-.admin-topbar {
-    height: 79px;
-    padding: 0 4.2%;
 
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
 
-    background: var(--white);
-    border-bottom: 1px solid var(--border);
-}
 
-.topbar-left,
-.topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
+
 
 .topbar-breadcrumb {
     display: block;
@@ -1170,9 +1131,7 @@
 ===================================================== */
 
 @media (max-width: 1150px) {
-    .admin-sidebar {
-        width: 225px;
-    }
+    
 
     .orders-stats-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1217,34 +1176,23 @@
         transition: transform .3s ease;
     }
 
-    .admin-sidebar.open {
-        transform: translateX(0);
-    }
+    
 
     .sidebar-toggle {
         display: block;
     }
 
-    .admin-topbar {
-        height: 68px;
-        padding: 0 20px;
-    }
+    
 
-    .topbar-left {
-        gap: 13px;
-    }
+    
 
     .topbar-left h2 {
         font-size: 21px;
     }
 
-    .topbar-right {
-        gap: 10px;
-    }
+    
 
-    .admin-user-info {
-        display: none;
-    }
+    
 
     .orders-page {
         padding: 30px 20px 20px;

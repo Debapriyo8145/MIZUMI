@@ -4,22 +4,7 @@
    Matches storefront and admin dashboard
 ===================================================== */
 
-:root {
-    --forest: #173d35;
-    --forest-dark: #102e28;
-    --sage: #78947b;
-    --sage-light: #e5ebdf;
-    --ivory: #f8f7f1;
-    --cream: #eeede2;
-    --white: #ffffff;
-    --ink: #25352f;
-    --muted: #78817a;
-    --border: #e8e9e1;
-    --gold: #b59a68;
 
-    --heading: "Cormorant Garamond", serif;
-    --body: "DM Sans", sans-serif;
-}
 
 /* =====================================================
    PAGE LAYOUT
@@ -954,9 +939,7 @@
     .modal-heading h2 {
         font-size: 30px;
     }
-    .future-features {
-        grid-template-columns: 1fr;
-    }
+    
 }
 
 @media (max-width: 480px) {
@@ -995,38 +978,15 @@
 }
 
 
-.future-features {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-}
 
-.future-feature {
-    min-height: 115px;
-    padding: 17px;
 
-    background: rgba(255, 255, 255, 0.75);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 7px;
-}
 
-.future-icon {
-    color: var(--sage);
-    font-size: 19px;
-}
 
-.future-feature strong {
-    color: var(--forest);
-    font-size: 10px;
-}
 
-.future-feature small {
-    color: var(--muted);
-    font-size: 9px;
-    line-height: 1.7;
-}
+
+
+
+
 
 
 /* =========================================
