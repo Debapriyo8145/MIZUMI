@@ -1,0 +1,357 @@
+/* MIZUMI CUSTOMER DESIGN SYSTEM — warm cream + muted teal
+   Shared customer-facing layer. Admin pages do not load this file.
+   Product-card geometry is intentionally excluded. */
+:root {
+  --forest: #174f4b !important;
+  --forest-dark: #123d3a !important;
+  --sage: #72968b !important;
+  --sage-light: #e2ebe2 !important;
+  --ivory: #f3eddf !important;
+  --cream: #e9e0cf !important;
+  --white: #f8f3e8 !important;
+  --ink: #263b36 !important;
+  --muted: #718078 !important;
+  --border: #ddd4c3 !important;
+  --gold: #b59a68 !important;
+  --mz-page: #f1eadb;
+  --mz-surface: #f8f2e6;
+  --mz-surface-high: #fff9ed;
+  --mz-inset: #e9e0cf;
+  --mz-teal: #155b56;
+  --mz-teal-dark: #104844;
+  --mz-shadow-raised: 7px 7px 16px rgba(116, 99, 72, .16), -7px -7px 16px rgba(255, 252, 241, .88);
+  --mz-shadow-soft: 4px 4px 10px rgba(116, 99, 72, .13), -4px -4px 10px rgba(255, 252, 241, .82);
+  --mz-shadow-inset: inset 3px 3px 7px rgba(116, 99, 72, .16), inset -3px -3px 7px rgba(255, 252, 241, .92);
+  --mz-radius-sm: 10px;
+  --mz-radius-md: 16px;
+  --mz-radius-lg: 22px;
+}
+html { background: var(--mz-page); }
+body:not(.admin-body) {
+  color: var(--ink) !important;
+  background: var(--mz-page) !important;
+}
+body:not(.admin-body) ::selection { color: #fffaf0; background: #286e68; }
+body:not(.admin-body) a { text-underline-offset: 3px; }
+body:not(.admin-body) a:focus-visible,
+body:not(.admin-body) button:focus-visible,
+body:not(.admin-body) input:focus-visible,
+body:not(.admin-body) select:focus-visible,
+body:not(.admin-body) textarea:focus-visible {
+  outline: 2px solid #397f77 !important;
+  outline-offset: 3px !important;
+}
+
+/* Announcement and primary navigation */
+body:not(.admin-body) .announcement {
+  color: #f8f2e6 !important;
+  background: #174f4b !important;
+  border: 0 !important;
+}
+body:not(.admin-body) .announcement span { color: #d1dfd2 !important; }
+body:not(.admin-body) .main-nav {
+  background: rgba(248, 243, 232, .96) !important;
+  border-bottom: 1px solid #ded5c5 !important;
+  box-shadow: 0 5px 18px rgba(73, 66, 49, .07) !important;
+  backdrop-filter: blur(14px);
+}
+body:not(.admin-body) .nav-links a { color: #425a52 !important; }
+body:not(.admin-body) .nav-links a:hover,
+body:not(.admin-body) .nav-links a.active,
+body:not(.admin-body) .nav-links a[aria-current="page"] { color: #155b56 !important; }
+body:not(.admin-body) .nav-icon,
+body:not(.admin-body) .mobile-toggle {
+  color: #155b56 !important;
+}
+body:not(.admin-body) .nav-icon {
+  border-radius: 50% !important;
+  background: #f4eddf !important;
+  box-shadow: var(--mz-shadow-soft) !important;
+  transition: box-shadow .2s ease, transform .2s ease, background .2s ease !important;
+}
+body:not(.admin-body) .nav-icon:hover {
+  background: #eee5d5 !important;
+  box-shadow: var(--mz-shadow-inset) !important;
+  transform: translateY(-1px);
+}
+body:not(.admin-body) .nav-links.show {
+  background: #f8f2e6 !important;
+  border-color: #ded5c5 !important;
+}
+body:not(.admin-body) .nav-links li { border-color: #e4dccd !important; }
+body:not(.admin-body) .cart-count,
+body:not(.admin-body) .cart-nav-count,
+body:not(.admin-body) .wishlist-nav-count {
+  background: #155b56 !important;
+  color: #fffaf0 !important;
+}
+
+/* Shared action hierarchy — no dimensions or card geometry are changed */
+body:not(.admin-body) .btn-primary-custom,
+body:not(.admin-body) .wishlist-primary-link,
+body:not(.admin-body) .product-primary-link,
+body:not(.admin-body) .checkout-submit,
+body:not(.admin-body) .account-submit,
+body:not(.admin-body) .contact-submit,
+body:not(.admin-body) .service-enquiry-submit {
+  color: #fffaf0 !important;
+  background: #155b56 !important;
+  border-color: #155b56 !important;
+  border-radius: 999px !important;
+  box-shadow: 4px 4px 9px rgba(72, 65, 49, .16), -3px -3px 8px rgba(255, 252, 241, .65) !important;
+}
+body:not(.admin-body) .btn-primary-custom:hover,
+body:not(.admin-body) .wishlist-primary-link:hover,
+body:not(.admin-body) .product-primary-link:hover,
+body:not(.admin-body) .checkout-submit:hover,
+body:not(.admin-body) .account-submit:hover {
+  color: #fffaf0 !important;
+  background: #104844 !important;
+  border-color: #104844 !important;
+  box-shadow: var(--mz-shadow-inset) !important;
+}
+body:not(.admin-body) .btn-outline-custom {
+  border-color: rgba(255, 250, 240, .78) !important;
+  border-radius: 999px !important;
+}
+body:not(.admin-body) .btn-outline-custom:hover {
+  color: #155b56 !important;
+  background: #fff9ed !important;
+}
+body:not(.admin-body) .button-secondary,
+body:not(.admin-body) .cart-continue-link,
+body:not(.admin-body) .cart-back-link,
+body:not(.admin-body) .shop-filter-mobile-toggle,
+body:not(.admin-body) .shop-pagination button,
+body:not(.admin-body) .policy-footer-nav .policy-back {
+  color: #24544e !important;
+  background: #f7f1e5 !important;
+  border-color: #ded5c5 !important;
+  border-radius: 999px !important;
+  box-shadow: var(--mz-shadow-soft) !important;
+}
+body:not(.admin-body) .shop-pagination button.active,
+body:not(.admin-body) .shop-pagination button:hover {
+  color: #fffaf0 !important;
+  background: #155b56 !important;
+  border-color: #155b56 !important;
+  box-shadow: var(--mz-shadow-inset) !important;
+}
+
+/* Cream page sections and restrained raised information surfaces */
+body:not(.admin-body) .benefits,
+body:not(.admin-body) .shop-intro,
+body:not(.admin-body) .services-intro,
+body:not(.admin-body) .contact-intro-strip,
+body:not(.admin-body) .wishlist-hero,
+body:not(.admin-body) .checkout-hero,
+body:not(.admin-body) .policy-page,
+body:not(.admin-body) .shipping-policy-page {
+  color: var(--ink) !important;
+  background: #f1eadb !important;
+  border-color: #ded5c5 !important;
+}
+body:not(.admin-body) .shop-sidebar,
+body:not(.admin-body) .contact-form-wrap,
+body:not(.admin-body) .checkout-section-card,
+body:not(.admin-body) .checkout-summary-card,
+body:not(.admin-body) .account-card,
+body:not(.admin-body) .policy-card,
+body:not(.admin-body) .service-enquiry-form,
+body:not(.admin-body) .cart-summary,
+body:not(.admin-body) .cart-item,
+body:not(.admin-body) .wishlist-empty,
+body:not(.admin-body) .shipping-policy-card,
+body:not(.admin-body) .ps-detail {
+  color: var(--ink) !important;
+  background: var(--mz-surface) !important;
+  border-color: #ded5c5 !important;
+  border-radius: var(--mz-radius-lg) !important;
+  box-shadow: var(--mz-shadow-raised) !important;
+}
+body:not(.admin-body) .shop-category-card {
+  color: var(--ink) !important;
+  background: var(--mz-surface) !important;
+  border-color: #ded5c5 !important;
+  border-radius: var(--mz-radius-md) !important;
+  box-shadow: var(--mz-shadow-soft) !important;
+}
+body:not(.admin-body) .shop-category-card.is-active {
+  border-color: #6e9990 !important;
+  box-shadow: var(--mz-shadow-inset) !important;
+}
+body:not(.admin-body) .shop-category-image { border-radius: 12px !important; }
+body:not(.admin-body) .shop-intro h1,
+body:not(.admin-body) .services-intro h1,
+body:not(.admin-body) .shop-section-heading h2,
+body:not(.admin-body) .shop-toolbar-top h2,
+body:not(.admin-body) .cart-page-heading h2,
+body:not(.admin-body) .checkout-section-heading h2,
+body:not(.admin-body) .summary-heading h2,
+body:not(.admin-body) .wishlist-heading h2,
+body:not(.admin-body) .policy-page h1,
+body:not(.admin-body) .policy-card h2 {
+  color: #174f4b !important;
+}
+body:not(.admin-body) .shop-intro h1 em,
+body:not(.admin-body) .services-intro h1 em,
+body:not(.admin-body) .wishlist-hero h1 em { color: #648d81 !important; }
+
+/* Inset form controls and clear focus/validation feedback */
+body:not(.admin-body) input:not([type="checkbox"]):not([type="radio"]),
+body:not(.admin-body) textarea,
+body:not(.admin-body) select,
+body:not(.admin-body) .form-control,
+body:not(.admin-body) .form-select,
+body:not(.admin-body) .checkout-input,
+body:not(.admin-body) .account-input {
+  color: #263b36 !important;
+  background-color: #eee6d7 !important;
+  border: 1px solid #d8cebc !important;
+  border-radius: var(--mz-radius-sm) !important;
+  box-shadow: var(--mz-shadow-inset) !important;
+}
+body:not(.admin-body) input::placeholder,
+body:not(.admin-body) textarea::placeholder { color: #7c877e !important; opacity: 1; }
+body:not(.admin-body) input:focus,
+body:not(.admin-body) textarea:focus,
+body:not(.admin-body) select:focus,
+body:not(.admin-body) .form-control:focus,
+body:not(.admin-body) .form-select:focus {
+  border-color: #6e9990 !important;
+  box-shadow: inset 2px 2px 5px rgba(116,99,72,.13), 0 0 0 3px rgba(48,116,107,.15) !important;
+}
+body:not(.admin-body) input[type="checkbox"],
+body:not(.admin-body) input[type="radio"] { accent-color: #155b56; }
+body:not(.admin-body) .shop-price-inputs label {
+  background: #eee6d7 !important;
+  border-color: #d8cebc !important;
+  border-radius: 10px !important;
+  box-shadow: var(--mz-shadow-inset) !important;
+}
+body:not(.admin-body) .shop-price-inputs input {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+/* Progress, feedback and status components */
+body:not(.admin-body) .progress-step.active > span,
+body:not(.admin-body) .progress-step.completed > span,
+body:not(.admin-body) .cart-step.is-active > span {
+  color: #fffaf0 !important;
+  background: #155b56 !important;
+  border-color: #155b56 !important;
+}
+body:not(.admin-body) .progress-line.active { background: #72968b !important; }
+body:not(.admin-body) .shop-toast,
+body:not(.admin-body) .wishlist-feedback {
+  color: #fffaf0 !important;
+  background: #174f4b !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 30px rgba(28,55,47,.2) !important;
+}
+body:not(.admin-body) .product-stock-pill {
+  color: #24544e !important;
+  background: #e2ebe2 !important;
+  border-radius: 999px !important;
+}
+body:not(.admin-body) .product-stock-pill.is-sold {
+  color: #8c5148 !important;
+  background: #f1dfd8 !important;
+}
+
+/* Product cards: colour-only overrides. Layout, dimensions, spacing,
+   typography scale, radii, image treatment and shadow geometry stay intact. */
+body:not(.admin-body) .shop-product-card,
+body:not(.admin-body) .related-product-card,
+body:not(.admin-body) .wishlist-card,
+body:not(.admin-body) .ps-card,
+body:not(.admin-body) .product-card {
+  color: #263b36 !important;
+  background: #f8f2e6 !important;
+  border-color: #e8dfcf !important;
+}
+body:not(.admin-body) .shop-product-card h3,
+body:not(.admin-body) .related-product-card h3,
+body:not(.admin-body) .wishlist-card h3,
+body:not(.admin-body) .ps-card h3,
+body:not(.admin-body) .product-card h3,
+body:not(.admin-body) .shop-product-card .product-price,
+body:not(.admin-body) .related-product-card .product-price,
+body:not(.admin-body) .wishlist-card .product-price,
+body:not(.admin-body) .ps-card .product-price {
+  color: #174f4b !important;
+}
+body:not(.admin-body) .shop-product-card p,
+body:not(.admin-body) .related-product-card p,
+body:not(.admin-body) .wishlist-card p,
+body:not(.admin-body) .ps-card p,
+body:not(.admin-body) .product-card p { color: #68786f !important; }
+body:not(.admin-body) .shop-product-card .btn,
+body:not(.admin-body) .related-product-card .btn,
+body:not(.admin-body) .wishlist-card .btn,
+body:not(.admin-body) .ps-card .btn,
+body:not(.admin-body) .product-card .btn {
+  color: #fffaf0 !important;
+  background-color: #155b56 !important;
+  border-color: #155b56 !important;
+}
+body:not(.admin-body) .shop-product-card .wishlist-btn,
+body:not(.admin-body) .related-product-card .wishlist-btn,
+body:not(.admin-body) .wishlist-card .wishlist-btn,
+body:not(.admin-body) .ps-card .wishlist-btn,
+body:not(.admin-body) .product-card .wishlist-btn {
+  color: #155b56 !important;
+  background-color: #f2eadb !important;
+  border-color: #ded5c5 !important;
+}
+
+/* Error page keeps its dedicated layout, but joins the new palette */
+.error-page {
+  color: #263b36 !important;
+  background: radial-gradient(ellipse at 78% 36%, rgba(114,150,139,.13), transparent 35%), #f1eadb !important;
+}
+.error-header { border-color: #ded5c5 !important; }
+.error-header .header-links a { color: #425a52 !important; }
+.error-copy .eyebrow,
+.error-tagline,
+.error-description,
+.error-footer { color: #52675e !important; }
+.error-number { color: #174f4b !important; }
+.error-title-text { color: #263b36 !important; }
+.error-art { opacity: .8; }
+.error-page .button-primary { color: #fffaf0 !important; background: #155b56 !important; border-color: #155b56 !important; border-radius: 999px !important; }
+.error-page .button-secondary { color: #24544e !important; background: #f8f2e6 !important; border-color: #ded5c5 !important; border-radius: 999px !important; }
+
+/* Fixed mobile navigation is deliberately not repositioned or restructured */
+body:not(.admin-body) .mobile-bottom-nav,
+body:not(.admin-body) .mobile-nav-dock,
+body:not(.admin-body) .mobile-bottom-dock {
+  color: #263b36;
+  background: rgba(248,243,232,.97);
+  border-color: #ded5c5;
+}
+
+@media (max-width: 767px) {
+  body:not(.admin-body) .nav-links {
+    background: #f8f2e6 !important;
+    box-shadow: 0 12px 20px rgba(73,66,49,.09) !important;
+  }
+  body:not(.admin-body) .section { padding-top: 58px; padding-bottom: 58px; }
+  body:not(.admin-body) .checkout-section-card,
+  body:not(.admin-body) .checkout-summary-card,
+  body:not(.admin-body) .contact-form-wrap,
+  body:not(.admin-body) .account-card { border-radius: 18px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.admin-body) *,
+  body:not(.admin-body) *::before,
+  body:not(.admin-body) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
