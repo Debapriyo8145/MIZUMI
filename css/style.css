@@ -2086,8 +2086,6 @@ html body :is(strong, b) {
     border: 1px solid rgba(255,255,255,.95) !important;
     border-radius: 21px !important;
     background: #edf1eb !important;
-    box-shadow: 8px 8px 20px rgba(37,53,47,.17),
-                -8px -8px 20px rgba(255,255,255,.98) !important;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
