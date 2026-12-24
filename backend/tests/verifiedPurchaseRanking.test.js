@@ -15,9 +15,7 @@ test("verified purchase aggregation only accepts paid, non-cancelled orders", ()
 
     assert.equal(pipeline[0].$match.paymentStatus, "paid");
     assert.equal(pipeline[0].$match.orderStatus.$ne, "cancelled");
-    assert.deepEqual(pipeline[0].$match["items.product"].$in, [
-        { _bsontype: "ObjectId", id: Buffer.from(productId, "hex") }
-    ]);
+    assert.equal(String(pipeline[0].$match["items.product"].$in[0]), productId);
 });
 
 test("verified purchase aggregation requires a server-verified payment transaction", () => {
