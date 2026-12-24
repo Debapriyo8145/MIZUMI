@@ -10,12 +10,12 @@
     );
 
     const defaultUrl = isLocalDevelopment
-        ? \`${window.location.protocol}//${window.location.hostname}:5000/api/v1\`
-        : \`${window.location.origin}/api/v1\`;
+        ? window.location.protocol + "//" + window.location.hostname + ":5000/api/v1"
+        : window.location.origin + "/api/v1";
 
-    const apiBaseUrl = String(configuredUrl || defaultUrl).trim().replace(/\/+$/, "");
+    const apiBaseUrl = String(configuredUrl || defaultUrl).trim().replace(/\\/+$/, "");
 
-    if (!/^https?:\/\//i.test(apiBaseUrl)) {
+    if (!/^https?:\\/\\//i.test(apiBaseUrl)) {
         throw new Error("MIZUMI API URL must be an absolute HTTP or HTTPS URL.");
     }
 
