@@ -764,7 +764,13 @@ async function loadVerifiedProductPurchases(ids, now) {
         PaymentTransaction.exists({
             order: { $ne: null },
             status: { $in: ["success", "partially_refunded"] },
-            lastVerifiedAt: { $gte: since, $lte: until }
+            lastVerifiedAt: { $gte: since, $lte: until },
+            $expr: {
+                $lt: [
+                    { $ifNull: ["$refundedAmount", 0] },
+                    { $ifNull: ["$amount", 0] }
+                ]
+            }
         }),
         Order.aggregate(pipeline)
     ]).then(([verifiedPaymentExists, rows]) => ({
