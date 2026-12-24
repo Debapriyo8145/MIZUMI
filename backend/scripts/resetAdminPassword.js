@@ -32,7 +32,7 @@ const resetPassword = async () => {
 
         await mongoose.connect(process.env.MONGODB_URI);
 
-        const admin = await Admin.findOne({ email });
+        const admin = await Admin.findOne({ email }).select("+authVersion");
 
         if (!admin) {
             throw new Error("No admin account found with that email.");
