@@ -513,19 +513,28 @@ export const resetCustomerPassword = async (req, res) => {
 
 export const loginCustomer = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
 
-        if (!email || !password) {
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !email.trim() ||
+            !password ||
+            Buffer.byteLength(password, "utf8") > 72
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Email and password are required."
+                message: "Enter a valid email and password."
             });
         }
 
-        const cleanEmail = String(email).trim().toLowerCase();
+        const cleanEmail = email.trim().toLowerCase();
 
-        if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password || Buffer.byteLength(password, "utf8") > 72) {
-            return res.status(400).json({ success: false, message: "Enter a valid email and password." });
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid email and password."
+            });
         }
 
         const customer = await Customer.findOne({
