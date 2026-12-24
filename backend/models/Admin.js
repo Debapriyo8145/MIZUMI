@@ -19,6 +19,11 @@ const adminSchema = new mongoose.Schema(
             type: String,
             enum: ["admin"],
             default: "admin"
+        },
+        authVersion: {
+            type: Number,
+            default: 0,
+            select: false
         }
     },
     { timestamps: true }
