@@ -69,6 +69,14 @@ const heroSchema = new mongoose.Schema(
         },
 
         shopImageUrl: { type: String, default: "" },
+        shopCategoryImages: {
+            all: { type: String, default: "" },
+            fish: { type: String, default: "" },
+            invertebrates: { type: String, default: "" },
+            plants: { type: String, default: "" },
+            equipment: { type: String, default: "" },
+            food: { type: String, default: "" }
+        },
 
         shopEyebrow: { type: String, trim: true, maxlength: 100, default: "THE MIZUMI COLLECTION" },
         shopHeading: { type: String, trim: true, maxlength: 180, default: "Find your underwater world." },
