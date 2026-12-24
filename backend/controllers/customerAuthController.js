@@ -473,25 +473,35 @@ export const resetCustomerPassword = async (req, res) => {
             });
         }
 
-        const customer = await Customer.findOne({
-            passwordResetTokenHash: hashVerificationToken(token),
-            passwordResetExpiresAt: { $gt: new Date() },
-            emailVerified: true,
-            accountStatus: "active"
-        }).select("+passwordResetTokenHash +passwordResetExpiresAt +authVersion");
+        const updatedCustomer = await Customer.findOneAndUpdate(
+            {
+                passwordResetTokenHash: hashVerificationToken(token),
+                passwordResetExpiresAt: { $gt: new Date() },
+                emailVerified: true,
+                accountStatus: "active"
+            },
+            {
+                $set: {
+                    password: await bcrypt.hash(password, 12)
+                },
+                $unset: {
+                    passwordResetTokenHash: "",
+                    passwordResetExpiresAt: ""
+                },
+                $inc: { authVersion: 1 }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
 
-        if (!customer) {
+        if (!updatedCustomer) {
             return res.status(400).json({
                 success: false,
                 message: "This password reset link is invalid or has expired. Request a new one."
             });
         }
-
-        customer.password = await bcrypt.hash(password, 12);
-        customer.passwordResetTokenHash = undefined;
-        customer.passwordResetExpiresAt = undefined;
-        customer.authVersion = Number(customer.authVersion || 0) + 1;
-        await customer.save();
 
         clearCustomerAuthCookie(res);
 
