@@ -628,3 +628,33 @@
     transition: none !important;
   }
 }
+
+
+/* Admin-managed Shop intro image */
+.shop-intro-image {
+  flex: 0 0 clamp(220px, 30vw, 390px);
+  width: clamp(220px, 30vw, 390px);
+  height: 220px;
+  margin: 0 0 0 auto;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e8eee7;
+  box-shadow: 0 14px 34px rgba(23, 61, 53, .12);
+}
+.shop-intro-image[hidden] { display: none !important; }
+.shop-intro-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+@media (max-width: 768px) {
+  .shop-intro-content { align-items: stretch; }
+  .shop-intro-image {
+    flex: 0 0 auto;
+    width: 100%;
+    height: clamp(170px, 48vw, 250px);
+    margin: 8px 0 0;
+  }
+}
