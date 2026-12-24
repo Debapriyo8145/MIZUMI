@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
 
 import Customer from "../models/Customer.js";
 import {
     requestCustomerPasswordReset,
-    resetCustomerPassword
+    resetCustomerPassword,
+    changeCustomerPassword
 } from "../controllers/customerAuthController.js";
 
 const hashToken = token => crypto.createHash("sha256").update(token).digest("hex");
@@ -38,14 +40,14 @@ test("password reset request does not reveal whether an account exists", async (
         assert.equal(response.body.success, true);
         assert.match(response.body.message, /If an active account exists/);
     } finally {
-        Customer.findOne = originalFindOne;
+        Customer.findOneAndUpdate = originalFindOneAndUpdate;
         if (previousSameSite === undefined) delete process.env.CUSTOMER_COOKIE_SAME_SITE;
         else process.env.CUSTOMER_COOKIE_SAME_SITE = previousSameSite;
     }
 });
 
 test("password reset consumes the token and revokes existing customer sessions", async () => {
-    const originalFindOne = Customer.findOne;
+    const originalFindOneAndUpdate = Customer.findOneAndUpdate;
     const previousSameSite = process.env.CUSTOMER_COOKIE_SAME_SITE;
     const token = crypto.randomBytes(32).toString("hex");
     const customer = {
@@ -60,7 +62,16 @@ test("password reset consumes the token and revokes existing customer sessions",
 
     try {
         process.env.CUSTOMER_COOKIE_SAME_SITE = "lax";
-        Customer.findOne = () => ({ select: async () => customer });
+        Customer.findOneAndUpdate = async (filter, update) => {
+            assert.equal(filter.passwordResetTokenHash, hashToken(token));
+            assert.ok(filter.passwordResetExpiresAt.$gt instanceof Date);
+            assert.equal(update.$inc.authVersion, 1);
+            customer.password = update.$set.password;
+            customer.passwordResetTokenHash = undefined;
+            customer.passwordResetExpiresAt = undefined;
+            customer.authVersion += update.$inc.authVersion;
+            return customer;
+        };
 
         const response = responseRecorder();
         await resetCustomerPassword(
@@ -83,13 +94,13 @@ test("password reset consumes the token and revokes existing customer sessions",
 });
 
 test("invalid password reset tokens are rejected before database lookup", async () => {
-    const originalFindOne = Customer.findOne;
+    const originalFindOneAndUpdate = Customer.findOneAndUpdate;
     let databaseLookups = 0;
 
     try {
-        Customer.findOne = () => {
+        Customer.findOneAndUpdate = () => {
             databaseLookups += 1;
-            return { select: async () => null };
+            return null;
         };
 
         const response = responseRecorder();
@@ -102,12 +113,10 @@ test("invalid password reset tokens are rejected before database lookup", async 
         assert.equal(response.body.success, false);
         assert.equal(databaseLookups, 0);
     } finally {
-        Customer.findOne = originalFindOne;
+        Customer.findOneAndUpdate = originalFindOneAndUpdate;
     }
 });
 
-import bcrypt from "bcryptjs";
-import { changeCustomerPassword } from "../controllers/customerAuthController.js";
 
 test("customer password change verifies current password and revokes existing sessions", async () => {
     const originalFindById = Customer.findById;
