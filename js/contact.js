@@ -168,28 +168,5 @@ const MIZUMI_CONTACT_CONFIG = {
         });
     }
 
-    // -----------------------------------------------------
-    // NEWSLETTER (unchanged demo behaviour)
-    // -----------------------------------------------------
 
-    const newsletter = document.getElementById("contactNewsletterForm");
-    const newsletterMessage = document.getElementById(
-        "contactNewsletterMessage"
-    );
-
-    if (newsletter && newsletterMessage) {
-        newsletter.addEventListener("submit", event => {
-            event.preventDefault();
-
-            if (!newsletter.checkValidity()) {
-                newsletter.reportValidity();
-                return;
-            }
-
-            newsletterMessage.textContent =
-                "Thanks for your interest. Newsletter sign-up will be enabled when the mailing service is connected.";
-            newsletterMessage.style.color = "#c4d6b5";
-            newsletter.reset();
-        });
-    }
 })();
