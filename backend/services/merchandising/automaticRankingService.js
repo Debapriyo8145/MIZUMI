@@ -729,9 +729,9 @@ export function buildVerifiedProductPurchasePipeline(
 }
 
 /**
- * Bayesian conversion is only enabled after the database contains at least
- * one verified payment in the active measurement window. This avoids
- * interpreting a disconnected payment integration as zero conversions.
+ * Bayesian conversion is only enabled when the current filtered candidate
+ * set contains at least one verified paid product order. This avoids treating
+ * a disconnected payment integration as zero conversions.
  */
 export function buildProductPerformanceMap(productIds, popularityById, purchaseCounts, purchaseDataAvailable) {
     return new Map((productIds || []).map(value => {
