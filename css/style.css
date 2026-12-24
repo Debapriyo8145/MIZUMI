@@ -1956,6 +1956,7 @@ html body :is(strong, b) {
 }
 .product-card:hover .product-image img,.shop-product-card:hover .shop-product-media img,
 .wishlist-card:hover .wishlist-card-media img,.related-product-card:hover img{transform:scale(1.035)}
+.homepage-product-link{display:block;width:100%;height:100%}
 .homepage-wishlist-button,.shop-wishlist,.wishlist-remove{
   position:absolute!important;top:9px!important;right:9px!important;z-index:4;
   display:grid!important;place-items:center;width:30px!important;height:30px!important;
