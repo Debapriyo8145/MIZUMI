@@ -200,6 +200,102 @@ function showVerificationPending(email, message) {
 }
 
 
+function showEmailCorrection(email, message) {
+    document.getElementById("authSidebar").classList.remove("hidden");
+    loggedInPanel.classList.add("hidden");
+    loginForm.classList.add("hidden");
+    registerForm.classList.add("hidden");
+    document.querySelector(".account-intro").classList.add("hidden");
+    loginTab.classList.remove("active");
+    registerTab.classList.remove("active");
+
+    const notice = document.createElement("section");
+    notice.className = "account-form";
+    notice.id = "emailCorrectionNotice";
+    notice.setAttribute("aria-live", "polite");
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Check your email address";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+
+    const current = document.createElement("p");
+    current.textContent = `Account email: ${email}`;
+
+    const form = document.createElement("form");
+    form.className = "account-form";
+    form.style.padding = "0";
+
+    const newEmailLabel = document.createElement("label");
+    newEmailLabel.textContent = "Correct email address";
+    const newEmail = document.createElement("input");
+    newEmail.type = "email";
+    newEmail.required = true;
+    newEmail.autocomplete = "email";
+    newEmail.maxLength = 254;
+
+    const passwordLabel = document.createElement("label");
+    passwordLabel.textContent = "Account password";
+    const password = document.createElement("input");
+    password.type = "password";
+    password.required = true;
+    password.autocomplete = "current-password";
+
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "account-submit";
+    submit.textContent = "Update email and resend link";
+
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "account-switch";
+    back.textContent = "Back to sign in";
+    back.addEventListener("click", showLogin);
+
+    form.append(newEmailLabel, newEmail, passwordLabel, password, submit);
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        submit.disabled = true;
+        submit.textContent = "Updating...";
+
+        try {
+            const result = await apiRequest("/customer-auth/update-unverified-email", {
+                method: "POST",
+                body: JSON.stringify({
+                    oldEmail: email,
+                    newEmail: newEmail.value.trim(),
+                    password: password.value
+                })
+            });
+            notice.replaceChildren();
+            const successHeading = document.createElement("h2");
+            successHeading.textContent = "Check your new inbox";
+            const successText = document.createElement("p");
+            successText.textContent = result.message;
+            const address = document.createElement("p");
+            address.textContent = `New email: ${newEmail.value.trim()}`;
+            const signIn = document.createElement("button");
+            signIn.type = "button";
+            signIn.className = "account-switch";
+            signIn.textContent = "Back to sign in";
+            signIn.addEventListener("click", showLogin);
+            notice.append(successHeading, successText, address, signIn);
+        } catch (error) {
+            paragraph.textContent = error.message;
+            submit.disabled = false;
+            submit.textContent = "Update email and resend link";
+        }
+    });
+
+    notice.append(heading, paragraph, current, form, back);
+    const previous = document.getElementById("verificationNotice") ||
+        document.getElementById("emailCorrectionNotice");
+    if (previous) previous.remove();
+    accountMessage.insertAdjacentElement("afterend", notice);
+    clearMessage();
+}
+
 /* =================================
    CUSTOMER REGISTRATION
 ================================= */
@@ -244,8 +340,9 @@ registerForm.addEventListener("submit", async event => {
         // not a successful verification-email request. Never show the
         // "check your inbox" notice unless the API confirms sendMail succeeded.
         if (error.accountCreated) {
-            showMessage(
-                `Your account was created, but we could not send a verification email to ${body.email}. Check the email address and contact support to correct it before requesting another link.`
+            showEmailCorrection(
+                body.email,
+                error.message || "We could not submit a verification email. Check the address or update it below."
             );
         } else {
             showMessage(error.message);
