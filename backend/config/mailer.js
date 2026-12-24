@@ -41,8 +41,11 @@ export const validateEmailDomain = async email => {
             invalid.code = "EMAIL_DOMAIN_NOT_FOUND";
             throw invalid;
         }
-        if (error.code !== "ENODATA" && error.code !== "ESERVFAIL") throw error;
-        if (error.code === "ESERVFAIL") return { valid: true, checked: false };
+        if (["ESERVFAIL", "EAI_AGAIN", "ETIMEOUT"].includes(error.code)) {
+            // Temporary DNS failure must not be treated as proof of a bad address.
+            return { valid: true, checked: false };
+        }
+        if (error.code !== "ENODATA") throw error;
     }
 
     const [ipv4, ipv6] = await Promise.allSettled([resolve4(domain), resolve6(domain)]);
