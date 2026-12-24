@@ -1,6 +1,7 @@
 
 import jwt from "jsonwebtoken";
 import Customer from "../models/Customer.js";
+import { clearCustomerAuthCookie } from "../utils/customerAuthCookie.js";
 
 
 /* -------------------- PROTECT CUSTOMER ROUTES -------------------- */
@@ -37,15 +38,10 @@ export const protectCustomer = async (req, res, next) => {
 
         const customer = await Customer.findById(
             decoded.customerId
-        ).select("_id name email phone addresses accountStatus emailVerified");
+        ).select("_id name email phone addresses accountStatus emailVerified +authVersion");
 
-        if (!customer || customer.accountStatus !== "active" || !customer.emailVerified) {
-            res.clearCookie("mizumi_customer_token", {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "lax",
-                path: "/api/v1"
-            });
+        if (!customer || customer.accountStatus !== "active" || !customer.emailVerified || Number(decoded.authVersion ?? 0) !== Number(customer.authVersion || 0)) {
+            clearCustomerAuthCookie(res);
 
             return res.status(401).json({
                 success: false,
@@ -122,7 +118,7 @@ export const optionalProtectCustomer = async (req, res, next) => {
             decoded.customerId
         ).select("_id name email phone addresses accountStatus emailVerified");
 
-        if (customer && customer.accountStatus === "active" && customer.emailVerified) {
+        if (customer && customer.accountStatus === "active" && customer.emailVerified && Number(decoded.authVersion ?? 0) === Number(customer.authVersion || 0)) {
             req.customer = customer;
         }
 
