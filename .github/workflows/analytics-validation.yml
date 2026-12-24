@@ -62,3 +62,22 @@ jobs:
           node --check js/main.js
           node --check js/product-view.js
           node --check js/premium-specimens.js
+      - name: Check remaining customer storefront and newsletter syntax
+        run: |
+          node --check backend/app.js
+          node --check backend/config/uploads.js
+          node --check backend/controllers/newsletterController.js
+          node --check backend/models/NewsletterSubscriber.js
+          node --check backend/routes/newsletterRoutes.js
+          node --check js/about.js
+          node --check js/account-nav.js
+          node --check js/account.js
+          node --check js/cart.js
+          node --check js/checkout.js
+          node --check js/contact.js
+          node --check js/index-content.js
+          node --check js/minimum-purchase.js
+          node --check js/services.js
+          node --check js/shipping-policy.js
+          node --check js/store-settings.js
+          node --check js/wishlist.js
