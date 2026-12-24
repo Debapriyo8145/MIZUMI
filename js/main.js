@@ -511,40 +511,37 @@ function createProductCard(product) {
                 data-category="${escapeHTML(product.category)}"
             >
 
-                <a
-                    href="${productUrl}"
-                    class="homepage-product-link"
-                    aria-label="View ${escapeHTML(product.name)} details"
-                >
-                    <div class="product-image">
-
-                        <button
-                            class="homepage-wishlist-button ${wishlist.includes(product.id) ? "is-saved" : ""}"
-                            type="button"
-                            data-home-wishlist="${escapeHTML(product.id)}"
-                            aria-label="${wishlist.includes(product.id) ? "Remove from" : "Add to"} wishlist"
-                            aria-pressed="${wishlist.includes(product.id)}"
-                        >
-                            <i class="${wishlist.includes(product.id) ? "fa-solid" : "fa-regular"} fa-heart"></i>
-                        </button>
-
+                <div class="product-image">
+                    <a
+                        href="${productUrl}"
+                        class="homepage-product-link"
+                        aria-label="View ${escapeHTML(product.name)} details"
+                    >
                         <img
                             src="${escapeHTML(image)}"
                             alt="${escapeHTML(product.name)}"
                             loading="lazy"
+                            decoding="async"
                             data-product-image
                         >
+                    </a>
 
-                        ${
-                            product.tag
-                                ? `<span class="product-tag">
-                                    ${escapeHTML(product.tag)}
-                                   </span>`
-                                : ""
-                        }
+                    <button
+                        class="homepage-wishlist-button ${wishlist.includes(product.id) ? "is-saved" : ""}"
+                        type="button"
+                        data-home-wishlist="${escapeHTML(product.id)}"
+                        aria-label="${wishlist.includes(product.id) ? "Remove from" : "Add to"} wishlist"
+                        aria-pressed="${wishlist.includes(product.id)}"
+                    >
+                        <i class="${wishlist.includes(product.id) ? "fa-solid" : "fa-regular"} fa-heart" aria-hidden="true"></i>
+                    </button>
 
-                    </div>
-                </a>
+                    ${
+                        product.tag
+                            ? `<span class="product-tag">${escapeHTML(product.tag)}</span>`
+                            : ""
+                    }
+                </div>
 
                 <div class="product-info">
 
@@ -623,12 +620,15 @@ function renderProducts(products, containerId) {
 
             if (!wrapper) return;
 
-            wrapper.innerHTML = `
-                <div class="product-image-fallback" role="img"
-                     aria-label="Product image unavailable">
-                    <i class="fa-solid fa-fish"></i>
-                </div>
-            `;
+            const fallback = document.createElement("div");
+            fallback.className = "product-image-fallback";
+            fallback.setAttribute("role", "img");
+            fallback.setAttribute("aria-label", "Product image unavailable");
+            const icon = document.createElement("i");
+            icon.className = "fa-solid fa-fish";
+            icon.setAttribute("aria-hidden", "true");
+            fallback.appendChild(icon);
+            image.replaceWith(fallback);
         }, { once: true });
     });
 }
@@ -931,18 +931,7 @@ function setupCartEvents() {
                 return;
             }
 
-            console.log(
-                "Checkout items:",
-                cart.map(item => ({
-                    productId: item.productId,
-                    sku: item.sku,
-                    quantity: item.quantity
-                }))
-            );
-
-            alert(
-                "Online checkout is not connected yet. Please contact the store to place your order."
-            );
+            window.location.href = "cart.html";
         });
     }
 }
