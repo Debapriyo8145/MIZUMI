@@ -132,6 +132,21 @@ const customerSchema = new mongoose.Schema(
             select: false
         },
 
+        passwordResetTokenHash: {
+            type: String,
+            select: false
+        },
+
+        passwordResetExpiresAt: {
+            type: Date,
+            select: false
+        },
+
+        passwordResetLastSentAt: {
+            type: Date,
+            select: false
+        },
+
         emailVerificationLastSentAt: {
             type: Date,
             select: false
