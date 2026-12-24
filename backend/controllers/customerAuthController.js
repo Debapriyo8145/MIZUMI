@@ -262,6 +262,96 @@ export const verifyCustomerEmail = async (req, res) => {
 };
 
 
+/* -------------------- CORRECT UNVERIFIED CUSTOMER EMAIL -------------------- */
+
+export const updateUnverifiedCustomerEmail = async (req, res) => {
+    try {
+        const oldEmail = String(req.body.oldEmail || "").trim().toLowerCase();
+        const newEmail = String(req.body.newEmail || "").trim().toLowerCase();
+        const password = String(req.body.password || "");
+
+        if (!oldEmail || !newEmail || !password ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter the current email, a valid new email and your account password."
+            });
+        }
+
+        await validateEmailDomain(newEmail);
+
+        const customer = await Customer.findOne({ email: oldEmail }).select("+password");
+        if (!customer || customer.emailVerified || customer.accountStatus !== "active") {
+            return res.status(400).json({
+                success: false,
+                message: "This unverified account could not be updated. Check the current email and try again."
+            });
+        }
+
+        const passwordMatches = await bcrypt.compare(password, customer.password);
+        if (!passwordMatches) {
+            return res.status(401).json({
+                success: false,
+                message: "The account password is incorrect."
+            });
+        }
+
+        if (newEmail === oldEmail) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a different email address."
+            });
+        }
+
+        const existing = await Customer.findOne({ email: newEmail }).select("_id");
+        if (existing) {
+            return res.status(409).json({
+                success: false,
+                message: "That email address is already associated with an account."
+            });
+        }
+
+        customer.email = newEmail;
+        customer.emailVerificationTokenHash = undefined;
+        customer.emailVerificationExpiresAt = undefined;
+        customer.emailDeliveryStatus = "not_sent";
+        customer.emailDeliveryMessageId = undefined;
+        customer.emailDeliveryAcceptedAt = undefined;
+        customer.emailDeliveryError = undefined;
+        await customer.save();
+
+        try {
+            await issueVerificationEmail(customer);
+        } catch (mailError) {
+            return res.status(503).json({
+                success: false,
+                accountUpdated: true,
+                code: mailError.code || "EMAIL_SEND_FAILED",
+                message: "Your account email was updated, but Gmail did not accept the verification email. Check the new address and try again."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            verificationRequired: true,
+            message: "Gmail accepted the verification email for sending. Delivery to the recipient's inbox is not yet confirmed."
+        });
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "That email address is already associated with an account."
+            });
+        }
+
+        return res.status(400).json({
+            success: false,
+            code: error.code || "EMAIL_UPDATE_FAILED",
+            message: error.message || "Unable to update the email address."
+        });
+    }
+};
+
 /* -------------------- RESEND VERIFICATION EMAIL -------------------- */
 
 export const resendCustomerVerification = async (req, res) => {
