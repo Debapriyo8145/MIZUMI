@@ -2761,3 +2761,142 @@
 
 .order-card-total-wrap{display:grid;gap:3px;min-width:0}
 .order-card-shipping-note{display:block;color:#78817a;font-size:10px;line-height:1.4}
+
+
+/* =========================================================
+   AUTH / VERIFICATION LAYOUT — FULL-WIDTH DESKTOP FIX
+   When the intro panel is hidden by account.js, let the
+   account card use the full content width instead of the
+   first (narrow) column of the two-column landing layout.
+========================================================= */
+
+.account-container:has(> .account-intro.hidden) {
+    display: block;
+    width: min(100%, 1120px);
+    max-width: 1120px;
+    margin-inline: auto;
+}
+
+.account-container:has(> .account-intro.hidden) > .account-card {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-height: 390px;
+    margin-inline: auto;
+    overflow: hidden;
+    border: 1px solid var(--account-border);
+    border-radius: 8px;
+    box-shadow: 0 18px 50px rgba(23, 61, 53, .08);
+}
+
+.account-container:has(> .account-intro.hidden) > .account-card > .auth-sidebar {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    padding: 34px 22px;
+}
+
+.account-container:has(> .account-intro.hidden) > .account-card > #accountMessage,
+.account-container:has(> .account-intro.hidden) > .account-card > #loginForm,
+.account-container:has(> .account-intro.hidden) > .account-card > #registerForm,
+.account-container:has(> .account-intro.hidden) > .account-card > #verificationNotice,
+.account-container:has(> .account-intro.hidden) > .account-card > #emailCorrectionNotice {
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+    padding: 42px clamp(28px, 5vw, 64px);
+    align-self: center;
+}
+
+.account-container:has(> .account-intro.hidden) > .account-card > #accountMessage {
+    padding-bottom: 0;
+}
+
+.account-container:has(> .account-intro.hidden) #verificationNotice,
+.account-container:has(> .account-intro.hidden) #emailCorrectionNotice {
+    max-width: 680px;
+}
+
+.account-container:has(> .account-intro.hidden) #verificationNotice h2,
+.account-container:has(> .account-intro.hidden) #emailCorrectionNotice h2 {
+    max-width: 620px;
+    font-size: clamp(34px, 4vw, 48px);
+    line-height: 1.08;
+}
+
+.account-container:has(> .account-intro.hidden) #verificationNotice p,
+.account-container:has(> .account-intro.hidden) #emailCorrectionNotice p {
+    max-width: 620px;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.account-container:has(> .account-intro.hidden) #verificationNotice p:nth-of-type(2) {
+    padding: 16px 18px;
+    overflow-wrap: anywhere;
+}
+
+.account-container:has(> .account-intro.hidden) #verificationNotice .account-submit,
+.account-container:has(> .account-intro.hidden) #emailCorrectionNotice .account-submit {
+    width: 100%;
+    max-width: 320px;
+    min-height: 48px;
+}
+
+@media (max-width: 1000px) {
+    .account-container:has(> .account-intro.hidden) {
+        width: 100%;
+    }
+
+    .account-container:has(> .account-intro.hidden) > .account-card {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .account-container:has(> .account-intro.hidden) > .account-card > #accountMessage,
+    .account-container:has(> .account-intro.hidden) > .account-card > #loginForm,
+    .account-container:has(> .account-intro.hidden) > .account-card > #registerForm,
+    .account-container:has(> .account-intro.hidden) > .account-card > #verificationNotice,
+    .account-container:has(> .account-intro.hidden) > .account-card > #emailCorrectionNotice {
+        padding: 34px 30px;
+    }
+}
+
+@media (max-width: 700px) {
+    .account-main {
+        padding: 24px 14px 42px;
+    }
+
+    .account-container:has(> .account-intro.hidden) > .account-card {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+        border-radius: 8px;
+    }
+
+    .account-container:has(> .account-intro.hidden) > .account-card > .auth-sidebar {
+        grid-column: 1;
+        grid-row: auto;
+        padding: 18px 16px;
+        border-right: 0;
+        border-bottom: 1px solid var(--account-border);
+    }
+
+    .account-container:has(> .account-intro.hidden) > .account-card > #accountMessage,
+    .account-container:has(> .account-intro.hidden) > .account-card > #loginForm,
+    .account-container:has(> .account-intro.hidden) > .account-card > #registerForm,
+    .account-container:has(> .account-intro.hidden) > .account-card > #verificationNotice,
+    .account-container:has(> .account-intro.hidden) > .account-card > #emailCorrectionNotice {
+        grid-column: 1;
+        padding: 28px 20px 32px;
+    }
+
+    .account-container:has(> .account-intro.hidden) #verificationNotice h2,
+    .account-container:has(> .account-intro.hidden) #emailCorrectionNotice h2 {
+        font-size: clamp(32px, 9vw, 42px);
+    }
+
+    .account-container:has(> .account-intro.hidden) #verificationNotice .account-submit,
+    .account-container:has(> .account-intro.hidden) #emailCorrectionNotice .account-submit {
+        max-width: none;
+    }
+}
