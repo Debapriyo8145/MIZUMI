@@ -40,7 +40,7 @@ test("password reset request does not reveal whether an account exists", async (
         assert.equal(response.body.success, true);
         assert.match(response.body.message, /If an active account exists/);
     } finally {
-        Customer.findOneAndUpdate = originalFindOneAndUpdate;
+        Customer.findOne = originalFindOne;
         if (previousSameSite === undefined) delete process.env.CUSTOMER_COOKIE_SAME_SITE;
         else process.env.CUSTOMER_COOKIE_SAME_SITE = previousSameSite;
     }
@@ -87,7 +87,7 @@ test("password reset consumes the token and revokes existing customer sessions",
         assert.equal(customer.authVersion, 3);
         assert.equal(response.clearedCookies.length, 3);
     } finally {
-        Customer.findOne = originalFindOne;
+        Customer.findOneAndUpdate = originalFindOneAndUpdate;
         if (previousSameSite === undefined) delete process.env.CUSTOMER_COOKIE_SAME_SITE;
         else process.env.CUSTOMER_COOKIE_SAME_SITE = previousSameSite;
     }
