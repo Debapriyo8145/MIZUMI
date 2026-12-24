@@ -48,7 +48,8 @@ export async function getHero(req, res) {
             ...storedHero.toObject(),
             primaryButtonUrl: sanitizeContentUrl(storedHero.primaryButtonUrl, { fallback: "shop.html", maxLength: 300 }),
             secondaryButtonUrl: sanitizeContentUrl(storedHero.secondaryButtonUrl, { fallback: "#services", maxLength: 300 }),
-            imageUrl: sanitizeContentUrl(storedHero.imageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 })
+            imageUrl: sanitizeContentUrl(storedHero.imageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 }),
+            shopImageUrl: sanitizeContentUrl(storedHero.shopImageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 })
         };
 
         return res.status(200).json({
@@ -174,5 +175,44 @@ export async function uploadHeroImage(req, res) {
             success: false,
             message: "Could not upload hero image."
         });
+    }
+}
+
+// POST /api/v1/hero/shop-image — admin upload for the Shop page intro.
+export async function uploadShopHeroImage(req, res) {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: "Please select an image." });
+        }
+
+        await validateImageBuffer(req.file.buffer);
+        await fs.mkdir(uploadDirectory, { recursive: true });
+
+        const imagePath = path.join(uploadDirectory, "shop-page-hero.webp");
+        await sharp(req.file.buffer, { limitInputPixels: 40000000, failOn: "error" })
+            .rotate()
+            .resize({ width: 1800, withoutEnlargement: true })
+            .webp({ quality: 84, effort: 5 })
+            .toFile(imagePath);
+
+        const imageUrl = `/uploads/products/shop-page-hero.webp?v=${Date.now()}`;
+        const hero = await Hero.findByIdAndUpdate(
+            HERO_ID,
+            { $set: { shopImageUrl: imageUrl } },
+            { new: true, upsert: true, setDefaultsOnInsert: true }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Shop page image uploaded successfully.",
+            imageUrl,
+            hero
+        });
+    } catch (error) {
+        if (error instanceof ImageValidationError) {
+            return res.status(400).json({ success: false, message: error.message });
+        }
+        console.error("Shop hero image upload error:", error);
+        return res.status(500).json({ success: false, message: "Could not upload the Shop page image." });
     }
 }
