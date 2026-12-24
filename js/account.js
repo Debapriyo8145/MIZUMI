@@ -2132,6 +2132,48 @@ addressList.addEventListener("click", async event => {
 
 
 /* =================================
+   CUSTOMER PASSWORD CHANGE
+================================= */
+
+document.getElementById("changePasswordForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const message = document.getElementById("passwordChangeMessage");
+    const button = document.getElementById("changePasswordSubmit");
+    const currentPassword = document.getElementById("currentAccountPassword").value;
+    const newPassword = document.getElementById("newAccountPassword").value;
+    const confirmation = document.getElementById("confirmAccountPassword").value;
+
+    message.textContent = "";
+    message.className = "account-message";
+
+    if (newPassword !== confirmation) {
+        message.textContent = "The new passwords do not match.";
+        message.classList.add("show", "error");
+        return;
+    }
+
+    setLoading(button, true, "Update Password");
+
+    try {
+        const result = await apiRequest("/customer-auth/password", {
+            method: "PATCH",
+            body: JSON.stringify({ currentPassword, newPassword })
+        });
+
+        event.currentTarget.reset();
+        showLogin();
+        showMessage(result.message || "Your password has been changed. Please sign in again.", "success");
+    } catch (error) {
+        message.textContent = error.message;
+        message.classList.add("show", "error");
+    } finally {
+        setLoading(button, false, "Update Password");
+    }
+});
+
+
+/* =================================
    INITIALIZE CUSTOMER SESSION
 ================================= */
 
