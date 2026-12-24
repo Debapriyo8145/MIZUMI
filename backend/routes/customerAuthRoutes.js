@@ -7,6 +7,7 @@ import {
     loginCustomer,
     verifyCustomerEmail,
     resendCustomerVerification,
+    updateUnverifiedCustomerEmail,
     getMyCustomerProfile,
     updateMyCustomerProfile,
     logoutCustomer
@@ -54,6 +55,7 @@ router.post("/register", registrationLimiter, registerCustomer);
 router.post("/login", customerLoginLimiter, loginCustomer);
 router.post("/verify-email", verificationLimiter, verifyCustomerEmail);
 router.post("/resend-verification", verificationLimiter, resendCustomerVerification);
+router.post("/update-unverified-email", verificationLimiter, updateUnverifiedCustomerEmail);
 
 // Protected routes
 router.get("/me", protectCustomer, getMyCustomerProfile);
