@@ -1886,6 +1886,14 @@
 }
 
 
+
+
+/* Homepage autocomplete must never display product prices.
+   This also protects against stale or alternate suggestion markup. */
+.home-page #searchPanel .search-suggestion-price {
+    display: none !important;
+}
+
 /* Current primary navigation destination */
 .nav-links a.active {
   color: var(--sage) !important;
