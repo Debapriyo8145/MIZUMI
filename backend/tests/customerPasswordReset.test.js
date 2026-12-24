@@ -105,3 +105,79 @@ test("invalid password reset tokens are rejected before database lookup", async 
         Customer.findOne = originalFindOne;
     }
 });
+
+import bcrypt from "bcryptjs";
+import { changeCustomerPassword } from "../controllers/customerAuthController.js";
+
+test("customer password change verifies current password and revokes existing sessions", async () => {
+    const originalFindById = Customer.findById;
+    const previousSameSite = process.env.CUSTOMER_COOKIE_SAME_SITE;
+    const oldHash = await bcrypt.hash("Current-password-2026", 4);
+    const customer = {
+        _id: "64b000000000000000000044",
+        password: oldHash,
+        authVersion: 5,
+        emailVerified: true,
+        accountStatus: "active",
+        save: async () => {}
+    };
+
+    try {
+        process.env.CUSTOMER_COOKIE_SAME_SITE = "lax";
+        Customer.findById = () => ({ select: async () => customer });
+
+        const response = responseRecorder();
+        await changeCustomerPassword({
+            customer: { _id: customer._id },
+            body: {
+                currentPassword: "Current-password-2026",
+                newPassword: "New-strong-password-2026"
+            }
+        }, response);
+
+        assert.equal(response.statusCode, 200);
+        assert.equal(response.body.success, true);
+        assert.equal(customer.authVersion, 6);
+        assert.equal(await bcrypt.compare("New-strong-password-2026", customer.password), true);
+        assert.equal(await bcrypt.compare("Current-password-2026", customer.password), false);
+        assert.equal(response.clearedCookies.length, 3);
+    } finally {
+        Customer.findById = originalFindById;
+        if (previousSameSite === undefined) delete process.env.CUSTOMER_COOKIE_SAME_SITE;
+        else process.env.CUSTOMER_COOKIE_SAME_SITE = previousSameSite;
+    }
+});
+
+test("customer password change rejects an incorrect current password", async () => {
+    const originalFindById = Customer.findById;
+    const oldHash = await bcrypt.hash("Current-password-2026", 4);
+    const customer = {
+        _id: "64b000000000000000000055",
+        password: oldHash,
+        authVersion: 1,
+        emailVerified: true,
+        accountStatus: "active",
+        save: async () => {}
+    };
+
+    try {
+        Customer.findById = () => ({ select: async () => customer });
+        const response = responseRecorder();
+
+        await changeCustomerPassword({
+            customer: { _id: customer._id },
+            body: {
+                currentPassword: "Wrong-current-password",
+                newPassword: "New-strong-password-2026"
+            }
+        }, response);
+
+        assert.equal(response.statusCode, 401);
+        assert.equal(response.body.success, false);
+        assert.equal(customer.authVersion, 1);
+        assert.equal(await bcrypt.compare("Current-password-2026", customer.password), true);
+        assert.equal(response.clearedCookies.length, 0);
+    } finally {
+        Customer.findById = originalFindById;
+    }
+});
