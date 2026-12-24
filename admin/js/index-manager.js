@@ -1,5 +1,5 @@
 "use strict";
-const API="http://localhost:5000/api/v1",TOKEN="mizumiAdminToken",EMAIL="mizumiAdminEmail",token=sessionStorage.getItem(TOKEN),$=id=>document.getElementById(id);
+const API=window.MIZUMI_API_BASE_URL,TOKEN="mizumiAdminToken",EMAIL="mizumiAdminEmail",token=sessionStorage.getItem(TOKEN),$=id=>document.getElementById(id);
 if(!token)window.location.replace("login.html");
 if(sessionStorage.getItem(EMAIL))$("adminEmail").textContent=sessionStorage.getItem(EMAIL);
 let sections=[],hero={};
