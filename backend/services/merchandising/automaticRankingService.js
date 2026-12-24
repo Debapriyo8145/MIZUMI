@@ -693,19 +693,17 @@ export function buildVerifiedProductPurchasePipeline(
         {
             $lookup: {
                 from: paymentCollectionName,
-                let: { orderId: "$_id" },
+                localField: "_id",
+                foreignField: "order",
                 pipeline: [
                     {
                         $match: {
+                            status: { $in: ["success", "partially_refunded"] },
+                            lastVerifiedAt: { $type: "date" },
                             $expr: {
-                                $and: [
-                                    { $eq: ["$order", "$orderId"] },
-                                    { $in: ["$status", ["success", "partially_refunded"]] },
-                                    { $eq: [{ $type: "$lastVerifiedAt" }, "date"] },
-                                    { $lt: [
-                                        { $ifNull: ["$refundedAmount", 0] },
-                                        { $ifNull: ["$amount", 0] }
-                                    ] }
+                                $lt: [
+                                    { $ifNull: ["$refundedAmount", 0] },
+                                    { $ifNull: ["$amount", 0] }
                                 ]
                             }
                         }
