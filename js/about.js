@@ -1,5 +1,5 @@
 "use strict";
-const ABOUT_API = "http://localhost:5000/api/v1";
+const ABOUT_API = ((window.MIZUMI_API_BASE_URL || document.querySelector('meta[name="mizumi-api-base-url"]')?.content?.trim() || (["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) ? `${window.location.protocol}//${window.location.hostname}:5000/api/v1` : `${window.location.origin}/api/v1`)).replace(/\/+$/, ""));
 const aboutRoot = document.getElementById("aboutDynamicContent");
 const escapeAbout = value => String(value || "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function aboutImage(url){ if(!url)return ""; try{return new URL(url,"http://localhost:5000").href;}catch{return "";} }
