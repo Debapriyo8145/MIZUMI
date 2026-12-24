@@ -530,7 +530,7 @@ export const loginCustomer = async (req, res) => {
 
         const cleanEmail = email.trim().toLowerCase();
 
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
             return res.status(400).json({
                 success: false,
                 message: "Enter a valid email and password."
