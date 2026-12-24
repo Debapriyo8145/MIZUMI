@@ -2,6 +2,7 @@
 import jwt from "jsonwebtoken";
 import Customer from "../models/Customer.js";
 import { clearCustomerAuthCookie } from "../utils/customerAuthCookie.js";
+import { isAllowedBrowserOrigin, requiresBrowserOriginCheck } from "../utils/requestOrigin.js";
 
 
 /* -------------------- PROTECT CUSTOMER ROUTES -------------------- */
@@ -9,6 +10,17 @@ import { clearCustomerAuthCookie } from "../utils/customerAuthCookie.js";
 export const protectCustomer = async (req, res, next) => {
     try {
         const token = req.cookies?.mizumi_customer_token;
+
+        if (
+            token &&
+            requiresBrowserOriginCheck(req.method) &&
+            !isAllowedBrowserOrigin(req.get("origin"))
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "This request origin is not allowed."
+            });
+        }
 
         if (!token) {
             return res.status(401).json({
@@ -89,6 +101,16 @@ export const optionalProtectCustomer = async (req, res, next) => {
 
     if (!token) {
         return next();
+    }
+
+    if (
+        requiresBrowserOriginCheck(req.method) &&
+        !isAllowedBrowserOrigin(req.get("origin"))
+    ) {
+        return res.status(403).json({
+            success: false,
+            message: "This request origin is not allowed."
+        });
     }
 
     try {
