@@ -1,6 +1,6 @@
 let statePeriod="30d";
 "use strict";
-const API="http://localhost:5000/api/v1",TK="mizumiAdminToken",EK="mizumiAdminEmail",token=sessionStorage.getItem(TK);
+const API=window.MIZUMI_API_BASE_URL,TK="mizumiAdminToken",EK="mizumiAdminEmail",token=sessionStorage.getItem(TK);
 if(!token)location.replace("login.html");
 const $=selector=>document.querySelector(selector);
 const money=value=>value===null||value===undefined||!Number.isFinite(Number(value))?"—":new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(value));
