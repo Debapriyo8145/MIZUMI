@@ -3,3 +3,6 @@
 
 /* Embedded storefront previews below each editable homepage section */
 .index-live-preview{margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}.index-preview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.index-preview-heading strong{color:var(--forest);font-size:10px;letter-spacing:1.4px}.index-preview-heading span{color:var(--muted);font-size:10px}.index-live-preview iframe{display:block;width:100%;min-height:220px;border:1px solid var(--border);background:#fff}.index-preview-disabled{padding:10px 12px;background:#fff4e5;color:#875b20;font-size:11px;font-weight:700}.index-preview-disabled[hidden]{display:none}@media(max-width:700px){.index-preview-heading{align-items:flex-start;flex-direction:column}.index-live-preview iframe{min-height:190px}}
+
+.shop-hero-admin-preview{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px;background:var(--ivory);border:1px solid var(--border);color:var(--forest);font-size:11px;font-weight:700}
+.shop-hero-admin-preview img{display:block;width:min(220px,45%);height:110px;object-fit:cover;background:#e8eee7}
