@@ -3,10 +3,11 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import Customer from "../models/Customer.js";
-import { sendVerificationEmail, validateEmailDomain } from "../config/mailer.js";
+import { sendVerificationEmail, sendPasswordResetEmail, validateEmailDomain } from "../config/mailer.js";
 import { setCustomerAuthCookie, clearCustomerAuthCookie } from "../utils/customerAuthCookie.js";
 
 const VERIFICATION_TTL_MS = 30 * 60 * 1000;
+const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000;
 
 const createVerificationToken = () => crypto.randomBytes(32).toString("hex");
 
@@ -21,6 +22,16 @@ const getVerificationUrl = token => {
     }
 
     return `${frontendUrl.replace(/\/$/, "")}/verify-email.html?token=${encodeURIComponent(token)}`;
+};
+
+const getPasswordResetUrl = token => {
+    const frontendUrl = process.env.FRONTEND_URL;
+
+    if (!frontendUrl) {
+        throw new Error("FRONTEND_URL is not configured.");
+    }
+
+    return `${frontendUrl.replace(/\\/$/, "")}/reset-password.html?token=${encodeURIComponent(token)}`;
 };
 
 const issueVerificationEmail = async customer => {
@@ -380,6 +391,119 @@ export const resendCustomerVerification = async (req, res) => {
         return res.status(503).json({
             success: false,
             message: "Unable to send the verification email right now. Please try again later."
+        });
+    }
+};
+
+
+/* -------------------- CUSTOMER PASSWORD RECOVERY -------------------- */
+
+export const requestCustomerPasswordReset = async (req, res) => {
+    const response = {
+        success: true,
+        message: "If an active account exists for that email, a password reset link will be sent."
+    };
+
+    try {
+        const email = typeof req.body.email === "string"
+            ? req.body.email.trim().toLowerCase()
+            : "";
+
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+            return res.status(200).json(response);
+        }
+
+        const customer = await Customer.findOne({
+            email,
+            accountStatus: "active",
+            emailVerified: true
+        }).select("+passwordResetTokenHash +passwordResetExpiresAt +passwordResetLastSentAt");
+
+        if (!customer) return res.status(200).json(response);
+
+        if (
+            customer.passwordResetLastSentAt &&
+            Date.now() - customer.passwordResetLastSentAt.getTime() < 60 * 1000
+        ) {
+            return res.status(200).json(response);
+        }
+
+        const rawToken = createVerificationToken();
+        customer.passwordResetTokenHash = hashVerificationToken(rawToken);
+        customer.passwordResetExpiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
+        customer.passwordResetLastSentAt = new Date();
+        await customer.save();
+
+        try {
+            await sendPasswordResetEmail({
+                to: customer.email,
+                name: customer.name,
+                resetUrl: getPasswordResetUrl(rawToken)
+            });
+        } catch (mailError) {
+            customer.passwordResetTokenHash = undefined;
+            customer.passwordResetExpiresAt = undefined;
+            await customer.save();
+            console.error("Customer password reset email failed:", mailError.message);
+        }
+
+        return res.status(200).json(response);
+    } catch (error) {
+        console.error("Customer password reset request error:", error.message);
+        return res.status(200).json(response);
+    }
+};
+
+export const resetCustomerPassword = async (req, res) => {
+    try {
+        const token = typeof req.body.token === "string" ? req.body.token.trim() : "";
+        const password = typeof req.body.password === "string" ? req.body.password : "";
+
+        if (!/^[a-f0-9]{64}$/i.test(token)) {
+            return res.status(400).json({
+                success: false,
+                message: "This password reset link is invalid or has expired. Request a new one."
+            });
+        }
+
+        if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
+            return res.status(400).json({
+                success: false,
+                message: "Your password must be at least 8 characters and no more than 72 UTF-8 bytes."
+            });
+        }
+
+        const customer = await Customer.findOne({
+            passwordResetTokenHash: hashVerificationToken(token),
+            passwordResetExpiresAt: { $gt: new Date() },
+            emailVerified: true,
+            accountStatus: "active"
+        }).select("+passwordResetTokenHash +passwordResetExpiresAt +authVersion");
+
+        if (!customer) {
+            return res.status(400).json({
+                success: false,
+                message: "This password reset link is invalid or has expired. Request a new one."
+            });
+        }
+
+        customer.password = await bcrypt.hash(password, 12);
+        customer.passwordResetTokenHash = undefined;
+        customer.passwordResetExpiresAt = undefined;
+        customer.authVersion = Number(customer.authVersion || 0) + 1;
+        await customer.save();
+
+        clearCustomerAuthCookie(res);
+
+        return res.status(200).json({
+            success: true,
+            message: "Your password has been changed. Please sign in with your new password."
+        });
+    } catch (error) {
+        console.error("Customer password reset error:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to reset your password right now."
         });
     }
 };
