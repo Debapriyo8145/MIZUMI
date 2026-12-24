@@ -150,3 +150,38 @@ export const sendVerificationEmail = async ({ to, name, verificationUrl }) => {
 
     return { messageId: info.messageId, accepted: true, response: info.response || null };
 };
+
+export const sendPasswordResetEmail = async ({ to, name, resetUrl }) => {
+    const mailer = getTransporter();
+    const safeName = escapeEmailHtml(name || "Customer");
+
+    const info = await mailer.sendMail({
+        from: {
+            name: "MIZUMI Aquatics",
+            address: process.env.SMTP_USER
+        },
+        to,
+        subject: "Reset your MIZUMI Aquatics password",
+        text: `Hello ${name || "Customer"},\\n\\nWe received a request to reset your MIZUMI Aquatics password. Open this link to choose a new password:\\n${resetUrl}\\n\\nThis link expires in 30 minutes. If you did not request this, you can ignore this email.\\n\\nMIZUMI Aquatics`,
+        html: `
+            <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#17211d">
+                <h2 style="margin-bottom:8px">Reset your password</h2>
+                <p>Hello ${safeName},</p>
+                <p>We received a request to reset your MIZUMI Aquatics password.</p>
+                <p style="margin:28px 0">
+                    <a href="${resetUrl}" style="background:#123f35;color:#fff;padding:13px 22px;text-decoration:none;border-radius:6px;display:inline-block">Reset Password</a>
+                </p>
+                <p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>
+                <p style="margin-top:30px">MIZUMI Aquatics</p>
+            </div>
+        `
+    });
+
+    if (!wasRecipientAccepted(info, to)) {
+        const error = new Error("Gmail did not accept the password reset recipient.");
+        error.code = "EMAIL_RECIPIENT_REJECTED";
+        throw error;
+    }
+
+    return { messageId: info.messageId, accepted: true, response: info.response || null };
+};
