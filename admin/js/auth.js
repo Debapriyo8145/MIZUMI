@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:5000/api/v1";
+const API_URL = window.MIZUMI_API_BASE_URL;
 
 const loginForm = document.getElementById("adminLoginForm");
 const emailInput = document.getElementById("email");
@@ -67,7 +67,7 @@ loginForm.addEventListener("submit", async (event) => {
             })
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok || !data.success || !data.token) {
             throw new Error(
