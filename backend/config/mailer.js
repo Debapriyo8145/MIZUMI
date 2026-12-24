@@ -162,7 +162,7 @@ export const sendPasswordResetEmail = async ({ to, name, resetUrl }) => {
         },
         to,
         subject: "Reset your MIZUMI Aquatics password",
-        text: `Hello ${name || "Customer"},\\n\\nWe received a request to reset your MIZUMI Aquatics password. Open this link to choose a new password:\\n${resetUrl}\\n\\nThis link expires in 30 minutes. If you did not request this, you can ignore this email.\\n\\nMIZUMI Aquatics`,
+        text: ["Hello " + (name || "Customer") + ",", "", "We received a request to reset your MIZUMI Aquatics password. Open this link to choose a new password:", resetUrl, "", "This link expires in 30 minutes. If you did not request this, you can ignore this email.", "", "MIZUMI Aquatics"].join("\n"),
         html: `
             <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#17211d">
                 <h2 style="margin-bottom:8px">Reset your password</h2>
