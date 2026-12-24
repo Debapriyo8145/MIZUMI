@@ -105,6 +105,14 @@ export const sendVerificationEmail = async ({ to, name, verificationUrl }) => {
         },
         to,
         subject: "Verify your MIZUMI Aquatics email",
+        // Ask the SMTP server for a permanent-failure DSN when supported.
+        // Gmail may not provide this extension; acceptance is not inbox delivery.
+        dsn: {
+            id: `mizumi-verification-${Date.now()}`,
+            return: "headers",
+            notify: ["failure"],
+            recipient: to
+        },
         text: `Hello ${name},\n\nPlease verify your email address by opening this link:\n${verificationUrl}\n\nThis link expires in 30 minutes. If you did not create this account, you can ignore this email.\n\nMIZUMI Aquatics`,
         html: `
             <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#17211d">
