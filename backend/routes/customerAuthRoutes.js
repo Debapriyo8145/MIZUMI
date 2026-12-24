@@ -10,6 +10,7 @@ import {
     updateUnverifiedCustomerEmail,
     requestCustomerPasswordReset,
     resetCustomerPassword,
+    changeCustomerPassword,
     getMyCustomerProfile,
     updateMyCustomerProfile,
     logoutCustomer
@@ -75,6 +76,7 @@ router.post("/reset-password", passwordRecoveryLimiter, resetCustomerPassword);
 // Protected routes
 router.get("/me", protectCustomer, getMyCustomerProfile);
 router.patch("/me", protectCustomer, updateMyCustomerProfile);
+router.patch("/password", protectCustomer, changeCustomerPassword);
 
 // Logout
 router.post("/logout", logoutCustomer);
