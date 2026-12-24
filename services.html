@@ -235,11 +235,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <div class="col-md-6 mb-3"><label for="customerName" class="form-label">Your name *</label><input class="form-control" id="customerName" name="name" type="text" placeholder="Your name" autocomplete="name" required><div class="invalid-feedback">Please enter your name.</div></div>
                 <div class="col-md-6 mb-3"><label for="customerPhone" class="form-label">Phone / WhatsApp *</label><input class="form-control" id="customerPhone" name="phone" type="tel" placeholder="Your number" autocomplete="tel" required><div class="invalid-feedback">Please enter your contact number.</div></div>
               </div>
+              <div class="mb-3">
+                <label for="serviceEmail" class="form-label">Email address *</label>
+                <input class="form-control" id="serviceEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required>
+                <div class="invalid-feedback">Please enter a valid email address.</div>
+              </div>
               <div class="mb-3"><label for="projectLocation" class="form-label">Project setting</label><select class="form-select" id="projectLocation" name="location"><option value="">Choose a setting (optional)</option><option>Home / Residential</option><option>Restaurant / Café / Bar</option><option>Hotel / Hospitality</option><option>Office / Commercial</option><option>Other</option></select></div>
               <div class="mb-3"><label for="projectBudget" class="form-label">Estimated budget</label><select class="form-select" id="projectBudget" name="budget"><option value="">Not decided yet</option><option>Below ₹10,000</option><option>₹10,000 – ₹25,000</option><option>₹25,000 – ₹50,000</option><option>₹50,000 – ₹1,00,000</option><option>Above ₹1,00,000</option></select></div>
               <div class="mb-4"><label for="projectDetails" class="form-label">Tell us about your idea</label><textarea class="form-control" id="projectDetails" name="details" rows="4" placeholder="Your ideas, approximate dimensions, location or anything else we should know..."></textarea></div>
               <button class="btn-primary-custom enquiry-submit" type="submit">Send project enquiry <i class="fa-solid fa-arrow-right"></i></button>
-              <p class="form-note">Demo form: connect the submission endpoint in services.js before going live.</p>
+              <p class="form-note">Share your details and the MIZUMI team will follow up to discuss your project.</p>
               <div id="serviceFormStatus" class="service-form-status" role="status" aria-live="polite"></div>
             </form>
           </div>
