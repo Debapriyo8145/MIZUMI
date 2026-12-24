@@ -7,7 +7,8 @@ import Customer from "../models/Customer.js";
 import {
     requestCustomerPasswordReset,
     resetCustomerPassword,
-    changeCustomerPassword
+    changeCustomerPassword,
+    loginCustomer
 } from "../controllers/customerAuthController.js";
 
 const hashToken = token => crypto.createHash("sha256").update(token).digest("hex");
@@ -17,6 +18,8 @@ function responseRecorder() {
         statusCode: 200,
         body: null,
         clearedCookies: [],
+        cookies: [],
+        cookie(name, value, options) { this.cookies.push({ name, value, options }); return this; },
         status(code) { this.statusCode = code; return this; },
         json(body) { this.body = body; return this; },
         clearCookie(name, options) { this.clearedCookies.push({ name, options }); return this; }
@@ -188,5 +191,85 @@ test("customer password change rejects an incorrect current password", async () 
         assert.equal(response.clearedCookies.length, 0);
     } finally {
         Customer.findById = originalFindById;
+    }
+});
+
+
+test("customer login returns the same credential error for unknown emails and wrong passwords", async () => {
+    const originalFindOne = Customer.findOne;
+
+    try {
+        const messages = [];
+        Customer.findOne = () => ({ select: async () => null });
+        const missingResponse = responseRecorder();
+        await loginCustomer({ body: { email: "missing@example.test", password: "Any-password-2026" } }, missingResponse);
+        messages.push(missingResponse.body.message);
+        assert.equal(missingResponse.statusCode, 401);
+
+        const passwordHash = await bcrypt.hash("Correct-password-2026", 4);
+        const customer = {
+            _id: "64b000000000000000000066",
+            email: "known@example.test",
+            password: passwordHash,
+            accountStatus: "active",
+            emailVerified: true,
+            authVersion: 0,
+            name: "Known Customer",
+            phone: "9999999999",
+            addresses: []
+        };
+        Customer.findOne = () => ({ select: async () => customer });
+
+        const wrongResponse = responseRecorder();
+        await loginCustomer({ body: { email: "known@example.test", password: "Wrong-password-2026" } }, wrongResponse);
+        messages.push(wrongResponse.body.message);
+        assert.equal(wrongResponse.statusCode, 401);
+
+        assert.equal(messages[0], messages[1]);
+        assert.equal(messages[0], "Invalid email or password.");
+    } finally {
+        Customer.findOne = originalFindOne;
+    }
+});
+
+test("verified customer login issues an HTTP-only session cookie", async () => {
+    const originalFindOne = Customer.findOne;
+    const previousSecret = process.env.CUSTOMER_JWT_SECRET;
+    const previousSameSite = process.env.CUSTOMER_COOKIE_SAME_SITE;
+    const passwordHash = await bcrypt.hash("Correct-password-2026", 4);
+    const customer = {
+        _id: "64b000000000000000000077",
+        email: "known@example.test",
+        password: passwordHash,
+        accountStatus: "active",
+        emailVerified: true,
+        authVersion: 7,
+        name: "Known Customer",
+        phone: "9999999999",
+        addresses: []
+    };
+
+    try {
+        process.env.CUSTOMER_JWT_SECRET = "customer-login-regression-secret";
+        process.env.CUSTOMER_COOKIE_SAME_SITE = "lax";
+        Customer.findOne = () => ({ select: async () => customer });
+
+        const response = responseRecorder();
+        await loginCustomer({ body: { email: "KNOWN@example.test", password: "Correct-password-2026" } }, response);
+
+        assert.equal(response.statusCode, 200);
+        assert.equal(response.body.success, true);
+        assert.equal(response.cookies.length, 1);
+        assert.equal(response.cookies[0].name, "mizumi_customer_token");
+        assert.equal(response.cookies[0].options.httpOnly, true);
+        assert.equal(response.cookies[0].options.path, "/api/v1");
+        assert.equal(response.cookies[0].options.maxAge, 7 * 24 * 60 * 60 * 1000);
+        assert.equal(response.clearedCookies.length, 6);
+    } finally {
+        Customer.findOne = originalFindOne;
+        if (previousSecret === undefined) delete process.env.CUSTOMER_JWT_SECRET;
+        else process.env.CUSTOMER_JWT_SECRET = previousSecret;
+        if (previousSameSite === undefined) delete process.env.CUSTOMER_COOKIE_SAME_SITE;
+        else process.env.CUSTOMER_COOKIE_SAME_SITE = previousSameSite;
     }
 });
