@@ -395,6 +395,17 @@ function setActiveImage(index) {
 
 function updateQuantity() {
     $("productQuantity").textContent = productQuantity;
+
+    const unitPrice = Number(currentProduct?.price) || 0;
+    const subtotal = $("productSubtotal");
+    if (subtotal) subtotal.textContent = money(unitPrice * productQuantity);
+
+    const stock = Math.max(0, Number(currentProduct?.stock) || 0);
+    const minus = $("quantityMinus");
+    const plus = $("quantityPlus");
+
+    if (minus) minus.disabled = productQuantity <= 1;
+    if (plus) plus.disabled = !currentProduct || productQuantity >= stock;
 }
 
 $("quantityMinus").addEventListener("click", () => {
@@ -685,6 +696,48 @@ async function loadRelatedProducts(product) {
     }
 }
 
+/* ---------------- PRODUCT DETAIL TABS ---------------- */
+
+function setupProductTabs() {
+    const tabs = Array.from(document.querySelectorAll("[data-product-tab]"));
+    if (!tabs.length) return;
+
+    function activateTab(tab, moveFocus = false) {
+        const targetName = tab.dataset.productTab;
+
+        tabs.forEach(item => {
+            const active = item === tab;
+            item.classList.toggle("is-active", active);
+            item.setAttribute("aria-selected", String(active));
+            item.tabIndex = active ? 0 : -1;
+
+            const panelId = item.getAttribute("aria-controls");
+            const panel = panelId ? document.getElementById(panelId) : null;
+            if (panel) panel.hidden = !active;
+        });
+
+        if (moveFocus) tab.focus();
+    }
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => activateTab(tab));
+
+        tab.addEventListener("keydown", event => {
+            let nextIndex = index;
+            if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+            else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+            else if (event.key === "Home") nextIndex = 0;
+            else if (event.key === "End") nextIndex = tabs.length - 1;
+            else return;
+
+            event.preventDefault();
+            activateTab(tabs[nextIndex], true);
+        });
+    });
+
+    activateTab(tabs.find(tab => tab.getAttribute("aria-selected") === "true") || tabs[0]);
+}
+
 /* ---------------- MOBILE NAVIGATION ---------------- */
 
 $("productMobileToggle").addEventListener("click", () => {
@@ -700,8 +753,10 @@ $("productMobileToggle").addEventListener("click", () => {
 /* ---------------- INITIALIZATION ---------------- */
 
 document.addEventListener("DOMContentLoaded", async () => {
-    $("productCurrentYear").textContent = new Date().getFullYear();
+    const currentYear = $("productCurrentYear");
+    if (currentYear) currentYear.textContent = new Date().getFullYear();
 
+    setupProductTabs();
     renderCartCount();
 
     try {
