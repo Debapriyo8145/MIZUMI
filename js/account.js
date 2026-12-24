@@ -154,7 +154,7 @@ function showVerificationPending(email, message) {
 
     const address = document.createElement("p");
     address.textContent = email
-        ? `Verification link requested for: ${email}`
+        ? `Gmail accepted the verification message for: ${email}. Inbox delivery is not confirmed yet.`
         : "Enter your registered email address to request another verification link.";
 
     const resendButton = document.createElement("button");
