@@ -945,15 +945,9 @@ function setupSearch() {
 
     if (toggle && panel) {
         toggle.addEventListener("click", () => {
-
             const opening = panel.classList.contains("d-none");
-
             panel.classList.toggle("d-none");
-
-            toggle.setAttribute(
-                "aria-expanded",
-                String(opening)
-            );
+            toggle.setAttribute("aria-expanded", String(opening));
 
             if (opening && input) {
                 input.focus();
@@ -976,11 +970,63 @@ function setupSearch() {
 
     let searchTimer;
     let activeRequest = 0;
+    let submissionRequest = 0;
 
-    function goToSearchResults() {
+    function extractProducts(data) {
+        return Array.isArray(data.products) ? data.products
+            : Array.isArray(data.data?.products) ? data.data.products
+            : Array.isArray(data.data) ? data.data : [];
+    }
+
+    function showSearchMessage(message) {
+        suggestions.textContent = "";
+        const messageElement = document.createElement("div");
+        messageElement.className = "search-suggestion-empty";
+        messageElement.textContent = message;
+        suggestions.appendChild(messageElement);
+        suggestions.classList.remove("d-none");
+        input.setAttribute("aria-expanded", "true");
+    }
+
+    async function goToSearchResults() {
         const query = input.value.trim();
         if (!query) return;
-        window.location.href = `shop.html?search=${encodeURIComponent(query)}`;
+
+        clearTimeout(searchTimer);
+        activeRequest += 1;
+        const requestId = ++submissionRequest;
+
+        form.setAttribute("aria-busy", "true");
+        showSearchMessage("Checking available products...");
+
+        try {
+            const response = await fetch(
+                `${MIZUMI_CONFIG.apiBaseUrl}/products?search=${encodeURIComponent(query)}&limit=1&page=1`,
+                mizumiPersonalizationRequestOptions()
+            );
+            const data = await response.json();
+
+            if (requestId !== submissionRequest || input.value.trim() !== query) return;
+            if (!response.ok) {
+                throw new Error("Product search request failed.");
+            }
+
+            const products = extractProducts(data);
+
+            if (products.length > 0) {
+                window.location.href = `shop.html?search=${encodeURIComponent(query)}`;
+                return;
+            }
+
+            showSuggestions([], query);
+        } catch (error) {
+            if (requestId !== submissionRequest || input.value.trim() !== query) return;
+            showSearchMessage("Search is temporarily unavailable. Please try again.");
+        } finally {
+            if (requestId === submissionRequest) {
+                form.removeAttribute("aria-busy");
+            }
+        }
     }
 
     function hideSuggestions() {
@@ -1011,30 +1057,35 @@ function setupSearch() {
 
     input.addEventListener("input", () => {
         clearTimeout(searchTimer);
+        submissionRequest += 1;
+        form.removeAttribute("aria-busy");
+
         const query = input.value.trim();
+        const requestId = ++activeRequest;
+
         if (query.length < 2) {
             hideSuggestions();
             return;
         }
 
         searchTimer = setTimeout(async () => {
-            const requestId = ++activeRequest;
-            suggestions.innerHTML = '<div class="search-suggestion-empty">Searching products...</div>';
-            suggestions.classList.remove("d-none");
-            input.setAttribute("aria-expanded", "true");
+            if (requestId !== activeRequest || input.value.trim() !== query) return;
+
+            suggestions.textContent = "";
+            showSearchMessage("Searching products...");
 
             try {
-                const response = await fetch(`${MIZUMI_CONFIG.apiBaseUrl}/products?search=${encodeURIComponent(query)}&limit=5&page=1`, mizumiPersonalizationRequestOptions());
+                const response = await fetch(
+                    `${MIZUMI_CONFIG.apiBaseUrl}/products?search=${encodeURIComponent(query)}&limit=5&page=1`,
+                    mizumiPersonalizationRequestOptions()
+                );
                 const data = await response.json();
-                if (!response.ok || requestId !== activeRequest) return;
-                const products = Array.isArray(data.products) ? data.products
-                    : Array.isArray(data.data?.products) ? data.data.products
-                    : Array.isArray(data.data) ? data.data : [];
-                showSuggestions(products.slice(0, 5), query);
+
+                if (!response.ok || requestId !== activeRequest || input.value.trim() !== query) return;
+                showSuggestions(extractProducts(data).slice(0, 5), query);
             } catch (error) {
-                if (requestId !== activeRequest) return;
-                suggestions.innerHTML = '<div class="search-suggestion-empty">Search is temporarily unavailable. Press Enter to try the Shop page.</div>';
-                suggestions.classList.remove("d-none");
+                if (requestId !== activeRequest || input.value.trim() !== query) return;
+                showSearchMessage("Search is temporarily unavailable. Please try again.");
             }
         }, 250);
     });
@@ -1068,7 +1119,6 @@ function setupSearch() {
         }
     });
 }
-
 /* -------------------- MOBILE NAVIGATION -------------------- */
 
 function setupMobileNavigation() {
