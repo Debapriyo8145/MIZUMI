@@ -111,6 +111,12 @@ const customerSchema = new mongoose.Schema(
             default: "active"
         },
 
+        authVersion: {
+            type: Number,
+            default: 0,
+            select: false
+        },
+
         emailVerified: {
             type: Boolean,
             default: false
