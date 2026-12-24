@@ -129,3 +129,11 @@
 @media (prefers-reduced-motion: reduce) {
   .ps-nav nav a { transition: none; }
 }
+
+
+/* Keyboard focus for the interactive specimen collection. */
+.ps-card[role="button"]:focus-visible{outline:3px solid #6f8f79;outline-offset:4px}
+.ps-thumb{padding:0;border:0;background:transparent;cursor:pointer}
+.ps-thumb:focus-visible{outline:2px solid #6f8f79;outline-offset:3px}
+.ps-card-image-placeholder,.ps-detail-image-placeholder{background:#eef0ea;min-height:270px}
+.ps-detail-image-placeholder{min-height:350px}
