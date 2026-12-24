@@ -29,9 +29,9 @@ export const protectAdmin = async (req, res, next) => {
         }
 
         // Confirm the admin account still exists
-        const admin = await Admin.findById(decoded.adminId).select("_id email role");
+        const admin = await Admin.findById(decoded.adminId).select("_id email role +authVersion");
 
-        if (!admin || admin.role !== "admin") {
+        if (!admin || admin.role !== "admin" || Number(decoded.authVersion ?? 0) !== Number(admin.authVersion || 0)) {
             return res.status(401).json({
                 success: false,
                 message: "Admin account is invalid or no longer active."
