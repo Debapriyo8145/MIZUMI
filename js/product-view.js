@@ -585,38 +585,82 @@ document.addEventListener("keydown", event => {
 /* ---------------- RELATED PRODUCTS ---------------- */
 
 async function loadRelatedProducts(product) {
-    try {
-        const category = String(product.category || "").toLowerCase();
+    const relatedLimit = 4;
+    const currentProductId = String(product?._id || "");
 
-        // Plant products belong to several leaf categories (background,
-        // carpet, floating, stem, etc.). Fetch the parent plant branch so
-        // products from sibling plant categories can also be recommended.
-        const relatedCategory = [
-            "plants", "carpet-plants", "midground-plants",
-            "background-plants", "floating-plants", "rhizome-plants",
-            "aquatic-mosses", "stem-plants", "tissue-culture"
-        ].includes(category) ? "plants" : category;
+    // Plant products belong to several leaf categories (background,
+    // carpet, floating, stem, etc.). Fetch the parent plant branch first.
+    const category = String(product?.category || "").trim().toLowerCase();
+    const relatedCategory = [
+        "plants", "carpet-plants", "midground-plants",
+        "background-plants", "floating-plants", "rhizome-plants",
+        "aquatic-mosses", "stem-plants", "tissue-culture"
+    ].includes(category) ? "plants" : category;
+
+    async function fetchCatalogue(categoryFilter = "") {
+        const query = new URLSearchParams({
+            limit: "50",
+            sort: "automatic"
+        });
+        if (categoryFilter) query.set("category", categoryFilter);
 
         const response = await fetch(
-            `${PRODUCT_CONFIG.apiBaseUrl}/products?category=${encodeURIComponent(relatedCategory)}&limit=50&sort=automatic`,
+            `${PRODUCT_CONFIG.apiBaseUrl}/products?${query.toString()}`,
             mizumiPersonalizationRequestOptions()
         );
+        const result = await response.json().catch(() => ({}));
 
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
+        if (!response.ok || result.success !== true) {
             throw new Error(result.message || "Related products request failed.");
         }
 
-        const related = (result.products || [])
-            .filter(item => String(item._id) !== String(product._id))
-            .slice(0, 4);
+        return Array.isArray(result.products) ? result.products : [];
+    }
+
+    try {
+        let related = [];
+
+        // Prefer products from the same category.
+        if (relatedCategory) {
+            try {
+                const sameCategory = await fetchCatalogue(relatedCategory);
+                related = sameCategory.filter(item =>
+                    item && String(item._id) !== currentProductId
+                );
+            } catch (error) {
+                // A category-specific failure should not hide all recommendations.
+                console.warn("Same-category recommendations unavailable:", error);
+            }
+        }
+
+        // If the current category has too few products, fill the remaining
+        // places from the active catalogue so this section stays useful.
+        if (related.length < relatedLimit) {
+            try {
+                const allProducts = await fetchCatalogue();
+                const knownIds = new Set(related.map(item => String(item._id)));
+                const additional = allProducts.filter(item => {
+                    if (!item) return false;
+                    const id = String(item._id || "");
+                    return id && id !== currentProductId && !knownIds.has(id);
+                });
+
+                related.push(...additional.slice(0, relatedLimit - related.length));
+            } catch (error) {
+                // Keep valid same-category recommendations when the fallback fails.
+                console.warn("Catalogue recommendations unavailable:", error);
+            }
+        }
+
+        related = related.slice(0, relatedLimit);
 
         if (!related.length) {
+            $("relatedProducts").replaceChildren();
             $("relatedSection").hidden = true;
             return;
         }
 
+        // Keep the existing related-product card markup and styling unchanged.
         $("relatedProducts").innerHTML = related.map(item => `
             <article class="related-product-card">
                 <a href="product_view.html?id=${encodeURIComponent(item._id)}">
@@ -636,6 +680,7 @@ async function loadRelatedProducts(product) {
 
     } catch (error) {
         console.warn("Related products could not be loaded:", error);
+        $("relatedProducts").replaceChildren();
         $("relatedSection").hidden = true;
     }
 }
