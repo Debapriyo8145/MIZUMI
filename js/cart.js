@@ -35,6 +35,8 @@
   const API_BASE_URL = ((window.MIZUMI_API_BASE_URL || document.querySelector('meta[name="mizumi-api-base-url"]')?.content?.trim() || (["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) ? `${window.location.protocol}//${window.location.hostname}:5000/api/v1` : `${window.location.origin}/api/v1`)).replace(/\/+$/, ""));
   const stockByProduct = new Map();
   let minimumPurchaseAmount = null;
+  let minimumPurchaseLoaded = false;
+  let minimumPurchaseFailed = false;
   const moneyPrecise = value => new Intl.NumberFormat(LOCALE, { style: 'currency', currency: CURRENCY, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(value) || 0);
 
   function readCart() {
@@ -72,10 +74,31 @@
   function subtotal() { return cart.reduce((sum, item) => sum + item.price * item.quantity, 0); }
 
   function updateMinimumPurchaseUI(amount) {
-    if (!els.minimum || !els.checkout || !Number.isFinite(minimumPurchaseAmount) || minimumPurchaseAmount <= 0) {
+    if (!minimumPurchaseLoaded) {
+      if (els.minimum) {
+        els.minimum.hidden = false;
+        els.minimum.classList.remove('is-satisfied');
+        els.minimumTitle.textContent = minimumPurchaseFailed
+          ? 'Checkout temporarily unavailable'
+          : 'Checking minimum purchase requirement';
+        els.minimumMessage.textContent = minimumPurchaseFailed
+          ? 'We could not verify the store minimum order amount. Please refresh the page before continuing.'
+          : 'Please wait while we verify the store minimum order amount.';
+        els.minimumRemaining.textContent = minimumPurchaseFailed
+          ? 'Your bag is safe. Checkout stays disabled until this setting can be verified.'
+          : 'This usually takes a moment.';
+        els.minimumProgressFill.style.width = '0%';
+        els.minimumProgress.setAttribute('aria-valuenow', '0');
+      }
+      return false;
+    }
+
+    if (!Number.isFinite(minimumPurchaseAmount) || minimumPurchaseAmount <= 0) {
       if (els.minimum) els.minimum.hidden = true;
       return true;
     }
+
+    if (!els.minimum || !els.checkout) return false;
     els.minimum.hidden = false;
     const remaining = Math.max(0, minimumPurchaseAmount - amount);
     const satisfied = remaining <= 0;
@@ -102,8 +125,12 @@
     // Shipping and taxes are intentionally not estimated until business rules are configured.
     els.total.textContent = money(amount);
     const minimumSatisfied = updateMinimumPurchaseUI(amount);
-    els.checkout.disabled = cart.length === 0 || (Number.isFinite(minimumPurchaseAmount) && minimumPurchaseAmount > 0 && !minimumSatisfied);
-    if (cart.length && Number.isFinite(minimumPurchaseAmount) && minimumPurchaseAmount > 0 && !minimumSatisfied) {
+    els.checkout.disabled = cart.length === 0 || !minimumPurchaseLoaded || !minimumSatisfied;
+    if (!minimumPurchaseLoaded) {
+      els.checkout.innerHTML = minimumPurchaseFailed
+        ? 'Checkout unavailable <i class="fa-solid fa-lock"></i>'
+        : 'Checking requirement <i class="fa-solid fa-spinner fa-spin"></i>';
+    } else if (cart.length && Number.isFinite(minimumPurchaseAmount) && minimumPurchaseAmount > 0 && !minimumSatisfied) {
       els.checkout.innerHTML = 'Add more to continue <i class="fa-solid fa-arrow-right"></i>';
     } else {
       els.checkout.innerHTML = 'Continue to checkout <i class="fa-solid fa-arrow-right"></i>';
@@ -146,6 +173,37 @@
     }).join('');
   }
 
+  function resolveProductImage(image) {
+    if (!image) return "";
+    try {
+      return new URL(String(image), new URL(API_BASE_URL).origin).href;
+    } catch {
+      return String(image);
+    }
+  }
+
+  function refreshCartItemFromProduct(item, product) {
+    let changed = false;
+    const next = {
+      name: product.name || item.name,
+      sku: product.sku || item.sku,
+      price: Number.isFinite(Number(product.price)) && Number(product.price) >= 0
+        ? Number(product.price)
+        : item.price,
+      image: product.image ? resolveProductImage(product.image) : item.image,
+      category: product.subcategory || product.category || item.category
+    };
+
+    Object.entries(next).forEach(([key, value]) => {
+      const normalized = key === "price" ? Number(value) : String(value || "");
+      if (item[key] !== normalized) {
+        item[key] = normalized;
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
   async function updateQuantity(productId, delta) {
     const item = cart.find(entry => entry.productId === productId);
     if (!item) return;
@@ -154,9 +212,15 @@
         const response = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(productId)}`, { headers: { Accept: 'application/json' } });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || !data.success || !data.product) { showFeedback('Could not verify stock. Please try again.'); return; }
+        const detailsChanged = refreshCartItemFromProduct(item, data.product);
         const stock = Math.max(0, Number(data.product.stock) || 0);
         stockByProduct.set(productId, stock);
-        if (item.quantity >= stock) { render(); showFeedback(stock === 0 ? `${item.name} is out of stock.` : `Only ${stock} unit(s) of ${item.name} are available.`); return; }
+        if (item.quantity >= stock) {
+          if (detailsChanged) saveCart();
+          render();
+          showFeedback(stock === 0 ? `${item.name} is out of stock.` : `Only ${stock} unit(s) of ${item.name} are available.`);
+          return;
+        }
       } catch (error) { console.warn('Stock check failed:', error); showFeedback('Unable to verify stock. Please try again.'); return; }
     }
     item.quantity += delta;
@@ -170,17 +234,28 @@
         const response = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(item.productId)}`, { headers: { Accept: 'application/json' } });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || !data.success || !data.product) return null;
-        return { item, stock: Math.max(0, Number(data.product.stock) || 0) };
+        return { item, product: data.product, stock: Math.max(0, Number(data.product.stock) || 0) };
       } catch (error) { console.warn('Unable to validate cart stock:', error); return null; }
     }));
-    let adjusted = false;
-    results.filter(Boolean).forEach(({ item, stock }) => {
+    let changed = false;
+    let stockAdjusted = false;
+    results.filter(Boolean).forEach(({ item, product, stock }) => {
       stockByProduct.set(item.productId, stock);
-      if (item.quantity > stock) { item.quantity = stock; adjusted = true; }
+      if (refreshCartItemFromProduct(item, product)) changed = true;
+      if (item.quantity > stock) {
+        item.quantity = stock;
+        changed = true;
+        stockAdjusted = true;
+      }
     });
     const previousLength = cart.length;
     cart = cart.filter(item => item.quantity > 0);
-    if (adjusted || cart.length !== previousLength) { saveCart(); showFeedback('Your bag was updated to match current stock availability.'); }
+    if (changed || cart.length !== previousLength) {
+      saveCart();
+      showFeedback(stockAdjusted || cart.length !== previousLength
+        ? 'Your bag was updated to match current stock and product details.'
+        : 'Product prices and details were refreshed from the current catalogue.');
+    }
     render();
   }
 
@@ -226,10 +301,14 @@
 
   document.addEventListener('mizumi:minimum-purchase-loaded', event => {
     minimumPurchaseAmount = Number(event.detail?.amount);
+    minimumPurchaseLoaded = true;
+    minimumPurchaseFailed = false;
     render();
   });
   document.addEventListener('mizumi:minimum-purchase-error', () => {
     minimumPurchaseAmount = null;
+    minimumPurchaseLoaded = false;
+    minimumPurchaseFailed = true;
     render();
   });
 
@@ -238,7 +317,8 @@
     if (event.key === STORAGE_KEY) { cart = readCart(); render(); }
   });
   window.addEventListener('mizumi:cart-updated', () => { cart = readCart(); render(); });
-  document.getElementById('cartCurrentYear').textContent = new Date().getFullYear();
+  const currentYear = document.getElementById('cartCurrentYear');
+  if (currentYear) currentYear.textContent = new Date().getFullYear();
   render();
   validateCartStockOnLoad();
 })();
