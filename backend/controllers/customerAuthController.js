@@ -92,7 +92,7 @@ const setCustomerCookie = (res, customer) => {
 
 export const registerCustomer = async (req, res) => {
     try {
-        const { name, email, phone, password } = req.body;
+        const { name, email, phone, password } = req.body || {};
 
         if ([name, email, phone, password].some(value => typeof value !== "string" || !value.trim())) {
             return res.status(400).json({
@@ -205,7 +205,7 @@ export const registerCustomer = async (req, res) => {
 
 export const verifyCustomerEmail = async (req, res) => {
     try {
-        const token = String(req.body.token || "").trim();
+        const token = String(req.body?.token || "").trim();
 
         if (!/^[a-f0-9]{64}$/i.test(token)) {
             return res.status(400).json({
@@ -260,9 +260,9 @@ export const verifyCustomerEmail = async (req, res) => {
 
 export const updateUnverifiedCustomerEmail = async (req, res) => {
     try {
-        const oldEmail = String(req.body.oldEmail || "").trim().toLowerCase();
-        const newEmail = String(req.body.newEmail || "").trim().toLowerCase();
-        const password = String(req.body.password || "");
+        const oldEmail = String(req.body?.oldEmail || "").trim().toLowerCase();
+        const newEmail = String(req.body?.newEmail || "").trim().toLowerCase();
+        const password = String(req.body?.password || "");
 
         if (!oldEmail || !newEmail || !password ||
             !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
@@ -350,7 +350,7 @@ export const updateUnverifiedCustomerEmail = async (req, res) => {
 
 export const resendCustomerVerification = async (req, res) => {
     try {
-        const email = String(req.body.email || "").trim().toLowerCase();
+        const email = String(req.body?.email || "").trim().toLowerCase();
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({
@@ -405,7 +405,7 @@ export const requestCustomerPasswordReset = async (req, res) => {
     };
 
     try {
-        const email = typeof req.body.email === "string"
+        const email = typeof req.body?.email === "string"
             ? req.body.email.trim().toLowerCase()
             : "";
 
@@ -456,8 +456,8 @@ export const requestCustomerPasswordReset = async (req, res) => {
 
 export const resetCustomerPassword = async (req, res) => {
     try {
-        const token = typeof req.body.token === "string" ? req.body.token.trim() : "";
-        const password = typeof req.body.password === "string" ? req.body.password : "";
+        const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+        const password = typeof req.body?.password === "string" ? req.body.password : "";
 
         if (!/^[a-f0-9]{64}$/i.test(token)) {
             return res.status(400).json({
