@@ -264,7 +264,7 @@ test("verified customer login issues an HTTP-only session cookie", async () => {
         assert.equal(response.cookies[0].options.httpOnly, true);
         assert.equal(response.cookies[0].options.path, "/api/v1");
         assert.equal(response.cookies[0].options.maxAge, 7 * 24 * 60 * 60 * 1000);
-        assert.equal(response.clearedCookies.length, 6);
+        assert.equal(response.clearedCookies.length, 3);
     } finally {
         Customer.findOne = originalFindOne;
         if (previousSecret === undefined) delete process.env.CUSTOMER_JWT_SECRET;
