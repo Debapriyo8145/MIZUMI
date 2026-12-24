@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
        CONFIGURATION
     ===================================================== */
 
-    const API_BASE = "http://localhost:5000/api/v1";
+    const API_BASE = window.MIZUMI_API_BASE_URL;
     const TOKEN_KEY = "mizumiAdminToken";
     const EMAIL_KEY = "mizumiAdminEmail";
     const PAGE_LIMIT = 20;
