@@ -1,20 +1,32 @@
 (() => {
   "use strict";
   const API_BASE = "http://localhost:5000/api/v1";
-  const imageWrap = document.getElementById("shopIntroImage");
-  const image = document.getElementById("shopIntroImageElement");
-  if (!imageWrap || !image) return;
-
+  const text = (id, value) => { const node = document.getElementById(id); if (node && typeof value === "string") node.textContent = value; };
+  const url = value => /^https?:\\/\\//i.test(value || "") ? value : value ? new URL(value, new URL(API_BASE).origin).href : "";
   fetch(`${API_BASE}/hero`, { headers: { Accept: "application/json" } })
     .then(response => response.ok ? response.json() : null)
     .then(data => {
-      const imageUrl = data?.success && data.hero?.shopImageUrl;
-      if (!imageUrl) return;
-      const resolvedUrl = /^https?:\/\//i.test(imageUrl)
-        ? imageUrl
-        : new URL(imageUrl, new URL(API_BASE).origin).href;
-      image.src = resolvedUrl;
-      imageWrap.hidden = false;
+      if (!data?.success || !data.hero) return;
+      const hero = data.hero;
+      text("shopIntroEyebrow", hero.shopEyebrow);
+      text("shopIntroDescription", hero.shopDescription);
+      text("shopIntroNote", hero.shopNote);
+      text("shopCollectionEyebrow", hero.shopCollectionEyebrow);
+      text("shopCollectionHeading", hero.shopCollectionHeading);
+      text("shopCollectionHint", hero.shopCollectionHint);
+      text("shopProductsEyebrow", hero.shopProductsEyebrow);
+      text("shopProductsHeading", hero.shopProductsHeading);
+      text("shopProductsDescription", hero.shopProductsDescription);
+      text("shopCareEyebrow", hero.shopCareEyebrow);
+      text("shopCareHeading", hero.shopCareHeading);
+      text("shopCareDescription", hero.shopCareDescription);
+      const button = document.getElementById("shopCareButton");
+      if (button && hero.shopCareButtonText) { button.childNodes[0].textContent = hero.shopCareButtonText + " "; }
+      if (button && hero.shopCareButtonUrl) button.href = hero.shopCareButtonUrl;
+      const heading = document.getElementById("shopIntroHeading");
+      if (heading && hero.shopHeading) heading.textContent = hero.shopHeading;
+      const image = url(hero.shopImageUrl);
+      if (image) document.getElementById("shopIntro").style.setProperty("--shop-intro-background", `url("${image.replace(/"/g, "%22")}")`);
     })
-    .catch(error => console.warn("Shop intro image unavailable; using the default layout.", error));
+    .catch(error => console.warn("Shop page content unavailable; using default content.", error));
 })();
