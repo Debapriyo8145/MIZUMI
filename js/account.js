@@ -44,6 +44,8 @@ function showLogin() {
 
 function showRegister() {
     document.getElementById("verificationNotice")?.remove();
+    document.getElementById("emailCorrectionNotice")?.remove();
+    forgotPasswordForm?.classList.add("hidden");
     clearMessage();
 
     document.getElementById("authSidebar").classList.remove("hidden");
@@ -185,7 +187,7 @@ function showVerificationPending(email, message) {
                 method: "POST",
                 body: JSON.stringify({ email: targetEmail })
             });
-            paragraph.textContent = "We sent you another link. Check your inbox and Spam folder.";
+            paragraph.textContent = "If this email still needs verification, a new link will be sent. Check your inbox and Spam folder.";
         } catch (error) {
             paragraph.textContent = "We couldn't send the link right now. Please try again in a little while.";
         } finally {
