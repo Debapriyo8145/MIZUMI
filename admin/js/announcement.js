@@ -5,7 +5,7 @@
    MIZUMI — ANNOUNCEMENT MANAGEMENT
 ========================================= */
 
-const API_BASE_URL = "http://localhost:5000/api/v1";
+const API_BASE_URL = window.MIZUMI_API_BASE_URL;
 const ADMIN_TOKEN_KEY = "mizumiAdminToken";
 const ADMIN_EMAIL_KEY = "mizumiAdminEmail";
 
