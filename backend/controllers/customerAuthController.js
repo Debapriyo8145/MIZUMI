@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import Customer from "../models/Customer.js";
 import { sendVerificationEmail, validateEmailDomain } from "../config/mailer.js";
+import { setCustomerAuthCookie, clearCustomerAuthCookie } from "../utils/customerAuthCookie.js";
 
 const VERIFICATION_TTL_MS = 30 * 60 * 1000;
 
@@ -53,9 +54,6 @@ const issueVerificationEmail = async customer => {
     }
 };
 
-const COOKIE_NAME = "mizumi_customer_token";
-const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
-
 const getCustomerSecret = () => {
     if (!process.env.CUSTOMER_JWT_SECRET) {
         throw new Error("CUSTOMER_JWT_SECRET is not configured.");
@@ -64,34 +62,19 @@ const getCustomerSecret = () => {
     return process.env.CUSTOMER_JWT_SECRET;
 };
 
-const cookieOptions = () => ({
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: COOKIE_MAX_AGE,
-    path: "/api/v1"
-});
-
 const setCustomerCookie = (res, customer) => {
-
-    // Clear the previous cookie scoped to customer-auth only.
-    res.clearCookie(COOKIE_NAME, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/api/v1/customer-auth"
-    });
-
     const token = jwt.sign(
         {
             customerId: customer._id.toString(),
-            role: "customer"
+            role: "customer",
+            authVersion: Number(customer.authVersion || 0)
         },
         getCustomerSecret(),
         { expiresIn: "7d" }
     );
 
-    res.cookie(COOKIE_NAME, token, cookieOptions());
+    clearCustomerAuthCookie(res);
+    setCustomerAuthCookie(res, token);
 };
 
 /* -------------------- CUSTOMER REGISTRATION -------------------- */
@@ -100,7 +83,7 @@ export const registerCustomer = async (req, res) => {
     try {
         const { name, email, phone, password } = req.body;
 
-        if (!name || !email || !phone || !password) {
+        if ([name, email, phone, password].some(value => typeof value !== "string" || !value.trim())) {
             return res.status(400).json({
                 success: false,
                 message: "Name, email, mobile number and password are required."
@@ -224,7 +207,7 @@ export const verifyCustomerEmail = async (req, res) => {
             emailVerificationTokenHash: hashVerificationToken(token),
             emailVerificationExpiresAt: { $gt: new Date() },
             emailVerified: false
-        }).select("+emailVerificationTokenHash +emailVerificationExpiresAt");
+        }).select("+emailVerificationTokenHash +emailVerificationExpiresAt +authVersion");
 
         if (!customer) {
             return res.status(400).json({
@@ -417,15 +400,18 @@ export const loginCustomer = async (req, res) => {
 
         const cleanEmail = String(email).trim().toLowerCase();
 
+        if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password || Buffer.byteLength(password, "utf8") > 72) {
+            return res.status(400).json({ success: false, message: "Enter a valid email and password." });
+        }
+
         const customer = await Customer.findOne({
             email: cleanEmail
-        }).select("+password");
+        }).select("+password +authVersion");
 
         if (!customer) {
-            return res.status(404).json({
+            return res.status(401).json({
                 success: false,
-                code: "ACCOUNT_NOT_FOUND",
-                message: "No account is registered with this email. Please create an account first."
+                message: "Invalid email or password."
             });
         }
 
@@ -602,13 +588,32 @@ export const updateMyCustomerProfile = async (req, res) => {
 
 /* -------------------- CUSTOMER LOGOUT -------------------- */
 
-export const logoutCustomer = (req, res) => {
-    res.clearCookie(COOKIE_NAME, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/api/v1"
-    });
+export const logoutCustomer = async (req, res) => {
+    try {
+        const token = req.cookies?.mizumi_customer_token;
+
+        if (token && process.env.CUSTOMER_JWT_SECRET) {
+            try {
+                const decoded = jwt.verify(token, getCustomerSecret());
+                if (decoded.role === "customer" && decoded.customerId) {
+                    // Incrementing the version revokes every previously issued customer session.
+                    await Customer.updateOne(
+                        { _id: decoded.customerId },
+                        { $inc: { authVersion: 1 } }
+                    );
+                }
+            } catch (tokenError) {
+                // Expired or malformed cookies are still cleared below.
+                if (!["JsonWebTokenError", "TokenExpiredError"].includes(tokenError.name)) {
+                    throw tokenError;
+                }
+            }
+        }
+    } catch (error) {
+        console.error("Customer logout session invalidation error:", error.message);
+    }
+
+    clearCustomerAuthCookie(res);
 
     return res.status(200).json({
         success: true,
