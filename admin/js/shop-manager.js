@@ -1,36 +1,18 @@
 "use strict";
 (() => {
-  const API="http://localhost:5000/api/v1";
-  const TOKEN="mizumiAdminToken", EMAIL="mizumiAdminEmail";
-  const token=sessionStorage.getItem(TOKEN);
-  const $=id=>document.getElementById(id);
+  const API="http://localhost:5000/api/v1", TOKEN="mizumiAdminToken", EMAIL="mizumiAdminEmail";
+  const token=sessionStorage.getItem(TOKEN), $=id=>document.getElementById(id), form=$("shopContentForm");
+  const fields=["shopEyebrow","shopHeading","shopDescription","shopNote","shopCollectionEyebrow","shopCollectionHeading","shopCollectionHint","shopProductsEyebrow","shopProductsHeading","shopProductsDescription","shopCareEyebrow","shopCareHeading","shopCareDescription","shopCareButtonText","shopCareButtonUrl"];
   if(!token){window.location.replace("login.html");return;}
   if(sessionStorage.getItem(EMAIL))$("adminEmail").textContent=sessionStorage.getItem(EMAIL);
   const message=(text,error=false)=>{const n=$("shopManagerMessage");n.textContent=text;n.className="shop-manager-message"+(error?" error":"");n.hidden=false;};
-  async function request(path,options={}) {
-    const headers={Accept:"application/json",Authorization:"Bearer "+token,...(options.headers||{})};
-    const response=await fetch(API+path,{...options,headers});
-    const data=await response.json().catch(()=>({}));
-    if(response.status===401||response.status===403){sessionStorage.removeItem(TOKEN);sessionStorage.removeItem(EMAIL);window.location.replace("login.html");throw Error("Admin session expired.");}
-    if(!response.ok||data.success===false)throw Error(data.message||"Request failed.");
-    return data;
-  }
-  function showImage(url){if(!url){$("shopImagePreview").hidden=true;$("shopImageEmpty").hidden=false;return;}
-    const resolved=/^https?:\/\//i.test(url)?url:new URL(url,new URL(API).origin).href;
-    $("shopImagePreview").src=resolved;$("shopImagePreview").hidden=false;$("shopImageEmpty").hidden=true;
-  }
-  async function load(){try{const result=await request("/hero");showImage(result.hero?.shopImageUrl||"");}catch(error){message(error.message,true);}}
-  $("shopHeroImage").addEventListener("change",async event=>{
-    const file=event.target.files?.[0];if(!file)return;
-    const status=$("shopHeroUploadStatus");
-    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){status.textContent="Choose a JPG, PNG or WebP image under 8 MB.";event.target.value="";return;}
-    status.textContent="Uploading and optimizing image…";
-    try{const body=new FormData();body.append("image",file);const result=await request("/hero/shop-image",{method:"POST",body});showImage(result.imageUrl||result.hero?.shopImageUrl||"");status.textContent="Image updated successfully.";message("Shop intro image updated. Refresh the public Shop page to see it.");}
-    catch(error){status.textContent=error.message;message(error.message,true);}
-    finally{event.target.value="";}
-  });
+  async function request(path,options={}){const headers={Accept:"application/json",Authorization:"Bearer "+token,...(options.headers||{})};const response=await fetch(API+path,{...options,headers});const data=await response.json().catch(()=>({}));if(response.status===401||response.status===403){sessionStorage.removeItem(TOKEN);sessionStorage.removeItem(EMAIL);window.location.replace("login.html");throw Error("Admin session expired.");}if(!response.ok||data.success===false)throw Error(data.message||"Request failed.");return data;}
+  function showImage(url){if(!url){$("shopImagePreview").hidden=true;$("shopImageEmpty").hidden=false;return;}const resolved=/^https?:\/\//i.test(url)?url:new URL(url,new URL(API).origin).href;$("shopImagePreview").src=resolved;$("shopImagePreview").hidden=false;$("shopImageEmpty").hidden=true;}
+  async function load(){try{const result=await request("/hero");const hero=result.hero||{};fields.forEach(name=>{form.elements[name].value=hero[name]??"";});showImage(hero.shopImageUrl||"");}catch(error){message(error.message,true);}}
+  $("shopHeroImage").addEventListener("change",async event=>{const file=event.target.files?.[0];if(!file)return;const status=$("shopHeroUploadStatus");if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){status.textContent="Choose a JPG, PNG or WebP image under 8 MB.";event.target.value="";return;}status.textContent="Uploading and optimizing image…";try{const body=new FormData();body.append("image",file);const result=await request("/hero/shop-image",{method:"POST",body});showImage(result.imageUrl||result.hero?.shopImageUrl||"");status.textContent="Background image updated.";message("Background image uploaded. Save the text fields separately if you changed them.");}catch(error){status.textContent=error.message;message(error.message,true);}finally{event.target.value="";}});
+  form.addEventListener("submit",async event=>{event.preventDefault();const button=$("saveShopContent");button.disabled=true;button.textContent="Saving…";try{const payload={};fields.forEach(name=>payload[name]=form.elements[name].value.trim());await request("/hero",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});message("Shop page content saved and published.");}catch(error){message(error.message,true);}finally{button.disabled=false;button.innerHTML='<i class="fa-solid fa-floppy-disk"></i> Save Shop page content';}});
   $("logoutButton").addEventListener("click",()=>{sessionStorage.removeItem(TOKEN);sessionStorage.removeItem(EMAIL);window.location.replace("login.html");});
   $("mobileMenuButton").addEventListener("click",()=>{$("adminSidebar").classList.toggle("open");$("adminSidebar").classList.toggle("show");});
-  document.querySelectorAll(".sidebar-group-toggle").forEach(button=>button.addEventListener("click",()=>{const group=button.closest(".sidebar-group");const open=group.classList.toggle("is-open");button.setAttribute("aria-expanded",String(open));}));
+  document.querySelectorAll(".sidebar-group-toggle").forEach(button=>button.addEventListener("click",()=>{const group=button.closest(".sidebar-group"),open=group.classList.toggle("is-open");button.setAttribute("aria-expanded",String(open));}));
   load();
 })();
