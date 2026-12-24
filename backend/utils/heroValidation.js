@@ -10,9 +10,24 @@ const STRING_LIMITS = Object.freeze({
     secondaryButtonUrl: 300,
     heroNote: 150,
     imageUrl: 1000,
-    shopImageUrl: 1000
+    shopImageUrl: 1000,
+    shopEyebrow: 100,
+    shopHeading: 180,
+    shopDescription: 500,
+    shopNote: 180,
+    shopCollectionEyebrow: 100,
+    shopCollectionHeading: 120,
+    shopCollectionHint: 180,
+    shopProductsEyebrow: 100,
+    shopProductsHeading: 120,
+    shopProductsDescription: 300,
+    shopCareEyebrow: 100,
+    shopCareHeading: 180,
+    shopCareDescription: 400,
+    shopCareButtonText: 60,
+    shopCareButtonUrl: 300
 });
-const URL_FIELDS = new Set(["primaryButtonUrl", "secondaryButtonUrl", "imageUrl", "shopImageUrl"]);
+const URL_FIELDS = new Set(["primaryButtonUrl", "secondaryButtonUrl", "imageUrl", "shopImageUrl", "shopCareButtonUrl"]);
 const NUMERIC_FIELDS = new Set(["imagePositionX", "imagePositionY", "overlayOpacity"]);
 const ALLOWED_FIELDS = new Set([
     ...Object.keys(STRING_LIMITS),
