@@ -25,8 +25,9 @@ test("verified purchase aggregation requires a server-verified payment transacti
     assert.equal(lookup.from, "paymenttransactions");
     const conditions = lookup.pipeline[0].$match.$expr.$and;
 
+    const lookupVariable = "$" + "$orderId";
     assert.ok(conditions.some(condition =>
-        condition.$eq?.[0] === "$order" && condition.$eq?.[1] === "$orderId"));
+        condition.$eq?.[0] === "$order" && condition.$eq?.[1] === lookupVariable));
     assert.ok(conditions.some(condition => condition.$in?.[0] === "$status" &&
         condition.$in[1].includes("success") &&
         condition.$in[1].includes("partially_refunded")));
