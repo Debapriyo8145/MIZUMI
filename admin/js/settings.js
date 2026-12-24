@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const API_URL = "http://localhost:5000/api/v1";
+  const API_URL = window.MIZUMI_API_BASE_URL;
   const token = sessionStorage.getItem("mizumiAdminToken");
   const form = document.getElementById("storeSettingsForm");
   const status = document.getElementById("settingsStatus");
