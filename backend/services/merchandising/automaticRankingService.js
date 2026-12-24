@@ -752,7 +752,6 @@ async function loadVerifiedProductPurchases(ids, now) {
     if (cached && cached.expiresAt > Date.now()) return cached.promise;
 
     const since = new Date(now.getTime() - GLOBAL_LOOKBACK_DAYS * DAY_MS);
-    const until = new Date(now.getTime() + 5 * 60 * 1000);
     const pipeline = buildVerifiedProductPurchasePipeline(
         ids,
         since,
@@ -760,21 +759,10 @@ async function loadVerifiedProductPurchases(ids, now) {
         PaymentTransaction.collection.name
     );
 
-    const promise = Promise.all([
-        PaymentTransaction.exists({
-            order: { $ne: null },
-            status: { $in: ["success", "partially_refunded"] },
-            lastVerifiedAt: { $gte: since, $lte: until },
-            $expr: {
-                $lt: [
-                    { $ifNull: ["$refundedAmount", 0] },
-                    { $ifNull: ["$amount", 0] }
-                ]
-            }
-        }),
-        Order.aggregate(pipeline)
-    ]).then(([verifiedPaymentExists, rows]) => ({
-        available: Boolean(verifiedPaymentExists),
+    const promise = Order.aggregate(pipeline).then(rows => ({
+        // Only activate conversion comparisons when this candidate set has
+        // at least one verified purchase; otherwise retain the neutral score.
+        available: rows.length > 0,
         counts: new Map(rows.map(row => [String(row._id), Number(row.purchases) || 0]))
     })).catch(error => {
         verifiedPurchaseCache.delete(key);
