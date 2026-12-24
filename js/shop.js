@@ -774,7 +774,7 @@ function initShopPage() {
         if (event.key === MIZUMI_SHOP_CONFIG.wishlistStorageKey) {
             shopState.wishlist = readShopStorage(MIZUMI_SHOP_CONFIG.wishlistStorageKey);
             updateShopWishlistCount();
-            renderShopWishlist();
+            renderShop();
         }
     });
 
