@@ -25,10 +25,29 @@
       if (button && hero.shopCareButtonUrl) button.href = hero.shopCareButtonUrl;
       const heading = document.getElementById("shopIntroHeading");
       if (heading && hero.shopHeading) heading.textContent = hero.shopHeading;
+      // Apply saved collection image URLs directly to each matching card.
       const categoryImages = hero.shopCategoryImages || {};
-      Object.entries(categoryImages).forEach(([category, imageUrl]) => {
-        const imageNode = document.querySelector(`#shopCategoryStrip [data-category="${category}"] .shop-category-image img`);
-        if (imageNode && imageUrl) { imageNode.src = url(imageUrl); imageNode.hidden = false; const fallback = imageNode.parentElement.querySelector(".shop-category-image-fallback"); if (fallback) fallback.hidden = true; }
+      Object.keys(categoryImages).forEach(category => {
+        const imageUrl = categoryImages[category];
+        if (!imageUrl || typeof imageUrl !== "string") return;
+        const card = document.querySelector(`.shop-category-strip [data-category="${category}"]`);
+        const imageFrame = card?.querySelector(".shop-category-image");
+        if (!imageFrame) return;
+        let imageNode = imageFrame.querySelector("img");
+        if (!imageNode) {
+          imageFrame.replaceChildren();
+          imageNode = document.createElement("img");
+          imageNode.alt = card.querySelector(".shop-category-name")?.textContent?.trim() || "Shop collection";
+          imageFrame.appendChild(imageNode);
+        }
+        imageNode.src = url(imageUrl);
+        imageNode.hidden = false;
+        imageNode.style.display = "block";
+        imageNode.addEventListener("error", () => {
+          console.error("Shop collection image failed to load:", category, imageNode.src);
+        }, { once: true });
+        const fallback = imageFrame.querySelector(".shop-category-image-fallback");
+        if (fallback) fallback.hidden = true;
       });
       const image = url(hero.shopImageUrl);
       if (image) document.getElementById("shopIntro").style.setProperty("--shop-intro-background", `url("${image.replace(/"/g, "%22")}")`);
