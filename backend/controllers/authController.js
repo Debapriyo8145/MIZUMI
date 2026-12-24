@@ -35,7 +35,7 @@ export const adminLogin = async (req, res) => {
         // Find admin and explicitly include the hidden password field.
         const admin = await Admin.findOne({
             email: cleanEmail
-        }).select("+password");
+        }).select("+password +authVersion");
 
         // Use the same response for unknown email and wrong password
         if (!admin) {
@@ -65,7 +65,8 @@ export const adminLogin = async (req, res) => {
         const token = jwt.sign(
             {
                 adminId: admin._id.toString(),
-                role: admin.role
+                role: admin.role,
+                authVersion: Number(admin.authVersion || 0)
             },
             process.env.JWT_SECRET,
             { expiresIn: "8h" }
@@ -88,6 +89,26 @@ export const adminLogin = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Something went wrong during login."
+        });
+    }
+};
+
+export const adminLogout = async (req, res) => {
+    try {
+        await Admin.updateOne(
+            { _id: req.admin._id },
+            { $inc: { authVersion: 1 } }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Admin session revoked."
+        });
+    } catch (error) {
+        console.error("Admin logout error:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to end the admin session."
         });
     }
 };
