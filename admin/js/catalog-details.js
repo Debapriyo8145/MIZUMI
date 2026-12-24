@@ -2,7 +2,7 @@
 // MIZUMI AQUATICS — SINGLE-PAGE PRODUCT DETAILS + PRICING
 // =====================================================
 
-const API_URL = "http://localhost:5000/api/v1";
+const API_URL = window.MIZUMI_API_BASE_URL;
 const TOKEN_KEY = "mizumiAdminToken";
 const EMAIL_KEY = "mizumiAdminEmail";
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
