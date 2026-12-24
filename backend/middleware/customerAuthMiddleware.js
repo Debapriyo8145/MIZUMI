@@ -115,6 +115,8 @@ export const optionalProtectCustomer = async (req, res, next) => {
 
         if (customer && customer.accountStatus === "active" && customer.emailVerified && Number(decoded.authVersion ?? 0) === Number(customer.authVersion || 0)) {
             req.customer = customer;
+        } else {
+            clearCustomerAuthCookie(res);
         }
 
         return next();
