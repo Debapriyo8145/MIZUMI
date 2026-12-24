@@ -17,6 +17,8 @@ const adminId = "64b000000000000000000022";
 async function withAuthServer(run, customer, admin) {
     const originalCustomerFindById = Customer.findById;
     const originalAdminFindById = Admin.findById;
+    const previousCustomerSecret = process.env.CUSTOMER_JWT_SECRET;
+    const previousAdminSecret = process.env.JWT_SECRET;
 
     Customer.findById = () => ({
         select: async () => customer
@@ -45,6 +47,10 @@ async function withAuthServer(run, customer, admin) {
     } finally {
         Customer.findById = originalCustomerFindById;
         Admin.findById = originalAdminFindById;
+        if (previousCustomerSecret === undefined) delete process.env.CUSTOMER_JWT_SECRET;
+        else process.env.CUSTOMER_JWT_SECRET = previousCustomerSecret;
+        if (previousAdminSecret === undefined) delete process.env.JWT_SECRET;
+        else process.env.JWT_SECRET = previousAdminSecret;
         server.closeAllConnections?.();
         await new Promise(resolve => server.close(resolve));
     }
