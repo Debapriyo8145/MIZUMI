@@ -6,6 +6,12 @@
   return url && !/^(javascript|data|vbscript):/i.test(url) && !url.startsWith("//") ? url : "#";
  };
  const setText = (node,value) => { if(node && value !== undefined) node.textContent = value; };
+ const setButtonText = (button,value) => {
+  if(!button || value === undefined) return;
+  const icon = button.querySelector("i");
+  if(icon) button.replaceChildren(document.createTextNode(String(value) + " "), icon);
+  else button.textContent = value;
+ };
  const applySection = (section, root, selectors = {}) => {
   if(!root) return;
   root.hidden = section.isActive === false;
@@ -14,7 +20,7 @@
   setText(root.querySelector(selectors.description || "p"), section.description);
   const button = root.querySelector(selectors.button || "a");
   if(button) {
-   if(section.buttonText !== undefined) button.textContent = section.buttonText;
+   if(section.buttonText !== undefined) setButtonText(button,section.buttonText);
    if(section.buttonUrl !== undefined) button.href = safeUrl(section.buttonUrl);
   }
  };
