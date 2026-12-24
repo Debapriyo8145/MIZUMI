@@ -2,7 +2,7 @@
   "use strict";
   const API_BASE = "http://localhost:5000/api/v1";
   const text = (id, value) => { const node = document.getElementById(id); if (node && typeof value === "string") node.textContent = value; };
-  const url = value => /^https?:\\/\\//i.test(value || "") ? value : value ? new URL(value, new URL(API_BASE).origin).href : "";
+  const url = value => value && (value.startsWith("https://") || value.startsWith("http://")) ? value : value ? new URL(value, new URL(API_BASE).origin).href : "";
   fetch(`${API_BASE}/hero`, { headers: { Accept: "application/json" } })
     .then(response => response.ok ? response.json() : null)
     .then(data => {
