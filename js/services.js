@@ -6,7 +6,7 @@
 (() => {
   "use strict";
 
-  const FORM_ENDPOINT = ""; // Example: "/api/service-enquiries"
+  const API_URL = ((window.MIZUMI_API_BASE_URL || document.querySelector('meta[name="mizumi-api-base-url"]')?.content?.trim() || (["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) ? `${window.location.protocol}//${window.location.hostname}:5000/api/v1` : `${window.location.origin}/api/v1`)).replace(/\/+$/, ""));
 
   const menuButton = document.getElementById("servicesMobileToggle");
   const navLinks = document.getElementById("servicesNavLinks");
@@ -56,14 +56,25 @@
       return;
     }
 
-    const payload = Object.fromEntries(new FormData(form).entries());
-    payload.source = "MIZUMI Aquatics Services Page";
-    payload.submittedAt = new Date().toISOString();
+    const formData = new FormData(form);
+    const service = String(formData.get("service") || "").trim();
+    const projectSetting = String(formData.get("location") || "").trim();
+    const budget = String(formData.get("budget") || "").trim();
+    const details = String(formData.get("details") || "").trim();
+    const messageParts = [
+      `Service requested: ${service}`,
+      projectSetting ? `Project setting: ${projectSetting}` : "",
+      budget ? `Estimated budget: ${budget}` : "",
+      details ? `Project details: ${details}` : "Please contact me to discuss this project."
+    ].filter(Boolean);
 
-    if (!FORM_ENDPOINT) {
-      if (status) status.textContent = "Preview mode: your details passed validation, but no enquiry was sent. Connect FORM_ENDPOINT in services.js to receive submissions.";
-      return;
-    }
+    const payload = {
+      name: String(formData.get("name") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      phone: String(formData.get("phone") || "").trim(),
+      topic: `Service enquiry — ${service}`.slice(0, 100),
+      message: messageParts.join("\n").slice(0, 2000)
+    };
 
     const submitButton = form.querySelector('button[type="submit"]');
     const originalMarkup = submitButton.innerHTML;
@@ -71,15 +82,17 @@
     submitButton.textContent = "Sending...";
 
     try {
-      const response = await fetch(FORM_ENDPOINT, {
+      const response = await fetch(`${API_URL}/contact`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload)
       });
-      if (!response.ok) throw new Error(`Submission failed: ${response.status}`);
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success !== true) throw new Error(result.message || `Submission failed: ${response.status}`);
       form.reset();
       form.classList.remove("was-validated");
-      if (status) status.textContent = "Thank you. Your project enquiry has been submitted.";
+      if (status) status.textContent = result.message || "Thank you. Your project enquiry has been submitted.";
     } catch (error) {
       console.error("MIZUMI service enquiry error:", error);
       if (status) status.textContent = "We couldn't submit your enquiry. Please try again or contact us directly.";
