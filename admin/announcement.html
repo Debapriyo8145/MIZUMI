@@ -31,7 +31,7 @@
 
     <aside class="admin-sidebar" id="adminSidebar">
 
-        <a href="index.html" class="brand">
+            <a href="index.html" class="brand" aria-label="MIZUMI Aquatics home">
                 <img
                     src="../backend/img/logo/mizumi-logo-white.svg"
                     alt="MIZUMI Aquatics"
@@ -39,22 +39,25 @@
                 >
             </a>
 
-        <div class="sidebar-divider"></div>
+            <div class="sidebar-divider"></div>
 
-        <div class="sidebar-label">STORE MANAGEMENT</div>
+            <div class="sidebar-label">STORE MANAGEMENT</div>
 
-        <nav class="sidebar-nav">
+            <nav class="sidebar-nav">
 
-                <a href="index.html" class="sidebar-link ">
+                <a href="index.html" class="sidebar-link">
                     <span class="nav-symbol">◈</span><span>Overview</span>
                 </a>
-                <a href="products.html" class="sidebar-link ">
+                <a href="products.html" class="sidebar-link">
                     <span class="nav-symbol">▦</span><span>Products</span>
                 </a>
-                <a href="orders.html" class="sidebar-link ">
+                <a href="orders.html" class="sidebar-link">
                     <span class="nav-symbol">▤</span><span>Orders</span>
                 </a>
-                <a href="messages.html" class="sidebar-link ">
+                <a href="calendar.html" class="sidebar-link">
+                    <span class="nav-symbol">▦</span><span>Calendar</span>
+                </a>
+                <a href="messages.html" class="sidebar-link">
                     <span class="nav-symbol">✉</span><span>Messages</span>
                     <span class="messages-nav-count" id="sidebarNewMessages">0</span>
                 </a>
@@ -65,43 +68,58 @@
                     <div class="sidebar-subnav">
                         <a href="announcement.html" class="sidebar-sublink active">Announcement</a>
                         <a href="index-manager.html" class="sidebar-sublink">Index Manager</a><a href="shop-manager.html" class="sidebar-sublink">Shop Page Manager</a>
-                        <a href="reviews.html" class="sidebar-sublink ">Review Manager</a>
+                        <a href="reviews.html" class="sidebar-sublink">Review Manager</a>
 <a href="about.html" class="sidebar-sublink">About Page Manager</a>
                     </div>
                 </div>
                 <a href="#" class="sidebar-link disabled" aria-disabled="true">
-                    <span class="nav-symbol">♙</span><span>Customers</span>
+                    <span class="nav-symbol">♙</span><span>Customers</span><small>SOON</small>
                 </a>
-            <a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a>
+            </nav>
 
-            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a>
-</nav>
-
-        <div class="sidebar-label sidebar-label-secondary">BUSINESS</div>
-
-        <nav class="sidebar-nav">
-            <a href="analytics.html" class="sidebar-link">
-                <span class="nav-symbol">▥</span>
-                <span>Analytics</span>
-            </a>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="sidebar-store-card">
-                <span class="store-status-dot"></span>
-                <div>
-                    <strong>MIZUMI Store</strong>
-                    <small>Administration panel</small>
-                </div>
+            <div class="sidebar-label sidebar-label-secondary">
+                BUSINESS
             </div>
 
-            <a href="../index.html" class="sidebar-website-link">
-                <span>↗</span>
-                View storefront
-            </a>
-        </div>
+            <nav class="sidebar-nav">
 
-    </aside>
+                <a href="analytics.html" class="sidebar-link">
+                    <span class="nav-symbol">▥</span>
+                    <span>Analytics overview</span>
+                </a>
+                <a href="sales-analytics.html" class="sidebar-link">
+                    <span class="nav-symbol">▤</span>
+                    <span>Sales analytics</span>
+                </a>
+                <a href="customer-analytics.html" class="sidebar-link">
+                    <span class="nav-symbol">♙</span>
+                    <span>Customer analytics</span>
+                </a>
+<a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a>
+
+            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-store-card">
+                    <span class="store-status-dot"></span>
+
+                    <div>
+                        <strong>MIZUMI Store</strong>
+                        <small>Administration panel</small>
+                    </div>
+                </div>
+
+                <a href="../index.html" class="sidebar-website-link">
+                    <span>↗</span>
+                    View storefront
+                </a>
+
+            </div>
+
+        </aside>
 
     <main class="admin-main">
 
