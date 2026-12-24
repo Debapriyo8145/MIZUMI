@@ -1,6 +1,6 @@
 /* =========================================================
    MIZUMI AQUATICS — SERVICES PAGE INTERACTIONS
-   Connect FORM_ENDPOINT to your backend when ready.
+   Project enquiries are stored in the MIZUMI contact inbox.
    ========================================================= */
 
 (() => {
@@ -95,7 +95,7 @@
       if (status) status.textContent = result.message || "Thank you. Your project enquiry has been submitted.";
     } catch (error) {
       console.error("MIZUMI service enquiry error:", error);
-      if (status) status.textContent = "We couldn't submit your enquiry. Please try again or contact us directly.";
+      if (status) status.textContent = error.message || "We couldn't submit your enquiry. Please try again or contact us directly.";
     } finally {
       submitButton.disabled = false;
       submitButton.innerHTML = originalMarkup;
