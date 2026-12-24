@@ -28,7 +28,7 @@
       const categoryImages = hero.shopCategoryImages || {};
       Object.entries(categoryImages).forEach(([category, imageUrl]) => {
         const imageNode = document.querySelector(`#shopCategoryStrip [data-category="${category}"] .shop-category-image img`);
-        if (imageNode && imageUrl) imageNode.src = url(imageUrl);
+        if (imageNode && imageUrl) { imageNode.src = url(imageUrl); imageNode.hidden = false; const fallback = imageNode.parentElement.querySelector(".shop-category-image-fallback"); if (fallback) fallback.hidden = true; }
       });
       const image = url(hero.shopImageUrl);
       if (image) document.getElementById("shopIntro").style.setProperty("--shop-intro-background", `url("${image.replace(/"/g, "%22")}")`);
