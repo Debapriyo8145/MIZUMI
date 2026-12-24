@@ -240,9 +240,13 @@ registerForm.addEventListener("submit", async event => {
         );
 
     } catch (error) {
+        // A pending account may have been created, but a failed SMTP send is
+        // not a successful verification-email request. Never show the
+        // "check your inbox" notice unless the API confirms sendMail succeeded.
         if (error.accountCreated) {
-            registerForm.reset();
-            showVerificationPending(body.email, error.message);
+            showMessage(
+                `Your account was created, but we could not send a verification email to ${body.email}. Check the email address and contact support to correct it before requesting another link.`
+            );
         } else {
             showMessage(error.message);
         }
