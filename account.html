@@ -615,11 +615,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                                 <p>Manage your account access and password.</p>
                             </div>
 
-                            <div class="dashboard-empty">
-                                <i class="fa-solid fa-shield-halved"></i>
-                                <h3>Password management is coming next.</h3>
-                                <p>We'll add a secure change-password feature with current-password verification.</p>
-                            </div>
+                            <form id="changePasswordForm" class="dashboard-form">
+                                <div class="account-field">
+                                    <label for="currentAccountPassword">Current password</label>
+                                    <input type="password" id="currentAccountPassword" autocomplete="current-password" required>
+                                </div>
+                                <div class="account-field">
+                                    <label for="newAccountPassword">New password</label>
+                                    <input type="password" id="newAccountPassword" minlength="8" maxlength="72" autocomplete="new-password" required>
+                                </div>
+                                <div class="account-field">
+                                    <label for="confirmAccountPassword">Confirm new password</label>
+                                    <input type="password" id="confirmAccountPassword" minlength="8" maxlength="72" autocomplete="new-password" required>
+                                </div>
+                                <div id="passwordChangeMessage" class="account-message" role="status" aria-live="polite"></div>
+                                <button type="submit" class="account-submit" id="changePasswordSubmit">
+                                    Update Password
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                                <p class="account-terms">Changing your password signs you out of this and other active sessions.</p>
+                            </form>
 
                         </section>
 
