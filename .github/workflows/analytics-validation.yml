@@ -62,6 +62,41 @@ jobs:
           node --check js/main.js
           node --check js/product-view.js
           node --check js/premium-specimens.js
+      - name: Check authentication backend and frontend syntax
+        run: |
+          node --check backend/controllers/customerAuthController.js
+          node --check backend/controllers/authController.js
+          node --check backend/middleware/customerAuthMiddleware.js
+          node --check backend/middleware/authMiddleware.js
+          node --check backend/config/mailer.js
+          node --check backend/routes/customerAuthRoutes.js
+          node --check backend/routes/authRoutes.js
+          node --check backend/utils/customerAuthCookie.js
+          node --check backend/utils/requestOrigin.js
+          node --check backend/models/Customer.js
+          node --check backend/models/Admin.js
+          node --check backend/scripts/resetAdminPassword.js
+          node --check admin/js/auth.js
+          node --check admin/js/dashboard.js
+          node --check admin/js/admin-session.js
+          node --check admin/js/analytics.js
+          node --check admin/js/announcement.js
+          node --check admin/js/catalog-details.js
+          node --check admin/js/catalog-upload.js
+          node --check admin/js/customer-analytics.js
+          node --check admin/js/index-manager.js
+          node --check admin/js/messages.js
+          node --check admin/js/orders.js
+          node --check admin/js/products.js
+          node --check admin/js/reviews.js
+          node --check admin/js/sales-analytics.js
+          node --check admin/js/settings.js
+          node --check admin/js/shipping.js
+          node --check admin/js/shop-manager.js
+          node --check admin/js/specimens.js
+          node --check admin/js/about-manager.js
+          node --check js/api-config.js
+          node --check js/account.js
       - name: Check remaining customer storefront and newsletter syntax
         run: |
           node --check backend/app.js
