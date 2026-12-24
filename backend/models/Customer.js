@@ -129,6 +129,29 @@ const customerSchema = new mongoose.Schema(
         emailVerificationLastSentAt: {
             type: Date,
             select: false
+        },
+
+        emailDeliveryStatus: {
+            type: String,
+            enum: ["not_sent", "sending", "accepted", "failed"],
+            default: "not_sent",
+            select: false
+        },
+
+        emailDeliveryMessageId: {
+            type: String,
+            select: false
+        },
+
+        emailDeliveryAcceptedAt: {
+            type: Date,
+            select: false
+        },
+
+        emailDeliveryError: {
+            type: String,
+            maxlength: 300,
+            select: false
         }
     },
     {
