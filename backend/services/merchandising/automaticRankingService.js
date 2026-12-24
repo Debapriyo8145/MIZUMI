@@ -5,6 +5,8 @@ import CustomerProfile from "../../models/CustomerProfile.js";
 import CustomerVisitorIdentity from "../../models/CustomerVisitorIdentity.js";
 import Product from "../../models/Product.js";
 import FishSpecimen from "../../models/FishSpecimen.js";
+import Order from "../../models/Order.js";
+import PaymentTransaction from "../../models/PaymentTransaction.js";
 import {
     calculateCustomerIntelligence,
     rebuildCustomerIntelligence,
@@ -69,6 +71,7 @@ const SPECIMEN_FORMULA = Object.freeze({
 });
 
 const globalStatsCache = new Map();
+const verifiedPurchaseCache = new Map();
 const visitorProfileCache = new Map();
 
 const clamp = value => Math.min(100, Math.max(0, Number(value) || 0));
@@ -660,6 +663,125 @@ function cacheHash(kind, ids) {
     return kind + ":" + createHash("sha256").update(sorted.join(",")).digest("hex");
 }
 
+/**
+ * Counts distinct products purchased in server-verified, non-cancelled orders.
+ * A PaymentTransaction must be successful (or partially refunded), have a
+ * server verification timestamp, and retain a positive refundable balance.
+ * Browser event ingestion cannot create or alter these records.
+ */
+export function buildVerifiedProductPurchasePipeline(
+    productIds,
+    since,
+    now,
+    paymentCollectionName = "paymenttransactions"
+) {
+    const objectIds = (Array.isArray(productIds) ? productIds : [])
+        .filter(id => mongoose.isValidObjectId(id))
+        .map(id => new mongoose.Types.ObjectId(String(id)));
+
+    if (!objectIds.length) return [];
+
+    return [
+        {
+            $match: {
+                paymentStatus: "paid",
+                orderStatus: { $ne: "cancelled" },
+                createdAt: { $gte: since, $lte: new Date(now.getTime() + 5 * 60 * 1000) },
+                "items.product": { $in: objectIds }
+            }
+        },
+        {
+            $lookup: {
+                from: paymentCollectionName,
+                let: { orderId: "$_id" },
+                pipeline: [
+                    {
+                        $match: {
+                            $expr: {
+                                $and: [
+                                    { $eq: ["$order", "$orderId"] },
+                                    { $in: ["$status", ["success", "partially_refunded"]] },
+                                    { $eq: [{ $type: "$lastVerifiedAt" }, "date"] },
+                                    { $lt: [
+                                        { $ifNull: ["$refundedAmount", 0] },
+                                        { $ifNull: ["$amount", 0] }
+                                    ] }
+                                ]
+                            }
+                        }
+                    },
+                    { $project: { _id: 1 } }
+                ],
+                as: "verifiedPayments"
+            }
+        },
+        { $match: { $expr: { $gt: [{ $size: "$verifiedPayments" }, 0] } } },
+        { $unwind: "$items" },
+        { $match: { "items.product": { $in: objectIds } } },
+        {
+            $group: {
+                _id: "$items.product",
+                orderIds: { $addToSet: "$_id" }
+            }
+        },
+        { $project: { purchases: { $size: "$orderIds" } } }
+    ];
+}
+
+/**
+ * Bayesian conversion is only enabled after the database contains at least
+ * one verified payment in the active measurement window. This avoids
+ * interpreting a disconnected payment integration as zero conversions.
+ */
+export function buildProductPerformanceMap(productIds, popularityById, purchaseCounts, purchaseDataAvailable) {
+    return new Map((productIds || []).map(value => {
+        const id = String(value);
+        return [id, {
+            impressions: Number(popularityById.get(id)?.impressions || 0),
+            purchases: Number(purchaseCounts.get(id) || 0),
+            verified: purchaseDataAvailable === true
+        }];
+    }));
+}
+
+async function loadVerifiedProductPurchases(ids, now) {
+    if (!ids.length) return { counts: new Map(), available: false };
+
+    const key = cacheHash("verified-purchases", ids);
+    const cached = verifiedPurchaseCache.get(key);
+    if (cached && cached.expiresAt > Date.now()) return cached.promise;
+
+    const since = new Date(now.getTime() - GLOBAL_LOOKBACK_DAYS * DAY_MS);
+    const until = new Date(now.getTime() + 5 * 60 * 1000);
+    const pipeline = buildVerifiedProductPurchasePipeline(
+        ids,
+        since,
+        now,
+        PaymentTransaction.collection.name
+    );
+
+    const promise = Promise.all([
+        PaymentTransaction.exists({
+            order: { $ne: null },
+            status: { $in: ["success", "partially_refunded"] },
+            lastVerifiedAt: { $gte: since, $lte: until }
+        }),
+        Order.aggregate(pipeline)
+    ]).then(([verifiedPaymentExists, rows]) => ({
+        available: Boolean(verifiedPaymentExists),
+        counts: new Map(rows.map(row => [String(row._id), Number(row.purchases) || 0]))
+    })).catch(error => {
+        verifiedPurchaseCache.delete(key);
+        throw error;
+    });
+
+    verifiedPurchaseCache.set(key, { expiresAt: Date.now() + GLOBAL_CACHE_MS, promise });
+    if (verifiedPurchaseCache.size > 32) {
+        verifiedPurchaseCache.delete(verifiedPurchaseCache.keys().next().value);
+    }
+    return promise;
+}
+
 async function loadGlobalStats(kind, ids, now) {
     if (!ids.length) return new Map();
     const key = cacheHash(kind, ids);
@@ -763,14 +885,20 @@ async function buildRankingContext(items, {
     const identity = await loadCustomerProfile({ customerId, visitorId, priceRows, now });
     const profile = identity.profile;
     const ids = items.map(idOf).filter(id => mongoose.isValidObjectId(id));
-    const [rawStats, recentlyExposed] = await Promise.all([
+    const [rawStats, recentlyExposed, purchaseStats] = await Promise.all([
         loadGlobalStats(kind, ids, now),
         identity.identityAllowed
             ? loadRecentExposure({ customerId, visitorId, profile, field: kind, now })
-            : Promise.resolve(new Set())
+            : Promise.resolve(new Set()),
+        kind === "product"
+            ? loadVerifiedProductPurchases(ids, now)
+            : Promise.resolve({ counts: new Map(), available: false })
     ]);
 
     const popularityNormalised = buildNormalisedPopularity(rawStats);
+    const performanceById = kind === "product"
+        ? buildProductPerformanceMap(ids, rawStats, purchaseStats.counts, purchaseStats.available)
+        : new Map();
     const exposureById = new Map();
     for (const [id, stats] of rawStats) exposureById.set(id, stats);
 
@@ -782,7 +910,7 @@ async function buildRankingContext(items, {
         categoryPrices: groupProductPrices(priceRows.filter(row => row.category !== "premium-specimens")),
         specimenPrices: priceRows.filter(row => row.category === "premium-specimens").map(row => row.price),
         varietyCounts: groupSpecimenVarieties(priceRows.filter(row => row.category === "premium-specimens")),
-        performanceById: new Map(),
+        performanceById,
         personalized: hasPersonalizationSignals(profile),
         now
     };
