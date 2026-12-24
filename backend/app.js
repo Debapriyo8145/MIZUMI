@@ -42,12 +42,16 @@ const PORT = process.env.PORT || 5000;
 // =====================================================
 
 const allowedOrigins = new Set();
+const configuredFrontendUrls = [
+    process.env.FRONTEND_URL,
+    ...(process.env.FRONTEND_URLS || "").split(",")
+].map(value => value?.trim()).filter(Boolean);
 
-if (process.env.FRONTEND_URL) {
+for (const frontendUrl of configuredFrontendUrls) {
     try {
-        allowedOrigins.add(new URL(process.env.FRONTEND_URL).origin);
+        allowedOrigins.add(new URL(frontendUrl).origin);
     } catch {
-        throw new Error("FRONTEND_URL must be a valid absolute URL.");
+        throw new Error("FRONTEND_URL and FRONTEND_URLS must contain valid absolute URLs.");
     }
 }
 
