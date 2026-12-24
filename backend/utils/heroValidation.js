@@ -9,9 +9,10 @@ const STRING_LIMITS = Object.freeze({
     secondaryButtonText: 60,
     secondaryButtonUrl: 300,
     heroNote: 150,
-    imageUrl: 1000
+    imageUrl: 1000,
+    shopImageUrl: 1000
 });
-const URL_FIELDS = new Set(["primaryButtonUrl", "secondaryButtonUrl", "imageUrl"]);
+const URL_FIELDS = new Set(["primaryButtonUrl", "secondaryButtonUrl", "imageUrl", "shopImageUrl"]);
 const NUMERIC_FIELDS = new Set(["imagePositionX", "imagePositionY", "overlayOpacity"]);
 const ALLOWED_FIELDS = new Set([
     ...Object.keys(STRING_LIMITS),
