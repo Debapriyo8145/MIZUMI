@@ -353,6 +353,8 @@ orderSchema.pre("validate", function () {
 /* -------------------- DATABASE INDEXES -------------------- */
 
 orderSchema.index({ orderStatus: 1, createdAt: -1 });
+// Supports product-level conversion aggregation over verified paid orders.
+orderSchema.index({ paymentStatus: 1, "items.product": 1, createdAt: -1 });
 orderSchema.index({ "customer.phone": 1 });
 orderSchema.index({ "customer.email": 1 });
 orderSchema.index({ customerAccount: 1, createdAt: -1 });
