@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/shop-manager.css?v=20261224-03">
 <link rel="stylesheet" href="css/admin-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01">
-<script src="js/shop-manager.js?v=20261224-02" defer></script><link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js" defer></script><script src="js/shop-manager.js?v=20261224-04" defer></script><link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
 <script src="js/admin-theme.js?v=20261222-01" defer></script><link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01">
 </head><body class="admin-body"><div class="admin-layout">
 <aside class="admin-sidebar" id="adminSidebar"><a href="index.html" class="brand"><img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo"></a><div class="sidebar-divider"></div><div class="sidebar-label">STORE MANAGEMENT</div>
@@ -24,6 +24,14 @@
 <section class="shop-manager-card"><div class="shop-manager-card-heading"><div><span>SECTION 01</span><h2>Full-width background hero</h2><p>The image becomes the background of the entire intro section, behind all hero content.</p></div><i class="fa-regular fa-images"></i></div>
 <div class="shop-manager-image-stage"><div class="shop-manager-empty" id="shopImageEmpty"><i class="fa-regular fa-image"></i><strong>No background image uploaded</strong><span>Upload a wide image. The storefront will crop it to cover the full hero section.</span></div><img id="shopImagePreview" alt="Current Shop hero background" hidden></div>
 <div class="shop-manager-upload"><label for="shopHeroImage"><i class="fa-solid fa-cloud-arrow-up"></i><span><strong>Choose background image</strong><small>JPG, PNG or WebP · Maximum 8 MB</small></span></label><input type="file" id="shopHeroImage" accept="image/jpeg,image/png,image/webp"><span id="shopHeroUploadStatus" role="status"></span></div>
+<div class="shop-crop-modal" id="shopCropModal" hidden role="dialog" aria-modal="true" aria-labelledby="shopCropTitle">
+  <div class="shop-crop-dialog">
+    <div class="shop-crop-heading"><div><span>IMAGE EDITOR</span><h3 id="shopCropTitle">Adjust your background image</h3><p>Move the image, zoom in or out, and frame the subject before uploading.</p></div><button type="button" id="shopCropClose" aria-label="Close crop editor">×</button></div>
+    <div class="shop-crop-workspace"><img id="shopCropSource" alt="Image to crop"></div>
+    <div class="shop-crop-toolbar"><button type="button" id="shopCropZoomOut" title="Zoom out">−</button><button type="button" id="shopCropZoomIn" title="Zoom in">+</button><button type="button" id="shopCropRotate" title="Rotate 90 degrees">↻ Rotate</button><button type="button" id="shopCropReset" title="Reset crop">Reset</button><span>Hero crop ratio: 16:5</span></div>
+    <div class="shop-crop-actions"><button type="button" class="shop-crop-cancel" id="shopCropCancel">Cancel</button><button type="button" class="shop-crop-confirm" id="shopCropConfirm"><i class="fa-solid fa-crop-simple"></i> Crop &amp; upload</button></div>
+  </div>
+</div>
 <div class="shop-manager-fields">
 <label><span>Eyebrow</span><input name="shopEyebrow" maxlength="100"></label>
 <label><span>Main heading</span><input name="shopHeading" maxlength="180"></label>
