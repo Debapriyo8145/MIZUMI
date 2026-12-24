@@ -23,16 +23,14 @@ test("verified purchase aggregation requires a server-verified payment transacti
     const lookup = pipeline[1].$lookup;
 
     assert.equal(lookup.from, "paymenttransactions");
-    const conditions = lookup.pipeline[0].$match.$expr.$and;
+    assert.equal(lookup.localField, "_id");
+    assert.equal(lookup.foreignField, "order");
+    const paymentFilter = lookup.pipeline[0].$match;
 
-    const lookupVariable = "$" + "$orderId";
-    assert.ok(conditions.some(condition =>
-        condition.$eq?.[0] === "$order" && condition.$eq?.[1] === lookupVariable));
-    assert.ok(conditions.some(condition => condition.$in?.[0] === "$status" &&
-        condition.$in[1].includes("success") &&
-        condition.$in[1].includes("partially_refunded")));
-    assert.ok(conditions.some(condition => condition.$eq?.[0]?.$type === "$lastVerifiedAt"));
-    assert.ok(conditions.some(condition => condition.$lt?.[0]?.$ifNull?.[0] === "$refundedAmount"));
+    assert.ok(paymentFilter.status.$in.includes("success"));
+    assert.ok(paymentFilter.status.$in.includes("partially_refunded"));
+    assert.equal(paymentFilter.lastVerifiedAt.$type, "date");
+    assert.ok(paymentFilter.$expr.$lt[0].$ifNull.includes("$refundedAmount"));
     assert.deepEqual(pipeline.at(-2).$group.orderIds, { $addToSet: "$_id" });
 });
 
