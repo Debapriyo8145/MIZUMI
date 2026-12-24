@@ -7,7 +7,8 @@ import { handleImageUpload } from "../middleware/handleImageUpload.js";
 import {
     getHero,
     updateHero,
-    uploadHeroImage
+    uploadHeroImage,
+    uploadShopHeroImage
 } from "../controllers/heroController.js";
 
 const router = express.Router();
@@ -47,6 +48,13 @@ router.post(
     protectAdmin,
     handleImageUpload(upload.single("image")),
     uploadHeroImage
+);
+
+router.post(
+    "/shop-image",
+    protectAdmin,
+    handleImageUpload(upload.single("image")),
+    uploadShopHeroImage
 );
 
 export default router;
