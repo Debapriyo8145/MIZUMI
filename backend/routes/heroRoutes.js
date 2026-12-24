@@ -8,7 +8,8 @@ import {
     getHero,
     updateHero,
     uploadHeroImage,
-    uploadShopHeroImage
+    uploadShopHeroImage,
+    uploadShopCategoryImage
 } from "../controllers/heroController.js";
 
 const router = express.Router();
@@ -48,6 +49,13 @@ router.post(
     protectAdmin,
     handleImageUpload(upload.single("image")),
     uploadHeroImage
+);
+
+router.post(
+    "/shop-category-image/:category",
+    protectAdmin,
+    handleImageUpload(upload.single("image")),
+    uploadShopCategoryImage
 );
 
 router.post(
