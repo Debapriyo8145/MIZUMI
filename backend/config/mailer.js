@@ -55,6 +55,17 @@ export const validateEmailDomain = async email => {
     throw invalid;
 };
 
+export const wasRecipientAccepted = (info, recipient) => {
+    const target = String(recipient || "").trim().toLowerCase();
+    const accepted = (info?.accepted || []).some(value =>
+        String(typeof value === "string" ? value : value.address).toLowerCase() === target
+    );
+    const rejected = (info?.rejected || []).some(value =>
+        String(typeof value === "string" ? value : value.address).toLowerCase() === target
+    );
+    return accepted && !rejected;
+};
+
 const escapeEmailHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;",
     "<": "&lt;",
@@ -128,14 +139,7 @@ export const sendVerificationEmail = async ({ to, name, verificationUrl }) => {
         `
     });
 
-    const accepted = (info.accepted || []).some(value =>
-        String(typeof value === "string" ? value : value.address).toLowerCase() === String(to).toLowerCase()
-    );
-    const rejected = (info.rejected || []).some(value =>
-        String(typeof value === "string" ? value : value.address).toLowerCase() === String(to).toLowerCase()
-    );
-
-    if (!accepted || rejected) {
+    if (!wasRecipientAccepted(info, to)) {
         const error = new Error("Gmail did not accept the verification recipient.");
         error.code = "EMAIL_RECIPIENT_REJECTED";
         throw error;
