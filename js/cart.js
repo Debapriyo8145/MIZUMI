@@ -32,7 +32,7 @@
 
   let cart = readCart();
   let feedbackTimer;
-  const API_BASE_URL = 'http://localhost:5000/api/v1';
+  const API_BASE_URL = ((window.MIZUMI_API_BASE_URL || document.querySelector('meta[name="mizumi-api-base-url"]')?.content?.trim() || (["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) ? `${window.location.protocol}//${window.location.hostname}:5000/api/v1` : `${window.location.origin}/api/v1`)).replace(/\/+$/, ""));
   const stockByProduct = new Map();
   let minimumPurchaseAmount = null;
   const moneyPrecise = value => new Intl.NumberFormat(LOCALE, { style: 'currency', currency: CURRENCY, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(value) || 0);
