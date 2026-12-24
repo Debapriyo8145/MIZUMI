@@ -3,6 +3,7 @@ const API_BASE_URL = ((window.MIZUMI_API_BASE_URL || document.querySelector('met
 
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
+const forgotPasswordForm = document.getElementById("forgotPasswordForm");
 const loginTab = document.getElementById("loginTab");
 const registerTab = document.getElementById("registerTab");
 const accountMessage = document.getElementById("accountMessage");
@@ -25,6 +26,8 @@ function clearMessage() {
 
 function showLogin() {
     document.getElementById("verificationNotice")?.remove();
+    document.getElementById("emailCorrectionNotice")?.remove();
+    forgotPasswordForm?.classList.add("hidden");
     clearMessage();
 
     document.getElementById("authSidebar").classList.remove("hidden");
@@ -113,6 +116,7 @@ async function apiRequest(endpoint, options = {}) {
         const error = new Error(result.message || "Something went wrong.");
         error.code = result.code;
         error.accountCreated = result.accountCreated === true;
+        error.accountUpdated = result.accountUpdated === true;
         throw error;
     }
 
@@ -193,7 +197,7 @@ function showVerificationPending(email, message) {
     loginButton.addEventListener("click", showLogin);
     notice.append(heading, paragraph, address, resendButton, loginButton);
 
-    const previousNotice = document.getElementById("verificationNotice");
+    const previousNotice = document.getElementById("verificationNotice") || document.getElementById("emailCorrectionNotice");
     if (previousNotice) previousNotice.remove();
     notice.id = "verificationNotice";
 
@@ -274,7 +278,7 @@ function showEmailCorrection(email, message) {
             const successHeading = document.createElement("h2");
             successHeading.textContent = "Check your new inbox";
             const successText = document.createElement("p");
-            successText.textContent = result.message;
+            successText.textContent = "We sent a verification link to your new email. Open it and tap Verify Email.";
             const address = document.createElement("p");
             address.textContent = `New email: ${newEmail.value.trim()}`;
             const signIn = document.createElement("button");
@@ -284,6 +288,12 @@ function showEmailCorrection(email, message) {
             signIn.addEventListener("click", showLogin);
             notice.append(successHeading, successText, address, signIn);
         } catch (error) {
+            if (error.accountUpdated) {
+                const updatedEmail = newEmail.value.trim();
+                notice.remove();
+                showVerificationPending(updatedEmail, "Your email address was updated. Check your inbox or request another link.");
+                return;
+            }
             paragraph.textContent = error.message;
             submit.disabled = false;
             submit.textContent = "Update email and resend link";
@@ -297,6 +307,48 @@ function showEmailCorrection(email, message) {
     accountMessage.insertAdjacentElement("afterend", notice);
     clearMessage();
 }
+
+/* =================================
+   CUSTOMER PASSWORD RECOVERY
+================================= */
+
+document.getElementById("forgotPasswordButton")?.addEventListener("click", () => {
+    clearMessage();
+    loginForm.classList.add("hidden");
+    registerForm.classList.add("hidden");
+    forgotPasswordForm?.classList.remove("hidden");
+    loginTab.classList.remove("active");
+    registerTab.classList.remove("active");
+});
+
+document.getElementById("backToLoginFromRecovery")?.addEventListener("click", showLogin);
+
+forgotPasswordForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    clearMessage();
+
+    const button = document.getElementById("forgotPasswordSubmit");
+    const email = document.getElementById("forgotPasswordEmail").value.trim();
+
+    setLoading(button, true, "Send reset link");
+
+    try {
+        const result = await apiRequest("/customer-auth/forgot-password", {
+            method: "POST",
+            body: JSON.stringify({ email })
+        });
+        showMessage(
+            result.message || "If an active account exists for that email, a reset link will be sent.",
+            "success"
+        );
+        forgotPasswordForm.reset();
+    } catch (error) {
+        showMessage("We couldn't process your request right now. Please try again later.");
+    } finally {
+        setLoading(button, false, "Send reset link");
+    }
+});
+
 
 /* =================================
    CUSTOMER REGISTRATION
@@ -397,11 +449,7 @@ loginForm.addEventListener("submit", async event => {
         );
 
     } catch (error) {
-        if (error.code === "ACCOUNT_NOT_FOUND") {
-            showRegister();
-            document.getElementById("registerEmail").value = body.email;
-            showMessage(error.message);
-        } else if (error.code === "EMAIL_NOT_VERIFIED") {
+        if (error.code === "EMAIL_NOT_VERIFIED") {
             showVerificationPending(body.email, error.message);
         } else {
             showMessage(error.message);
