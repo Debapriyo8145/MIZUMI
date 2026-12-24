@@ -203,10 +203,34 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     </button>
 
                     <p class="account-switch">
+                        <button type="button" id="forgotPasswordButton">Forgot your password?</button>
+                    </p>
+
+                    <p class="account-switch">
                         Don't have an account?
                         <button type="button" data-switch="register">Create one</button>
                     </p>
 
+                </form>
+
+                <!-- PASSWORD RECOVERY -->
+                <form id="forgotPasswordForm" class="account-form hidden">
+                    <div class="form-heading">
+                        <span class="eyebrow">ACCOUNT RECOVERY</span>
+                        <h2>Reset your password.</h2>
+                        <p>Enter your account email. We'll send a secure reset link if an active account exists.</p>
+                    </div>
+                    <div class="account-field">
+                        <label for="forgotPasswordEmail">Email address</label>
+                        <input type="email" id="forgotPasswordEmail" autocomplete="email" maxlength="254" required>
+                    </div>
+                    <button type="submit" class="account-submit" id="forgotPasswordSubmit">
+                        Send reset link
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <p class="account-switch">
+                        <button type="button" id="backToLoginFromRecovery">Back to sign in</button>
+                    </p>
                 </form>
 
                 <!-- REGISTRATION FORM -->
