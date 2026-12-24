@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="css/style.css?v=20261224-02">
   <link rel="stylesheet" href="css/account-nav.css?v=20261222-01">
   <link rel="stylesheet" href="/css/site-buttons.css?v=20261222-03">
-  <link rel="stylesheet" href="css/product-view.css?v=20261224-04">
+  <link rel="stylesheet" href="css/product-view.css?v=20261224-05">
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -162,12 +162,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
             <div class="product-main-image-wrap">
 
-              <span
-                class="product-image-tag"
-                id="productTag"
-                hidden
-              ></span>
-
               <button
                 class="product-image-zoom"
                 id="productImageZoom"
@@ -219,6 +213,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               MIZUMI COLLECTION
             </div>
 
+            <span class="product-image-tag product-detail-tag" id="productTag" hidden></span>
+
             <h1 id="productName">Product name</h1>
 
             <div
@@ -234,76 +230,45 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
             <!-- PRICE AND STOCK -->
             <div class="product-price-row">
-
-              <div>
-                <span
-                  class="product-price"
-                  id="productPrice"
-                ></span>
-
+              <div class="product-price-main">
+                <span class="product-price" id="productPrice"></span>
                 <small id="productAvailability"></small>
               </div>
-
               <div class="product-stock-indicators">
-                <span
-                  class="product-stock-pill"
-                  id="productStockPill"
-                ></span>
-                <span
-                  class="product-low-stock"
-                  id="productLowStock"
-                  hidden
-                  aria-live="polite"
-                ></span>
+                <span class="product-stock-pill" id="productStockPill"></span>
+                <span class="product-low-stock" id="productLowStock" hidden aria-live="polite"></span>
               </div>
-
             </div>
 
+            <!-- EXISTING PRODUCT FACTS -->
+            <div class="product-quick-facts" id="productQuickFacts"></div>
 
-            <!-- QUICK FACTS -->
-            <div
-              class="product-quick-facts"
-              id="productQuickFacts"
-            ></div>
-
-
-            <!-- PURCHASE CONTROLS -->
-            <div class="product-purchase-row">
-
-              <div
-                class="product-quantity"
-                aria-label="Quantity"
-              >
-                <button
-                  type="button"
-                  id="quantityMinus"
-                  aria-label="Decrease quantity"
-                  aria-controls="productQuantity"
-                >
-                  <i class="fa-solid fa-minus" aria-hidden="true"></i>
-                </button>
-
-                <output id="productQuantity" aria-live="polite" aria-atomic="true">1</output>
-
-                <button
-                  type="button"
-                  id="quantityPlus"
-                  aria-label="Increase quantity"
-                  aria-controls="productQuantity"
-                >
-                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                </button>
+            <!-- QUANTITY AND SUBTOTAL -->
+            <div class="product-order-summary">
+              <div class="product-quantity-line">
+                <span class="product-order-label">Quantity</span>
+                <div class="product-quantity" aria-label="Quantity selector">
+                  <button type="button" id="quantityMinus" aria-label="Decrease quantity" aria-controls="productQuantity">
+                    <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                  </button>
+                  <output id="productQuantity" aria-live="polite" aria-atomic="true">1</output>
+                  <button type="button" id="quantityPlus" aria-label="Increase quantity" aria-controls="productQuantity">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                  </button>
+                </div>
               </div>
+              <div class="product-subtotal-line">
+                <span class="product-order-label">Subtotal</span>
+                <strong id="productSubtotal"></strong>
+              </div>
+            </div>
 
-              <button
-                class="product-add-button"
-                id="productAddToCart"
-                type="button"
-              >
-                <i class="fa-solid fa-bag-shopping"></i>
+            <!-- PURCHASE ACTIONS -->
+            <div class="product-purchase-row">
+              <button class="product-add-button" id="productAddToCart" type="button">
+                <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
                 Add to bag
               </button>
-
               <button
                 class="product-wishlist-button"
                 id="productWishlistButton"
@@ -311,10 +276,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 aria-pressed="false"
                 aria-label="Add this product to your wishlist"
               >
-                <i class="fa-regular fa-heart"></i>
+                <i class="fa-regular fa-heart" aria-hidden="true"></i>
                 <span>Wishlist</span>
               </button>
-
             </div>
 
 
@@ -341,54 +305,57 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
         <!-- PRODUCT DETAILS SECTION -->
-        <section class="product-information-section">
-
-          <div class="product-section-heading">
-
-            <span class="product-eyebrow">
-              PRODUCT DETAILS
-            </span>
-
-            <h2>Product information</h2>
-
+        <section class="product-information-section" aria-label="Product information">
+          <div class="product-tabs" role="tablist" aria-label="Product details">
+            <button
+              class="product-tab is-active"
+              id="productDescriptionTab"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="productDescriptionPanel"
+              data-product-tab="description"
+            >Description</button>
+            <button
+              class="product-tab"
+              id="productSpecificationsTab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="productSpecificationsPanel"
+              data-product-tab="specifications"
+              tabindex="-1"
+            >Specifications</button>
           </div>
 
-
-          <div class="product-information-grid">
-
-            <!-- DESCRIPTION -->
+          <div
+            class="product-tab-panel is-active"
+            id="productDescriptionPanel"
+            role="tabpanel"
+            aria-labelledby="productDescriptionTab"
+          >
             <article class="product-description-panel">
-
               <h3>About this product</h3>
-
               <p id="productLongDescription"></p>
-
             </article>
+          </div>
 
-
-            <!-- SPECIFICATIONS -->
+          <div
+            class="product-tab-panel"
+            id="productSpecificationsPanel"
+            role="tabpanel"
+            aria-labelledby="productSpecificationsTab"
+            hidden
+          >
             <article class="product-specifications-panel">
-
               <h3>Product specifications</h3>
-
-              <dl
-                id="productSpecifications"
-                class="product-specification-list"
-              ></dl>
-
-              <p
-                id="productSpecificationEmpty"
-                class="product-specification-empty"
-                hidden
-              >
+              <dl id="productSpecifications" class="product-specification-list"></dl>
+              <p id="productSpecificationEmpty" class="product-specification-empty" hidden>
                 Product specifications will be added soon.
                 Contact us if you need help choosing.
               </p>
-
             </article>
-
           </div>
-
         </section>
 
 
@@ -617,7 +584,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <script src="js/analytics.js?v=20261222-01"></script>
 <script src="js/merchandising-tracking.js?v=20261224-02"></script>
-  <script src="js/product-view.js?v=20261224-04"></script>
+  <script src="js/product-view.js?v=20261224-05"></script>
   <script src="js/wishlist-nav.js?v=20261222-01"></script>
 
   <script>
