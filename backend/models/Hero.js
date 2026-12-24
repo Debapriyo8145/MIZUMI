@@ -68,6 +68,11 @@ const heroSchema = new mongoose.Schema(
             default: ""
         },
 
+        shopImageUrl: {
+            type: String,
+            default: ""
+        },
+
         imagePositionX: {
             type: Number,
             min: 0,
