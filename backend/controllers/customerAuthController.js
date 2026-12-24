@@ -31,7 +31,7 @@ const getPasswordResetUrl = token => {
         throw new Error("FRONTEND_URL is not configured.");
     }
 
-    return `${frontendUrl.replace(/\\/$/, "")}/reset-password.html?token=${encodeURIComponent(token)}`;
+    return `${frontendUrl.replace(/\/$/, "")}/reset-password.html?token=${encodeURIComponent(token)}`;
 };
 
 const issueVerificationEmail = async customer => {
@@ -409,7 +409,7 @@ export const requestCustomerPasswordReset = async (req, res) => {
             ? req.body.email.trim().toLowerCase()
             : "";
 
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(200).json(response);
         }
 
