@@ -16,6 +16,7 @@ import customerAuthRoutes from "./routes/customerAuthRoutes.js";
 import customerAddressRoutes from "./routes/customerAddressRoutes.js";
 import announcementRoutes from "./routes/announcementRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
+import newsletterRoutes from "./routes/newsletterRoutes.js";
 import heroRoutes from "./routes/heroRoutes.js";
 import reviewRoutes from "./routes/reviewRoutes.js";
 
@@ -110,6 +111,7 @@ app.use("/api/v1/events", eventRoutes);
 app.use("/api/v1/customer-auth", customerAuthRoutes);
 app.use("/api/v1/customer-addresses", customerAddressRoutes);
 app.use("/api/v1/contact", contactRoutes);
+app.use("/api/v1/newsletter", newsletterRoutes);
 app.use("/api/v1/announcement", announcementRoutes);
 app.use("/api/v1/hero", heroRoutes);
 app.use("/api/v1/reviews", reviewRoutes);
