@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const API="http://localhost:5000/api/v1", TOKEN="mizumiAdminToken", EMAIL="mizumiAdminEmail";
+  const API=window.MIZUMI_API_BASE_URL, TOKEN="mizumiAdminToken", EMAIL="mizumiAdminEmail";
   const token=sessionStorage.getItem(TOKEN), $=id=>document.getElementById(id), form=$("shopContentForm");
   const fields=["shopEyebrow","shopHeading","shopDescription","shopNote","shopCollectionEyebrow","shopCollectionHeading","shopCollectionHint","shopProductsEyebrow","shopProductsHeading","shopProductsDescription","shopCareEyebrow","shopCareHeading","shopCareDescription","shopCareButtonText","shopCareButtonUrl"];
   let cropper=null, selectedFile=null, objectUrl=null, cropTarget="hero";
