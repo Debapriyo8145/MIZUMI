@@ -367,8 +367,6 @@ body.product-view-page .product-add-button:focus-visible{
 ========================================================= */
 
 body.product-view-page .product-page-shell{
-  width:min(1290px,calc(100% - clamp(32px,7vw,108px)))!important;
-  max-width:1290px!important;
   padding-top:34px!important;
   padding-bottom:76px!important;
 }
@@ -850,7 +848,6 @@ body.product-view-page .product-specification-empty{
 
 @media(max-width:640px){
   body.product-view-page .product-page-shell{
-    width:calc(100% - 32px)!important;
     padding-top:20px!important;
     padding-bottom:52px!important;
   }
