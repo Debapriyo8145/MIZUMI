@@ -5,9 +5,9 @@
 <title>Shop Page Manager | MIZUMI Aquatics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/shop-manager.css?v=20261224-01">
+<link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/shop-manager.css?v=20261224-02">
 <link rel="stylesheet" href="css/admin-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01">
-<script src="js/shop-manager.js?v=20261224-01" defer></script><link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
+<script src="js/shop-manager.js?v=20261224-02" defer></script><link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
 <script src="js/admin-theme.js?v=20261222-01" defer></script><link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01">
 </head><body class="admin-body"><div class="admin-layout">
 <aside class="admin-sidebar" id="adminSidebar"><a href="index.html" class="brand"><img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo"></a><div class="sidebar-divider"></div><div class="sidebar-label">STORE MANAGEMENT</div>
@@ -17,9 +17,24 @@
 <a href="analytics.html" class="sidebar-link"><span class="nav-symbol">▥</span><span>Analytics</span></a><a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a><a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a></nav>
 <div class="sidebar-bottom"><div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div><a href="../shop.html" target="_blank" class="sidebar-website-link">↗ View Shop page</a></div></aside>
 <main class="admin-main"><header class="admin-topbar"><div class="topbar-left"><button type="button" class="mobile-menu-button" id="mobileMenuButton">☰</button><div class="breadcrumb"><span>Administration</span><span class="breadcrumb-separator">/</span><strong>Shop Page Manager</strong></div></div><div class="topbar-right"><div class="admin-user"><div class="admin-avatar">A</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store Admin</small></div></div><button type="button" class="logout-button" id="logoutButton">Sign out ↗</button></div></header>
-<div class="shop-manager"><div class="shop-manager-heading"><div><span class="section-eyebrow">STOREFRONT CONTENT</span><h1>Shop Page Manager<span>.</span></h1><p>Manage the image displayed beside “Find your underwater world.” on the Shop page.</p></div><a href="../shop.html" target="_blank" class="shop-manager-preview">Preview Shop page ↗</a></div>
+<div class="shop-manager">
+<div class="shop-manager-heading"><div><span class="section-eyebrow">STOREFRONT CONTENT</span><h1>Shop Page Manager<span>.</span></h1><p>Edit the Shop page's hero, collection headings, product section and guidance banner.</p></div><a href="../shop.html" target="_blank" class="shop-manager-preview">Preview Shop page ↗</a></div>
 <div id="shopManagerMessage" class="shop-manager-message" role="status" hidden></div>
-<section class="shop-manager-card"><div class="shop-manager-card-heading"><div><span>SHOP INTRO</span><h2>Hero image</h2><p>Upload a new image to replace the current Shop intro image.</p></div><i class="fa-regular fa-images"></i></div>
-<div class="shop-manager-image-stage" id="shopImageStage"><div class="shop-manager-empty" id="shopImageEmpty"><i class="fa-regular fa-image"></i><strong>No image uploaded yet</strong><span>Upload a JPG, PNG or WebP image to display it on the Shop page.</span></div><img id="shopImagePreview" alt="Current Shop intro image" hidden></div>
-<div class="shop-manager-upload"><label for="shopHeroImage"><i class="fa-solid fa-cloud-arrow-up"></i><span><strong>Choose image</strong><small>JPG, PNG or WebP · Maximum 8 MB</small></span></label><input type="file" id="shopHeroImage" accept="image/jpeg,image/png,image/webp"><span id="shopHeroUploadStatus" role="status"></span></div>
-</section></div></main></div></body></html>
+<form id="shopContentForm">
+<section class="shop-manager-card"><div class="shop-manager-card-heading"><div><span>SECTION 01</span><h2>Full-width background hero</h2><p>The image becomes the background of the entire intro section, behind all hero content.</p></div><i class="fa-regular fa-images"></i></div>
+<div class="shop-manager-image-stage"><div class="shop-manager-empty" id="shopImageEmpty"><i class="fa-regular fa-image"></i><strong>No background image uploaded</strong><span>Upload a wide image. The storefront will crop it to cover the full hero section.</span></div><img id="shopImagePreview" alt="Current Shop hero background" hidden></div>
+<div class="shop-manager-upload"><label for="shopHeroImage"><i class="fa-solid fa-cloud-arrow-up"></i><span><strong>Choose background image</strong><small>JPG, PNG or WebP · Maximum 8 MB</small></span></label><input type="file" id="shopHeroImage" accept="image/jpeg,image/png,image/webp"><span id="shopHeroUploadStatus" role="status"></span></div>
+<div class="shop-manager-fields">
+<label><span>Eyebrow</span><input name="shopEyebrow" maxlength="100"></label>
+<label><span>Main heading</span><input name="shopHeading" maxlength="180"></label>
+<label class="wide"><span>Description</span><textarea name="shopDescription" rows="3" maxlength="500"></textarea></label>
+<label class="wide"><span>Supporting note</span><input name="shopNote" maxlength="180"></label>
+</div></section>
+<section class="shop-manager-card"><div class="shop-manager-card-heading"><div><span>SECTION 02</span><h2>Collection section</h2><p>Change the collection section's introductory copy. Category cards and their product links remain intact.</p></div><i class="fa-solid fa-layer-group"></i></div>
+<div class="shop-manager-fields"><label><span>Eyebrow</span><input name="shopCollectionEyebrow" maxlength="100"></label><label><span>Section heading</span><input name="shopCollectionHeading" maxlength="120"></label><label class="wide"><span>Helper text</span><input name="shopCollectionHint" maxlength="180"></label></div></section>
+<section class="shop-manager-card"><div class="shop-manager-card-heading"><div><span>SECTION 03</span><h2>Product listing introduction</h2><p>Manage the copy above the product grid. Product filtering, sorting and inventory are not affected.</p></div><i class="fa-solid fa-boxes-stacked"></i></div>
+<div class="shop-manager-fields"><label><span>Eyebrow</span><input name="shopProductsEyebrow" maxlength="100"></label><label><span>Section heading</span><input name="shopProductsHeading" maxlength="120"></label><label class="wide"><span>Description</span><textarea name="shopProductsDescription" rows="2" maxlength="300"></textarea></label></div></section>
+<section class="shop-manager-card"><div class="shop-manager-card-heading"><div><span>SECTION 04</span><h2>Guidance banner</h2><p>Edit the closing call-to-action shown below the product listing.</p></div><i class="fa-solid fa-leaf"></i></div>
+<div class="shop-manager-fields"><label><span>Eyebrow</span><input name="shopCareEyebrow" maxlength="100"></label><label><span>Heading</span><input name="shopCareHeading" maxlength="180"></label><label class="wide"><span>Description</span><textarea name="shopCareDescription" rows="3" maxlength="400"></textarea></label><label><span>Button text</span><input name="shopCareButtonText" maxlength="60"></label><label><span>Button URL</span><input name="shopCareButtonUrl" maxlength="300" placeholder="index.html#contact"></label></div></section>
+<div class="shop-manager-actions"><span>Changes are published to the public Shop page when saved.</span><button type="submit" id="saveShopContent"><i class="fa-solid fa-floppy-disk"></i> Save Shop page content</button></div>
+</form></div></main></div></body></html>
