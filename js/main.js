@@ -1042,10 +1042,8 @@ function setupSearch() {
                 const id = encodeURIComponent(product._id || product.id || "");
                 const name = escapeHTML(product.name || "Unnamed product");
                 const category = escapeHTML(product.subcategory || product.category || "Aquarium product");
-                const price = formatPrice(product.price);
                 return `<a class="search-suggestion-item" role="option" href="product_view.html?id=${id}">
                     <span class="search-suggestion-copy"><strong>${name}</strong><small>${category}</small></span>
-                    <span class="search-suggestion-price">${price}</span>
                 </a>`;
             }).join("");
             suggestions.insertAdjacentHTML("beforeend",
