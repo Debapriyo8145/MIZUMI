@@ -123,9 +123,13 @@ const money = value => new Intl.NumberFormat(
 ).format(Number(value) || 0);
 
 function isFish(product) {
-    return ["fish", "cichlid", "goldfish"].includes(
-        String(product.category || "").toLowerCase()
-    );
+    const fishCategories = new Set([
+        "fish", "live fish", "ornamental fish", "ornamental-fish", "other-fish",
+        "betta", "bettas", "goldfish", "arowana", "discus", "cichlid", "cichlids",
+        "tetra", "tetras", "angel", "angelfish", "barb", "barbs", "monster fish"
+    ]);
+    return [product.category, product.subcategory]
+        .some(value => fishCategories.has(String(value || "").trim().toLowerCase()));
 }
 
 function getCategoryName(category) {
@@ -355,6 +359,7 @@ function renderGallery(product) {
         img.src = image;
         img.alt = `${product.name} photograph ${index + 1}`;
         img.loading = "lazy";
+        img.decoding = "async";
 
         button.appendChild(img);
 
