@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import Customer from "../models/Customer.js";
-import { sendVerificationEmail } from "../config/mailer.js";
+import { sendVerificationEmail, validateEmailDomain } from "../config/mailer.js";
 
 const VERIFICATION_TTL_MS = 30 * 60 * 1000;
 
@@ -28,13 +28,29 @@ const issueVerificationEmail = async customer => {
     customer.emailVerificationTokenHash = hashVerificationToken(rawToken);
     customer.emailVerificationExpiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
     customer.emailVerificationLastSentAt = new Date();
+    customer.emailDeliveryStatus = "sending";
+    customer.emailDeliveryError = undefined;
     await customer.save();
 
-    await sendVerificationEmail({
-        to: customer.email,
-        name: customer.name,
-        verificationUrl: getVerificationUrl(rawToken)
-    });
+    try {
+        const delivery = await sendVerificationEmail({
+            to: customer.email,
+            name: customer.name,
+            verificationUrl: getVerificationUrl(rawToken)
+        });
+        customer.emailDeliveryStatus = "accepted";
+        customer.emailDeliveryMessageId = delivery.messageId;
+        customer.emailDeliveryAcceptedAt = new Date();
+        await customer.save();
+        return delivery;
+    } catch (error) {
+        customer.emailVerificationTokenHash = undefined;
+        customer.emailVerificationExpiresAt = undefined;
+        customer.emailDeliveryStatus = "failed";
+        customer.emailDeliveryError = String(error.message || "Email submission failed").slice(0, 300);
+        await customer.save();
+        throw error;
+    }
 };
 
 const COOKIE_NAME = "mizumi_customer_token";
@@ -110,6 +126,16 @@ export const registerCustomer = async (req, res) => {
             });
         }
 
+        try {
+            await validateEmailDomain(cleanEmail);
+        } catch (domainError) {
+            return res.status(400).json({
+                success: false,
+                code: domainError.code || "EMAIL_DOMAIN_INVALID",
+                message: domainError.message || "Please check your email address."
+            });
+        }
+
         if (cleanPassword.length < 8 || Buffer.byteLength(cleanPassword, "utf8") > 72) {
             return res.status(400).json({
                 success: false,
@@ -152,14 +178,15 @@ export const registerCustomer = async (req, res) => {
             return res.status(503).json({
                 success: false,
                 accountCreated: true,
-                message: "Your account was created, but the verification email could not be sent. Please use Resend verification email."
+                code: mailError.code || "EMAIL_SEND_FAILED",
+                message: "Your account was created, but Gmail did not accept the verification email. Check the address and correct it before requesting another link."
             });
         }
 
         return res.status(201).json({
             success: true,
             verificationRequired: true,
-            message: "Account created. Check your inbox for the verification link."
+            message: "Gmail accepted the verification email for sending. Delivery to the recipient's inbox is not yet confirmed. Check your inbox and spam folder."
         });
 
     } catch (error) {
