@@ -803,28 +803,37 @@ export const changeCustomerPassword = async (req, res) => {
 /* -------------------- CUSTOMER LOGOUT -------------------- */
 
 export const logoutCustomer = async (req, res) => {
-    try {
-        const token = req.cookies?.mizumi_customer_token;
+    const token = req.cookies?.mizumi_customer_token;
 
-        if (token && process.env.CUSTOMER_JWT_SECRET) {
-            try {
-                const decoded = jwt.verify(token, getCustomerSecret());
-                if (decoded.role === "customer" && decoded.customerId) {
-                    // Incrementing the version revokes every previously issued customer session.
-                    await Customer.updateOne(
-                        { _id: decoded.customerId },
-                        { $inc: { authVersion: 1 } }
-                    );
-                }
-            } catch (tokenError) {
-                // Expired or malformed cookies are still cleared below.
-                if (!["JsonWebTokenError", "TokenExpiredError"].includes(tokenError.name)) {
-                    throw tokenError;
-                }
+    if (token) {
+        if (!process.env.CUSTOMER_JWT_SECRET) {
+            clearCustomerAuthCookie(res);
+            return res.status(503).json({
+                success: false,
+                message: "Unable to securely end this session right now. Please try again."
+            });
+        }
+
+        try {
+            const decoded = jwt.verify(token, getCustomerSecret());
+
+            if (decoded.role === "customer" && decoded.customerId) {
+                await Customer.updateOne(
+                    { _id: decoded.customerId },
+                    { $inc: { authVersion: 1 } }
+                );
+            }
+        } catch (error) {
+            // An invalid or expired token is already unusable; other errors mean revocation failed.
+            if (!["JsonWebTokenError", "TokenExpiredError"].includes(error.name)) {
+                console.error("Customer logout session invalidation error:", error.message);
+                clearCustomerAuthCookie(res);
+                return res.status(503).json({
+                    success: false,
+                    message: "We couldn't securely end your session. Please try again."
+                });
             }
         }
-    } catch (error) {
-        console.error("Customer logout session invalidation error:", error.message);
     }
 
     clearCustomerAuthCookie(res);
