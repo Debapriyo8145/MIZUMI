@@ -5,7 +5,7 @@ import Admin from "../models/Admin.js";
 
 export const adminLogin = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
 
         // Validate input types and bounds before calling string or bcrypt methods.
         if (
