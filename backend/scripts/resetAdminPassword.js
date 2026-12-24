@@ -39,6 +39,7 @@ const resetPassword = async () => {
         }
 
         admin.password = await bcrypt.hash(password, 12);
+        admin.authVersion = Number(admin.authVersion || 0) + 1;
         await admin.save();
 
         console.log("Admin password reset successfully.");
