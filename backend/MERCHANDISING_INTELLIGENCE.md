@@ -42,14 +42,16 @@ For active products, the scoring formula is:
 | Factor | Weight | Version 1 treatment |
 |---|---:|---|
 | I — Interest match | 25% | Customer category, subcategory, scientific species, search and Tier 1/2/3 affinity |
-| C — Conversion | 20% | Bayesian-smoothed confirmed purchase conversion; currently neutral at 50 because verified purchase data is not available |
+| C — Conversion | 20% | Bayesian-smoothed verified paid-order count relative to consented first-party impressions; neutral at 50 when the candidate set has no verified sales |
 | V — Value for money | 15% | Relative in-catalogue price position balanced with product information quality; uses same subcategory when at least three comparable items exist, otherwise category |
 | Q — Product quality/information | 15% | Primary/gallery photos, description completeness, category specifications, explicit care data and size |
 | P — Popularity | 10% | Weighted first-party impressions, clicks, detail views, wishlists and cart additions, with event-specific decay |
 | R — Freshness | 10% | Exponential age decay with a 45-day time constant |
 | D — Discovery | 5% | New-arrival and low-exposure bonus, reduced for products recently shown to the same customer/browser |
 
-Conversion helper uses a configurable 2% prior rate with a prior strength of 50 impressions, plus a 50-impression minimum sample threshold, to avoid overreacting to tiny samples. The 2% value is a neutral smoothing prior, not a claim about MIZUMI's measured conversion rate. It is deliberately not connected to any current data source: until MIZUMI has trusted, server-confirmed purchase data, every product receives a neutral conversion score of 50. Wishlist and cart events are never treated as completed purchases.
+Conversion uses distinct product-containing orders from the `Order` collection only when `paymentStatus` is `paid`, `orderStatus` is not `cancelled`, and a related `PaymentTransaction` is `success` or `partially_refunded` with a server-set `lastVerifiedAt` timestamp and a positive unrefunded balance. Multiple units or duplicate lines for the same product in one order count as one product purchase. Fully refunded orders are excluded. The aggregation is cached for five minutes and uses the same 45-day measurement window as global engagement. The conversion score remains neutral at 50 unless the filtered candidate set contains at least one qualifying verified product purchase; each product also needs at least 50 observed impressions, and impossible purchase counts greater than impressions are rejected as neutral.
+
+The score applies Bayesian smoothing with a configurable 2% prior rate and a prior strength of 50 impressions. The 2% value is a neutral smoothing prior, not a claim about MIZUMI's measured conversion rate. Impressions are consent-gated first-party events, while paid orders are transactional records; therefore this is an **observed conversion proxy on the consented impression sample**, not a representative store-wide conversion rate or calibrated purchase probability. Wishlist and cart events are never treated as completed purchases. Browser event ingestion continues to reject purchase events.
 
 Product quality is a catalogue completeness score, not a customer-review score. The current ReviewPhoto collection contains review images, not verified product rating data, so no rating score is invented. Value is relative only to MIZUMI's own current catalogue; it is not a competitor-price or market-value claim.
 
@@ -108,7 +110,8 @@ The home page, shop page, product suggestions/related products and Premium Speci
 
 ## Known limitations and next work
 
-- PhonePe/online payment confirmation is not connected in this branch. Purchase and repeat-purchase scores remain neutral and cannot be used to claim sales performance.
+- The ranker now reads verified purchase outcomes from paid orders joined to successful PhonePe `PaymentTransaction` records. However, PhonePe payment initiation/confirmation is still not connected in this branch, and `createOrder` fails closed with HTTP 503. Until a trusted payment flow creates server-verified transactions and marks orders paid, conversion remains neutral. Purchase and repeat-purchase event weights remain reserved; browser events cannot create them.
+- Conversion uses consented first-party impressions as its denominator. Treat it as a directional observed proxy, not a fully representative store-wide conversion rate, until consented impression coverage and attribution are measured.
 - There is no verified customer product-rating model. Product Q uses catalogue completeness, not review sentiment.
 - Specimen quality grading is not calibrated. Premium Q is neutral; no biological rarity is inferred.
 - Value scores compare MIZUMI catalogue prices only and should not be represented as market-value analysis.
