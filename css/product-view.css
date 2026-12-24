@@ -292,6 +292,19 @@ body.product-view-page .product-add-button:focus-visible{
   outline-offset:3px!important;
 }
 
+@media(min-width:641px) and (max-width:900px){
+  body.product-view-page .product-purchase-row{
+    grid-template-columns:108px minmax(0,1fr)!important;
+    gap:9px!important;
+  }
+  body.product-view-page .product-wishlist-button{
+    grid-column:1 / -1!important;
+    justify-self:start!important;
+    min-width:128px!important;
+    min-height:44px!important;
+  }
+}
+
 @media(max-width:640px){
   body.product-view-page .product-purchase-row{
     grid-template-columns:96px minmax(0,1fr) 108px!important;
