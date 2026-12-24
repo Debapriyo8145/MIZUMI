@@ -5,7 +5,7 @@
      CONFIGURATION
   ========================================= */
 
-  const API_URL = "http://localhost:5000/api/v1";
+  const API_URL = ((window.MIZUMI_API_BASE_URL || document.querySelector('meta[name="mizumi-api-base-url"]')?.content?.trim() || (["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) ? `${window.location.protocol}//${window.location.hostname}:5000/api/v1` : `${window.location.origin}/api/v1`)).replace(/\/+$/, ""));
   const CART_KEY = "mizumi_cart";
   const POLICY_VERSION = "2026-11-18";
 
