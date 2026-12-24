@@ -7,13 +7,151 @@
     <title>Verify Email | MIZUMI Aquatics</title>
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f3f6f3; color: #17211d; font-family: Arial, sans-serif; }
-        main { width: min(100%, 480px); padding: 38px; background: #fff; border: 1px solid #e4ebe5; border-radius: 14px; text-align: center; box-shadow: 0 16px 45px rgba(20, 50, 35, .08); }
-        h1 { margin: 0 0 12px; font-size: 26px; }
-        p { line-height: 1.6; color: #5c6b63; }
-        button, a { display: inline-block; margin-top: 14px; padding: 13px 22px; border: 0; border-radius: 7px; background: #123f35; color: #fff; text-decoration: none; font-weight: 700; cursor: pointer; }
-        button:disabled { opacity: .6; cursor: wait; }
-        #status { min-height: 28px; }
+
+        :root {
+            color-scheme: light;
+            --verify-ink: #18352d;
+            --verify-green: #174b3e;
+            --verify-muted: #68766f;
+            --verify-line: #e4ebe5;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 48px 22px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 42px;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(218, 232, 222, .72), transparent 58%),
+                #f5f7f4;
+            color: var(--verify-ink);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        main {
+            position: relative;
+            width: min(100%, 520px);
+            padding: 54px 48px 50px;
+            overflow: hidden;
+            text-align: center;
+            background: rgba(255, 255, 255, .96);
+            border: 1px solid rgba(222, 232, 224, .95);
+            border-radius: 22px;
+            box-shadow: 0 24px 70px rgba(25, 55, 42, .09);
+        }
+
+        main::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 5px;
+            background: linear-gradient(90deg, #a9c4ae, var(--verify-green), #a9c4ae);
+        }
+
+        h1 {
+            margin: 0 0 14px;
+            color: var(--verify-ink);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(28px, 5vw, 35px);
+            font-weight: 600;
+            letter-spacing: -.7px;
+        }
+
+        #status {
+            min-height: 52px;
+            margin: 0 auto 24px;
+            max-width: 370px;
+            color: var(--verify-muted);
+            font-size: 15px;
+            line-height: 1.75;
+        }
+
+        #verifyButton, #accountLink {
+            display: inline-flex;
+            min-height: 48px;
+            align-items: center;
+            justify-content: center;
+            margin: 8px 0 0;
+            padding: 13px 25px;
+            border: 1px solid var(--verify-green);
+            border-radius: 999px;
+            background: var(--verify-green);
+            color: #fff;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .15px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+        }
+
+        #verifyButton:hover:not(:disabled), #accountLink:hover {
+            transform: translateY(-1px);
+            background: #103a30;
+            box-shadow: 0 8px 20px rgba(23, 75, 62, .18);
+        }
+
+        #verifyButton:focus-visible, #accountLink:focus-visible {
+            outline: 3px solid rgba(23, 75, 62, .25);
+            outline-offset: 3px;
+        }
+
+        #verifyButton:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        main > p:last-child {
+            margin: 20px 0 0;
+        }
+
+        .verify-footer {
+            display: flex;
+            width: min(100%, 760px);
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px 24px;
+            margin: 0;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .verify-footer a {
+            margin: 0;
+            padding: 4px 0;
+            border: 0;
+            background: transparent;
+            color: #52645b;
+            font-size: inherit;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color .2s ease;
+        }
+
+        .verify-footer a:hover {
+            background: transparent;
+            color: var(--verify-green);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        @media (max-width: 520px) {
+            body { justify-content: center; gap: 30px; padding: 28px 16px 22px; }
+            main { padding: 44px 24px 38px; border-radius: 18px; }
+            #status { font-size: 14px; }
+            .verify-footer { gap: 8px 18px; font-size: 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+        }
     </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -81,7 +219,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             verifyButton.hidden = true;
         }
     </script>
-    <p style="text-align:center;margin:24px 12px;font-size:12px;line-height:2"><a href="shipping-policy.html">Shipping &amp; Delivery</a> ·  · <a href="refund-policy.html">Refund Policy</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact MIZUMI</a></p>
+    <footer class="verify-footer" aria-label="Helpful links">
+        <a href="shipping-policy.html">Shipping &amp; Delivery</a>
+        <a href="refund-policy.html">Refund Policy</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="contact.html">Contact MIZUMI</a>
+    </footer>
 <script src="js/store-settings.js?v=20261224-02" defer></script>
   <script src="js/nav-active.js?v=20261222-01" defer></script>
 </body>
