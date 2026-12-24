@@ -146,9 +146,14 @@ function getCategoryName(category) {
     return names[category] || "MIZUMI Collection";
 }
 
-function getSpecificationTemplate(category) {
+function getSpecificationTemplate(product) {
+    const normalizedProduct = typeof product === "string"
+        ? { category: product }
+        : (product || {});
+    const category = String(normalizedProduct.category || "").toLowerCase();
+
     return PRODUCT_FIELDS[
-        isFish({ category }) ? "fish" : category
+        isFish(normalizedProduct) ? "fish" : category
     ] || null;
 }
 
@@ -286,7 +291,7 @@ function renderQuickFacts(product) {
 
 function renderSpecifications(product) {
     const category = String(product.category || "").toLowerCase();
-    const template = getSpecificationTemplate(category);
+    const template = getSpecificationTemplate(product);
 
     const panel = document.querySelector(".product-specifications-panel");
     const heading = panel?.querySelector("h3");
