@@ -11,7 +11,7 @@ export const uploadDirectory = path.isAbsolute(configuredDirectory)
     : path.resolve(process.cwd(), configuredDirectory);
 
 export const publicApiUrl = (
-    process.env.PUBLIC_API_BASE_URL || "http://localhost:5000"
+    process.env.PUBLIC_API_BASE_URL || (process.env.NODE_ENV === "production" ? "" : "http://localhost:5000")
 ).replace(/\/+$/, "");
 
 export function ensureUploadDirectory() {
