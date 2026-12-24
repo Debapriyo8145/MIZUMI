@@ -33,6 +33,16 @@ function mizumiPersonalizationRequestOptions() {
 let shopProducts = [];
 let shopRequestSequence = 0;
 
+function readShopStorage(key) {
+    try {
+        const stored = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(stored) ? stored : [];
+    } catch (error) {
+        console.warn(`Could not read ${key} from local storage:`, error);
+        return [];
+    }
+}
+
 const shopState = {
     category: "all",
     query: "",
@@ -45,14 +55,8 @@ const shopState = {
     page: 1,
     totalProducts: 0,
     totalPages: 1,
-
-    wishlist: JSON.parse(
-        localStorage.getItem(MIZUMI_SHOP_CONFIG.wishlistStorageKey) || "[]"
-    ),
-
-    cart: JSON.parse(
-        localStorage.getItem(MIZUMI_SHOP_CONFIG.cartStorageKey) || "[]"
-    )
+    wishlist: readShopStorage(MIZUMI_SHOP_CONFIG.wishlistStorageKey),
+    cart: readShopStorage(MIZUMI_SHOP_CONFIG.cartStorageKey)
 };
 
 
@@ -705,7 +709,23 @@ async function loadShopPageContent() {
 
         const heading = document.getElementById("shopIntroHeading");
         if (heading && typeof hero.shopHeading === "string" && hero.shopHeading.trim()) {
-            heading.textContent = hero.shopHeading;
+            const nextText = hero.shopHeading.trim();
+            const emphasisText = heading.querySelector("em")?.textContent.trim();
+            const matchIndex = emphasisText
+                ? nextText.toLocaleLowerCase().indexOf(emphasisText.toLocaleLowerCase())
+                : -1;
+
+            if (matchIndex >= 0) {
+                const emphasis = document.createElement("em");
+                emphasis.textContent = nextText.slice(matchIndex, matchIndex + emphasisText.length);
+                heading.replaceChildren(
+                    document.createTextNode(nextText.slice(0, matchIndex)),
+                    emphasis,
+                    document.createTextNode(nextText.slice(matchIndex + emphasisText.length))
+                );
+            } else {
+                heading.textContent = nextText;
+            }
         }
 
         const careButton = document.getElementById("shopCareButton");
@@ -748,21 +768,18 @@ function initShopPage() {
 
     window.addEventListener("storage", event => {
         if (event.key === MIZUMI_SHOP_CONFIG.cartStorageKey) {
+            shopState.cart = readShopStorage(MIZUMI_SHOP_CONFIG.cartStorageKey);
             renderShopCart();
+        }
+        if (event.key === MIZUMI_SHOP_CONFIG.wishlistStorageKey) {
+            shopState.wishlist = readShopStorage(MIZUMI_SHOP_CONFIG.wishlistStorageKey);
+            updateShopWishlistCount();
+            renderShopWishlist();
         }
     });
 
-    document.getElementById("shopCurrentYear").textContent =
-        new Date().getFullYear();
-
-    // Keep the header cart badge synchronized across pages/tabs.
-    renderShopCart();
-
-    window.addEventListener("storage", event => {
-        if (event.key === MIZUMI_SHOP_CONFIG.cartStorageKey) {
-            renderShopCart();
-        }
-    });
+    const currentYear = document.getElementById("shopCurrentYear");
+    if (currentYear) currentYear.textContent = new Date().getFullYear();
     // -----------------------------------------------------
     // MOBILE NAVIGATION
     // -----------------------------------------------------
@@ -1275,22 +1292,6 @@ function initShopPage() {
                 ? '<i class="fa-solid fa-xmark"></i> Close filters'
 
                 : '<i class="fa-solid fa-sliders"></i> Filters';
-
-    });
-
-
-    // -----------------------------------------------------
-    // NEWSLETTER
-    // -----------------------------------------------------
-
-    document.getElementById("shopNewsletterForm").addEventListener("submit", event => {
-
-        event.preventDefault();
-
-        document.getElementById("shopNewsletterMessage").textContent =
-            "Thanks for joining! Connect the newsletter API to save subscriptions.";
-
-        event.target.reset();
 
     });
 
