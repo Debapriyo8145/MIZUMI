@@ -125,12 +125,7 @@ export const optionalProtectCustomer = async (req, res, next) => {
             error.name === "JsonWebTokenError" ||
             error.name === "TokenExpiredError"
         ) {
-            res.clearCookie("mizumi_customer_token", {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "lax",
-                path: "/api/v1"
-            });
+            clearCustomerAuthCookie(res);
 
             return next();
         }
