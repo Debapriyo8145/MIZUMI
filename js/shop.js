@@ -665,7 +665,84 @@ function resetShopFilters() {
 // INITIALIZE SHOP PAGE
 // =========================================================
 
+
+async function loadShopPageContent() {
+    const apiBase = MIZUMI_SHOP_CONFIG.apiBaseUrl;
+    const setText = (id, value) => {
+        const node = document.getElementById(id);
+        if (node && typeof value === "string") node.textContent = value;
+    };
+    const resolveImageUrl = value => {
+        if (typeof value !== "string" || !value.trim()) return "";
+        if (/^https?:\/\//i.test(value)) return value;
+        return new URL(value, new URL(apiBase).origin).href;
+    };
+
+    try {
+        const response = await fetch(`${apiBase}/hero`, {
+            headers: { Accept: "application/json" },
+            cache: "no-store"
+        });
+        if (!response.ok) throw new Error(`Shop content request failed (${response.status})`);
+        const data = await response.json();
+        if (!data?.success || !data.hero) return;
+
+        const hero = data.hero;
+        [
+            ["shopIntroEyebrow", "shopEyebrow"],
+            ["shopIntroDescription", "shopDescription"],
+            ["shopIntroNote", "shopNote"],
+            ["shopCollectionEyebrow", "shopCollectionEyebrow"],
+            ["shopCollectionHeading", "shopCollectionHeading"],
+            ["shopCollectionHint", "shopCollectionHint"],
+            ["shopProductsEyebrow", "shopProductsEyebrow"],
+            ["shopProductsHeading", "shopProductsHeading"],
+            ["shopProductsDescription", "shopProductsDescription"],
+            ["shopCareEyebrow", "shopCareEyebrow"],
+            ["shopCareHeading", "shopCareHeading"],
+            ["shopCareDescription", "shopCareDescription"]
+        ].forEach(([id, key]) => setText(id, hero[key]));
+
+        const heading = document.getElementById("shopIntroHeading");
+        if (heading && typeof hero.shopHeading === "string" && hero.shopHeading.trim()) {
+            heading.textContent = hero.shopHeading;
+        }
+
+        const careButton = document.getElementById("shopCareButton");
+        if (careButton && hero.shopCareButtonText) {
+            const icon = careButton.querySelector("i");
+            careButton.textContent = hero.shopCareButtonText + " ";
+            if (icon) careButton.appendChild(icon);
+        }
+        if (careButton && hero.shopCareButtonUrl) careButton.href = hero.shopCareButtonUrl;
+
+        const categoryImages = hero.shopCategoryImages || {};
+        Object.entries(categoryImages).forEach(([category, imagePath]) => {
+            const card = document.querySelector(`#shopCategoryStrip [data-category="${category}"]`);
+            const imageFrame = card?.querySelector(".shop-category-image");
+            const image = imageFrame?.querySelector("img");
+            const source = resolveImageUrl(imagePath);
+            if (!image || !source) return;
+            image.src = source;
+            image.hidden = false;
+            image.addEventListener("error", () => {
+                console.error(`Shop category image failed to load for "${category}":`, source);
+                image.removeAttribute("src");
+            }, { once: true });
+        });
+
+        const heroImage = resolveImageUrl(hero.shopImageUrl);
+        const intro = document.getElementById("shopIntro");
+        if (intro && heroImage) {
+            intro.style.setProperty("--shop-intro-background", `url("${heroImage.replace(/"/g, "%22")}")`);
+        }
+    } catch (error) {
+        console.error("Could not load dynamic Shop page content:", error);
+    }
+}
+
 function initShopPage() {
+    loadShopPageContent();
     updateShopWishlistCount();
     renderShopCart();
 
