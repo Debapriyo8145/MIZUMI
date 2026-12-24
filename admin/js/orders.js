@@ -11,7 +11,7 @@
    ========================================================= */
 
 const ORDERS_CONFIG = {
-    apiBaseUrl: "http://localhost:5000/api/v1",
+    apiBaseUrl: window.MIZUMI_API_BASE_URL,
     tokenKey: "mizumiAdminToken",
     emailKey: "mizumiAdminEmail",
     pageSize: 10,
