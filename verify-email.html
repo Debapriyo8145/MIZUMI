@@ -7,6 +7,7 @@
     <title>Verify Email | MIZUMI Aquatics</title>
     <style>
         * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
 
         :root {
             color-scheme: light;
@@ -153,33 +154,31 @@
             *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
         }
     </style>
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-MN7JHL39');</script>
-<!-- End Google Tag Manager -->
+
   <link rel="icon" type="image/png" href="backend/img/logo/mizumi_mark_white.png">
   <link rel="stylesheet" href="/css/site-buttons.css?v=20261222-03">
 </head>
 <body>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MN7JHL39"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
+
     <main>
         <h1>MIZUMI Aquatics</h1>
         <p id="status" role="status" aria-live="polite">Ready to verify your email address.</p>
         <button id="verifyButton" type="button">Verify email address</button>
         <p><a id="accountLink" href="account.html" hidden>Open my account</a></p>
     </main>
+    <script src="js/api-config.js?v=20261224-01"></script>
     <script>
-        const API_BASE_URL = "http://localhost:5000/api/v1";
+        const API_BASE_URL = window.MIZUMI_API_BASE_URL;
         const statusElement = document.getElementById("status");
         const verifyButton = document.getElementById("verifyButton");
         const accountLink = document.getElementById("accountLink");
-        const token = new URLSearchParams(window.location.search).get("token");
+        const queryToken = new URLSearchParams(window.location.search).get("token");
+        const storageKey = "mizumiEmailVerificationToken";
+        const token = queryToken || sessionStorage.getItem(storageKey);
+        if (queryToken) {
+            sessionStorage.setItem(storageKey, queryToken);
+            window.history.replaceState(null, "", window.location.pathname);
+        }
 
         verifyButton.addEventListener("click", async () => {
             if (!token) {
@@ -205,11 +204,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 statusElement.textContent = result.message || "Email verified. Signing you in...";
                 verifyButton.hidden = true;
                 accountLink.hidden = false;
+                sessionStorage.removeItem(storageKey);
                 window.setTimeout(() => {
                     window.location.replace("account.html");
                 }, 1200);
             } catch (error) {
                 statusElement.textContent = error.message;
+                if (/invalid|expired/i.test(error.message)) sessionStorage.removeItem(storageKey);
                 verifyButton.disabled = false;
             }
         });
