@@ -151,7 +151,7 @@ function showVerificationPending(email, message) {
 
     const paragraph = document.createElement("p");
     paragraph.textContent = email
-        ? "We sent you a link. Open your email and tap the link to verify your account."
+        ? "Open your email inbox. Find the message from MIZUMI Aquatics and tap the Verify Email link."
         : "Enter your email address to get a new verification link.";
 
     const address = document.createElement("p");
