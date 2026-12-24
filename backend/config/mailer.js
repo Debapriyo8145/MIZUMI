@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { resolveMx, resolve4, resolve6 } from "node:dns/promises";
 
 let transporter;
 
@@ -20,6 +21,38 @@ const getTransporter = () => {
     });
 
     return transporter;
+};
+
+
+export const validateEmailDomain = async email => {
+    const domain = String(email || "").trim().toLowerCase().split("@").pop();
+    if (!domain || !domain.includes(".")) {
+        const error = new Error("Please enter a valid email address.");
+        error.code = "EMAIL_DOMAIN_INVALID";
+        throw error;
+    }
+
+    try {
+        const mx = await resolveMx(domain);
+        if (mx.length > 0) return { valid: true, checked: true };
+    } catch (error) {
+        if (error.code === "ENOTFOUND") {
+            const invalid = new Error("This email domain does not appear to exist. Check the address and try again.");
+            invalid.code = "EMAIL_DOMAIN_NOT_FOUND";
+            throw invalid;
+        }
+        if (error.code !== "ENODATA" && error.code !== "ESERVFAIL") throw error;
+        if (error.code === "ESERVFAIL") return { valid: true, checked: false };
+    }
+
+    const [ipv4, ipv6] = await Promise.allSettled([resolve4(domain), resolve6(domain)]);
+    if (ipv4.status === "fulfilled" || ipv6.status === "fulfilled") {
+        return { valid: true, checked: true };
+    }
+
+    const invalid = new Error("This email domain cannot receive email. Check the address and try again.");
+    invalid.code = "EMAIL_DOMAIN_NOT_FOUND";
+    throw invalid;
 };
 
 const escapeEmailHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -65,7 +98,7 @@ export const sendOrderCancellationEmail = async ({ to, name, orderNumber, refund
 export const sendVerificationEmail = async ({ to, name, verificationUrl }) => {
     const mailer = getTransporter();
 
-    return mailer.sendMail({
+    const info = await mailer.sendMail({
         from: {
             name: "MIZUMI Aquatics",
             address: process.env.SMTP_USER
@@ -86,4 +119,19 @@ export const sendVerificationEmail = async ({ to, name, verificationUrl }) => {
             </div>
         `
     });
+
+    const accepted = (info.accepted || []).some(value =>
+        String(typeof value === "string" ? value : value.address).toLowerCase() === String(to).toLowerCase()
+    );
+    const rejected = (info.rejected || []).some(value =>
+        String(typeof value === "string" ? value : value.address).toLowerCase() === String(to).toLowerCase()
+    );
+
+    if (!accepted || rejected) {
+        const error = new Error("Gmail did not accept the verification recipient.");
+        error.code = "EMAIL_RECIPIENT_REJECTED";
+        throw error;
+    }
+
+    return { messageId: info.messageId, accepted: true, response: info.response || null };
 };
