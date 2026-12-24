@@ -49,7 +49,8 @@ export async function getHero(req, res) {
             primaryButtonUrl: sanitizeContentUrl(storedHero.primaryButtonUrl, { fallback: "shop.html", maxLength: 300 }),
             secondaryButtonUrl: sanitizeContentUrl(storedHero.secondaryButtonUrl, { fallback: "#services", maxLength: 300 }),
             imageUrl: sanitizeContentUrl(storedHero.imageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 }),
-            shopImageUrl: sanitizeContentUrl(storedHero.shopImageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 })
+            shopImageUrl: sanitizeContentUrl(storedHero.shopImageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 }),
+            shopCareButtonUrl: sanitizeContentUrl(storedHero.shopCareButtonUrl, { fallback: "index.html#contact", maxLength: 300 })
         };
 
         return res.status(200).json({
