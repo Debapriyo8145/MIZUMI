@@ -68,10 +68,25 @@ const heroSchema = new mongoose.Schema(
             default: ""
         },
 
-        shopImageUrl: {
-            type: String,
-            default: ""
-        },
+        shopImageUrl: { type: String, default: "" },
+
+        shopEyebrow: { type: String, trim: true, maxlength: 100, default: "THE MIZUMI COLLECTION" },
+        shopHeading: { type: String, trim: true, maxlength: 180, default: "Find your underwater world." },
+        shopDescription: { type: String, trim: true, maxlength: 500, default: "Thoughtfully selected freshwater life and essentials for aquariums that feel closer to nature." },
+        shopNote: { type: String, trim: true, maxlength: 180, default: "Explore. Create. Keep aquatic life thriving." },
+        shopCollectionEyebrow: { type: String, trim: true, maxlength: 100, default: "BROWSE BY COLLECTION" },
+        shopCollectionHeading: { type: String, trim: true, maxlength: 120, default: "Explore the store" },
+        shopCollectionHint: { type: String, trim: true, maxlength: 180, default: "Choose a collection to get started" },
+        shopProductsEyebrow: { type: String, trim: true, maxlength: 100, default: "CURATED FOR AQUARISTS" },
+        shopProductsHeading: { type: String, trim: true, maxlength: 120, default: "Shop all products" },
+        shopProductsDescription: { type: String, trim: true, maxlength: 300, default: "Find the right additions for your aquatic environment." },
+        shopCareEyebrow: { type: String, trim: true, maxlength: 100, default: "A LITTLE GUIDANCE GOES A LONG WAY" },
+        shopCareHeading: { type: String, trim: true, maxlength: 180, default: "Healthy aquariums begin with thoughtful choices." },
+        shopCareDescription: { type: String, trim: true, maxlength: 400, default: "Not sure which fish, plants or equipment are right for your setup? Talk to us before you buy." },
+        shopCareButtonText: { type: String, trim: true, maxlength: 60, default: "Get expert guidance" },
+        shopCareButtonUrl: { type: String, trim: true, maxlength: 300, default: "index.html#contact" },
+
+
 
         imagePositionX: {
             type: Number,
