@@ -147,15 +147,17 @@ function showVerificationPending(email, message) {
     notice.setAttribute("aria-live", "polite");
 
     const heading = document.createElement("h2");
-    heading.textContent = "Verify your email";
+    heading.textContent = "Check your email! 📩";
 
     const paragraph = document.createElement("p");
-    paragraph.textContent = message;
+    paragraph.textContent = email
+        ? "We sent you a link. Open your email and tap the link to verify your account."
+        : "Enter your email address to get a new verification link.";
 
     const address = document.createElement("p");
     address.textContent = email
-        ? `Gmail accepted the verification message for: ${email}. Inbox delivery is not confirmed yet.`
-        : "Enter your registered email address to request another verification link.";
+        ? `We sent it to ${email}. Can't find it? Check your Spam folder.`
+        : "You can ask us to send the link again.";
 
     const resendButton = document.createElement("button");
     resendButton.type = "button";
@@ -179,9 +181,9 @@ function showVerificationPending(email, message) {
                 method: "POST",
                 body: JSON.stringify({ email: targetEmail })
             });
-            paragraph.textContent = result.message;
+            paragraph.textContent = "We sent you another link. Check your inbox and Spam folder.";
         } catch (error) {
-            paragraph.textContent = error.message;
+            paragraph.textContent = "We couldn't send the link right now. Please try again in a little while.";
         } finally {
             resendButton.disabled = false;
             resendButton.textContent = "Resend verification email";
