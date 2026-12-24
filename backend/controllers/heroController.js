@@ -50,6 +50,7 @@ export async function getHero(req, res) {
             secondaryButtonUrl: sanitizeContentUrl(storedHero.secondaryButtonUrl, { fallback: "#services", maxLength: 300 }),
             imageUrl: sanitizeContentUrl(storedHero.imageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 }),
             shopImageUrl: sanitizeContentUrl(storedHero.shopImageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 }),
+            shopCategoryImages: Object.fromEntries(["all","fish","invertebrates","plants","equipment","food"].map(key => [key, sanitizeContentUrl(storedHero.shopCategoryImages?.[key], { fallback: "", allowEmpty: true, maxLength: 1000 })])),
             shopCareButtonUrl: sanitizeContentUrl(storedHero.shopCareButtonUrl, { fallback: "index.html#contact", maxLength: 300 })
         };
 
@@ -215,5 +216,34 @@ export async function uploadShopHeroImage(req, res) {
         }
         console.error("Shop hero image upload error:", error);
         return res.status(500).json({ success: false, message: "Could not upload the Shop page image." });
+    }
+}
+
+
+// POST /api/v1/hero/shop-category-image/:category — admin upload for collection cards.
+export async function uploadShopCategoryImage(req, res) {
+    const allowed = new Set(["all", "fish", "invertebrates", "plants", "equipment", "food"]);
+    const category = String(req.params.category || "").toLowerCase();
+    if (!allowed.has(category)) return res.status(400).json({ success: false, message: "Invalid Shop collection." });
+    try {
+        if (!req.file) return res.status(400).json({ success: false, message: "Please select an image." });
+        await validateImageBuffer(req.file.buffer);
+        await fs.mkdir(uploadDirectory, { recursive: true });
+        const filename = `shop-category-${category}.webp`;
+        const imagePath = path.join(uploadDirectory, filename);
+        await sharp(req.file.buffer, { limitInputPixels: 40000000, failOn: "error" })
+            .rotate().resize({ width: 1200, height: 800, fit: "cover", position: "centre", withoutEnlargement: true })
+            .webp({ quality: 86, effort: 5 }).toFile(imagePath);
+        const imageUrl = `/uploads/products/${filename}?v=${Date.now()}`;
+        const hero = await Hero.findByIdAndUpdate(
+            HERO_ID,
+            { $set: { [`shopCategoryImages.${category}`]: imageUrl } },
+            { new: true, upsert: true, setDefaultsOnInsert: true }
+        );
+        return res.status(200).json({ success: true, message: "Shop collection image uploaded.", category, imageUrl, hero });
+    } catch (error) {
+        if (error instanceof ImageValidationError) return res.status(400).json({ success: false, message: error.message });
+        console.error("Shop category image upload error:", error);
+        return res.status(500).json({ success: false, message: "Could not upload this collection image." });
     }
 }
