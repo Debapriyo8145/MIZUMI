@@ -719,6 +719,77 @@ export const updateMyCustomerProfile = async (req, res) => {
 };
 
 
+/* -------------------- CHANGE CUSTOMER PASSWORD -------------------- */
+
+export const changeCustomerPassword = async (req, res) => {
+    try {
+        const currentPassword = typeof req.body?.currentPassword === "string"
+            ? req.body.currentPassword
+            : "";
+        const newPassword = typeof req.body?.newPassword === "string"
+            ? req.body.newPassword
+            : "";
+
+        if (
+            !currentPassword ||
+            newPassword.length < 8 ||
+            Buffer.byteLength(newPassword, "utf8") > 72
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter your current password and a new password of at least 8 characters."
+            });
+        }
+
+        const customer = await Customer.findById(req.customer._id)
+            .select("+password +authVersion");
+
+        if (!customer || customer.accountStatus !== "active" || !customer.emailVerified) {
+            return res.status(404).json({
+                success: false,
+                message: "Customer account not found."
+            });
+        }
+
+        const currentPasswordMatches = await bcrypt.compare(
+            currentPassword,
+            customer.password
+        );
+
+        if (!currentPasswordMatches) {
+            return res.status(401).json({
+                success: false,
+                message: "Your current password is incorrect."
+            });
+        }
+
+        if (await bcrypt.compare(newPassword, customer.password)) {
+            return res.status(400).json({
+                success: false,
+                message: "Choose a password you have not used for this account."
+            });
+        }
+
+        customer.password = await bcrypt.hash(newPassword, 12);
+        customer.authVersion = Number(customer.authVersion || 0) + 1;
+        await customer.save();
+
+        clearCustomerAuthCookie(res);
+
+        return res.status(200).json({
+            success: true,
+            message: "Your password has been changed. Please sign in again."
+        });
+    } catch (error) {
+        console.error("Customer password change error:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to change your password right now."
+        });
+    }
+};
+
+
 /* -------------------- CUSTOMER LOGOUT -------------------- */
 
 export const logoutCustomer = async (req, res) => {
