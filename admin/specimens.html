@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/admin-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01"><link rel="stylesheet" href="css/specimens.css?v=20261225-02"><link rel="stylesheet" href="../css/premium-specimen-details.css?v=20261225-03">
-<script src="../js/premium-specimen-presentation.js?v=20261225-02" defer></script><script src="js/specimens.js?v=20261225-01" defer></script><script src="js/admin-theme.js?v=20261224-02" defer></script>
+<script src="../js/premium-specimen-presentation.js?v=20261225-02" defer></script><script src="js/specimens.js?v=20261225-02" defer></script><script src="js/admin-theme.js?v=20261224-02" defer></script>
     <script src="../js/api-config.js?v=20261224-02"></script>
 <script src="js/admin-session.js?v=20261224-02" defer></script>
 </head>
@@ -178,8 +178,8 @@
               <article class="specimen-image-slot" data-slot="hero">
                 <div class="specimen-image-slot-top"><span class="specimen-slot-number">01</span><span class="specimen-slot-type">MAIN GALLERY</span></div>
                 <h4>Main specimen photograph</h4><p class="specimen-slot-destination">Displays as the large primary photo in the top-left gallery.</p>
-                <div class="specimen-slot-preview"><img id="imagePreview-hero" alt="Main specimen photo preview" hidden><span id="imageEmpty-hero">Main image preview</span></div>
-                <label class="specimen-file-button" for="imageFile-hero">Choose image</label><input class="specimen-file-input" id="imageFile-hero" data-image-file="hero" type="file" accept="image/jpeg,image/png,image/webp">
+                <div class="specimen-slot-preview" data-image-drop="hero" tabindex="0" aria-label="Drop an image for this placement"><img id="imagePreview-hero" alt="Main specimen photo preview" hidden><span id="imageEmpty-hero">Main image preview</span></div>
+                <button type="button" class="specimen-file-button" data-open-file="hero">Choose image</button><input class="specimen-file-input" id="imageFile-hero" data-image-file="hero" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="specimen-upload-status" id="imageStatus-hero" role="status">No image selected</small>
                 <label class="specimen-url-label" for="imageUrl-hero">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-hero" data-image-url="hero" type="url" placeholder="https://…">
                 <button type="button" class="specimen-clear-image" data-clear-image="hero">Clear this slot</button>
               </article>
@@ -187,8 +187,8 @@
               <article class="specimen-image-slot" data-slot="gallery2">
                 <div class="specimen-image-slot-top"><span class="specimen-slot-number">02</span><span class="specimen-slot-type">GALLERY IMAGE</span></div>
                 <h4>Gallery photograph 2</h4><p class="specimen-slot-destination">Displays in the second gallery position beside the main image.</p>
-                <div class="specimen-slot-preview"><img id="imagePreview-gallery2" alt="Gallery photo 2 preview" hidden><span id="imageEmpty-gallery2">Gallery image 02</span></div>
-                <label class="specimen-file-button" for="imageFile-gallery2">Choose image</label><input class="specimen-file-input" id="imageFile-gallery2" data-image-file="gallery2" type="file" accept="image/jpeg,image/png,image/webp">
+                <div class="specimen-slot-preview" data-image-drop="gallery2" tabindex="0" aria-label="Drop an image for this placement"><img id="imagePreview-gallery2" alt="Gallery photo 2 preview" hidden><span id="imageEmpty-gallery2">Gallery image 02</span></div>
+                <button type="button" class="specimen-file-button" data-open-file="gallery2">Choose image</button><input class="specimen-file-input" id="imageFile-gallery2" data-image-file="gallery2" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="specimen-upload-status" id="imageStatus-gallery2" role="status">No image selected</small>
                 <label class="specimen-url-label" for="imageUrl-gallery2">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-gallery2" data-image-url="gallery2" type="url" placeholder="https://…">
                 <button type="button" class="specimen-clear-image" data-clear-image="gallery2">Clear this slot</button>
               </article>
@@ -196,8 +196,8 @@
               <article class="specimen-image-slot" data-slot="gallery3">
                 <div class="specimen-image-slot-top"><span class="specimen-slot-number">03</span><span class="specimen-slot-type">GALLERY IMAGE</span></div>
                 <h4>Gallery photograph 3</h4><p class="specimen-slot-destination">Displays in the third gallery position. Great for a side or close-up view.</p>
-                <div class="specimen-slot-preview"><img id="imagePreview-gallery3" alt="Gallery photo 3 preview" hidden><span id="imageEmpty-gallery3">Gallery image 03</span></div>
-                <label class="specimen-file-button" for="imageFile-gallery3">Choose image</label><input class="specimen-file-input" id="imageFile-gallery3" data-image-file="gallery3" type="file" accept="image/jpeg,image/png,image/webp">
+                <div class="specimen-slot-preview" data-image-drop="gallery3" tabindex="0" aria-label="Drop an image for this placement"><img id="imagePreview-gallery3" alt="Gallery photo 3 preview" hidden><span id="imageEmpty-gallery3">Gallery image 03</span></div>
+                <button type="button" class="specimen-file-button" data-open-file="gallery3">Choose image</button><input class="specimen-file-input" id="imageFile-gallery3" data-image-file="gallery3" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="specimen-upload-status" id="imageStatus-gallery3" role="status">No image selected</small>
                 <label class="specimen-url-label" for="imageUrl-gallery3">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-gallery3" data-image-url="gallery3" type="url" placeholder="https://…">
                 <button type="button" class="specimen-clear-image" data-clear-image="gallery3">Clear this slot</button>
               </article>
@@ -205,8 +205,8 @@
               <article class="specimen-image-slot" data-slot="gallery4">
                 <div class="specimen-image-slot-top"><span class="specimen-slot-number">04</span><span class="specimen-slot-type">GALLERY IMAGE</span></div>
                 <h4>Gallery photograph 4</h4><p class="specimen-slot-destination">Displays in the fourth gallery position below the first row.</p>
-                <div class="specimen-slot-preview"><img id="imagePreview-gallery4" alt="Gallery photo 4 preview" hidden><span id="imageEmpty-gallery4">Gallery image 04</span></div>
-                <label class="specimen-file-button" for="imageFile-gallery4">Choose image</label><input class="specimen-file-input" id="imageFile-gallery4" data-image-file="gallery4" type="file" accept="image/jpeg,image/png,image/webp">
+                <div class="specimen-slot-preview" data-image-drop="gallery4" tabindex="0" aria-label="Drop an image for this placement"><img id="imagePreview-gallery4" alt="Gallery photo 4 preview" hidden><span id="imageEmpty-gallery4">Gallery image 04</span></div>
+                <button type="button" class="specimen-file-button" data-open-file="gallery4">Choose image</button><input class="specimen-file-input" id="imageFile-gallery4" data-image-file="gallery4" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="specimen-upload-status" id="imageStatus-gallery4" role="status">No image selected</small>
                 <label class="specimen-url-label" for="imageUrl-gallery4">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-gallery4" data-image-url="gallery4" type="url" placeholder="https://…">
                 <button type="button" class="specimen-clear-image" data-clear-image="gallery4">Clear this slot</button>
               </article>
@@ -214,8 +214,8 @@
               <article class="specimen-image-slot" data-slot="storySpecies">
                 <div class="specimen-image-slot-top"><span class="specimen-slot-number">05</span><span class="specimen-slot-type">EDITORIAL STORY 01</span></div>
                 <h4>Species / introduction image</h4><p class="specimen-slot-destination">Displays beside Story 01, below the product details section.</p>
-                <div class="specimen-slot-preview"><img id="imagePreview-storySpecies" alt="Story 1 image preview" hidden><span id="imageEmpty-storySpecies">Story 01 image</span></div>
-                <label class="specimen-file-button" for="imageFile-storySpecies">Choose image</label><input class="specimen-file-input" id="imageFile-storySpecies" data-image-file="storySpecies" type="file" accept="image/jpeg,image/png,image/webp">
+                <div class="specimen-slot-preview" data-image-drop="storySpecies" tabindex="0" aria-label="Drop an image for this placement"><img id="imagePreview-storySpecies" alt="Story 1 image preview" hidden><span id="imageEmpty-storySpecies">Story 01 image</span></div>
+                <button type="button" class="specimen-file-button" data-open-file="storySpecies">Choose image</button><input class="specimen-file-input" id="imageFile-storySpecies" data-image-file="storySpecies" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="specimen-upload-status" id="imageStatus-storySpecies" role="status">No image selected</small>
                 <label class="specimen-url-label" for="imageUrl-storySpecies">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-storySpecies" data-image-url="storySpecies" type="url" placeholder="https://…">
                 <button type="button" class="specimen-clear-image" data-clear-image="storySpecies">Clear this slot</button>
               </article>
@@ -223,8 +223,8 @@
               <article class="specimen-image-slot" data-slot="storyProfile">
                 <div class="specimen-image-slot-top"><span class="specimen-slot-number">06</span><span class="specimen-slot-type">EDITORIAL STORY 02</span></div>
                 <h4>Grade / size profile image</h4><p class="specimen-slot-destination">Displays on the right side of Story 02, the profile and size section.</p>
-                <div class="specimen-slot-preview"><img id="imagePreview-storyProfile" alt="Story 2 image preview" hidden><span id="imageEmpty-storyProfile">Story 02 image</span></div>
-                <label class="specimen-file-button" for="imageFile-storyProfile">Choose image</label><input class="specimen-file-input" id="imageFile-storyProfile" data-image-file="storyProfile" type="file" accept="image/jpeg,image/png,image/webp">
+                <div class="specimen-slot-preview" data-image-drop="storyProfile" tabindex="0" aria-label="Drop an image for this placement"><img id="imagePreview-storyProfile" alt="Story 2 image preview" hidden><span id="imageEmpty-storyProfile">Story 02 image</span></div>
+                <button type="button" class="specimen-file-button" data-open-file="storyProfile">Choose image</button><input class="specimen-file-input" id="imageFile-storyProfile" data-image-file="storyProfile" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="specimen-upload-status" id="imageStatus-storyProfile" role="status">No image selected</small>
                 <label class="specimen-url-label" for="imageUrl-storyProfile">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-storyProfile" data-image-url="storyProfile" type="url" placeholder="https://…">
                 <button type="button" class="specimen-clear-image" data-clear-image="storyProfile">Clear this slot</button>
               </article>
@@ -232,8 +232,8 @@
               <article class="specimen-image-slot" data-slot="storyCare">
                 <div class="specimen-image-slot-top"><span class="specimen-slot-number">07</span><span class="specimen-slot-type">EDITORIAL STORY 03</span></div>
                 <h4>Care / handling image</h4><p class="specimen-slot-destination">Displays beside Story 03, the care and handling section.</p>
-                <div class="specimen-slot-preview"><img id="imagePreview-storyCare" alt="Story 3 image preview" hidden><span id="imageEmpty-storyCare">Story 03 image</span></div>
-                <label class="specimen-file-button" for="imageFile-storyCare">Choose image</label><input class="specimen-file-input" id="imageFile-storyCare" data-image-file="storyCare" type="file" accept="image/jpeg,image/png,image/webp">
+                <div class="specimen-slot-preview" data-image-drop="storyCare" tabindex="0" aria-label="Drop an image for this placement"><img id="imagePreview-storyCare" alt="Story 3 image preview" hidden><span id="imageEmpty-storyCare">Story 03 image</span></div>
+                <button type="button" class="specimen-file-button" data-open-file="storyCare">Choose image</button><input class="specimen-file-input" id="imageFile-storyCare" data-image-file="storyCare" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="specimen-upload-status" id="imageStatus-storyCare" role="status">No image selected</small>
                 <label class="specimen-url-label" for="imageUrl-storyCare">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-storyCare" data-image-url="storyCare" type="url" placeholder="https://…">
                 <button type="button" class="specimen-clear-image" data-clear-image="storyCare">Clear this slot</button>
               </article>
@@ -241,8 +241,8 @@
               <article class="specimen-image-slot" data-slot="extra">
                 <div class="specimen-image-slot-top"><span class="specimen-slot-number">08</span><span class="specimen-slot-type">ADDITIONAL DETAIL</span></div>
                 <h4>Additional detail photograph</h4><p class="specimen-slot-destination">Displays in the extra photo strip after the editorial stories.</p>
-                <div class="specimen-slot-preview"><img id="imagePreview-extra" alt="Additional image preview" hidden><span id="imageEmpty-extra">Additional image</span></div>
-                <label class="specimen-file-button" for="imageFile-extra">Choose image</label><input class="specimen-file-input" id="imageFile-extra" data-image-file="extra" type="file" accept="image/jpeg,image/png,image/webp">
+                <div class="specimen-slot-preview" data-image-drop="extra" tabindex="0" aria-label="Drop an image for this placement"><img id="imagePreview-extra" alt="Additional image preview" hidden><span id="imageEmpty-extra">Additional image</span></div>
+                <button type="button" class="specimen-file-button" data-open-file="extra">Choose image</button><input class="specimen-file-input" id="imageFile-extra" data-image-file="extra" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="specimen-upload-status" id="imageStatus-extra" role="status">No image selected</small>
                 <label class="specimen-url-label" for="imageUrl-extra">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-extra" data-image-url="extra" type="url" placeholder="https://…">
                 <button type="button" class="specimen-clear-image" data-clear-image="extra">Clear this slot</button>
               </article>
