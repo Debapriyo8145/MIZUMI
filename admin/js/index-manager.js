@@ -366,7 +366,7 @@ function render() {
                     updateMediaThumbPreview(collection, itemIndex);
                 } catch (error) {
                     status.textContent = error.status === 401 || error.status === 403
-                        ? (error.message + " Your current edits are still here; copy nothing and sign in again in another tab if needed.")
+                        ? (error.message + " Your current edits have been kept on this page. Copy them before refreshing or signing in again.")
                         : (error.message || "Thumbnail upload failed.");
                     status.classList.add("is-error");
                 } finally {
