@@ -4,8 +4,8 @@
         {
             id: "template-01",
             number: "01",
-            name: "The Minimalist Atelier",
-            description: "A minimal editorial presentation with numbered specimen stories and related specimens.",
+            name: "The Specimen Atelier",
+            description: "An editorial specimen detail page with a photo gallery, specimen profile, care details and related fish.",
             available: true,
             rendererKey: "template-01",
             preview: "Live specimen preview"
