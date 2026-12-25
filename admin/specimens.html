@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/admin-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01"><link rel="stylesheet" href="css/specimens.css?v=20261225-01"><link rel="stylesheet" href="../css/premium-specimen-page.css?v=20261225-05"><link rel="stylesheet" href="../css/premium-specimen-details.css?v=20261225-01">
-<script src="../js/specimen-templates/registry.js?v=20261225-06" defer></script><script src="../js/specimen-templates/template-01.js?v=20261225-06" defer></script><script src="js/specimens.js?v=20261225-05" defer></script><script src="js/admin-theme.js?v=20261224-02" defer></script>
+<link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/admin-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01"><link rel="stylesheet" href="css/specimens.css?v=20261225-02"><link rel="stylesheet" href="../css/premium-specimen-details.css?v=20261225-03">
+<script src="../js/specimen-templates/registry.js?v=20261225-06" defer></script><script src="../js/specimen-templates/template-01.js?v=20261225-06" defer></script><script src="js/specimens.js?v=20261225-01" defer></script><script src="js/admin-theme.js?v=20261224-02" defer></script>
     <script src="../js/api-config.js?v=20261224-02"></script>
 <script src="js/admin-session.js?v=20261224-02" defer></script>
 </head>
@@ -115,30 +115,212 @@
 </div>
 </main>
 </div>
-<div class="specimen-modal" id="specimenModal" aria-hidden="true"><div class="specimen-modal-backdrop" data-close></div><section class="specimen-modal-panel" role="dialog" aria-modal="true" aria-labelledby="formTitle"><header><div><span class="section-eyebrow">SPECIMEN RECORD</span><h2 id="formTitle">Add specimen</h2></div><button type="button" data-close aria-label="Close">×</button></header>
-<form id="specimenForm">
-<input type="hidden" id="recordId">
-<div class="specimen-form-grid">
-<label>Specimen ID <input id="specimenId" maxlength="32" placeholder="Auto-generated if blank"></label>
-<label>Title * <input id="title" required maxlength="160" placeholder="e.g. Red Dragon Flowerhorn"></label>
-<label>Species * <input id="species" required maxlength="120" placeholder="Flowerhorn"></label>
-<label>Variety <input id="variety" maxlength="120"></label>
-<label>Grade <input id="grade" maxlength="80" placeholder="Show grade / High grade"></label>
-<label>Sex <select id="sex"><option value="unknown">Unknown</option><option value="male">Male</option><option value="female">Female</option><option value="not_applicable">Not applicable</option></select></label>
-<label>Size <input id="sizeValue" type="number" min="0" step="0.1" placeholder="e.g. 12"></label>
-<label>Unit <select id="sizeUnit"><option value="cm">cm</option><option value="inch">inch</option></select></label>
-<label>Selling price (₹) * <input id="price" type="number" min="0" step="0.01" required></label>
-<label>Acquisition cost (₹) <input id="acquisitionCost" type="number" min="0" step="0.01"></label>
-<label class="wide">Upload specimen photos (JPG, PNG, WEBP; up to 8 total) <input id="imageFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><label class="wide">Or image URLs (one per line) <textarea id="images" rows="3" placeholder="https://…"></textarea></label>
-<label class="wide">Video URL <input id="videoUrl" type="url" placeholder="https://…"></label>
-<label class="wide">Description <textarea id="description" rows="3" maxlength="3000"></textarea></label>
-<label class="wide">Care notes <textarea id="careNotes" rows="2" maxlength="2000"></textarea></label>
-<label class="wide">Internal notes (admin only) <textarea id="internalNotes" rows="2" maxlength="2000"></textarea></label>
-<label class="wide specimen-check"><input id="published" type="checkbox"> Publish this specimen in the customer collection</label>
+<div class="specimen-modal" id="specimenModal" aria-hidden="true">
+  <div class="specimen-modal-backdrop" data-close></div>
+  <section class="specimen-modal-panel specimen-editor-panel" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <header class="specimen-editor-header">
+      <div>
+        <span class="section-eyebrow">INDIVIDUAL SPECIMEN RECORD</span>
+        <h2 id="formTitle">Add specimen</h2>
+        <p>Enter the specimen information and place every photograph exactly where it belongs on the customer detail page.</p>
+      </div>
+      <div class="specimen-editor-header-actions">
+        <button type="button" class="specimen-secondary" id="previewSpecimenPage">Preview storefront page ↗</button>
+        <button type="button" class="specimen-editor-close" data-close aria-label="Close editor">×</button>
+      </div>
+    </header>
+
+    <form id="specimenForm" class="specimen-editor-form">
+      <input type="hidden" id="recordId">
+      <div class="specimen-editor-body">
+        <div class="specimen-editor-fields">
+          <section class="specimen-editor-section" aria-labelledby="specimenBasicsTitle">
+            <div class="specimen-editor-section-heading">
+              <span class="specimen-step">01</span>
+              <div><h3 id="specimenBasicsTitle">Specimen information</h3><p>Core details shown beside the main photograph.</p></div>
+            </div>
+            <div class="specimen-form-grid">
+              <label>Specimen ID <input id="specimenId" maxlength="32" placeholder="Auto-generated if blank"></label>
+              <label>Display title * <input id="title" required maxlength="160" placeholder="e.g. Red Dragon Flowerhorn"></label>
+              <label>Species * <input id="species" required maxlength="120" placeholder="Flowerhorn"></label>
+              <label>Variety <input id="variety" maxlength="120" placeholder="Kamfa, Ranchu, Crossback…"></label>
+              <label>Grade <input id="grade" maxlength="80" placeholder="Show grade / High grade"></label>
+              <label>Sex <select id="sex"><option value="unknown">Unknown</option><option value="male">Male</option><option value="female">Female</option><option value="not_applicable">Not applicable</option></select></label>
+              <label>Size <input id="sizeValue" type="number" min="0" step="0.1" placeholder="e.g. 12"></label>
+              <label>Size unit <select id="sizeUnit"><option value="cm">cm</option><option value="inch">inch</option></select></label>
+            </div>
+          </section>
+
+          <section class="specimen-editor-section" aria-labelledby="specimenPriceTitle">
+            <div class="specimen-editor-section-heading">
+              <span class="specimen-step">02</span>
+              <div><h3 id="specimenPriceTitle">Pricing & record controls</h3><p>Commercial details and storefront availability.</p></div>
+            </div>
+            <div class="specimen-form-grid">
+              <label>Selling price (₹) * <input id="price" type="number" min="0" step="0.01" required></label>
+              <label>Acquisition cost (₹) <input id="acquisitionCost" type="number" min="0" step="0.01"></label>
+              <label class="wide">Video URL <input id="videoUrl" type="url" placeholder="https://…"></label>
+              <label class="wide specimen-check"><input id="published" type="checkbox"> Publish this specimen in the customer collection</label>
+            </div>
+          </section>
+
+          <section class="specimen-editor-section specimen-image-editor" aria-labelledby="specimenImagesTitle">
+            <div class="specimen-editor-section-heading">
+              <span class="specimen-step">03</span>
+              <div><h3 id="specimenImagesTitle">Image placement studio</h3><p>Each upload has a fixed destination on the storefront page. Choose the slot first, then add its image.</p></div>
+            </div>
+            <div class="specimen-image-legend">
+              <span><i class="specimen-legend-dot required"></i> Main gallery</span>
+              <span><i class="specimen-legend-dot"></i> Editorial story</span>
+              <span>Up to 8 images · JPG, PNG or WEBP · 5 MB each</span>
+            </div>
+            <div class="specimen-image-slot-grid" id="imageSlotGrid">
+              <article class="specimen-image-slot" data-slot="hero">
+                <div class="specimen-image-slot-top"><span class="specimen-slot-number">01</span><span class="specimen-slot-type">MAIN GALLERY</span></div>
+                <h4>Main specimen photograph</h4><p class="specimen-slot-destination">Displays as the large primary photo in the top-left gallery.</p>
+                <div class="specimen-slot-preview"><img id="imagePreview-hero" alt="Main specimen photo preview" hidden><span id="imageEmpty-hero">Main image preview</span></div>
+                <label class="specimen-file-button" for="imageFile-hero">Choose image</label><input class="specimen-file-input" id="imageFile-hero" data-image-file="hero" type="file" accept="image/jpeg,image/png,image/webp">
+                <label class="specimen-url-label" for="imageUrl-hero">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-hero" data-image-url="hero" type="url" placeholder="https://…">
+                <button type="button" class="specimen-clear-image" data-clear-image="hero">Clear this slot</button>
+              </article>
+
+              <article class="specimen-image-slot" data-slot="gallery2">
+                <div class="specimen-image-slot-top"><span class="specimen-slot-number">02</span><span class="specimen-slot-type">GALLERY IMAGE</span></div>
+                <h4>Gallery photograph 2</h4><p class="specimen-slot-destination">Displays in the second gallery position beside the main image.</p>
+                <div class="specimen-slot-preview"><img id="imagePreview-gallery2" alt="Gallery photo 2 preview" hidden><span id="imageEmpty-gallery2">Gallery image 02</span></div>
+                <label class="specimen-file-button" for="imageFile-gallery2">Choose image</label><input class="specimen-file-input" id="imageFile-gallery2" data-image-file="gallery2" type="file" accept="image/jpeg,image/png,image/webp">
+                <label class="specimen-url-label" for="imageUrl-gallery2">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-gallery2" data-image-url="gallery2" type="url" placeholder="https://…">
+                <button type="button" class="specimen-clear-image" data-clear-image="gallery2">Clear this slot</button>
+              </article>
+
+              <article class="specimen-image-slot" data-slot="gallery3">
+                <div class="specimen-image-slot-top"><span class="specimen-slot-number">03</span><span class="specimen-slot-type">GALLERY IMAGE</span></div>
+                <h4>Gallery photograph 3</h4><p class="specimen-slot-destination">Displays in the third gallery position. Great for a side or close-up view.</p>
+                <div class="specimen-slot-preview"><img id="imagePreview-gallery3" alt="Gallery photo 3 preview" hidden><span id="imageEmpty-gallery3">Gallery image 03</span></div>
+                <label class="specimen-file-button" for="imageFile-gallery3">Choose image</label><input class="specimen-file-input" id="imageFile-gallery3" data-image-file="gallery3" type="file" accept="image/jpeg,image/png,image/webp">
+                <label class="specimen-url-label" for="imageUrl-gallery3">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-gallery3" data-image-url="gallery3" type="url" placeholder="https://…">
+                <button type="button" class="specimen-clear-image" data-clear-image="gallery3">Clear this slot</button>
+              </article>
+
+              <article class="specimen-image-slot" data-slot="gallery4">
+                <div class="specimen-image-slot-top"><span class="specimen-slot-number">04</span><span class="specimen-slot-type">GALLERY IMAGE</span></div>
+                <h4>Gallery photograph 4</h4><p class="specimen-slot-destination">Displays in the fourth gallery position below the first row.</p>
+                <div class="specimen-slot-preview"><img id="imagePreview-gallery4" alt="Gallery photo 4 preview" hidden><span id="imageEmpty-gallery4">Gallery image 04</span></div>
+                <label class="specimen-file-button" for="imageFile-gallery4">Choose image</label><input class="specimen-file-input" id="imageFile-gallery4" data-image-file="gallery4" type="file" accept="image/jpeg,image/png,image/webp">
+                <label class="specimen-url-label" for="imageUrl-gallery4">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-gallery4" data-image-url="gallery4" type="url" placeholder="https://…">
+                <button type="button" class="specimen-clear-image" data-clear-image="gallery4">Clear this slot</button>
+              </article>
+
+              <article class="specimen-image-slot" data-slot="storySpecies">
+                <div class="specimen-image-slot-top"><span class="specimen-slot-number">05</span><span class="specimen-slot-type">EDITORIAL STORY 01</span></div>
+                <h4>Species / introduction image</h4><p class="specimen-slot-destination">Displays beside Story 01, below the product details section.</p>
+                <div class="specimen-slot-preview"><img id="imagePreview-storySpecies" alt="Story 1 image preview" hidden><span id="imageEmpty-storySpecies">Story 01 image</span></div>
+                <label class="specimen-file-button" for="imageFile-storySpecies">Choose image</label><input class="specimen-file-input" id="imageFile-storySpecies" data-image-file="storySpecies" type="file" accept="image/jpeg,image/png,image/webp">
+                <label class="specimen-url-label" for="imageUrl-storySpecies">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-storySpecies" data-image-url="storySpecies" type="url" placeholder="https://…">
+                <button type="button" class="specimen-clear-image" data-clear-image="storySpecies">Clear this slot</button>
+              </article>
+
+              <article class="specimen-image-slot" data-slot="storyProfile">
+                <div class="specimen-image-slot-top"><span class="specimen-slot-number">06</span><span class="specimen-slot-type">EDITORIAL STORY 02</span></div>
+                <h4>Grade / size profile image</h4><p class="specimen-slot-destination">Displays on the right side of Story 02, the profile and size section.</p>
+                <div class="specimen-slot-preview"><img id="imagePreview-storyProfile" alt="Story 2 image preview" hidden><span id="imageEmpty-storyProfile">Story 02 image</span></div>
+                <label class="specimen-file-button" for="imageFile-storyProfile">Choose image</label><input class="specimen-file-input" id="imageFile-storyProfile" data-image-file="storyProfile" type="file" accept="image/jpeg,image/png,image/webp">
+                <label class="specimen-url-label" for="imageUrl-storyProfile">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-storyProfile" data-image-url="storyProfile" type="url" placeholder="https://…">
+                <button type="button" class="specimen-clear-image" data-clear-image="storyProfile">Clear this slot</button>
+              </article>
+
+              <article class="specimen-image-slot" data-slot="storyCare">
+                <div class="specimen-image-slot-top"><span class="specimen-slot-number">07</span><span class="specimen-slot-type">EDITORIAL STORY 03</span></div>
+                <h4>Care / handling image</h4><p class="specimen-slot-destination">Displays beside Story 03, the care and handling section.</p>
+                <div class="specimen-slot-preview"><img id="imagePreview-storyCare" alt="Story 3 image preview" hidden><span id="imageEmpty-storyCare">Story 03 image</span></div>
+                <label class="specimen-file-button" for="imageFile-storyCare">Choose image</label><input class="specimen-file-input" id="imageFile-storyCare" data-image-file="storyCare" type="file" accept="image/jpeg,image/png,image/webp">
+                <label class="specimen-url-label" for="imageUrl-storyCare">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-storyCare" data-image-url="storyCare" type="url" placeholder="https://…">
+                <button type="button" class="specimen-clear-image" data-clear-image="storyCare">Clear this slot</button>
+              </article>
+
+              <article class="specimen-image-slot" data-slot="extra">
+                <div class="specimen-image-slot-top"><span class="specimen-slot-number">08</span><span class="specimen-slot-type">ADDITIONAL DETAIL</span></div>
+                <h4>Additional detail photograph</h4><p class="specimen-slot-destination">Displays in the extra photo strip after the editorial stories.</p>
+                <div class="specimen-slot-preview"><img id="imagePreview-extra" alt="Additional image preview" hidden><span id="imageEmpty-extra">Additional image</span></div>
+                <label class="specimen-file-button" for="imageFile-extra">Choose image</label><input class="specimen-file-input" id="imageFile-extra" data-image-file="extra" type="file" accept="image/jpeg,image/png,image/webp">
+                <label class="specimen-url-label" for="imageUrl-extra">Or paste image URL</label><input class="specimen-image-url" id="imageUrl-extra" data-image-url="extra" type="url" placeholder="https://…">
+                <button type="button" class="specimen-clear-image" data-clear-image="extra">Clear this slot</button>
+              </article>
+            </div>
+          </section>
+
+          <section class="specimen-editor-section" aria-labelledby="specimenCopyTitle">
+            <div class="specimen-editor-section-heading">
+              <span class="specimen-step">04</span>
+              <div><h3 id="specimenCopyTitle">Story content & care notes</h3><p>These texts appear in the detail panel and the three editorial story sections.</p></div>
+            </div>
+            <div class="specimen-form-grid">
+              <label class="wide">Specimen description <textarea id="description" rows="4" maxlength="3000" placeholder="Describe this individual specimen and its distinguishing features."></textarea><small>Used in the product details and Story 01.</small></label>
+              <label class="wide">Care & handling notes <textarea id="careNotes" rows="3" maxlength="2000" placeholder="Care requirements, acclimation notes and important handling information."></textarea><small>Used in the Care & handling accordion and Story 03.</small></label>
+              <label class="wide">Internal notes (admin only) <textarea id="internalNotes" rows="2" maxlength="2000"></textarea></label>
+            </div>
+          </section>
+        </div>
+
+        <aside class="specimen-editor-preview">
+          <div class="specimen-preview-sticky">
+            <div class="specimen-preview-heading">
+              <span class="section-eyebrow">STOREFRONT PLACEMENT MAP</span>
+              <h3>Where your images appear</h3>
+              <p>Live map of the customer-facing page. Image previews update as you choose files or paste URLs.</p>
+            </div>
+            <div class="specimen-placement-map" id="placementPreview" aria-live="polite">
+              <div class="placement-top">
+                <div class="placement-gallery">
+                  <div class="placement-hero"><img id="mapImage-hero" alt="" hidden><span id="mapEmpty-hero">01 · Main gallery photo</span></div>
+                  <div class="placement-gallery-thumbs">
+                    <div><img id="mapImage-gallery2" alt="" hidden><span id="mapEmpty-gallery2">02</span></div>
+                    <div><img id="mapImage-gallery3" alt="" hidden><span id="mapEmpty-gallery3">03</span></div>
+                    <div><img id="mapImage-gallery4" alt="" hidden><span id="mapEmpty-gallery4">04</span></div>
+                  </div>
+                </div>
+                <div class="placement-product-info">
+                  <span class="placement-mini-label">SPECIMEN PROFILE</span>
+                  <strong id="mapTitle">Your specimen name</strong>
+                  <span id="mapSpecies">Species details</span>
+                  <div class="placement-price" id="mapPrice">₹0</div>
+                  <div class="placement-action">Enquire about this specimen</div>
+                  <small>Image slots 01–04 appear in the top gallery.</small>
+                </div>
+              </div>
+              <div class="placement-story-heading">EDITORIAL STORIES <span>BELOW PRODUCT DETAILS</span></div>
+              <div class="placement-story-map">
+                <div><img id="mapImage-storySpecies" alt="" hidden><span id="mapEmpty-storySpecies">05 · Story 01</span><small>Species / introduction</small></div>
+                <div><img id="mapImage-storyProfile" alt="" hidden><span id="mapEmpty-storyProfile">06 · Story 02</span><small>Grade / size profile</small></div>
+                <div><img id="mapImage-storyCare" alt="" hidden><span id="mapEmpty-storyCare">07 · Story 03</span><small>Care / handling</small></div>
+              </div>
+              <div class="placement-extra"><img id="mapImage-extra" alt="" hidden><span id="mapEmpty-extra">08 · Extra photo strip</span></div>
+              <div class="placement-related">YOU MAY ALSO LIKE <div><i></i><i></i><i></i></div><small>Existing specimen cards remain unchanged.</small></div>
+            </div>
+            <div class="specimen-preview-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Choose a slot on the left to see its preview update here. Empty slots stay out of the customer page.</span></div>
+            <button type="button" class="specimen-preview-full-button" id="previewSpecimenPageSecondary">Open full page preview ↗</button>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="specimen-editor-footer">
+        <p id="formError" class="specimen-error" role="alert"></p>
+        <div class="specimen-form-actions">
+          <button type="button" class="specimen-secondary" data-close>Cancel</button>
+          <button type="submit" class="specimen-primary" id="saveSpecimen">Save specimen</button>
+        </div>
+      </footer>
+    </form>
+  </section>
 </div>
-<section class="specimen-template-selection" aria-labelledby="presentationTemplateTitle"><div class="specimen-template-heading"><div><span class="section-eyebrow">PRESENTATION DESIGN</span><h3 id="presentationTemplateTitle">Premium Presentation Template</h3><p>Choose the detail-page experience for this individual specimen. Your assignment stays with its record.</p></div><button type="button" class="specimen-secondary" id="previewPresentationTemplate">Preview selected template</button></div><input type="hidden" id="presentationTemplate" value="template-01"><div class="specimen-template-options" id="presentationTemplateChoices" aria-label="Available presentation templates"></div></section>
-<div class="specimen-form-actions"><button type="button" class="specimen-secondary" data-close>Cancel</button><button type="submit" class="specimen-primary" id="saveSpecimen">Save specimen</button></div>
-<p id="formError" class="specimen-error" role="alert"></p>
-</form></section></div>
-<div class="specimen-template-preview" id="templatePreviewModal" hidden><button type="button" class="specimen-template-preview-backdrop" id="templatePreviewBackdrop" aria-label="Close template preview"></button><section class="specimen-template-preview-panel" role="dialog" aria-modal="true" aria-labelledby="templatePreviewTitle"><header><div><span class="section-eyebrow">LIVE TEMPLATE PREVIEW</span><h2 id="templatePreviewTitle">The Specimen Atelier</h2></div><button type="button" class="specimen-template-preview-close" id="closeTemplatePreview" aria-label="Close preview">×</button></header><div id="templatePreviewContent"></div></section></div>
+
+<div class="specimen-preview-modal" id="specimenPreviewModal" hidden>
+  <button type="button" class="specimen-preview-modal-backdrop" id="closeSpecimenPreviewBackdrop" aria-label="Close full preview"></button>
+  <section class="specimen-preview-modal-panel" role="dialog" aria-modal="true" aria-labelledby="specimenPreviewTitle">
+    <header><div><span class="section-eyebrow">LIVE CUSTOMER PAGE PREVIEW</span><h2 id="specimenPreviewTitle">Premium specimen detail page</h2></div><button type="button" class="specimen-editor-close" id="closeSpecimenPreview" aria-label="Close preview">×</button></header>
+    <div class="premium-specimen-page">
+      <div class="spl-page-main" id="fullSpecimenPreview"></div>
+    </div>
+  </section>
+</div>
 </body></html>
