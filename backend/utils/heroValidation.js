@@ -28,10 +28,12 @@ const STRING_LIMITS = Object.freeze({
     shopCareButtonUrl: 300
 });
 const URL_FIELDS = new Set(["primaryButtonUrl", "secondaryButtonUrl", "imageUrl", "shopImageUrl", "shopCareButtonUrl"]);
+const SHOP_HERO_CATEGORIES = new Set(["fish", "plants", "equipment", "food"]);
 const NUMERIC_FIELDS = new Set(["imagePositionX", "imagePositionY", "overlayOpacity"]);
 const ALLOWED_FIELDS = new Set([
     ...Object.keys(STRING_LIMITS),
     ...NUMERIC_FIELDS,
+    "shopHeroImages",
     "isActive"
 ]);
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -68,6 +70,33 @@ export function validateHeroPayload(body) {
             continue;
         }
         updates[field] = clean;
+    }
+
+    if (Object.hasOwn(body, "shopHeroImages")) {
+        if (!isRecord(body.shopHeroImages)) {
+            errors.push("shopHeroImages must be an object.");
+        } else {
+            for (const [category, value] of Object.entries(body.shopHeroImages)) {
+                if (!SHOP_HERO_CATEGORIES.has(category)) {
+                    errors.push(`Unsupported Shop hero category: ${category}.`);
+                    continue;
+                }
+                if (typeof value !== "string") {
+                    errors.push(`shopHeroImages.${category} must be a string.`);
+                    continue;
+                }
+                const clean = value.trim();
+                if (clean.length > 1000 || !isSafeContentUrl(clean, { allowEmpty: true, maxLength: 1000 })) {
+                    errors.push(`shopHeroImages.${category} must be an HTTPS URL or a relative path.`);
+                    continue;
+                }
+                // Use dotted paths so saving or removing one category preserves the others.
+                updates[`shopHeroImages.${category}`] = clean;
+            }
+            if (!Object.keys(body.shopHeroImages).length) {
+                errors.push("shopHeroImages must contain at least one category.");
+            }
+        }
     }
 
     for (const field of NUMERIC_FIELDS) {

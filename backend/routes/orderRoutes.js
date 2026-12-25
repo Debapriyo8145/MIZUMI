@@ -1,5 +1,6 @@
 
 import express from "express";
+import rateLimit from "express-rate-limit";
 
 import {
     createOrder,
@@ -24,12 +25,23 @@ import {
 
 const router = express.Router();
 
+const checkoutLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many checkout attempts. Please try again in 15 minutes."
+    }
+});
+
 
 /* -------------------- CREATE ORDER -------------------- */
 
 // Guest checkout remains available.
 // Logged-in customer orders are linked to their account.
-router.post("/", optionalProtectCustomer, createOrder);
+router.post("/", checkoutLimiter, optionalProtectCustomer, createOrder);
 
 
 /* -------------------- CUSTOMER ORDER HISTORY -------------------- */

@@ -44,12 +44,19 @@ async function getOrCreateHero() {
 export async function getHero(req, res) {
     try {
         const storedHero = await getOrCreateHero();
+        const storedShopHeroImages = storedHero.shopHeroImages instanceof Map
+            ? Object.fromEntries(storedHero.shopHeroImages)
+            : (storedHero.shopHeroImages || {});
         const hero = {
             ...storedHero.toObject(),
             primaryButtonUrl: sanitizeContentUrl(storedHero.primaryButtonUrl, { fallback: "shop.html", maxLength: 300 }),
             secondaryButtonUrl: sanitizeContentUrl(storedHero.secondaryButtonUrl, { fallback: "#services", maxLength: 300 }),
             imageUrl: sanitizeContentUrl(storedHero.imageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 }),
             shopImageUrl: sanitizeContentUrl(storedHero.shopImageUrl, { fallback: "", allowEmpty: true, maxLength: 1000 }),
+            shopHeroImages: Object.fromEntries(["fish", "plants", "equipment", "food"].map(category => [
+                category,
+                sanitizeContentUrl(storedShopHeroImages[category], { fallback: "", allowEmpty: true, maxLength: 1000 })
+            ])),
             shopCategoryImages: Object.fromEntries(["all","fish","invertebrates","plants","equipment","food"].map(key => [key, sanitizeContentUrl(storedHero.shopCategoryImages?.[key], { fallback: "", allowEmpty: true, maxLength: 1000 })])),
             shopCareButtonUrl: sanitizeContentUrl(storedHero.shopCareButtonUrl, { fallback: "index.html#contact", maxLength: 300 })
         };
@@ -245,5 +252,35 @@ export async function uploadShopCategoryImage(req, res) {
         if (error instanceof ImageValidationError) return res.status(400).json({ success: false, message: error.message });
         console.error("Shop category image upload error:", error);
         return res.status(500).json({ success: false, message: "Could not upload this collection image." });
+    }
+}
+
+// POST /api/v1/hero/shop-hero-image/:category — admin upload for one Shop intro hero.
+export async function uploadShopCategoryHeroImage(req, res) {
+    const allowed = new Set(["fish", "plants", "equipment", "food"]);
+    const category = String(req.params.category || "").toLowerCase();
+    if (!allowed.has(category)) return res.status(400).json({ success: false, message: "Invalid Shop hero category." });
+    try {
+        if (!req.file) return res.status(400).json({ success: false, message: "Please select an image." });
+        await validateImageBuffer(req.file.buffer);
+        await fs.mkdir(uploadDirectory, { recursive: true });
+        const filename = `shop-hero-${category}.webp`;
+        await sharp(req.file.buffer, { limitInputPixels: 40000000, failOn: "error" })
+            .rotate()
+            .resize({ width: 2400, withoutEnlargement: true })
+            .webp({ quality: 84, effort: 5 })
+            .toFile(path.join(uploadDirectory, filename));
+
+        const imageUrl = `/uploads/products/${filename}?v=${Date.now()}`;
+        const hero = await Hero.findByIdAndUpdate(
+            HERO_ID,
+            { $set: { [`shopHeroImages.${category}`]: imageUrl } },
+            { new: true, upsert: true, setDefaultsOnInsert: true }
+        );
+        return res.status(200).json({ success: true, message: "Shop category hero uploaded.", category, imageUrl, hero });
+    } catch (error) {
+        if (error instanceof ImageValidationError) return res.status(400).json({ success: false, message: error.message });
+        console.error("Shop category hero upload error:", error);
+        return res.status(500).json({ success: false, message: "Could not upload this Shop category hero." });
     }
 }

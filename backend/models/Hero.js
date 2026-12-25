@@ -69,6 +69,12 @@ const heroSchema = new mongoose.Schema(
         },
 
         shopImageUrl: { type: String, default: "" },
+        // Category-specific Shop intro images. Empty values inherit shopImageUrl.
+        shopHeroImages: {
+            type: Map,
+            of: { type: String, trim: true, maxlength: 1000 },
+            default: () => new Map()
+        },
         shopCategoryImages: {
             all: { type: String, default: "" },
             fish: { type: String, default: "" },

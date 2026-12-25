@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import Hero from "../models/Hero.js";
 import { updateHero, getHero } from "../controllers/heroController.js";
+import { validateHeroPayload } from "../utils/heroValidation.js";
 
 const validHero = () => ({
     eyebrow: "A WORLD BENEATH THE SURFACE",
@@ -101,4 +102,62 @@ test("Hero public GET sanitizes unsafe legacy URLs", async t => {
     assert.equal(res.body.hero.primaryButtonUrl, "shop.html");
     assert.equal(res.body.hero.secondaryButtonUrl, "#services");
     assert.equal(res.body.hero.imageUrl, "");
+});
+
+test("Shop category hero updates validate URLs and preserve independent category paths", async t => {
+    const modelDocument = new Hero({ shopHeroImages: { fish: "/uploads/products/fish.webp" } });
+    assert.equal(modelDocument.shopHeroImages.get("fish"), "/uploads/products/fish.webp");
+
+    const valid = validateHeroPayload({
+        shopHeroImages: {
+            fish: "/uploads/products/fish.webp",
+            plants: "https://images.example/plants.webp",
+            equipment: "",
+            food: "/uploads/products/food.webp"
+        }
+    });
+    assert.equal(valid.valid, true);
+    assert.equal(valid.updates["shopHeroImages.fish"], "/uploads/products/fish.webp");
+    assert.equal(valid.updates["shopHeroImages.equipment"], "");
+    assert.equal(Object.keys(valid.updates).length, 4);
+
+    for (const payload of [
+        { shopHeroImages: { fish: "javascript:alert(1)" } },
+        { shopHeroImages: { invertebrates: "/not-supported.webp" } },
+        { shopHeroImages: [] }
+    ]) {
+        assert.equal(validateHeroPayload(payload).valid, false);
+    }
+
+    const stub = t.mock.method(Hero, "findByIdAndUpdate", async (_id, update) => ({ ...update.$set }));
+    const res = response();
+    await updateHero({ body: { shopHeroImages: { plants: "" } } }, res);
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(stub.mock.calls[0].arguments[1].$set, { "shopHeroImages.plants": "" });
+});
+
+test("Shop category hero GET returns sanitized overrides and preserves the default Shop image", async t => {
+    const storedHero = {
+            shopImageUrl: "/uploads/products/shop-page-hero.webp",
+            shopHeroImages: {
+                fish: "/uploads/products/shop-hero-fish.webp",
+                plants: "javascript:alert(1)",
+                equipment: "https://cdn.example/equipment.webp",
+                food: ""
+            },
+            toObject() {
+                return { shopImageUrl: this.shopImageUrl, shopHeroImages: this.shopHeroImages };
+            }
+    };
+    t.mock.method(Hero, "findById", async () => storedHero);
+    const res = response();
+    await getHero({}, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.hero.shopImageUrl, "/uploads/products/shop-page-hero.webp");
+    assert.deepEqual(res.body.hero.shopHeroImages, {
+        fish: "/uploads/products/shop-hero-fish.webp",
+        plants: "",
+        equipment: "https://cdn.example/equipment.webp",
+        food: ""
+    });
 });

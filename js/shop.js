@@ -59,6 +59,23 @@ const shopState = {
     cart: readShopStorage(MIZUMI_SHOP_CONFIG.cartStorageKey)
 };
 
+let shopHeroContent = null;
+
+function applyShopIntroHero(category) {
+    const intro = document.getElementById("shopIntro");
+    if (!intro || !shopHeroContent) return;
+    const categoryImage = shopHeroContent.shopHeroImages?.[category];
+    const value = categoryImage || shopHeroContent.shopImageUrl || "";
+    const apiBase = MIZUMI_SHOP_CONFIG.apiBaseUrl;
+    const imageUrl = typeof value === "string" && value.trim()
+        ? (/^https?:\/\//i.test(value) ? value : new URL(value, new URL(apiBase).origin).href)
+        : "";
+    intro.style.setProperty(
+        "--shop-intro-background",
+        imageUrl ? `url("${imageUrl.replace(/"/g, "%22")}")` : "none"
+    );
+}
+
 
 // =========================================================
 // UTILITY FUNCTIONS
@@ -692,6 +709,7 @@ async function loadShopPageContent() {
         if (!data?.success || !data.hero) return;
 
         const hero = data.hero;
+        shopHeroContent = hero;
         [
             ["shopIntroEyebrow", "shopEyebrow"],
             ["shopIntroDescription", "shopDescription"],
@@ -751,11 +769,7 @@ async function loadShopPageContent() {
             }, { once: true });
         });
 
-        const heroImage = resolveImageUrl(hero.shopImageUrl);
-        const intro = document.getElementById("shopIntro");
-        if (intro && heroImage) {
-            intro.style.setProperty("--shop-intro-background", `url("${heroImage.replace(/"/g, "%22")}")`);
-        }
+        applyShopIntroHero(shopState.category);
     } catch (error) {
         console.error("Could not load dynamic Shop page content:", error);
     }
@@ -940,6 +954,12 @@ function initShopPage() {
         if (!card) return;
 
         shopState.category = card.dataset.category;
+
+        const url = new URL(window.location.href);
+        if (shopState.category === "all") url.searchParams.delete("category");
+        else url.searchParams.set("category", shopState.category);
+        window.history.pushState({ category: shopState.category }, "", url);
+        applyShopIntroHero(shopState.category);
 
         shopState.page = 1;
 
@@ -1348,6 +1368,14 @@ function initShopPage() {
     if (validCategories.includes(requestedCategory)) {
       shopState.category = requestedCategory;
     }
+
+    window.addEventListener("popstate", () => {
+      const currentCategory = new URLSearchParams(window.location.search).get("category");
+      shopState.category = validCategories.includes(currentCategory) ? currentCategory : "all";
+      shopState.page = 1;
+      applyShopIntroHero(shopState.category);
+      renderShop();
+    });
     
     if (requestedSearch) {
       shopState.query = requestedSearch.trim();

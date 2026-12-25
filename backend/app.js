@@ -4,6 +4,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
 
 
 import productRoutes from "./routes/productRoutes.js";
@@ -141,10 +142,13 @@ app.get("/", (req, res) => {
 // =====================================================
 
 app.get("/api/v1/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "MIZUMI backend is running!",
-        database: "Connected"
+    const databaseConnected = mongoose.connection.readyState === 1;
+    res.status(databaseConnected ? 200 : 503).json({
+        success: databaseConnected,
+        message: databaseConnected
+            ? "MIZUMI backend is running!"
+            : "MIZUMI backend database is unavailable.",
+        database: databaseConnected ? "Connected" : "Disconnected"
     });
 });
 
