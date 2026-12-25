@@ -17,23 +17,34 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
 })[char]);
 
 async function request(path, options = {}) {
+    const {
+        redirectOnAuthError = true,
+        ...fetchOptions
+    } = options;
+
     const headers = {
         Accept: "application/json",
         Authorization: "Bearer " + token,
-        ...(options.headers || {})
+        ...(fetchOptions.headers || {})
     };
-    const response = await fetch(API + path, { ...options, headers });
+    const response = await fetch(API + path, { ...fetchOptions, headers });
     const data = await response.json().catch(() => ({}));
 
     if (response.status === 401 || response.status === 403) {
-        sessionStorage.removeItem(TOKEN);
-        sessionStorage.removeItem(EMAIL);
-        window.location.replace("login.html");
-        throw Error("Admin session expired.");
+        const message = data.message || "Your admin session is no longer authorized. Sign in again to upload this image.";
+        if (redirectOnAuthError) {
+            sessionStorage.removeItem(TOKEN);
+            sessionStorage.removeItem(EMAIL);
+            window.location.replace("login.html");
+        }
+        const error = new Error(message);
+        error.status = response.status;
+        throw error;
     }
+
     if (!response.ok || data.success === false) {
         const details = Array.isArray(data.errors) ? data.errors.join(" ") : "";
-        throw Error(data.message ? data.message + (details ? " " + details : "") : "Request failed.");
+        throw new Error(data.message ? data.message + (details ? " " + details : "") : "Request failed.");
     }
     return data;
 }
@@ -328,13 +339,17 @@ function render() {
                 }
 
                 status.textContent = "Uploading thumbnail…";
+                status.classList.remove("is-error");
                 input.disabled = true;
                 try {
                     const body = new FormData();
                     body.append("image", file);
                     const result = await request("/homepage-content/media-image", {
                         method: "POST",
-                        body
+                        body,
+                        // Keep the editor open on 401/403 so unsaved section
+                        // changes are not discarded by an automatic redirect.
+                        redirectOnAuthError: false
                     });
                     section[collection][itemIndex].imageUrl = result.imageUrl;
                     const imageField = socialCard.querySelector(
@@ -344,7 +359,10 @@ function render() {
                     status.textContent = "Thumbnail uploaded. Save homepage changes to publish.";
                     updateMediaThumbPreview(collection, itemIndex);
                 } catch (error) {
-                    status.textContent = error.message || "Thumbnail upload failed.";
+                    status.textContent = error.status === 401 || error.status === 403
+                        ? (error.message + " Your current edits are still here; copy nothing and sign in again in another tab if needed.")
+                        : (error.message || "Thumbnail upload failed.");
+                    status.classList.add("is-error");
                 } finally {
                     input.disabled = false;
                     input.value = "";
