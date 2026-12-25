@@ -14,6 +14,20 @@ const defaults = [
  { key:"orderProcess", label:"Order Process", eyebrow:"YOUR AQUATIC JOURNEY, MADE SIMPLE", heading:"From Our Store to Your Aquarium.", description:"From choosing your favourites to careful preparation, here's how your MIZUMI order moves from our store to you.", buttonText:"Explore Our Collection", buttonUrl:"shop.html", isActive:true, items:[{title:"Browse & Add to Cart",description:"Explore our collection of freshwater fish, aquatic plants and aquarium essentials. Add your favourites to your cart.",kicker:"EXPLORE",imageUrl:"https://placehold.co/1000x800/F2F2E8/173D35?text=Packing+Photo+01",imageAlt:"MIZUMI order packing photo one"},{title:"Pay Securely",description:"Review your order, provide your delivery details and complete checkout using the available payment options.",kicker:"CHECKOUT",imageUrl:"https://placehold.co/1000x800/E8EBE4/173D35?text=Packing+Photo+02",imageAlt:"MIZUMI order preparation photo"},{title:"Receive Your Order",description:"We carefully prepare and package your items for dispatch, with handling suited to the products in your order.",kicker:"DELIVERY",imageUrl:"https://placehold.co/1000x800/EDE9DF/173D35?text=Packing+Photo+03",imageAlt:"MIZUMI order delivery package"}] },
  { key:"storeLocation", label:"Store Location", heading:"Visit MIZUMI Aquatics", description:"Find our store in Ranaghat, West Bengal.", buttonText:"Get Directions", buttonUrl:"https://www.google.com/maps/dir/?api=1&destination=Ranaghat%2C%20West%20Bengal", isActive:true },
  { key:"services", label:"Our Services", eyebrow:"WHAT WE CAN DO FOR YOU", heading:"More Than Just an Aquarium Store", description:"Explore aquarium services for your home and commercial spaces.", isActive:true, items:[{title:"A Tank Made Just for You",description:"Tell us where you want your aquarium and how big it should be. We’ll help make a tank that fits your space.",tag:"CUSTOM AQUARIUMS",kicker:"MADE FOR YOUR SPACE",imageUrl:"https://schoolofscape.com.au/cdn/shop/collections/fish-section-photo.png?v=1772109203",imageAlt:"Custom freshwater aquarium",buttonText:"LET’S BUILD IT",buttonUrl:"contact.html"},{title:"A Beautiful Underwater Garden",description:"We arrange water plants, rocks and driftwood to make your aquarium look like a little piece of nature.",tag:"AQUASCAPING",kicker:"A LITTLE BIT OF NATURE",imageUrl:"https://aquaessentials.co.uk/cdn/shop/files/aqua-aquascape.png?v=1782830466&width=940",imageAlt:"Nature-inspired aquascape",buttonText:"DESIGN MY AQUARIUM",buttonUrl:"contact.html"},{title:"Aquariums for Your Business",description:"Want an aquarium in your restaurant, hotel or office? We can help plan and set it up for you.",tag:"COMMERCIAL AQUARIUMS",kicker:"FOR SHOPS & BUSINESSES",imageUrl:"https://images.trvl-media.com/lodging/45000000/44220000/44216800/44216724/4824f287.jpg?impolicy=resizecrop&ra=fill&rh=575&rw=575",imageAlt:"Large aquarium installation in a hotel lobby",buttonText:"TALK ABOUT YOUR IDEA",buttonUrl:"contact.html"}] },
+ { key:"socialMedia", label:"Instagram & YouTube Showcase", isActive:true,
+   instagramActive:true, instagramEyebrow:"FROM OUR INSTAGRAM",
+   instagramHeading:"Straight from our tanks, every day",
+   instagramDescription:"New arrivals, species close-ups and a look behind the scenes at MIZUMI Aquatics.",
+   instagramButtonText:"Follow @mizumiaquatics_",
+   instagramButtonUrl:"https://www.instagram.com/mizumiaquatics_/",
+   instagramItems:[],
+   youtubeActive:true, youtubeEyebrow:"ON OUR YOUTUBE",
+   youtubeHeading:"Watch the fish, before they swim home",
+   youtubeDescription:"Species stories, care guides and new discoveries from the MIZUMI fish room.",
+   youtubeButtonText:"Subscribe",
+   youtubeButtonUrl:"",
+   youtubeItems:[]
+ },
  { key:"cta", label:"Closing Call to Action", heading:"Ready to Build Your Underwater World?", description:"Explore our collection or talk to us about your aquarium.", buttonText:"Contact Us", buttonUrl:"contact.html", isActive:true }
 ];
 
