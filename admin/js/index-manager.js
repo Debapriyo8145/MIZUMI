@@ -12,6 +12,7 @@ if (sessionStorage.getItem(EMAIL)) $("adminEmail").textContent = sessionStorage.
 let sections = [];
 let hero = {};
 const DRAFT_KEY = "mizumiIndexManagerDraft";
+const uploadingMediaItems = new WeakSet();
 
 function persistDraft() {
     try {
@@ -355,7 +356,15 @@ function render() {
                 if (!file) return;
                 const collection = input.dataset.collection;
                 const itemIndex = Number(input.dataset.index);
+                const item = section[collection]?.[itemIndex];
+                if (!item) return;
                 const status = input.parentElement.querySelector("[data-media-upload-status]");
+
+                if (uploadingMediaItems.has(item)) {
+                    status.textContent = "A thumbnail upload is already in progress for this card.";
+                    status.classList.add("is-error");
+                    return;
+                }
 
                 const fileExtension = file.name.split(".").pop()?.toLowerCase();
                 const supportedExtensions = ["jpg", "jpeg", "png", "webp"];
@@ -378,6 +387,7 @@ function render() {
 
                 status.textContent = "Uploading thumbnail…";
                 status.classList.remove("is-error");
+                uploadingMediaItems.add(item);
                 input.disabled = true;
                 try {
                     const body = new FormData();
@@ -389,20 +399,34 @@ function render() {
                         // changes are not discarded by an automatic redirect.
                         redirectOnAuthError: false
                     });
-                    section[collection][itemIndex].imageUrl = result.imageUrl;
+                    const currentIndex = section[collection].indexOf(item);
+                    if (currentIndex < 0) return;
+                    item.imageUrl = result.imageUrl;
                     persistDraft();
-                    const imageField = socialCard.querySelector(
-                        `[data-media-field="imageUrl"][data-collection="${collection}"][data-index="${itemIndex}"]`
+                    const currentCard = document.querySelector(
+                        `[data-media-item][data-collection="${collection}"][data-index="${currentIndex}"]`
                     );
+                    const imageField = currentCard?.querySelector('[data-media-field="imageUrl"]');
                     if (imageField) imageField.value = result.imageUrl;
-                    status.textContent = "Thumbnail uploaded. Save homepage changes to publish.";
-                    updateMediaThumbPreview(collection, itemIndex);
+                    const currentStatus = currentCard?.querySelector("[data-media-upload-status]");
+                    if (currentStatus) {
+                        currentStatus.textContent = "Thumbnail uploaded. Save homepage changes to publish.";
+                        currentStatus.classList.remove("is-error");
+                    }
+                    updateMediaThumbPreview(collection, currentIndex);
                 } catch (error) {
-                    status.textContent = error.status === 401 || error.status === 403
+                    const currentIndex = section[collection].indexOf(item);
+                    const currentCard = currentIndex < 0 ? null : document.querySelector(
+                        `[data-media-item][data-collection="${collection}"][data-index="${currentIndex}"]`
+                    );
+                    const currentStatus = currentCard?.querySelector("[data-media-upload-status]");
+                    const targetStatus = currentStatus || (status.isConnected ? status : null);
+                    if (targetStatus) targetStatus.textContent = error.status === 401 || error.status === 403
                         ? (error.message + " Your current edits have been kept on this page. Copy them before refreshing or signing in again.")
                         : (error.message || "Thumbnail upload failed.");
-                    status.classList.add("is-error");
+                    targetStatus?.classList.add("is-error");
                 } finally {
+                    uploadingMediaItems.delete(item);
                     input.disabled = false;
                     input.value = "";
                 }

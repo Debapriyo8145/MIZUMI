@@ -26,8 +26,10 @@ import homepageContentRoutes from "./routes/homepageContentRoutes.js";
 import settingsRoutes from "./routes/settingsRoutes.js";
 import shippingRoutes from "./routes/shippingRoutes.js";
 import productCategoryRoutes from "./routes/productCategoryRoutes.js";
+import { mountProductImageStaticDirectories } from "./middleware/productImageStatic.js";
 import {
     uploadDirectory,
+    homepageMediaUploadDirectory,
     ensureUploadDirectory
 } from "./config/uploads.js";
 
@@ -94,14 +96,10 @@ app.use(helmet({
 // Create the upload directory if it does not exist.
 ensureUploadDirectory();
 
-// Serve product images from the local uploads directory.
-app.use(
-    "/uploads/products",
-    express.static(uploadDirectory, {
-        maxAge: "7d",
-        immutable: true
-    })
-);
+// Keep the public image URL stable. In development, Index Manager thumbnails
+// live outside the Live Server workspace and are checked first; existing and
+// regular product images continue to be served from the product directory.
+mountProductImageStaticDirectories(app, [homepageMediaUploadDirectory, uploadDirectory]);
 
 // =====================================================
 // API ROUTES

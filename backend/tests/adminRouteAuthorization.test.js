@@ -30,6 +30,7 @@ const restrictedRoutes = [
     ["GET", "/api/v1/settings"],
     ["PUT", "/api/v1/settings"],
     ["PUT", "/api/v1/homepage-content"],
+    ["POST", "/api/v1/homepage-content/media-image"],
     ["POST", "/api/v1/reviews"],
     ["DELETE", `/api/v1/reviews/${id}`],
     ["GET", "/api/v1/contact"],

@@ -5,7 +5,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
-import { publicApiUrl, uploadDirectory } from "../config/uploads.js";
+import { publicApiUrl, homepageMediaUploadDirectory } from "../config/uploads.js";
 
 const PAGE_ID = "homepage-content";
 
@@ -108,10 +108,10 @@ export async function uploadHomepageMediaThumbnail(req, res) {
   }
 
   await validateImageBuffer(req.file.buffer);
-  await fs.mkdir(uploadDirectory, { recursive:true });
+  await fs.mkdir(homepageMediaUploadDirectory, { recursive:true });
 
   const filename = `homepage-social-${randomUUID()}.webp`;
-  savedPath = path.join(uploadDirectory, filename);
+  savedPath = path.join(homepageMediaUploadDirectory, filename);
 
   await sharp(req.file.buffer, { limitInputPixels:40000000, failOn:"error" })
    .rotate()
