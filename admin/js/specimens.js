@@ -325,38 +325,141 @@ function closeForm() {
     if (lastFocusedElement?.focus) lastFocusedElement.focus();
 }
 
+function setSlotStatus(key, text, isError = false) {
+    const status = $("imageStatus-" + key);
+    if (!status) return;
+    status.textContent = text;
+    status.classList.toggle("is-error", isError);
+}
+
+function acceptImageFile(key, file) {
+    if (!file) return;
+
+    const extension = String(file.name || "").split(".").pop().toLowerCase();
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    const allowedExtensions = new Set(["jpg", "jpeg", "png", "webp"]);
+
+    if (!allowedTypes.has(file.type) && !allowedExtensions.has(extension)) {
+        setSlotStatus(key, "Unsupported file. Choose JPG, PNG or WEBP.", true);
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        setSlotStatus(key, "This image is larger than 5 MB.", true);
+        return;
+    }
+
+    clearObjectUrl(key);
+    selectedFiles.delete(key);
+    const input = $("imageFile-" + key);
+    if (input && input.files?.[0] !== file) {
+        // The original File object remains in selectedFiles; the picker
+        // does not need to be assigned programmatically.
+    }
+
+    let objectUrl;
+    try {
+        objectUrl = URL.createObjectURL(file);
+    } catch (error) {
+        setSlotStatus(key, "The selected image could not be opened. Try another file.", true);
+        console.error("Specimen image preview:", error);
+        return;
+    }
+
+    const probe = new Image();
+    probe.onload = () => {
+        objectUrls.set(key, objectUrl);
+        selectedFiles.set(key, file);
+        setSlotStatus(key, `Selected: ${file.name}`);
+        $("formError").textContent = "";
+        syncPlacementMap();
+    };
+    probe.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        setSlotStatus(key, "This file is not a readable image. Try another JPG, PNG or WEBP.", true);
+    };
+    probe.src = objectUrl;
+}
+
+function openImagePicker(key) {
+    const input = $("imageFile-" + key);
+    if (!input) {
+        setSlotStatus(key, "The image picker is unavailable. Refresh the admin page.", true);
+        return;
+    }
+
+    try {
+        // showPicker() is called directly from the trusted button click.
+        if (typeof input.showPicker === "function") input.showPicker();
+        else input.click();
+    } catch (error) {
+        try {
+            input.click();
+        } catch (fallbackError) {
+            setSlotStatus(key, "Your browser could not open the file picker. Drag an image into the preview area instead.", true);
+            console.error("Specimen file picker:", error, fallbackError);
+        }
+    }
+}
+
 function installImageSlotEvents() {
+    document.querySelectorAll("[data-open-file]").forEach(button => {
+        button.addEventListener("click", event => {
+            event.preventDefault();
+            openImagePicker(button.dataset.openFile);
+        });
+    });
+
     document.querySelectorAll("[data-image-file]").forEach(input => {
         input.addEventListener("change", () => {
-            const key = input.dataset.imageFile;
             const file = input.files?.[0];
-            clearObjectUrl(key);
-            selectedFiles.delete(key);
+            if (file) acceptImageFile(input.dataset.imageFile, file);
+        });
+        input.addEventListener("cancel", () => {
+            setSlotStatus(input.dataset.imageFile, "No new image selected.");
+        });
+    });
 
-            if (file) {
-                const allowed = ["image/jpeg", "image/png", "image/webp"];
-                if (!allowed.includes(file.type)) {
-                    input.value = "";
-                    $("formError").textContent = "Choose a JPG, PNG or WEBP image for " + key + ".";
-                    return;
-                }
-                if (file.size > 5 * 1024 * 1024) {
-                    input.value = "";
-                    $("formError").textContent = "Each image must be 5 MB or smaller.";
-                    return;
-                }
-                const objectUrl = URL.createObjectURL(file);
-                objectUrls.set(key, objectUrl);
-                selectedFiles.set(key, file);
-                $("formError").textContent = "";
+    document.querySelectorAll("[data-image-drop]").forEach(target => {
+        const key = target.dataset.imageDrop;
+        target.addEventListener("dragover", event => {
+            event.preventDefault();
+            target.classList.add("is-drag-over");
+        });
+        target.addEventListener("dragleave", event => {
+            if (!target.contains(event.relatedTarget)) target.classList.remove("is-drag-over");
+        });
+        target.addEventListener("drop", event => {
+            event.preventDefault();
+            target.classList.remove("is-drag-over");
+            const file = [...(event.dataTransfer?.files || [])]
+                .find(item => item.type.startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(item.name));
+            if (!file) {
+                setSlotStatus(key, "Drop a JPG, PNG or WEBP image here.", true);
+                return;
             }
-            syncPlacementMap();
+            const input = $("imageFile-" + key);
+            if (input) input.value = "";
+            acceptImageFile(key, file);
+        });
+        target.addEventListener("keydown", event => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            openImagePicker(key);
         });
     });
 
     document.querySelectorAll("[data-image-url]").forEach(input => {
-        input.addEventListener("input", () => syncPlacementMap());
-        input.addEventListener("change", () => syncPlacementMap());
+        const updateFromUrl = () => {
+            const key = input.dataset.imageUrl;
+            clearObjectUrl(key);
+            selectedFiles.delete(key);
+            const fileInput = $("imageFile-" + key);
+            if (fileInput) fileInput.value = "";
+            setSlotStatus(key, input.value.trim() ? "Using image URL. Save to apply." : "No image selected.");
+            syncPlacementMap();
+        };
+        input.addEventListener("input", updateFromUrl);
+        input.addEventListener("change", updateFromUrl);
     });
 
     document.querySelectorAll("[data-clear-image]").forEach(button => {
@@ -366,6 +469,7 @@ function installImageSlotEvents() {
             selectedFiles.delete(key);
             $("imageFile-" + key).value = "";
             $("imageUrl-" + key).value = "";
+            setSlotStatus(key, "Image placement cleared. Save to apply.");
             syncPlacementMap();
         });
     });
