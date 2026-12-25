@@ -54,3 +54,97 @@ test("rejects oversized text and URL values", () => {
   next[0].buttonUrl = "a".repeat(1001);
   assert.equal(validateHomepageSections(next, defaults).valid, false);
 });
+
+const socialDefaults = [{
+  key: "socialMedia",
+  label: "Instagram & YouTube Showcase",
+  isActive: true,
+  instagramActive: true,
+  instagramEyebrow: "FROM OUR INSTAGRAM",
+  instagramHeading: "Straight from our tanks, every day",
+  instagramDescription: "New arrivals and species close-ups.",
+  instagramButtonText: "Follow Instagram",
+  instagramButtonUrl: "https://www.instagram.com/example/",
+  instagramItems: [],
+  youtubeActive: true,
+  youtubeEyebrow: "ON OUR YOUTUBE",
+  youtubeHeading: "Watch the fish",
+  youtubeDescription: "Species stories and care guides.",
+  youtubeButtonText: "Subscribe",
+  youtubeButtonUrl: "",
+  youtubeItems: []
+}];
+
+test("accepts independently managed Instagram and YouTube media cards", () => {
+  const sections = structuredClone(socialDefaults);
+  sections[0].instagramItems.push({
+    title: "New Goldfish arrivals",
+    description: "A look at this week's arrivals.",
+    imageUrl: "https://images.example/goldfish.webp",
+    imageAlt: "Red and white fancy goldfish",
+    url: "https://www.instagram.com/p/example/"
+  });
+  sections[0].youtubeItems.push({
+    title: "How to acclimatise new fish",
+    description: "A practical care guide.",
+    imageUrl: "https://images.example/acclimation.webp",
+    imageAlt: "Aquarium fish acclimatisation",
+    url: "https://www.youtube.com/watch?v=example"
+  });
+
+  const result = validateHomepageSections(sections, socialDefaults);
+  assert.equal(result.valid, true);
+  assert.equal(result.sections[0].instagramItems.length, 1);
+  assert.equal(result.sections[0].youtubeItems.length, 1);
+});
+
+test("rejects social media cards without a title, thumbnail or destination", () => {
+  const sections = structuredClone(socialDefaults);
+  sections[0].instagramItems = [{
+    title: "Incomplete post",
+    imageUrl: "https://images.example/post.webp",
+    imageAlt: "Post"
+  }];
+  const result = validateHomepageSections(sections, socialDefaults);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.includes("destination URL")));
+});
+
+test("rejects unsafe media destinations and non-HTTPS thumbnail URLs", () => {
+  for (const [field, value] of [
+    ["url", "javascript:alert(1)"],
+    ["imageUrl", "http://images.example/post.webp"]
+  ]) {
+    const sections = structuredClone(socialDefaults);
+    sections[0].youtubeItems = [{
+      title: "Unsafe item",
+      imageUrl: "https://images.example/good.webp",
+      imageAlt: "Video thumbnail",
+      url: "https://youtube.com/watch?v=example",
+      [field]: value
+    }];
+    assert.equal(validateHomepageSections(sections, socialDefaults).valid, false);
+  }
+});
+
+test("limits each social media feed to twelve cards", () => {
+  const sections = structuredClone(socialDefaults);
+  sections[0].instagramItems = Array.from({ length: 13 }, (_, index) => ({
+    title: `Post ${index + 1}`,
+    imageUrl: "https://images.example/post.webp",
+    imageAlt: "Post",
+    url: "https://www.instagram.com/p/example/"
+  }));
+  const result = validateHomepageSections(sections, socialDefaults);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.includes("at most 12 items")));
+});
+
+test("supports turning Instagram and YouTube feeds off independently", () => {
+  const sections = structuredClone(socialDefaults);
+  sections[0].instagramActive = false;
+  const result = validateHomepageSections(sections, socialDefaults);
+  assert.equal(result.valid, true);
+  assert.equal(result.sections[0].instagramActive, false);
+  assert.equal(result.sections[0].youtubeActive, true);
+});
