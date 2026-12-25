@@ -11,22 +11,55 @@ import { generateSpecimenId } from "../utils/specimenIdGenerator.js";
 
 const STATUSES = new Set(["available", "reserved", "sold", "quarantined", "removed"]);
 const SEXES = new Set(["male", "female", "unknown", "not_applicable"]);
-const AVAILABLE_PRESENTATION_TEMPLATES = new Set(["template-01"]);
+const IMAGE_SECTION_KEYS = [
+    "hero", "gallery2", "gallery3", "gallery4",
+    "storySpecies", "storyProfile", "storyCare", "extra"
+];
 
 function cleanText(value, max = 3000) {
     return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+function normalizeImageUrl(value) {
+    const url = cleanText(value, 1000);
+    if (!url) return "";
+    let parsed;
+    try { parsed = new URL(url); } catch { throw new Error("Each specimen image must be a valid URL."); }
+    if (!["https:", "http:"].includes(parsed.protocol)) throw new Error("Invalid specimen image URL.");
+    return url;
+}
+
 function normalizeImages(value) {
     if (!Array.isArray(value)) return [];
-    return value.slice(0, 8).map(item => {
-        const url = cleanText(item, 1000);
-        if (!url) return "";
-        let parsed;
-        try { parsed = new URL(url); } catch { throw new Error("Each specimen image must be a valid URL."); }
-        if (!["https:", "http:"].includes(parsed.protocol)) throw new Error("Invalid specimen image URL.");
-        return url;
-    }).filter(Boolean);
+    return value.slice(0, 8).map(normalizeImageUrl).filter(Boolean);
+}
+
+function normalizeImageSections(value, legacyImages = []) {
+    const legacy = normalizeImages(legacyImages);
+    const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    const supplied = IMAGE_SECTION_KEYS.some(key => Object.prototype.hasOwnProperty.call(source, key));
+    const sections = {};
+
+    IMAGE_SECTION_KEYS.forEach((key, index) => {
+        sections[key] = supplied
+            ? normalizeImageUrl(source[key])
+            : (legacy[index] || "");
+    });
+
+    return sections;
+}
+
+function flattenImageSections(sections) {
+    return IMAGE_SECTION_KEYS.map(key => sections[key]).filter(Boolean);
+}
+
+function getCurrentImageSections(specimen) {
+    const raw = specimen.imageSections?.toObject?.() || specimen.imageSections || {};
+    const hasAssignedImages = IMAGE_SECTION_KEYS.some(key => Boolean(raw[key]));
+    if (hasAssignedImages) {
+        return Object.fromEntries(IMAGE_SECTION_KEYS.map(key => [key, cleanText(raw[key], 1000)]));
+    }
+    return normalizeImageSections(null, specimen.images || []);
 }
 
 function normalizePayload(body, { creating = false } = {}) {
@@ -37,11 +70,6 @@ function normalizePayload(body, { creating = false } = {}) {
     if (!title) throw new Error("Specimen title is required.");
     if (!Number.isFinite(price) || price < 0 || price > 10000000) throw new Error("Enter a valid selling price.");
 
-    const presentationTemplate = body.presentationTemplate || "template-01";
-    if (!AVAILABLE_PRESENTATION_TEMPLATES.has(presentationTemplate)) {
-        throw new Error("That premium presentation template is not available yet.");
-    }
-
     const sizeValue = body.size?.value === "" || body.size?.value == null ? null : Number(body.size.value);
     if (sizeValue !== null && (!Number.isFinite(sizeValue) || sizeValue < 0 || sizeValue > 10000)) {
         throw new Error("Enter a valid specimen size.");
@@ -50,7 +78,6 @@ function normalizePayload(body, { creating = false } = {}) {
     const payload = {
         species,
         title,
-        presentationTemplate,
         variety: cleanText(body.variety, 120),
         grade: cleanText(body.grade, 80),
         sex: SEXES.has(body.sex) ? body.sex : "unknown",
@@ -61,11 +88,15 @@ function normalizePayload(body, { creating = false } = {}) {
         },
         price,
         description: cleanText(body.description, 3000),
-        images: normalizeImages(body.images),
+        imageSections: normalizeImageSections(body.imageSections, body.images),
+        images: [],
         videoUrl: cleanText(body.videoUrl, 1000),
         careNotes: cleanText(body.careNotes, 2000),
         isPublished: body.isPublished === true
     };
+
+    payload.images = flattenImageSections(payload.imageSections);
+    if (payload.images.length > 8) throw new Error("A specimen can have up to 8 assigned photographs.");
 
     if (body.acquisitionCost !== undefined) {
         const cost = Number(body.acquisitionCost);
@@ -84,7 +115,7 @@ function normalizePayload(body, { creating = false } = {}) {
 }
 
 function publicFields(query) {
-    return query.select("specimenId species variety title presentationTemplate grade sex size price description images videoUrl status isPublished careNotes createdAt updatedAt");
+    return query.select("specimenId species variety title grade sex size price description images imageSections videoUrl status isPublished careNotes createdAt updatedAt");
 }
 
 export async function getPublicSpecimens(req, res) {
@@ -236,7 +267,20 @@ export async function uploadSpecimenImages(req, res) {
         const specimen = await FishSpecimen.findById(req.params.id);
         if (!specimen) return res.status(404).json({ success: false, message: "Specimen not found." });
         if (specimen.status === "sold") return res.status(409).json({ success: false, message: "Sold specimen images are locked." });
-        if (specimen.images.length + req.files.length > 8) return res.status(400).json({ success: false, message: "A specimen can have up to 8 images." });
+
+        const requestedSection = cleanText(req.body?.section, 40);
+        if (requestedSection && !IMAGE_SECTION_KEYS.includes(requestedSection)) {
+            return res.status(400).json({ success: false, message: "Choose a valid specimen image placement." });
+        }
+        if (requestedSection && req.files.length !== 1) {
+            return res.status(400).json({ success: false, message: "Upload one image per page placement." });
+        }
+
+        const sections = getCurrentImageSections(specimen);
+        const currentCount = flattenImageSections(sections).length;
+        if (!requestedSection && currentCount + req.files.length > 8) {
+            return res.status(400).json({ success: false, message: "A specimen can have up to 8 assigned photographs." });
+        }
 
         for (const file of req.files) {
             await validateImageBuffer(file.buffer);
@@ -254,9 +298,26 @@ export async function uploadSpecimenImages(req, res) {
             }
             savedFiles.push({ filename, url: `${publicApiUrl}/uploads/products/${filename}` });
         }
-        specimen.images.push(...savedFiles.map(file => file.url));
+
+        if (requestedSection) {
+            sections[requestedSection] = savedFiles[0].url;
+        } else {
+            const availableSlots = IMAGE_SECTION_KEYS.filter(key => !sections[key]);
+            if (savedFiles.length > availableSlots.length) {
+                throw new Error("There are not enough empty image placements for these uploads.");
+            }
+            savedFiles.forEach((file, index) => { sections[availableSlots[index]] = file.url; });
+        }
+
+        specimen.imageSections = sections;
+        specimen.images = flattenImageSections(sections);
         await specimen.save();
-        return res.status(201).json({ success: true, images: specimen.images });
+
+        return res.status(201).json({
+            success: true,
+            images: specimen.images,
+            imageSections: sections
+        });
     } catch (error) {
         for (const file of savedFiles) await fs.unlink(path.join(uploadDirectory, file.filename)).catch(() => {});
         if (error instanceof ImageValidationError) return res.status(400).json({ success: false, message: error.message });
