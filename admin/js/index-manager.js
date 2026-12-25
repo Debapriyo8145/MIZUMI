@@ -335,10 +335,12 @@ function render() {
 
                 if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
                     status.textContent = "Choose a JPG, PNG or WebP image.";
+                    status.classList.add("is-error");
                     return;
                 }
                 if (file.size > 5 * 1024 * 1024) {
                     status.textContent = "Image must be 5 MB or smaller.";
+                    status.classList.add("is-error");
                     return;
                 }
 
