@@ -1,5 +1,11 @@
 import HomepageContent from "../models/HomepageContent.js";
 import { validateHomepageSections } from "../utils/homepageContentValidation.js";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import sharp from "sharp";
+import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
+import { publicApiUrl, uploadDirectory } from "../config/uploads.js";
 
 const PAGE_ID = "homepage-content";
 
@@ -91,5 +97,46 @@ export async function updateHomepageContent(req,res) {
  } catch(error) {
   console.error("Update homepage content:",error);
   return res.status(500).json({success:false,message:"Could not save homepage content."});
+ }
+}
+
+export async function uploadHomepageMediaThumbnail(req, res) {
+ let savedPath = "";
+ try {
+  if (!req.file) {
+   return res.status(400).json({ success:false, message:"Choose an image to upload." });
+  }
+
+  await validateImageBuffer(req.file.buffer);
+  await fs.mkdir(uploadDirectory, { recursive:true });
+
+  const filename = `homepage-social-${randomUUID()}.webp`;
+  savedPath = path.join(uploadDirectory, filename);
+
+  await sharp(req.file.buffer, { limitInputPixels:40000000, failOn:"error" })
+   .rotate()
+   .resize({ width:1400, height:1400, fit:"inside", withoutEnlargement:true })
+   .webp({ quality:84, effort:5 })
+   .toFile(savedPath);
+
+  const stats = await fs.stat(savedPath);
+  if (stats.size > 5 * 1024 * 1024) {
+   await fs.unlink(savedPath).catch(() => {});
+   return res.status(400).json({ success:false, message:"The optimized thumbnail exceeds 5 MB." });
+  }
+
+  const imageUrl = `${publicApiUrl}/uploads/products/${filename}`;
+  return res.status(201).json({
+   success:true,
+   message:"Homepage media thumbnail uploaded.",
+   imageUrl
+  });
+ } catch(error) {
+  if (savedPath) await fs.unlink(savedPath).catch(() => {});
+  if (error instanceof ImageValidationError) {
+   return res.status(400).json({ success:false, message:error.message });
+  }
+  console.error("Upload homepage media thumbnail:", error);
+  return res.status(500).json({ success:false, message:"Could not upload this media thumbnail." });
  }
 }
