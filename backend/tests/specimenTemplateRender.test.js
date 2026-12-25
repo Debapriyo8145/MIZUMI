@@ -53,7 +53,7 @@ test("Template 01 renders the specimen gallery, details and enquiry using actual
     assert.match(html, /contact\.html\?specimen=MZ-01/);
     assert.match(html, /data-specimen-lightbox=/);
     assert.match(html, /spl-profile-card/);
-    assert.match(html, /Shipping &amp; handling/);
+    assert.match(html, /Shipping & handling/);
     assert.doesNotMatch(html, /Customer Reviews|Review\s*\(/i);
 });
 
