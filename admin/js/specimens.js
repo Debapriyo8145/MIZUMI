@@ -281,6 +281,10 @@ function populateImageSlots(specimen) {
     IMAGE_KEYS.forEach(key => {
         $("imageUrl-" + key).value = sections[key] || "";
         setImagePreview(key, imageUrl(sections[key]));
+        setSlotStatus(
+            key,
+            sections[key] ? "Saved image assigned · choose a new image to replace it." : "No image selected."
+        );
     });
     syncPlacementMap();
 }
