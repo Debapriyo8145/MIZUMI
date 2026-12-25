@@ -52,13 +52,12 @@ function initializeReveals() {
 
 function openSpecimen(specimen, specimens) {
     window.mizumiMerchandising?.trackSpecimenView(specimen.specimenId);
-    const registry = window.MIZUMI_SPECIMEN_TEMPLATES;
-    if (!registry) {
-        showUnavailable("The specimen presentation could not be loaded. Please try again.");
+    const presentation = window.MIZUMI_SPECIMEN_PRESENTATION;
+    if (!presentation || typeof presentation.render !== "function") {
+        showUnavailable("The specimen presentation could not be loaded. Please refresh and try again.");
         return;
     }
-    const templateId = registry.resolveId(specimen.presentationTemplate);
-    product.innerHTML = registry.render(templateId, specimen, {
+    product.innerHTML = presentation.render(specimen, {
         imageUrl,
         relatedSpecimens: relatedFor(specimen, specimens)
     });
