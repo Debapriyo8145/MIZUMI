@@ -1,5 +1,12 @@
 const SECTION_FIELDS = ["eyebrow", "heading", "description", "buttonText", "buttonUrl"];
 const ITEM_FIELDS = ["title", "description", "imageUrl", "imageAlt", "url", "buttonText", "buttonUrl", "tag", "kicker"];
+const SOCIAL_FIELDS = [
+  "instagramActive", "instagramEyebrow", "instagramHeading", "instagramDescription",
+  "instagramButtonText", "instagramButtonUrl", "instagramItems",
+  "youtubeActive", "youtubeEyebrow", "youtubeHeading", "youtubeDescription",
+  "youtubeButtonText", "youtubeButtonUrl", "youtubeItems"
+];
+const SOCIAL_ITEM_FIELDS = ["title", "description", "imageUrl", "imageAlt", "url", "tag"];
 const URL_FIELDS = new Set(["buttonUrl", "imageUrl", "url"]);
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -58,7 +65,11 @@ export function validateHomepageSections(input, defaults) {
       return null;
     }
 
-    const allowed = new Set(["key", "isActive", ...SECTION_FIELDS, ...(Array.isArray(base.items) ? ["items"] : [])]);
+    const allowed = new Set([
+      "key", "isActive", ...SECTION_FIELDS,
+      ...(Array.isArray(base.items) ? ["items"] : []),
+      ...(base.key === "socialMedia" ? SOCIAL_FIELDS : [])
+    ]);
     if (Object.keys(incoming).some(key => !allowed.has(key))) errors.push(`Section ${base.key} contains unsupported fields.`);
     if (incoming.isActive !== undefined && typeof incoming.isActive !== "boolean") {
       errors.push(`Section ${base.key}.isActive must be a boolean.`);
@@ -66,6 +77,76 @@ export function validateHomepageSections(input, defaults) {
 
     const result = { ...base, isActive: incoming.isActive === undefined ? base.isActive : incoming.isActive };
     validateStringFields(incoming, result, SECTION_FIELDS.filter(field => Object.hasOwn(base, field)), `Section ${base.key}`, errors);
+
+    if (base.key === "socialMedia") {
+      for (const field of ["instagramActive", "youtubeActive"]) {
+        if (incoming[field] !== undefined && typeof incoming[field] !== "boolean") {
+          errors.push(`Section socialMedia.${field} must be a boolean.`);
+        } else if (incoming[field] !== undefined) {
+          result[field] = incoming[field];
+        }
+      }
+
+      for (const field of SOCIAL_FIELDS.filter(value => !value.endsWith("Items") && !["instagramActive", "youtubeActive"].includes(value))) {
+        if (incoming[field] === undefined) continue;
+        const value = incoming[field];
+        if (typeof value !== "string") {
+          errors.push(`Section socialMedia.${field} must be a string.`);
+          continue;
+        }
+        const trimmed = value.trim();
+        const max = field.toLowerCase().includes("description") ? 600 : field.toLowerCase().includes("url") ? 1000 : 180;
+        if (trimmed.length > max) {
+          errors.push(`Section socialMedia.${field} exceeds ${max} characters.`);
+          continue;
+        }
+        if (field.toLowerCase().includes("url") && trimmed && !validContentUrl(trimmed)) {
+          errors.push(`Section socialMedia.${field} must be an HTTPS URL or a relative path.`);
+          continue;
+        }
+        result[field] = trimmed;
+      }
+
+      for (const collection of ["instagramItems", "youtubeItems"]) {
+        const items = incoming[collection] === undefined ? (base[collection] || []) : incoming[collection];
+        if (!Array.isArray(items) || items.length > 12) {
+          errors.push(`Section socialMedia.${collection} must contain at most 12 items.`);
+          continue;
+        }
+        result[collection] = items.map((item, index) => {
+          if (!isObject(item)) {
+            errors.push(`Section socialMedia.${collection} item ${index + 1} must be an object.`);
+            return {};
+          }
+          if (Object.keys(item).some(key => !SOCIAL_ITEM_FIELDS.includes(key))) {
+            errors.push(`Section socialMedia.${collection} item ${index + 1} contains unsupported fields.`);
+          }
+          const next = {};
+          for (const field of SOCIAL_ITEM_FIELDS) {
+            if (item[field] === undefined) continue;
+            if (typeof item[field] !== "string") {
+              errors.push(`Section socialMedia.${collection} item ${index + 1} ${field} must be a string.`);
+              continue;
+            }
+            const value = item[field].trim();
+            const max = field === "description" ? 300 : ["imageUrl", "url"].includes(field) ? 1000 : 180;
+            if (value.length > max) {
+              errors.push(`Section socialMedia.${collection} item ${index + 1} ${field} exceeds ${max} characters.`);
+              continue;
+            }
+            if (["imageUrl", "url"].includes(field) && value && !validContentUrl(value)) {
+              errors.push(`Section socialMedia.${collection} item ${index + 1} ${field} must be an HTTPS URL or relative path.`);
+              continue;
+            }
+            next[field] = value;
+          }
+          if (!next.title || !next.imageUrl || !next.url) {
+            errors.push(`Section socialMedia.${collection} item ${index + 1} needs a title, thumbnail URL and destination URL.`);
+          }
+          return next;
+        });
+      }
+    }
 
     if (Array.isArray(base.items)) {
       if (incoming.items !== undefined && (!Array.isArray(incoming.items) || incoming.items.length !== base.items.length)) {
