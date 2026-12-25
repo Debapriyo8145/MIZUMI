@@ -215,7 +215,7 @@
 
         return `
             <article
-                class="ps-template ps-template-01 mz-specimen-page spl-detail-page"
+                class="ps-template ps-template-01 premium-specimen-page mz-specimen-page spl-detail-page"
                 data-photos="${escape(JSON.stringify(images))}"
                 data-title="${escape(title)}"
             >
