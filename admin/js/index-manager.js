@@ -263,7 +263,7 @@ function getYoutubeThumbnail(value) {
         const url = new URL(String(value || "").trim());
         let id = "";
         if (url.hostname === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
-        else if (/(^|\\.)youtube\\.com$/i.test(url.hostname)) {
+        else if (/(^|\.)youtube\.com$/i.test(url.hostname)) {
             id = url.searchParams.get("v") || "";
             if (!id) {
                 const parts = url.pathname.split("/").filter(Boolean);
