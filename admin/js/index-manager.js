@@ -17,23 +17,34 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
 })[char]);
 
 async function request(path, options = {}) {
+    const {
+        redirectOnAuthError = true,
+        ...fetchOptions
+    } = options;
+
     const headers = {
         Accept: "application/json",
         Authorization: "Bearer " + token,
-        ...(options.headers || {})
+        ...(fetchOptions.headers || {})
     };
-    const response = await fetch(API + path, { ...options, headers });
+    const response = await fetch(API + path, { ...fetchOptions, headers });
     const data = await response.json().catch(() => ({}));
 
     if (response.status === 401 || response.status === 403) {
-        sessionStorage.removeItem(TOKEN);
-        sessionStorage.removeItem(EMAIL);
-        window.location.replace("login.html");
-        throw Error("Admin session expired.");
+        const message = data.message || "Your admin session is no longer authorized. Sign in again to upload this image.";
+        if (redirectOnAuthError) {
+            sessionStorage.removeItem(TOKEN);
+            sessionStorage.removeItem(EMAIL);
+            window.location.replace("login.html");
+        }
+        const error = new Error(message);
+        error.status = response.status;
+        throw error;
     }
+
     if (!response.ok || data.success === false) {
         const details = Array.isArray(data.errors) ? data.errors.join(" ") : "";
-        throw Error(data.message ? data.message + (details ? " " + details : "") : "Request failed.");
+        throw new Error(data.message ? data.message + (details ? " " + details : "") : "Request failed.");
     }
     return data;
 }
@@ -111,7 +122,11 @@ function renderMediaCollection(section, collection, label, description) {
             <div class="index-media-item-grid">
                 <label>Card title<input data-media-field="title" data-collection="${collection}" data-index="${index}" value="${esc(item.title)}" placeholder="e.g. New Goldfish arrival"></label>
                 <label>Thumbnail image URL<input data-media-field="imageUrl" data-collection="${collection}" data-index="${index}" value="${esc(item.imageUrl)}" placeholder="https://…"></label>
-                <label class="index-media-upload-field">Or upload thumbnail<input type="file" accept="image/jpeg,image/png,image/webp" data-media-upload data-collection="${collection}" data-index="${index}"><small data-media-upload-status>JPG, PNG or WebP · max 5 MB</small></label>
+                <div class="index-media-upload-field">
+                    <span class="index-media-upload-label">Or upload thumbnail</span>
+                    <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-media-upload data-collection="${collection}" data-index="${index}">
+                    <small data-media-upload-status role="status">JPG, PNG or WebP · max 5 MB</small>
+                </div>
                 <label>Destination URL<input data-media-field="url" data-collection="${collection}" data-index="${index}" value="${esc(item.url)}" placeholder="${isInstagram ? "Instagram post or reel URL" : "YouTube video URL"}"></label>
                 <label>Image alt text<input data-media-field="imageAlt" data-collection="${collection}" data-index="${index}" value="${esc(item.imageAlt)}" placeholder="Describe the image"></label>
                 <label class="wide">Short caption (optional)<textarea rows="2" data-media-field="description" data-collection="${collection}" data-index="${index}" placeholder="A short caption shown below or over the thumbnail">${esc(item.description)}</textarea></label>
@@ -328,21 +343,27 @@ function render() {
                     supportedExtensions.includes(fileExtension);
                 if (!hasSupportedImageType && !hasDevicePickerType) {
                     status.textContent = "Choose a JPG, PNG or WebP image.";
+                    status.classList.add("is-error");
                     return;
                 }
                 if (file.size > 5 * 1024 * 1024) {
                     status.textContent = "Image must be 5 MB or smaller.";
+                    status.classList.add("is-error");
                     return;
                 }
 
                 status.textContent = "Uploading thumbnail…";
+                status.classList.remove("is-error");
                 input.disabled = true;
                 try {
                     const body = new FormData();
                     body.append("image", file);
                     const result = await request("/homepage-content/media-image", {
                         method: "POST",
-                        body
+                        body,
+                        // Keep the editor open on 401/403 so unsaved section
+                        // changes are not discarded by an automatic redirect.
+                        redirectOnAuthError: false
                     });
                     section[collection][itemIndex].imageUrl = result.imageUrl;
                     const imageField = socialCard.querySelector(
@@ -352,7 +373,10 @@ function render() {
                     status.textContent = "Thumbnail uploaded. Save homepage changes to publish.";
                     updateMediaThumbPreview(collection, itemIndex);
                 } catch (error) {
-                    status.textContent = error.message || "Thumbnail upload failed.";
+                    status.textContent = error.status === 401 || error.status === 403
+                        ? (error.message + " Your current edits have been kept on this page. Copy them before refreshing or signing in again.")
+                        : (error.message || "Thumbnail upload failed.");
+                    status.classList.add("is-error");
                 } finally {
                     input.disabled = false;
                     input.value = "";
