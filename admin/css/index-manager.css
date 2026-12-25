@@ -67,3 +67,7 @@
 .index-media-thumb-preview img{display:block;width:104px;height:62px;object-fit:cover;background:#e9eee8}
 .index-media-thumb-preview span{color:var(--muted);font-size:9px}
 .index-media-thumb-preview [hidden]{display:none!important}
+.index-media-upload-field{display:flex;flex-direction:column;gap:6px}
+.index-media-upload-field input{width:100%;min-width:0;padding:7px;border:1px solid var(--border);background:#fff;color:var(--ink);font:10px var(--body)}
+.index-media-upload-field small{color:var(--muted);font-size:8px;font-weight:500}
+.index-media-upload-field input:disabled{opacity:.55;cursor:wait}
