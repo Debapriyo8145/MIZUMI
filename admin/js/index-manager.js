@@ -11,6 +11,30 @@ if (sessionStorage.getItem(EMAIL)) $("adminEmail").textContent = sessionStorage.
 
 let sections = [];
 let hero = {};
+const DRAFT_KEY = "mizumiIndexManagerDraft";
+
+function persistDraft() {
+    try {
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ sections, hero }));
+    } catch (error) {
+        console.warn("Could not preserve Index Manager draft:", error);
+    }
+}
+
+function restoreDraft() {
+    try {
+        const raw = sessionStorage.getItem(DRAFT_KEY);
+        if (!raw) return false;
+        const draft = JSON.parse(raw);
+        if (!draft || !Array.isArray(draft.sections) || !draft.hero || typeof draft.hero !== "object") return false;
+        sections = draft.sections;
+        hero = draft.hero;
+        return true;
+    } catch (error) {
+        console.warn("Could not restore Index Manager draft:", error);
+        return false;
+    }
+}
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -366,6 +390,7 @@ function render() {
                         redirectOnAuthError: false
                     });
                     section[collection][itemIndex].imageUrl = result.imageUrl;
+                    persistDraft();
                     const imageField = socialCard.querySelector(
                         `[data-media-field="imageUrl"][data-collection="${collection}"][data-index="${itemIndex}"]`
                     );
@@ -390,6 +415,7 @@ function render() {
                 if (!Array.isArray(section[collection])) section[collection] = [];
                 if (section[collection].length >= 12) return;
                 section[collection].push({ title: "", description: "", imageUrl: "", imageAlt: "", url: "", tag: "" });
+                persistDraft();
                 render();
             });
         });
@@ -399,6 +425,7 @@ function render() {
                 const collection = button.dataset.removeMedia;
                 const itemIndex = Number(button.dataset.index);
                 section[collection].splice(itemIndex, 1);
+                persistDraft();
                 render();
             });
         });
@@ -438,7 +465,11 @@ async function load() {
         ]);
         sections = content.sections || [];
         hero = heroResult.hero || {};
+        const recoveredDraft = restoreDraft();
         render();
+        if (recoveredDraft) {
+            message("Recovered your unsaved Index Manager changes after the page refreshed. Save homepage changes to publish them.");
+        }
     } catch (error) {
         $("indexSectionEditor").textContent = error.message;
         message(error.message, true);
@@ -464,6 +495,7 @@ async function save() {
             body: JSON.stringify({ sections })
         });
         sections = result.sections || sections;
+        sessionStorage.removeItem(DRAFT_KEY);
         message("Homepage content saved successfully.");
         render();
     } catch (error) {
@@ -474,6 +506,8 @@ async function save() {
     }
 }
 
+$("indexSectionEditor").addEventListener("input", persistDraft);
+$("indexSectionEditor").addEventListener("change", persistDraft);
 $("saveIndexContent").addEventListener("click", save);
 $("logoutButton").addEventListener("click", () => {
     sessionStorage.removeItem(TOKEN);
