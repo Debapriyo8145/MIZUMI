@@ -12,7 +12,6 @@ const IMAGE_KEYS = [
 let records = [];
 let selectedFiles = new Map();
 let objectUrls = new Map();
-let previewTimer = null;
 let lastFocusedElement = null;
 
 const headers = () => ({
@@ -207,12 +206,6 @@ function syncPlacementMap() {
         $("grade").value.trim() ? "Grade " + $("grade").value.trim() : ""
     ].filter(Boolean).join(" · ") || "Species details";
     $("mapPrice").textContent = money($("price").value);
-    scheduleFullPreview();
-}
-
-function scheduleFullPreview() {
-    clearTimeout(previewTimer);
-    previewTimer = setTimeout(renderFullPreview, 180);
 }
 
 function getFormImageSections() {
@@ -252,14 +245,19 @@ function specimenFromForm() {
 function renderFullPreview() {
     const renderer = window.MIZUMI_SPECIMEN_PRESENTATION;
     if (!renderer || typeof renderer.render !== "function") return;
-    const specimen = specimenFromForm();
-    const html = renderer.render(specimen, {
-        preview: true,
-        imageUrl: value => imageUrl(value) || value || "",
-        relatedSpecimens: []
-    });
-    $("fullSpecimenPreview").innerHTML = html;
-    $("fullSpecimenPreview").querySelectorAll("[data-reveal]").forEach(node => node.classList.add("is-visible"));
+    try {
+        const specimen = specimenFromForm();
+        const html = renderer.render(specimen, {
+            preview: true,
+            imageUrl: value => imageUrl(value) || value || "",
+            relatedSpecimens: []
+        });
+        $("fullSpecimenPreview").innerHTML = html;
+        $("fullSpecimenPreview").querySelectorAll("[data-reveal]").forEach(node => node.classList.add("is-visible"));
+    } catch (error) {
+        console.error("Render specimen preview:", error);
+        $("fullSpecimenPreview").innerHTML = '<p class="specimen-preview-error" role="alert">The full preview could not be rendered. Your editor and image selections are still available.</p>';
+    }
 }
 
 function openFullPreview() {
