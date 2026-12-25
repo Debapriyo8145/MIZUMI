@@ -309,6 +309,7 @@ function renderMediaCollection(section, collection, label, description) {
             <div class="index-media-item-grid">
                 <label>Card title<input data-media-field="title" data-collection="${collection}" data-index="${index}" value="${esc(item.title)}" placeholder="e.g. New Goldfish arrival"></label>
                 <label>Thumbnail image URL<input data-media-field="imageUrl" data-collection="${collection}" data-index="${index}" value="${esc(item.imageUrl)}" placeholder="https://…"></label>
+                <label class="index-media-upload-field">Or upload thumbnail<input type="file" accept="image/jpeg,image/png,image/webp" data-media-upload data-collection="${collection}" data-index="${index}"><small data-media-upload-status>JPG, PNG or WebP · max 5 MB</small></label>
                 <label>Destination URL<input data-media-field="url" data-collection="${collection}" data-index="${index}" value="${esc(item.url)}" placeholder="${isInstagram ? "Instagram post or reel URL" : "YouTube video URL"}"></label>
                 <label>Image alt text<input data-media-field="imageAlt" data-collection="${collection}" data-index="${index}" value="${esc(item.imageAlt)}" placeholder="Describe the image"></label>
                 <label class="wide">Short caption (optional)<textarea rows="2" data-media-field="description" data-collection="${collection}" data-index="${index}" placeholder="A short caption shown below or over the thumbnail">${esc(item.description)}</textarea></label>
@@ -523,6 +524,49 @@ function render() {
             };
             input.addEventListener("input", update);
             input.addEventListener("change", update);
+        });
+
+        socialCard.querySelectorAll("[data-media-upload]").forEach(input => {
+            input.addEventListener("change", async () => {
+                const file = input.files?.[0];
+                if (!file) return;
+                const collection = input.dataset.collection;
+                const itemIndex = Number(input.dataset.index);
+                const status = input.parentElement.querySelector("[data-media-upload-status]");
+
+                if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                    status.textContent = "Choose a JPG, PNG or WebP image.";
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    status.textContent = "Image must be 5 MB or smaller.";
+                    return;
+                }
+
+                status.textContent = "Uploading thumbnail…";
+                input.disabled = true;
+                try {
+                    const body = new FormData();
+                    body.append("image", file);
+                    const result = await request("/homepage-content/media-image", {
+                        method: "POST",
+                        body
+                    });
+                    section[collection][itemIndex].imageUrl = result.imageUrl;
+                    const imageField = socialCard.querySelector(
+                        `[data-media-field="imageUrl"][data-collection="${collection}"][data-index="${itemIndex}"]`
+                    );
+                    if (imageField) imageField.value = result.imageUrl;
+                    status.textContent = "Thumbnail uploaded. Save homepage changes to publish.";
+                    updateMediaThumbPreview(collection, itemIndex);
+                    syncPreview("socialMedia");
+                } catch (error) {
+                    status.textContent = error.message || "Thumbnail upload failed.";
+                } finally {
+                    input.disabled = false;
+                    input.value = "";
+                }
+            });
         });
 
         socialCard.querySelectorAll("[data-add-media]").forEach(button => {
