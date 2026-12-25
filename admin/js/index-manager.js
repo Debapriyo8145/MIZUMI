@@ -122,7 +122,11 @@ function renderMediaCollection(section, collection, label, description) {
             <div class="index-media-item-grid">
                 <label>Card title<input data-media-field="title" data-collection="${collection}" data-index="${index}" value="${esc(item.title)}" placeholder="e.g. New Goldfish arrival"></label>
                 <label>Thumbnail image URL<input data-media-field="imageUrl" data-collection="${collection}" data-index="${index}" value="${esc(item.imageUrl)}" placeholder="https://…"></label>
-                <label class="index-media-upload-field">Or upload thumbnail<input type="file" accept="image/jpeg,image/png,image/webp" data-media-upload data-collection="${collection}" data-index="${index}"><small data-media-upload-status>JPG, PNG or WebP · max 5 MB</small></label>
+                <div class="index-media-upload-field">
+                    <span class="index-media-upload-label">Or upload thumbnail</span>
+                    <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-media-upload data-collection="${collection}" data-index="${index}">
+                    <small data-media-upload-status role="status">JPG, PNG or WebP · max 5 MB</small>
+                </div>
                 <label>Destination URL<input data-media-field="url" data-collection="${collection}" data-index="${index}" value="${esc(item.url)}" placeholder="${isInstagram ? "Instagram post or reel URL" : "YouTube video URL"}"></label>
                 <label>Image alt text<input data-media-field="imageAlt" data-collection="${collection}" data-index="${index}" value="${esc(item.imageAlt)}" placeholder="Describe the image"></label>
                 <label class="wide">Short caption (optional)<textarea rows="2" data-media-field="description" data-collection="${collection}" data-index="${index}" placeholder="A short caption shown below or over the thumbnail">${esc(item.description)}</textarea></label>
