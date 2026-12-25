@@ -99,6 +99,14 @@ jobs:
           node --check admin/js/about-manager.js
           node --check js/api-config.js
           node --check js/account.js
+      - name: Check homepage social showcase and content manager syntax
+        run: |
+          node --check backend/controllers/homepageContentController.js
+          node --check backend/utils/homepageContentValidation.js
+          node --check backend/routes/homepageContentRoutes.js
+          node --check admin/js/index-manager.js
+          node --check js/index-content.js
+          node --test backend/tests/homepageContentValidation.test.js
       - name: Check remaining customer storefront and newsletter syntax
         run: |
           node --check backend/app.js
