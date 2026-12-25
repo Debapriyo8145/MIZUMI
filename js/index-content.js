@@ -24,6 +24,83 @@
    if(section.buttonUrl !== undefined) button.href = safeUrl(section.buttonUrl);
   }
  };
+ const safeText = value => String(value ?? "");
+ const renderSocialItems = (items, platform) => {
+  if(!Array.isArray(items)) return "";
+  return items.slice(0,12).filter(item => item && item.title && item.imageUrl && item.url).map(item => {
+   const href = safeUrl(item.url);
+   const image = safeUrl(item.imageUrl);
+   const title = safeText(item.title);
+   const description = safeText(item.description || "");
+   const alt = safeText(item.imageAlt || item.title);
+   const isExternal = /^https:\/\//i.test(href);
+   if(platform === "instagram") return `
+    <a class="home-instagram-card" href="${esc(href)}" target="${isExternal ? "_blank" : "_self"}" ${isExternal ? 'rel="noopener noreferrer"' : ""} aria-label="Open Instagram post: ${esc(title)}">
+     <img src="${esc(image)}" alt="${esc(alt)}" loading="lazy" decoding="async">
+     <span class="home-instagram-card-overlay">
+      <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+      <strong>${esc(title)}</strong>
+      ${description ? `<small>${esc(description)}</small>` : ""}
+     </span>
+     <span class="home-social-open" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+    </a>`;
+   return `
+    <a class="home-youtube-card" href="${esc(href)}" target="${isExternal ? "_blank" : "_self"}" ${isExternal ? 'rel="noopener noreferrer"' : ""} aria-label="Watch video: ${esc(title)}">
+     <span class="home-youtube-thumb">
+      <img src="${esc(image)}" alt="${esc(alt)}" loading="lazy" decoding="async">
+      <span class="home-youtube-play" aria-hidden="true"><i class="fa-brands fa-youtube"></i></span>
+     </span>
+     <span class="home-youtube-card-copy"><strong>${esc(title)}</strong>${description ? `<small>${esc(description)}</small>` : ""}</span>
+    </a>`;
+  }).join("");
+ };
+ const renderSocialShowcase = section => {
+  const root = document.getElementById("homeSocialShowcase");
+  const instagram = document.getElementById("homeInstagramBlock");
+  const youtube = document.getElementById("homeYoutubeBlock");
+  if(!root || !instagram || !youtube || !section) return;
+
+  const instagramItems = Array.isArray(section.instagramItems) ? section.instagramItems : [];
+  const youtubeItems = Array.isArray(section.youtubeItems) ? section.youtubeItems : [];
+  const showInstagram = section.isActive !== false && section.instagramActive !== false && instagramItems.length > 0;
+  const showYoutube = section.isActive !== false && section.youtubeActive !== false && youtubeItems.length > 0;
+
+  instagram.hidden = !showInstagram;
+  youtube.hidden = !showYoutube;
+  root.hidden = !showInstagram && !showYoutube;
+  if(root.hidden) return;
+
+  setText(document.getElementById("homeInstagramEyebrow"), section.instagramEyebrow || "FROM OUR INSTAGRAM");
+  setText(document.getElementById("homeInstagramHeading"), section.instagramHeading || "Straight from our tanks, every day");
+  setText(document.getElementById("homeInstagramDescription"), section.instagramDescription || "");
+  setText(document.getElementById("homeYoutubeEyebrow"), section.youtubeEyebrow || "ON OUR YOUTUBE");
+  setText(document.getElementById("homeYoutubeHeading"), section.youtubeHeading || "Watch the fish, before they swim home");
+  setText(document.getElementById("homeYoutubeDescription"), section.youtubeDescription || "");
+
+  const instagramButton = document.getElementById("homeInstagramButton");
+  const instagramUrl = safeUrl(section.instagramButtonUrl);
+  if(instagramButton) {
+   instagramButton.hidden = !section.instagramButtonUrl || instagramUrl === "#";
+   if(!instagramButton.hidden) instagramButton.href = instagramUrl;
+   setButtonText(instagramButton, section.instagramButtonText || "Follow us on Instagram");
+  }
+
+  const youtubeButton = document.getElementById("homeYoutubeButton");
+  const youtubeUrl = safeUrl(section.youtubeButtonUrl);
+  if(youtubeButton) {
+   youtubeButton.hidden = !section.youtubeButtonUrl || youtubeUrl === "#";
+   if(!youtubeButton.hidden) youtubeButton.href = youtubeUrl;
+   setButtonText(youtubeButton, section.youtubeButtonText || "Subscribe");
+  }
+
+  const instagramCards = document.getElementById("homeInstagramCards");
+  const youtubeCards = document.getElementById("homeYoutubeCards");
+  if(instagramCards) instagramCards.innerHTML = renderSocialItems(instagramItems,"instagram");
+  if(youtubeCards) youtubeCards.innerHTML = renderSocialItems(youtubeItems,"youtube");
+ };
+ const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[character]));
  async function loadHomepageContent() {
   try {
    const response = await fetch(API + "/homepage-content", {headers:{Accept:"application/json"}});
@@ -80,10 +157,22 @@
    }
    const cta=byKey.cta, ctaRoot=document.getElementById("homeCta");
    if(cta && ctaRoot) applySection(cta,ctaRoot,{heading:"h2",description:"p",button:"a, .btn"});
+   renderSocialShowcase(byKey.socialMedia);
   } catch(error) {
    console.error("Could not load homepage section content:",error);
   }
  }
+ document.addEventListener("click", event => {
+  const button = event.target.closest("[data-social-scroll]");
+  if(!button) return;
+  const trackId = button.dataset.socialScroll === "instagram" ? "homeInstagramCards" : "homeYoutubeCards";
+  const track = document.getElementById(trackId);
+  if(!track) return;
+  const direction = Number(button.dataset.direction) < 0 ? -1 : 1;
+  const firstCard = track.firstElementChild;
+  const distance = firstCard ? firstCard.getBoundingClientRect().width + 14 : track.clientWidth * .8;
+  track.scrollBy({ left: direction * distance * 2, behavior: "smooth" });
+ });
  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",loadHomepageContent);
  else loadHomepageContent();
 })();
