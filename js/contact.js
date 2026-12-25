@@ -78,6 +78,13 @@ const MIZUMI_CONTACT_CONFIG = {
     const form = document.getElementById("mizumiContactForm");
     const feedback = document.getElementById("contactFormFeedback");
     const submitButton = form?.querySelector(".contact-submit");
+    const specimenId = new URLSearchParams(window.location.search).get("specimen");
+    if (form && specimenId && /^[a-z0-9-]{1,32}$/i.test(specimenId)) {
+        const topic = form.elements.namedItem("topic");
+        const messageField = form.elements.namedItem("message");
+        topic.value = "Freshwater fish availability";
+        messageField.value = `I am enquiring about premium specimen ${specimenId.toUpperCase()}. Please share its current availability and any care details available.`;
+    }
 
     function showFeedback(message, type) {
         if (!feedback) return;

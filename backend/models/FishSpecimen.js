@@ -29,6 +29,12 @@ const fishSpecimenSchema = new mongoose.Schema(
             trim: true,
             maxlength: 160
         },
+        presentationTemplate: {
+            type: String,
+            enum: ["template-01", "template-02", "template-03", "template-04", "template-05"],
+            default: "template-01",
+            index: true
+        },
         grade: {
             type: String,
             trim: true,

@@ -5,9 +5,9 @@
 <title>Premium Specimens | MIZUMI Admin</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/admin-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01"><link rel="stylesheet" href="css/specimens.css?v=20261222-01">
-<script src="js/specimens.js?v=20261224-02" defer></script><script src="js/admin-theme.js?v=20261224-02" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/admin-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01"><link rel="stylesheet" href="css/specimens.css?v=20261225-01"><link rel="stylesheet" href="../css/premium-specimen-page.css?v=20261225-05">
+<script src="../js/specimen-templates/registry.js?v=20261225-05" defer></script><script src="../js/specimen-templates/template-01.js?v=20261225-05" defer></script><script src="js/specimens.js?v=20261225-05" defer></script><script src="js/admin-theme.js?v=20261224-02" defer></script>
     <script src="../js/api-config.js?v=20261224-02"></script>
 <script src="js/admin-session.js?v=20261224-02" defer></script>
 </head>
@@ -136,7 +136,9 @@
 <label class="wide">Internal notes (admin only) <textarea id="internalNotes" rows="2" maxlength="2000"></textarea></label>
 <label class="wide specimen-check"><input id="published" type="checkbox"> Publish this specimen in the customer collection</label>
 </div>
+<section class="specimen-template-selection" aria-labelledby="presentationTemplateTitle"><div class="specimen-template-heading"><div><span class="section-eyebrow">PRESENTATION DESIGN</span><h3 id="presentationTemplateTitle">Premium Presentation Template</h3><p>Choose the detail-page experience for this individual specimen. Your assignment stays with its record.</p></div><button type="button" class="specimen-secondary" id="previewPresentationTemplate">Preview selected template</button></div><input type="hidden" id="presentationTemplate" value="template-01"><div class="specimen-template-options" id="presentationTemplateChoices" aria-label="Available presentation templates"></div></section>
 <div class="specimen-form-actions"><button type="button" class="specimen-secondary" data-close>Cancel</button><button type="submit" class="specimen-primary" id="saveSpecimen">Save specimen</button></div>
 <p id="formError" class="specimen-error" role="alert"></p>
 </form></section></div>
+<div class="specimen-template-preview" id="templatePreviewModal" hidden><button type="button" class="specimen-template-preview-backdrop" id="templatePreviewBackdrop" aria-label="Close template preview"></button><section class="specimen-template-preview-panel" role="dialog" aria-modal="true" aria-labelledby="templatePreviewTitle"><header><div><span class="section-eyebrow">LIVE TEMPLATE PREVIEW</span><h2 id="templatePreviewTitle">The Minimalist Atelier</h2></div><button type="button" class="specimen-template-preview-close" id="closeTemplatePreview" aria-label="Close preview">×</button></header><div id="templatePreviewContent"></div></section></div>
 </body></html>

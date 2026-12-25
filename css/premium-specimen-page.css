@@ -1,0 +1,133 @@
+/* Template 01 — The Minimalist Atelier. Scoped to this page and its admin preview. */
+.premium-specimen-page {
+  --atelier-ink: #171717;
+  --atelier-muted: #686868;
+  --atelier-paper: #f7f7f6;
+  --atelier-line: #dededc;
+  color: var(--atelier-ink);
+  background: #fff;
+  font-family: "DM Sans", Arial, sans-serif;
+  padding-bottom: 0;
+}
+.premium-specimen-page *, .premium-specimen-page *::before, .premium-specimen-page *::after { box-sizing: border-box; }
+.premium-specimen-page a { color: inherit; }
+.premium-specimen-page :focus-visible { outline: 2px solid #242424; outline-offset: 4px; }
+.premium-specimen-page .ps-nav { position: relative; z-index: 5; height: 64px; padding: 0 clamp(22px, 5vw, 82px); background: #fff; border-bottom: 1px solid #ededeb; }
+.premium-specimen-page .ps-brand img { width: 128px; max-height: 45px; }
+.premium-specimen-page .ps-nav nav { gap: clamp(14px, 2.6vw, 42px); align-items: center; }
+.premium-specimen-page .ps-nav nav a { color: #202020; font-size: 10px; font-weight: 500; letter-spacing: .45px; text-transform: uppercase; }
+.premium-specimen-page .ps-nav nav .active { border-bottom: 1px solid #111; }
+.premium-specimen-page .ps-back { color: #111; font-size: 10px; font-weight: 600; }
+.premium-specimen-page .ps-specimen-footer-grid { display: none; }
+.premium-specimen-page > .footer { padding: 19px clamp(22px, 5vw, 82px); border-top: 1px solid #e7e7e5; background: #fff; color: #333; }
+.premium-specimen-page > .footer .footer-bottom { display: flex; justify-content: space-between; gap: 18px; margin: 0; padding: 0; border: 0; color: #555; font-size: 9px; letter-spacing: .2px; }
+
+.atelier-page { width: 100%; overflow: clip; color: var(--atelier-ink); background: #fff; font: 400 14px/1.55 "DM Sans", Arial, sans-serif; }
+.atelier-page img { display: block; max-width: 100%; }
+.atelier-page h1, .atelier-page h2, .atelier-page p { margin-top: 0; }
+.atelier-page h1, .atelier-page h2 { font-family: "DM Sans", Arial, sans-serif; font-weight: 400; letter-spacing: -.055em; }
+.atelier-eyebrow { display: block; color: #555; font-size: 10px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; }
+.atelier-hero { display: grid; grid-template-columns: minmax(280px, .78fr) minmax(0, 1.22fr); align-items: center; gap: clamp(32px, 6vw, 100px); width: min(1240px, 88%); min-height: min(600px, calc(100svh - 64px)); margin: 0 auto; padding: 36px 0 54px; }
+.atelier-hero.atelier-no-photo { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: 68px; }
+.atelier-hero-copy { position: relative; z-index: 1; max-width: 460px; }
+.atelier-hero h1 { max-width: 8.5ch; margin: 15px 0 18px; color: #111; font-size: clamp(46px, 6vw, 86px); line-height: .99; }
+.atelier-description { max-width: 40ch; margin-bottom: 19px; color: #565656; font-size: 14px; line-height: 1.65; }
+.atelier-price { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin: 22px 0 17px; }
+.atelier-price strong { font-size: 20px; font-weight: 600; }
+.atelier-status { padding-left: 11px; border-left: 1px solid #bdbdbb; color: #444; font-size: 10px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; }
+.atelier-status-reserved { color: #705014; }
+.atelier-status-sold { color: #8a3030; }
+.atelier-button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 24px; padding: 0 17px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 3px 18px #0000000c; color: #111; font-size: 11px; font-weight: 600; text-decoration: none; transition: background .22s ease, transform .22s ease, box-shadow .22s ease; }
+.atelier-button:hover, .atelier-pill:hover { transform: translateY(-2px); box-shadow: 0 6px 20px #00000014; }
+.atelier-button span, .atelier-pill span { font-size: 15px; }
+.atelier-hero-media { display: grid; min-width: 0; height: clamp(360px, 43vw, 540px); place-items: center; overflow: hidden; background: radial-gradient(ellipse at 52% 48%, #fff 0, #f5f5f4 60%, #f0f0ef 100%); }
+.atelier-photo { display: grid; width: 100%; height: 100%; min-width: 0; place-items: center; padding: 0; overflow: hidden; border: 0; background: transparent; cursor: zoom-in; }
+.atelier-photo img { width: 100%; height: 100%; object-fit: contain; }
+.atelier-main-photo { width: 100%; height: 100%; padding: 20px; }
+.atelier-stories { display: grid; gap: 10px; width: min(1280px, 83.2%); margin: 0 auto 14px; }
+.atelier-story { display: grid; align-items: center; gap: clamp(12px, 1.8vw, 24px); min-width: 0; }
+.atelier-story-left { grid-template-columns: 54.25% minmax(0, 1fr); min-height: clamp(151px, 20.5vw, 240px); }
+.atelier-story-right { grid-template-columns: 36% minmax(0, 1fr); min-height: clamp(173px, 23.5vw, 270px); }
+.atelier-story-left .atelier-story-copy { grid-column: 2; grid-row: 1; }
+.atelier-story-left .atelier-story-photo { grid-column: 1; grid-row: 1; }
+.atelier-story-right .atelier-story-copy { grid-column: 1; grid-row: 1; padding-left: 5%; }
+.atelier-story-right .atelier-story-photo { grid-column: 2; grid-row: 1; }
+.atelier-story-no-photo { grid-template-columns: minmax(0, 1fr); min-height: 125px; }
+.atelier-story-no-photo .atelier-story-copy { grid-column: 1; }
+.atelier-story-photo { width: 100%; height: 100%; min-height: 151px; border-radius: 7px; background: #f0f0f0; }
+.atelier-story-photo img { padding: 8px; }
+.atelier-story-copy { min-width: 0; max-width: 390px; padding: 12px 2%; }
+.atelier-number { display: block; margin-bottom: 9px; color: #171717; font-size: clamp(29px, 3.9vw, 42px); font-weight: 400; letter-spacing: -.05em; line-height: 1; }
+.atelier-story h2 { max-width: 17ch; margin-bottom: 9px; color: #151515; font-size: clamp(16px, 2.2vw, 23px); line-height: 1.08; letter-spacing: -.04em; }
+.atelier-story p { max-width: 38ch; margin: 0; color: #777; font-size: clamp(9px, 1.05vw, 12px); line-height: 1.5; }
+.atelier-extra-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; width: min(1110px, 84%); margin: -42px auto 76px; }
+.atelier-extra-photo { height: 160px; border-radius: 3px; background: var(--atelier-paper); }
+.atelier-extra-photo img { padding: 8px; }
+.atelier-related { width: min(1280px, 83.2%); margin: 14px auto 16px; }
+.atelier-related-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+.atelier-related-card { display: grid; align-content: start; min-width: 0; height: clamp(135px, 18.3vw, 200px); padding: 7px; border-radius: 8px; background: #f0f0f0; color: #171717; text-align: center; text-decoration: none; transition: transform .22s ease, background .22s ease; }
+.atelier-related-card:hover { transform: translateY(-3px); background: #f0f0ef; }
+.atelier-related-card img { width: 100%; height: calc(100% - 33px); margin-bottom: 2px; object-fit: contain; }
+.atelier-related-card span { overflow: hidden; color: #282828; font-size: clamp(8px, 1vw, 11px); text-overflow: ellipsis; white-space: nowrap; }
+.atelier-related-card strong { margin-top: 2px; color: #222; font-size: clamp(8px, 1vw, 11px); font-weight: 500; }
+.atelier-promo { display: flex; align-items: center; justify-content: space-between; gap: 22px; width: min(1110px, 84%); min-height: 118px; margin: 0 auto 25px; padding: 22px clamp(22px, 4vw, 48px); border-radius: 4px; background: radial-gradient(ellipse at 74% 50%, #fff 0, #f5f5f4 37%, #ededec 100%); }
+.atelier-promo .atelier-eyebrow { margin-bottom: 4px; font-size: 8px; }
+.atelier-promo h2 { max-width: 24ch; margin: 0; color: #171717; font-size: clamp(18px, 2.2vw, 25px); line-height: 1.15; letter-spacing: -.04em; }
+.atelier-pill { display: inline-flex; flex: 0 0 auto; min-height: 39px; align-items: center; gap: 20px; padding: 0 16px; border-radius: 22px; background: #fff; box-shadow: 0 2px 12px #0000000b; color: #111; font-size: 10px; font-weight: 600; text-decoration: none; transition: transform .22s ease, box-shadow .22s ease; }
+.premium-specimen-page .atelier-page [data-reveal] { opacity: 0; transform: translateY(13px); transition: opacity .4s ease, transform .4s ease; }
+.premium-specimen-page .atelier-page [data-reveal].is-visible { opacity: 1; transform: none; }
+.atelier-page button:focus-visible, .atelier-page a:focus-visible { outline: 2px solid #222; outline-offset: 4px; }
+.atelier-page [hidden] { display: none !important; }
+
+.premium-specimen-page .ps-lightbox { position: fixed; width: min(94vw, 1400px); height: min(92vh, 1000px); max-width: none; max-height: none; padding: 48px 20px 20px; border: 0; background: rgba(15, 15, 15, .97); color: #fff; }
+.premium-specimen-page .ps-lightbox::backdrop { background: rgba(5, 5, 5, .88); }
+.premium-specimen-page .ps-lightbox img { width: 100%; height: 100%; object-fit: contain; }
+.premium-specimen-page .ps-lightbox img.is-zoomed { transform: scale(1.6); cursor: zoom-out; }
+.premium-specimen-page .ps-lightbox button { position: absolute; top: 8px; right: 12px; width: 38px; height: 38px; border: 1px solid #ffffff55; border-radius: 50%; background: #ffffff14; color: #fff; font-size: 25px; cursor: pointer; }
+.premium-specimen-page #specimenLightboxPrev, .premium-specimen-page #specimenLightboxNext { top: 50%; right: auto; transform: translateY(-50%); }
+.premium-specimen-page #specimenLightboxPrev { left: 12px; }
+.premium-specimen-page #specimenLightboxNext { right: 12px; }
+.premium-specimen-page #specimenLightboxZoom { top: auto; right: 12px; bottom: 12px; width: auto; min-width: 54px; padding: 0 12px; font-size: 11px; }
+.premium-specimen-page #specimenLightboxCaption { position: absolute; right: 64px; bottom: 22px; left: 12px; color: #fff; font-size: 11px; text-align: center; }
+
+@media (max-width: 850px) {
+  .premium-specimen-page .ps-nav { height: auto; min-height: 64px; flex-wrap: wrap; padding: 12px 5%; }
+  .premium-specimen-page .ps-nav nav { order: 3; width: 100%; justify-content: center; flex-wrap: wrap; gap: 12px 19px; padding: 6px 0 3px; }
+  .premium-specimen-page .ps-nav nav a { font-size: 9px; }
+  .atelier-hero { width: 88%; min-height: 0; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 25px; padding: 48px 0; }
+  .atelier-hero-media { height: clamp(300px, 45vw, 420px); }
+  .atelier-stories, .atelier-extra-photos, .atelier-related, .atelier-promo { width: 88%; }
+  .atelier-story { gap: 24px; }
+  .atelier-story-photo { height: 210px; }
+}
+@media (max-width: 600px) {
+  .premium-specimen-page .ps-nav { justify-content: space-between; gap: 8px; }
+  .premium-specimen-page .ps-brand img { width: 112px; }
+  .premium-specimen-page .ps-back { padding: 9px 0; }
+  .atelier-hero { display: flex; flex-direction: column; align-items: stretch; gap: 25px; width: 100%; padding: 32px 6% 40px; }
+  .atelier-hero-copy { max-width: none; }
+  .atelier-hero h1 { max-width: 10ch; margin: 10px 0 12px; font-size: clamp(42px, 13vw, 62px); }
+  .atelier-description { font-size: 12px; }
+  .atelier-price { margin: 16px 0 13px; }
+  .atelier-hero-media { width: 100%; height: min(88vw, 390px); }
+  .atelier-main-photo { padding: 10px; }
+  .atelier-stories { width: 88%; gap: 25px; margin-bottom: 50px; }
+  .atelier-story, .atelier-story-right { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .atelier-story-right .atelier-story-copy { order: 0; padding-left: 2%; }
+  .atelier-story-right .atelier-story-photo { order: 1; }
+  .atelier-story-photo { height: 52vw; min-height: 170px; max-height: 250px; }
+  .atelier-number { margin-bottom: 5px; font-size: 20px; }
+  .atelier-story h2 { font-size: 22px; }
+  .atelier-extra-photos { width: 88%; margin: -17px auto 49px; }
+  .atelier-related { width: 88%; margin-bottom: 48px; }
+  .atelier-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .atelier-related-card img { height: 29vw; max-height: 140px; }
+  .atelier-promo { width: 88%; min-height: 0; flex-direction: column; align-items: flex-start; margin-bottom: 16px; padding: 20px; }
+  .premium-specimen-page > .footer { padding: 16px 6%; }
+  .premium-specimen-page > .footer .footer-bottom { flex-direction: column; gap: 7px; font-size: 8px; }
+  .premium-specimen-page .ps-lightbox { width: 100vw; height: 100dvh; padding: 54px 8px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .premium-specimen-page .atelier-page [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .atelier-button, .atelier-pill, .atelier-related-card { transition: none; }
+}

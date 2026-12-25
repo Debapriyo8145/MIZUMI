@@ -11,6 +11,7 @@ import { generateSpecimenId } from "../utils/specimenIdGenerator.js";
 
 const STATUSES = new Set(["available", "reserved", "sold", "quarantined", "removed"]);
 const SEXES = new Set(["male", "female", "unknown", "not_applicable"]);
+const AVAILABLE_PRESENTATION_TEMPLATES = new Set(["template-01"]);
 
 function cleanText(value, max = 3000) {
     return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -36,6 +37,11 @@ function normalizePayload(body, { creating = false } = {}) {
     if (!title) throw new Error("Specimen title is required.");
     if (!Number.isFinite(price) || price < 0 || price > 10000000) throw new Error("Enter a valid selling price.");
 
+    const presentationTemplate = body.presentationTemplate || "template-01";
+    if (!AVAILABLE_PRESENTATION_TEMPLATES.has(presentationTemplate)) {
+        throw new Error("That premium presentation template is not available yet.");
+    }
+
     const sizeValue = body.size?.value === "" || body.size?.value == null ? null : Number(body.size.value);
     if (sizeValue !== null && (!Number.isFinite(sizeValue) || sizeValue < 0 || sizeValue > 10000)) {
         throw new Error("Enter a valid specimen size.");
@@ -44,6 +50,7 @@ function normalizePayload(body, { creating = false } = {}) {
     const payload = {
         species,
         title,
+        presentationTemplate,
         variety: cleanText(body.variety, 120),
         grade: cleanText(body.grade, 80),
         sex: SEXES.has(body.sex) ? body.sex : "unknown",
@@ -77,7 +84,7 @@ function normalizePayload(body, { creating = false } = {}) {
 }
 
 function publicFields(query) {
-    return query.select("specimenId species variety title grade sex size price description images videoUrl status isPublished careNotes createdAt updatedAt");
+    return query.select("specimenId species variety title presentationTemplate grade sex size price description images videoUrl status isPublished careNotes createdAt updatedAt");
 }
 
 export async function getPublicSpecimens(req, res) {
@@ -143,7 +150,7 @@ export async function getPublicSpecimenById(req, res) {
         const specimen = await publicFields(FishSpecimen.findOne({
             specimenId: String(req.params.specimenId).toUpperCase(),
             isPublished: true,
-            status: "available"
+            status: { $in: ["available", "reserved", "sold"] }
         })).lean();
         if (!specimen) return res.status(404).json({ success: false, message: "This specimen is unavailable." });
         return res.json({ success: true, specimen });
