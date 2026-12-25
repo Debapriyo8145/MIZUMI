@@ -318,7 +318,15 @@ function render() {
                 const itemIndex = Number(input.dataset.index);
                 const status = input.parentElement.querySelector("[data-media-upload-status]");
 
-                if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                const fileExtension = file.name.split(".").pop()?.toLowerCase();
+                const supportedExtensions = ["jpg", "jpeg", "png", "webp"];
+                const supportedTypes = [
+                    "image/jpeg", "image/jpg", "image/pjpeg", "image/png", "image/webp"
+                ];
+                const hasSupportedImageType = supportedTypes.includes(file.type);
+                const hasDevicePickerType = (!file.type || file.type === "application/octet-stream") &&
+                    supportedExtensions.includes(fileExtension);
+                if (!hasSupportedImageType && !hasDevicePickerType) {
                     status.textContent = "Choose a JPG, PNG or WebP image.";
                     return;
                 }
