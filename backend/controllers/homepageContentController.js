@@ -33,7 +33,37 @@ const defaults = [
 
 async function getOrCreate() {
  let page = await HomepageContent.findById(PAGE_ID);
- if (!page) page = await HomepageContent.create({ _id: PAGE_ID, sections: defaults });
+ if (!page) {
+  page = await HomepageContent.create({ _id: PAGE_ID, sections: defaults });
+  return page;
+ }
+
+ const existingSections = Array.isArray(page.sections) ? page.sections : [];
+ const byKey = new Map(existingSections.map(section => [section.key, section]));
+ let changed = false;
+
+ for (const defaultSection of defaults) {
+  const existing = byKey.get(defaultSection.key);
+  if (!existing) {
+   existingSections.push(defaultSection);
+   changed = true;
+   continue;
+  }
+
+  // Add newly introduced settings to existing Mixed sections without
+  // replacing values already configured by the store administrator.
+  for (const [key, value] of Object.entries(defaultSection)) {
+   if (existing[key] === undefined) {
+    existing[key] = value;
+    changed = true;
+   }
+  }
+ }
+
+ if (changed) {
+  page.sections = existingSections;
+  await page.save();
+ }
  return page;
 }
 
