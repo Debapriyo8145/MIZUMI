@@ -179,7 +179,7 @@
                         </div>
                         <a href="premium-specimens.html">View all specimens <span aria-hidden="true">↗</span></a>
                     </div>
-                    <div class="ps-grid spl-related-grid">
+                    <div class="spl-related-grid ps-grid">
                         ${related.map(item => {
                             const relatedId = clean(item.specimenId);
                             const relatedTitle = clean(item.title) || clean(item.species) || "Premium specimen";
