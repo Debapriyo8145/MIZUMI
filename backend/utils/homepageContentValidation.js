@@ -66,7 +66,7 @@ export function validateHomepageSections(input, defaults) {
     }
 
     const allowed = new Set([
-      "key", "isActive", ...SECTION_FIELDS,
+      "key", "label", "isActive", ...SECTION_FIELDS,
       ...(Array.isArray(base.items) ? ["items"] : []),
       ...(base.key === "socialMedia" ? SOCIAL_FIELDS : [])
     ]);
