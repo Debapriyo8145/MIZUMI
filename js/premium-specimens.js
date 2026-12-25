@@ -32,7 +32,7 @@ function render() {
     $("specimenGrid").innerHTML = list.length ? list.map(specimen => {
         const id = String(specimen.specimenId || "");
         const image = imageUrl(specimen.images?.[0]);
-        const detailUrl = `premium-specimen.html?id=${encodeURIComponent(id)}`;
+        const detailUrl = `premium-specimen-details.html?id=${encodeURIComponent(id)}`;
         return `<a class="ps-card" href="${esc(detailUrl)}" aria-label="View specimen ${esc(id)}: ${esc(specimen.title)}">
             ${image ? `<img src="${esc(image)}" alt="${esc(specimen.title)}" loading="lazy" decoding="async">` : '<div class="ps-card-image-placeholder" aria-hidden="true"></div>'}
             <div class="ps-card-body"><span class="ps-id">SPECIMEN ${esc(id)}</span><h3>${esc(specimen.title)}</h3>
