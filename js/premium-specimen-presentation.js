@@ -218,7 +218,7 @@
         const shippingText = "Please contact MIZUMI to confirm safe delivery availability, transit conditions and handling arrangements for this individual specimen.";
 
         return `
-            <article class="ps-template ps-template-01 premium-specimen-page mz-specimen-page spl-detail-page"
+            <article class="premium-specimen-page mz-specimen-page spl-detail-page"
                      data-photos="${escape(JSON.stringify(images.filter(Boolean)))}"
                      data-title="${escape(title)}">
                 <div class="spl-breadcrumb">
