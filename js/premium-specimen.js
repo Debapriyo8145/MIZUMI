@@ -109,7 +109,7 @@ product.addEventListener("click", event => {
     }
     const related = event.target.closest("[data-related-specimen]");
     if (related) {
-        window.location.assign(`premium-specimen.html?id=${encodeURIComponent(related.dataset.relatedSpecimen)}`);
+        window.location.assign(`premium-specimen-details.html?id=${encodeURIComponent(related.dataset.relatedSpecimen)}`);
         return;
     }
     const photo = event.target.closest("[data-specimen-lightbox]");
