@@ -258,6 +258,44 @@ function preparePreview(frame) {
     }
 }
 
+function getYoutubeThumbnail(value) {
+    try {
+        const url = new URL(String(value || "").trim());
+        let id = "";
+        if (url.hostname === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
+        else if (/(^|\\.)youtube\\.com$/i.test(url.hostname)) {
+            id = url.searchParams.get("v") || "";
+            if (!id) {
+                const parts = url.pathname.split("/").filter(Boolean);
+                if (["shorts", "embed", "live"].includes(parts[0])) id = parts[1] || "";
+            }
+        }
+        return /^[A-Za-z0-9_-]{11}$/.test(id)
+            ? `https://img.youtube.com/vi/${id}/hqdefault.jpg`
+            : "";
+    } catch {
+        return "";
+    }
+}
+
+function updateMediaThumbPreview(collection, index) {
+    const section = sections.find(item => item.key === "socialMedia");
+    const imageUrl = section?.[collection]?.[index]?.imageUrl || "";
+    const card = document.querySelector(`[data-media-item][data-collection="${collection}"][data-index="${index}"]`);
+    const image = card?.querySelector("[data-media-thumb]");
+    const empty = card?.querySelector("[data-media-thumb-empty]");
+    if (!image || !empty) return;
+    if (imageUrl) {
+        image.src = previewSafeUrl(imageUrl);
+        image.hidden = previewSafeUrl(imageUrl) === "#";
+        empty.hidden = !image.hidden;
+    } else {
+        image.removeAttribute("src");
+        image.hidden = true;
+        empty.hidden = false;
+    }
+}
+
 function renderMediaCollection(section, collection, label, description) {
     const items = Array.isArray(section[collection]) ? section[collection] : [];
     const isInstagram = collection === "instagramItems";
@@ -274,6 +312,10 @@ function renderMediaCollection(section, collection, label, description) {
                 <label>Destination URL<input data-media-field="url" data-collection="${collection}" data-index="${index}" value="${esc(item.url)}" placeholder="${isInstagram ? "Instagram post or reel URL" : "YouTube video URL"}"></label>
                 <label>Image alt text<input data-media-field="imageAlt" data-collection="${collection}" data-index="${index}" value="${esc(item.imageAlt)}" placeholder="Describe the image"></label>
                 <label class="wide">Short caption (optional)<textarea rows="2" data-media-field="description" data-collection="${collection}" data-index="${index}" placeholder="A short caption shown below or over the thumbnail">${esc(item.description)}</textarea></label>
+            </div>
+            <div class="index-media-thumb-preview">
+                <img data-media-thumb alt="Thumbnail preview" src="${esc(item.imageUrl)}" ${item.imageUrl ? "" : "hidden"}>
+                <span data-media-thumb-empty ${item.imageUrl ? "hidden" : ""}>Thumbnail preview appears here</span>
             </div>
             <div class="index-media-item-hint">${isInstagram
                 ? "Displays as a vertical reel/post card. Clicking opens the Instagram post in a new tab."
@@ -460,6 +502,22 @@ function render() {
                 const itemIndex = Number(input.dataset.index);
                 if (section[collection]?.[itemIndex]) {
                     section[collection][itemIndex][input.dataset.mediaField] = input.value;
+
+                    if (collection === "youtubeItems" && input.dataset.mediaField === "url" &&
+                        !section[collection][itemIndex].imageUrl) {
+                        const thumbnail = getYoutubeThumbnail(input.value);
+                        if (thumbnail) {
+                            section[collection][itemIndex].imageUrl = thumbnail;
+                            const thumbnailInput = socialCard.querySelector(
+                                `[data-media-field="imageUrl"][data-collection="${collection}"][data-index="${itemIndex}"]`
+                            );
+                            if (thumbnailInput) thumbnailInput.value = thumbnail;
+                        }
+                    }
+
+                    if (input.dataset.mediaField === "imageUrl" || input.dataset.mediaField === "url") {
+                        updateMediaThumbPreview(collection, itemIndex);
+                    }
                     syncPreview("socialMedia");
                 }
             };
