@@ -51,20 +51,6 @@ function field(label, key, value, multiline = false) {
         : `<input data-field="${esc(key)}" value="${esc(value)}">`}</label>`;
 }
 
-function previewMarkup(key, target) {
-    return `
-        <div class="index-live-preview">
-            <div class="index-preview-heading">
-                <strong>LIVE PREVIEW</strong>
-                <span>Reflects your current edits</span>
-            </div>
-            <iframe loading="lazy" title="Homepage section preview"
-                data-preview-key="${esc(key)}" data-preview-target="${esc(target)}"
-                src="../index.html#${encodeURIComponent(target)}"></iframe>
-            <div class="index-preview-disabled" hidden>Section is disabled on the live homepage</div>
-        </div>`;
-}
-
 function previewSafeUrl(value) {
     const url = String(value || "").trim();
     if (!url || /^(javascript|data|vbscript):/i.test(url) || url.startsWith("//")) return "#";
@@ -72,190 +58,6 @@ function previewSafeUrl(value) {
         try { return new URL(url).protocol === "https:" ? url : "#"; } catch { return "#"; }
     }
     return url;
-}
-
-function syncSocialPreview(root, data) {
-    const doc = root.ownerDocument;
-    const instagramBlock = doc.getElementById("homeInstagramBlock");
-    const youtubeBlock = doc.getElementById("homeYoutubeBlock");
-    if (!instagramBlock || !youtubeBlock) return;
-
-    const igItems = Array.isArray(data.instagramItems) ? data.instagramItems : [];
-    const ytItems = Array.isArray(data.youtubeItems) ? data.youtubeItems : [];
-    const showInstagram = data.isActive !== false && data.instagramActive !== false && igItems.length > 0;
-    const showYoutube = data.isActive !== false && data.youtubeActive !== false && ytItems.length > 0;
-
-    instagramBlock.hidden = !showInstagram;
-    youtubeBlock.hidden = !showYoutube;
-    root.hidden = !showInstagram && !showYoutube;
-
-    const set = (selector, value) => {
-        const node = root.querySelector(selector);
-        if (node && value !== undefined) node.textContent = value;
-    };
-    set("#homeInstagramEyebrow", data.instagramEyebrow || "FROM OUR INSTAGRAM");
-    set("#homeInstagramHeading", data.instagramHeading || "Straight from our tanks, every day");
-    set("#homeInstagramDescription", data.instagramDescription || "");
-    set("#homeYoutubeEyebrow", data.youtubeEyebrow || "ON OUR YOUTUBE");
-    set("#homeYoutubeHeading", data.youtubeHeading || "Watch the fish, before they swim home");
-    set("#homeYoutubeDescription", data.youtubeDescription || "");
-
-    const setButton = (selector, text, url) => {
-        const button = root.querySelector(selector);
-        if (!button) return;
-        button.hidden = !url || previewSafeUrl(url) === "#";
-        if (!button.hidden) button.href = previewSafeUrl(url);
-        const label = button.querySelector("span");
-        if (label) label.textContent = text || "Visit channel";
-    };
-    setButton("#homeInstagramButton", data.instagramButtonText, data.instagramButtonUrl);
-    setButton("#homeYoutubeButton", data.youtubeButtonText, data.youtubeButtonUrl);
-
-    const renderItems = (items, type) => items.slice(0, 12).map(item => {
-        const href = previewSafeUrl(item.url);
-        const image = previewSafeUrl(item.imageUrl);
-        if (!item.title || href === "#" || image === "#") return "";
-        if (type === "instagram") {
-            return `<a class="home-instagram-card" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
-                <img src="${esc(image)}" alt="${esc(item.imageAlt || item.title)}">
-                <span class="home-instagram-card-overlay"><i class="fa-brands fa-instagram"></i><strong>${esc(item.title)}</strong><small>${esc(item.description || "")}</small></span>
-            </a>`;
-        }
-        return `<a class="home-youtube-card" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
-            <span class="home-youtube-thumb"><img src="${esc(image)}" alt="${esc(item.imageAlt || item.title)}"><span class="home-youtube-play"><i class="fa-brands fa-youtube"></i></span></span>
-            <span class="home-youtube-card-copy"><strong>${esc(item.title)}</strong><small>${esc(item.description || "")}</small></span>
-        </a>`;
-    }).join("");
-
-    const instagramCards = doc.getElementById("homeInstagramCards");
-    const youtubeCards = doc.getElementById("homeYoutubeCards");
-    if (instagramCards) instagramCards.innerHTML = renderItems(igItems, "instagram");
-    if (youtubeCards) youtubeCards.innerHTML = renderItems(ytItems, "youtube");
-
-    const disabled = root.parentElement.querySelector(".index-preview-disabled");
-    if (disabled) disabled.hidden = data.isActive !== false;
-}
-
-function syncPreview(key) {
-    const frame = document.querySelector('[data-preview-key="' + key + '"]');
-    if (!frame) return;
-    let doc;
-    try { doc = frame.contentDocument; } catch { return; }
-    if (!doc) return;
-
-    const ids = {
-        hero: "homepageHero", benefits: "homeBenefits", categories: "categories",
-        featureBanner: "homeFeatureBanner", fish: "fish", essentials: "essentials",
-        plants: "aquatic-plants", hardscape: "hardscape", orderProcess: "order-process",
-        storeLocation: "storeLocation", services: "services", cta: "homeCta",
-        socialMedia: "homeSocialShowcase"
-    };
-    const root = doc.getElementById(ids[key]);
-    const data = key === "hero" ? hero : sections.find(section => section.key === key);
-    if (!root || !data) return;
-
-    if (key === "socialMedia") {
-        syncSocialPreview(root, data);
-        return;
-    }
-
-    root.hidden = false;
-    root.style.display = "";
-    root.style.opacity = data.isActive === false ? "0.35" : "1";
-    const put = (selector, value) => {
-        const node = root.querySelector(selector);
-        if (node && value !== undefined) node.textContent = value;
-    };
-
-    if (key === "hero") {
-        put("#heroEyebrow", data.eyebrow);
-        put("#heroHeading", data.heading);
-        put("#heroDescription", data.description);
-        put("#heroNote", data.heroNote);
-        [["#heroPrimaryButton", "primaryButtonText", "primaryButtonUrl"],
-         ["#heroSecondaryButton", "secondaryButtonText", "secondaryButtonUrl"]].forEach(([selector, textKey, urlKey]) => {
-            const anchor = root.querySelector(selector);
-            if (anchor) {
-                if (data[textKey] !== undefined) anchor.textContent = data[textKey];
-                if (data[urlKey] !== undefined) anchor.href = previewSafeUrl(data[urlKey]);
-            }
-        });
-        if (data.imageUrl) root.style.backgroundImage = "url(" + JSON.stringify(data.imageUrl) + ")";
-    } else {
-        const heading = ["fish", "essentials", "plants", "hardscape"].includes(key)
-            ? ".section-topline h2" : key === "orderProcess" ? ".order-process-heading h2"
-                : key === "services" ? ".section-heading h2" : "h2";
-        const eyebrow = ["fish", "essentials", "plants", "hardscape"].includes(key)
-            ? ".section-topline .eyebrow" : key === "orderProcess" ? ".order-process-heading .eyebrow"
-                : key === "services" ? ".section-heading .eyebrow" : ".eyebrow";
-        const description = ["fish", "essentials", "plants", "hardscape"].includes(key)
-            ? ".section-topline p" : key === "orderProcess" ? ".order-process-heading p"
-                : key === "services" ? ".section-heading p" : "p";
-        put(heading, data.heading);
-        put(eyebrow, data.eyebrow);
-        put(description, data.description);
-
-        if (Array.isArray(data.items)) {
-            const selector = {
-                benefits: ".benefit", categories: ".category-card",
-                orderProcess: ".order-process-step", services: ".service-card"
-            }[key];
-            if (selector) root.querySelectorAll(selector).forEach((card, index) => {
-                const item = data.items[index];
-                if (!item) return;
-                const title = card.querySelector("strong,h3");
-                const detail = card.querySelector(key === "categories" ? "span" : "small,p");
-                const image = card.querySelector("img");
-                const anchor = card.matches("a") ? card : card.querySelector("a");
-                if (title && item.title !== undefined) title.textContent = item.title;
-                if (detail && item.description !== undefined) detail.textContent = item.description;
-                if (image && item.imageUrl) image.src = item.imageUrl;
-                if (image && item.imageAlt) image.alt = item.imageAlt;
-                if (anchor) {
-                    if (item.url) anchor.href = previewSafeUrl(item.url);
-                    if (item.buttonUrl) anchor.href = previewSafeUrl(item.buttonUrl);
-                    if (item.buttonText) anchor.textContent = item.buttonText;
-                }
-            });
-        }
-
-        const anchor = root.querySelector("a");
-        if (anchor) {
-            if (data.buttonText !== undefined) anchor.textContent = data.buttonText;
-            if (data.buttonUrl !== undefined) anchor.href = previewSafeUrl(data.buttonUrl);
-        }
-    }
-
-    const badge = frame.parentElement.querySelector(".index-preview-disabled");
-    if (badge) badge.hidden = data.isActive !== false;
-}
-
-function preparePreview(frame) {
-    try {
-        const doc = frame.contentDocument;
-        if (!doc) return;
-        const target = doc.getElementById(frame.dataset.previewTarget);
-        if (!target) return;
-        Array.from(doc.body.children).forEach(node => {
-            if (node.tagName !== "MAIN") node.style.display = "none";
-        });
-        const main = doc.querySelector("body > main");
-        if (!main) return;
-        Array.from(main.children).forEach(node => {
-            if (node !== target) node.style.display = "none";
-        });
-        doc.body.style.margin = "0";
-        doc.body.style.padding = "0";
-        main.style.margin = "0";
-        main.style.padding = "0";
-        target.hidden = false;
-        target.style.display = "";
-        target.style.margin = "0";
-        frame.style.height = Math.min(Math.max(target.scrollHeight + 12, 220), 760) + "px";
-        syncPreview(frame.dataset.previewKey);
-    } catch (error) {
-        console.warn("Preview setup failed", error);
-    }
 }
 
 function getYoutubeThumbnail(value) {
@@ -360,7 +162,6 @@ function renderSocialMediaSection(section, index) {
             </div>
             ${renderMediaCollection(section, "instagramItems", "Instagram posts & reels", "Add the thumbnail and destination link for each post or reel.")}
             ${renderMediaCollection(section, "youtubeItems", "YouTube videos", "Add the video thumbnail and the direct YouTube watch URL for each video.")}
-            ${previewMarkup("socialMedia", "homeSocialShowcase")}
         </section>`;
     return output;
 }
@@ -391,7 +192,6 @@ function render() {
                 <span id="indexHeroUploadStatus" role="status"></span>
             </div>
             <p class="index-hint">Hero image position and overlay settings can be edited above.</p>
-            ${previewMarkup("hero", "homepageHero")}
         </section>`;
 
     sections.forEach((section, index) => {
@@ -433,30 +233,19 @@ function render() {
             output += "</div>";
         }
 
-        const previewIds = {
-            benefits: "homeBenefits", categories: "categories", featureBanner: "homeFeatureBanner",
-            fish: "fish", essentials: "essentials", plants: "aquatic-plants", hardscape: "hardscape",
-            orderProcess: "order-process", storeLocation: "storeLocation", services: "services", cta: "homeCta"
-        };
-        output += previewMarkup(section.key, previewIds[section.key] || section.key) + "</section>";
+        output += "</section>";
     });
 
     $("indexSectionEditor").innerHTML = output;
 
-    document.querySelectorAll("[data-preview-key]").forEach(frame =>
-        frame.addEventListener("load", () => preparePreview(frame))
-    );
-
     document.querySelectorAll("[data-hero-field]").forEach(input =>
         input.addEventListener("input", () => {
             hero[input.dataset.heroField] = input.type === "checkbox" ? input.checked : input.value;
-            syncPreview("hero");
         })
     );
     const heroToggle = document.querySelector('[data-hero-field="isActive"]');
     heroToggle?.addEventListener("change", () => {
         hero.isActive = heroToggle.checked;
-        syncPreview("hero");
     });
 
     const heroFile = $("indexHeroImage");
@@ -468,20 +257,17 @@ function render() {
         card.querySelectorAll(":scope > .index-fields [data-field]").forEach(input =>
             input.addEventListener("input", () => {
                 section[input.dataset.field] = input.value;
-                syncPreview(section.key);
             })
         );
         card.querySelectorAll(".index-item").forEach((item, itemIndex) =>
             item.querySelectorAll("[data-field]").forEach(input =>
                 input.addEventListener("input", () => {
                     section.items[itemIndex][input.dataset.field] = input.value;
-                    syncPreview(section.key);
                 })
             )
         );
         card.querySelector('[data-field="isActive"]')?.addEventListener("change", event => {
             section.isActive = event.target.checked;
-            syncPreview(section.key);
         });
     });
 
@@ -491,7 +277,6 @@ function render() {
         socialCard.querySelectorAll("[data-social-field]").forEach(input => {
             const update = () => {
                 section[input.dataset.socialField] = input.type === "checkbox" ? input.checked : input.value;
-                syncPreview("socialMedia");
             };
             input.addEventListener("input", update);
             input.addEventListener("change", update);
@@ -519,7 +304,6 @@ function render() {
                     if (input.dataset.mediaField === "imageUrl" || input.dataset.mediaField === "url") {
                         updateMediaThumbPreview(collection, itemIndex);
                     }
-                    syncPreview("socialMedia");
                 }
             };
             input.addEventListener("input", update);
@@ -559,7 +343,6 @@ function render() {
                     if (imageField) imageField.value = result.imageUrl;
                     status.textContent = "Thumbnail uploaded. Save homepage changes to publish.";
                     updateMediaThumbPreview(collection, itemIndex);
-                    syncPreview("socialMedia");
                 } catch (error) {
                     status.textContent = error.message || "Thumbnail upload failed.";
                 } finally {
@@ -576,7 +359,6 @@ function render() {
                 if (section[collection].length >= 12) return;
                 section[collection].push({ title: "", description: "", imageUrl: "", imageAlt: "", url: "", tag: "" });
                 render();
-                syncPreview("socialMedia");
             });
         });
 
@@ -586,7 +368,6 @@ function render() {
                 const itemIndex = Number(button.dataset.index);
                 section[collection].splice(itemIndex, 1);
                 render();
-                syncPreview("socialMedia");
             });
         });
     }
