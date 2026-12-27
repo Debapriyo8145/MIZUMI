@@ -297,8 +297,8 @@
     elements.placeOrder.disabled = isLoading;
 
     elements.placeOrderText.textContent = isLoading
-      ? "Placing Your Order..."
-      : "Place Order";
+      ? "Opening Secure Checkout..."
+      : "Pay Securely with Razorpay";
 
     elements.placeOrderIcon.className = isLoading
       ? "fa-solid fa-spinner fa-spin"
@@ -503,7 +503,7 @@
         quantity: Number(item.quantity)
       })),
 
-      paymentMethod: "phonepe",
+      paymentMethod: "razorpay",
 
       customerNote: getField("customerNote"),
       policyAcceptance: {
@@ -519,7 +519,78 @@
 
 
   async function placeOrder() {
-    showAlert("Secure online payments are not connected yet. Your order has not been placed. Please try again after MIZUMI enables prepaid checkout.");
+    if (submitting || !validateCheckout()) return;
+    if (typeof window.Razorpay !== "function") {
+      showAlert("Secure checkout could not load. Please refresh the page and try again.");
+      return;
+    }
+    hideAlert();
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/orders`, {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(buildOrderPayload())
+      });
+      const result = await response.json();
+      if (!response.ok || result.success !== true || !result.payment?.providerOrderId) {
+        throw new Error(result.message || "Unable to start secure payment.");
+      }
+      const order = result.order, payment = result.payment;
+      const checkout = new window.Razorpay({
+        key: payment.keyId, amount: payment.amount, currency: payment.currency,
+        name: "MIZUMI Aquatics", description: `Order ${order.orderNumber}`,
+        image: new URL("backend/img/logo/mizumi_mark_white.png", window.location.href).href,
+        order_id: payment.providerOrderId,
+        prefill: {
+          name: order.customer?.name || getField("customerName"),
+          email: order.customer?.email || getField("customerEmail"),
+          contact: order.customer?.phone || getField("customerPhone")
+        },
+        notes: { mizumi_order_number: order.orderNumber },
+        theme: { color: "#173d35" },
+        handler: async function (checkoutResponse) {
+          try {
+            const verifyResponse = await fetch(`${API_URL}/payments/razorpay/verify`, {
+              method: "POST", credentials: "include",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: checkoutResponse.razorpay_order_id,
+                razorpay_payment_id: checkoutResponse.razorpay_payment_id,
+                razorpay_signature: checkoutResponse.razorpay_signature
+              })
+            });
+            const verification = await verifyResponse.json();
+            if (!verifyResponse.ok || verification.success !== true || verification.paymentStatus !== "paid") {
+              throw new Error(verification.message || "Payment is not verified yet. Do not pay again; contact MIZUMI support with your order number.");
+            }
+            localStorage.removeItem(CART_KEY);
+            cart = [];
+            showConfirmation(verification.order || order);
+          } catch (verificationError) {
+            console.error("Razorpay verification error:", verificationError);
+            showAlert(verificationError.message || "Payment verification is pending. Do not pay again; contact MIZUMI support.");
+          } finally { setLoading(false); }
+        },
+        modal: {
+          ondismiss: function () {
+            setLoading(false);
+            showAlert("Payment was not completed. Your order remains pending; you can retry or contact MIZUMI support.");
+          },
+          confirm_close: true
+        }
+      });
+      checkout.on("payment.failed", function (event) {
+        console.error("Razorpay payment failed:", event?.error);
+        setLoading(false);
+        showAlert("Payment could not be completed. Please try again using Razorpay.");
+      });
+      checkout.open();
+    } catch (error) {
+      console.error("Checkout error:", error);
+      showAlert(error.message || "Unable to start checkout. Please try again.");
+      setLoading(false);
+    }
   }
 
   /* SERVER-SIDE SHIPPING ESTIMATE */
@@ -572,7 +643,7 @@
       formatPrice(order.total);
 
     elements.confirmationMessage.textContent =
-      "Your order has been placed. Shipping will be calculated after packing, and the final delivery charge will be confirmed with you before dispatch. Thank you for shopping with MIZUMI Aquatics.";
+      "Your payment has been verified by MIZUMI. Your prepaid order is received and will be reviewed for processing. Thank you for shopping with MIZUMI Aquatics.";
 
     document.querySelector(".checkout-hero").hidden = true;
 
