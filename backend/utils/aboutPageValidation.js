@@ -84,8 +84,8 @@ export function validateAboutPagePayload(body, defaults) {
         if (Object.hasOwn(incoming, "images")) {
             if (!Array.isArray(incoming.images)) {
                 errors.push(`Section ${base.key}.images must be an array.`);
-            } else if (incoming.images.length > 5) {
-                errors.push(`Section ${base.key} can contain no more than 5 images.`);
+            } else if (incoming.images.length > 12) {
+                errors.push(`Section ${base.key} can contain no more than 12 images.`);
             } else {
                 images = incoming.images.map((url, index) => {
                     if (typeof url !== "string" || !url.trim() ||

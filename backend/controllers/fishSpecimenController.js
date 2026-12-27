@@ -13,7 +13,7 @@ const STATUSES = new Set(["available", "reserved", "sold", "quarantined", "remov
 const SEXES = new Set(["male", "female", "unknown", "not_applicable"]);
 const IMAGE_SECTION_KEYS = [
     "hero", "gallery2", "gallery3", "gallery4",
-    "storySpecies", "storyProfile", "storyCare", "extra"
+    "storySpecies", "storyProfile", "storyCare", "extra", "gallery5"
 ];
 
 function cleanText(value, max = 3000) {
@@ -31,7 +31,23 @@ function normalizeImageUrl(value) {
 
 function normalizeImages(value) {
     if (!Array.isArray(value)) return [];
-    return value.slice(0, 8).map(normalizeImageUrl).filter(Boolean);
+    return value.slice(0, 9).map(normalizeImageUrl).filter(Boolean);
+}
+
+function normalizeVideoUrl(value) {
+    const raw = cleanText(value, 1000);
+    if (!raw) return "";
+    let parsed;
+    try { parsed = new URL(raw); } catch { throw new Error("Enter a valid YouTube video URL or direct HTTPS video file URL."); }
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+        throw new Error("Video links must use HTTPS.");
+    }
+    const host = parsed.hostname.toLowerCase();
+    const youtubeHosts = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com"]);
+    const isYoutube = youtubeHosts.has(host);
+    const isVideoFile = /\.(mp4|webm|mov)$/i.test(parsed.pathname);
+    if (!isYoutube && !isVideoFile) throw new Error("Use a YouTube video/Short link or a direct HTTPS MP4, WebM, or MOV file.");
+    return parsed.href;
 }
 
 function normalizeImageSections(value, legacyImages = []) {
@@ -90,13 +106,13 @@ function normalizePayload(body, { creating = false } = {}) {
         description: cleanText(body.description, 3000),
         imageSections: normalizeImageSections(body.imageSections, body.images),
         images: [],
-        videoUrl: cleanText(body.videoUrl, 1000),
+        videoUrl: normalizeVideoUrl(body.videoUrl),
         careNotes: cleanText(body.careNotes, 2000),
         isPublished: body.isPublished === true
     };
 
     payload.images = flattenImageSections(payload.imageSections);
-    if (payload.images.length > 8) throw new Error("A specimen can have up to 8 assigned photographs.");
+    if (payload.images.length > 9) throw new Error("A specimen can have up to 9 assigned photographs.");
 
     if (body.acquisitionCost !== undefined) {
         const cost = Number(body.acquisitionCost);
@@ -278,8 +294,8 @@ export async function uploadSpecimenImages(req, res) {
 
         const sections = getCurrentImageSections(specimen);
         const currentCount = flattenImageSections(sections).length;
-        if (!requestedSection && currentCount + req.files.length > 8) {
-            return res.status(400).json({ success: false, message: "A specimen can have up to 8 assigned photographs." });
+        if (!requestedSection && currentCount + req.files.length > 9) {
+            return res.status(400).json({ success: false, message: "A specimen can have up to 9 assigned photographs." });
         }
 
         for (const file of req.files) {

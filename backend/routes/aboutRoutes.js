@@ -7,7 +7,7 @@ import { getAboutPage, updateAboutPage, uploadAboutImages } from "../controllers
 const router = express.Router();
 const upload = multer({
  storage:multer.memoryStorage(),
- limits:{fileSize:8*1024*1024,files:5},
+ limits:{fileSize:8*1024*1024,files:12},
  fileFilter:(req,file,callback)=>{
   if(!["image/jpeg","image/png","image/webp"].includes(file.mimetype)) return callback(new Error("Only JPG, PNG and WebP images are allowed."));
   callback(null,true);
@@ -15,5 +15,5 @@ const upload = multer({
 });
 router.get("/",getAboutPage);
 router.put("/",protectAdmin,updateAboutPage);
-router.post("/images/:key",protectAdmin,handleImageUpload(upload.array("images",5)),uploadAboutImages);
+router.post("/images/:key",protectAdmin,handleImageUpload(upload.array("images",12)),uploadAboutImages);
 export default router;

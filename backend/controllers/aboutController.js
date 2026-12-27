@@ -77,7 +77,7 @@ export async function uploadAboutImages(req,res) {
   const page = await getOrCreate();
   const section = page.sections.find(s=>s.key===sectionKey);
   const current = Array.isArray(section.images) && section.images.length ? [...section.images] : (section.imageUrl ? [section.imageUrl] : []);
-  if (current.length + files.length > 5) return res.status(400).json({success:false,message:"A section can have up to 5 images. Remove an image before adding more."});
+  if (current.length + files.length > 12) return res.status(400).json({success:false,message:"A section can have up to 12 images. Remove an image before adding more."});
   await fs.mkdir(aboutDirectory,{recursive:true});
   for (const file of files) {
    const filename = sectionKey+"-"+randomUUID()+".webp";

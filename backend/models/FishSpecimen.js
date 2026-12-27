@@ -37,7 +37,8 @@ const fishSpecimenSchema = new mongoose.Schema(
             storySpecies: { type: String, trim: true, default: "" },
             storyProfile: { type: String, trim: true, default: "" },
             storyCare: { type: String, trim: true, default: "" },
-            extra: { type: String, trim: true, default: "" }
+            extra: { type: String, trim: true, default: "" },
+            gallery5: { type: String, trim: true, default: "" }
         },
         grade: {
             type: String,
@@ -76,8 +77,8 @@ const fishSpecimenSchema = new mongoose.Schema(
             type: [{ type: String, trim: true }],
             default: [],
             validate: {
-                validator: value => value.length <= 8,
-                message: "A specimen can have up to 8 images."
+                validator: value => value.length <= 9,
+                message: "A specimen can have up to 9 images."
             }
         },
         videoUrl: {

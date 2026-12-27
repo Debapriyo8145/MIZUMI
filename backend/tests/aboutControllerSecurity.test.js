@@ -71,14 +71,14 @@ test("About controller rejects duplicate, missing and unknown section keys", asy
     }
 });
 
-test("About controller rejects wrong types, unsafe URLs, malformed images and more than five images", async () => {
+test("About controller rejects wrong types, unsafe URLs, malformed images and more than twelve images", async () => {
     const cases = [];
     let body = validBody(); body.sections[0].isActive = "false"; cases.push(body);
     body = validBody(); body.sections[0].heading = { value: "object" }; cases.push(body);
     body = validBody(); body.sections[0].buttonUrl = "javascript:alert(1)"; cases.push(body);
     body = validBody(); body.sections[0].imageUrl = "http://insecure.example/image.jpg"; cases.push(body);
     body = validBody(); body.sections[0].images = "not-an-array"; cases.push(body);
-    body = validBody(); body.sections[0].images = Array.from({ length: 6 }, () => "/uploads/image.webp"); cases.push(body);
+    body = validBody(); body.sections[0].images = Array.from({ length: 13 }, () => "/uploads/image.webp"); cases.push(body);
     body = validBody(); body.sections[0].images = [null]; cases.push(body);
     body = validBody(); body.sections[0].description = "x".repeat(1501); cases.push(body);
     for (const invalid of cases) {
