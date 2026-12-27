@@ -1,6 +1,8 @@
 
 import mongoose from "mongoose";
 import Order from "../models/Order.js";
+import PaymentTransaction from "../models/PaymentTransaction.js";
+import Razorpay from "razorpay";
 import Product from "../models/Product.js";
 import ShippingSettings from "../models/ShippingSettings.js";
 import StoreSettings from "../models/StoreSettings.js";
@@ -274,20 +276,14 @@ export const createOrder = async (req, res) => {
             });
         }
 
-        /*
-          Prepaid-only policy: never create an order until a verified
-          PhonePe payment-initiation flow is available. This deliberately
-          fails closed; browser-submitted payment status is never trusted.
-        */
-        if (paymentMethod !== "phonepe") {
-            return sendError(res, 400, "MIZUMI accepts prepaid orders only. Please use secure online payment.");
+        if (paymentMethod !== "razorpay") {
+            return sendError(res, 400, "MIZUMI accepts prepaid Razorpay payments only.");
         }
-
-        return sendError(
-            res,
-            503,
-            "Secure online payments are being configured. Your order has not been created. Please try again later."
-        );
+        const razorpayKeyId = process.env.RAZORPAY_KEY_ID?.trim();
+        const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
+        if (!razorpayKeyId || !razorpayKeySecret) {
+            return sendError(res, 503, "Secure online payment is temporarily unavailable. Your order has not been created.");
+        }
 
         /* CUSTOMER NOTE VALIDATION */
 
@@ -468,6 +464,7 @@ export const createOrder = async (req, res) => {
             const total = roundMoney(
                 subtotal + shippingFee - discount
             );
+            if (total < 1) throw new Error("INVALID_RAZORPAY_AMOUNT");
 
             const newOrder = await Order.create(
                 [
@@ -498,7 +495,7 @@ export const createOrder = async (req, res) => {
                         discount,
                         total,
 
-                        paymentMethod: "cash_on_delivery",
+                        paymentMethod: "razorpay",
                         paymentStatus: "pending",
 
                         customerNote: note,
@@ -521,10 +518,52 @@ export const createOrder = async (req, res) => {
             createdOrder = newOrder[0];
         });
 
+        const amountPaise = Math.round(Number(createdOrder.total) * 100);
+        if (!Number.isSafeInteger(amountPaise) || amountPaise < 100) throw new Error("INVALID_RAZORPAY_AMOUNT");
+        let providerOrder;
+        try {
+            const razorpay = new Razorpay({ key_id: razorpayKeyId, key_secret: razorpayKeySecret });
+            providerOrder = await razorpay.orders.create({
+                amount: amountPaise, currency: "INR",
+                receipt: createdOrder.orderNumber.slice(0, 40),
+                notes: { mizumi_order_id: String(createdOrder._id), mizumi_order_number: createdOrder.orderNumber }
+            });
+            await PaymentTransaction.create({
+                order: createdOrder._id, orderNumber: createdOrder.orderNumber,
+                gateway: "razorpay",
+                environment: process.env.RAZORPAY_ENVIRONMENT === "live" ? "production" : "sandbox",
+                merchantOrderId: createdOrder.orderNumber, providerOrderId: providerOrder.id,
+                amount: Number(createdOrder.total), amountPaise, currency: "INR", status: "created",
+                metadata: { providerOrderStatus: providerOrder.status }
+            });
+        } catch (gatewayError) {
+            const compensationSession = await mongoose.startSession();
+            try {
+                await compensationSession.withTransaction(async () => {
+                    const unpaidOrder = await Order.findOne({
+                        _id: createdOrder._id, paymentStatus: "pending", orderStatus: "pending"
+                    }).session(compensationSession);
+                    if (!unpaidOrder) return;
+                    for (const item of unpaidOrder.items) {
+                        const restored = await Product.updateOne(
+                            { _id: item.product }, { $inc: { stock: item.quantity } },
+                            { session: compensationSession }
+                        );
+                        if (restored.matchedCount !== 1) throw new Error("RAZORPAY_STOCK_COMPENSATION_FAILED");
+                    }
+                    unpaidOrder.orderStatus = "cancelled";
+                    unpaidOrder.statusHistory.push({
+                        status: "cancelled",
+                        note: "Payment setup failed before checkout opened; reserved stock was released."
+                    });
+                    await unpaidOrder.save({ session: compensationSession });
+                });
+            } finally { await compensationSession.endSession(); }
+            throw gatewayError;
+        }
         return res.status(201).json({
-            success: true,
-            message: "Order placed successfully.",
-            order: createdOrder
+            success: true, message: "Secure payment order created.", order: createdOrder,
+            payment: { gateway: "razorpay", keyId: razorpayKeyId, providerOrderId: providerOrder.id, amount: amountPaise, currency: "INR" }
         });
 
     } catch (error) {
@@ -554,6 +593,10 @@ export const createOrder = async (req, res) => {
                 409,
                 "Insufficient stock for one or more products."
             );
+        }
+
+        if (error.message === "INVALID_RAZORPAY_AMOUNT") {
+            return sendError(res, 400, "The order total must be at least ₹1.00 to use online payment.");
         }
 
         if (error.message === "INVALID_PRODUCT_PRICE") {
