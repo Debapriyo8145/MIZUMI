@@ -6,13 +6,13 @@ if (!token) location.replace("login.html");
 
 const $ = id => document.getElementById(id);
 const IMAGE_KEYS = [
-    "hero", "gallery2", "gallery3", "gallery4",
-    "storySpecies", "storyProfile", "storyCare", "extra"
+    "hero", "gallery2", "gallery3", "gallery4", "storySpecies", "storyProfile", "storyCare", "extra", "gallery5"
 ];
 let records = [];
 let selectedFiles = new Map();
 let objectUrls = new Map();
 let lastFocusedElement = null;
+let cropSession = null;
 
 const headers = () => ({
     Authorization: "Bearer " + token,
@@ -117,7 +117,7 @@ function render() {
                         ${esc(item.species)}${item.variety ? " · " + esc(item.variety) : ""}${item.grade ? " · " + esc(item.grade) : ""}
                     </div>
                     <div class="specimen-price">${money(item.price)}</div>
-                    <p class="specimen-photo-count">${filledSlots}/8 storefront image placements assigned</p>
+            <p class="specimen-photo-count">${filledSlots}/9 storefront image placements assigned</p>
                     <div class="specimen-actions">
                         <button type="button" data-edit="${esc(item._id)}">Edit details & images</button>
                         <button type="button" data-status="${esc(item._id)}" data-next="${item.status === "available" ? "quarantined" : "available"}">${item.status === "available" ? "Quarantine" : "Set available"}</button>
@@ -166,6 +166,8 @@ function setImagePreview(key, source) {
     const empty = $(`imageEmpty-${key}`);
     const card = document.querySelector(`[data-slot="${key}"]`);
     if (!image || !empty || !card) return;
+    const preview = card.querySelector(".specimen-slot-preview");
+    if (preview) preview.style.aspectRatio = getCropAspect(key) + " / 1";
 
     if (source) {
         image.src = source;
@@ -236,6 +238,7 @@ function specimenFromForm() {
         price: Number($("price").value) || 0,
         description: $("description").value.trim(),
         careNotes: $("careNotes").value.trim(),
+        videoUrl: $("videoUrl").value.trim(),
         imageSections,
         images: IMAGE_KEYS.map(key => imageSections[key]).filter(Boolean),
         status: original?.status || "available"
@@ -336,6 +339,163 @@ function setSlotStatus(key, text, isError = false) {
     status.classList.toggle("is-error", isError);
 }
 
+function getCropAspect(key) {
+    const assignments = getFormImageSections();
+    if (key === "hero") {
+        const galleryKeys = ["hero", "gallery2", "gallery3", "gallery4", "gallery5"];
+        const filledCount = galleryKeys.filter(imageKey => assignments[imageKey] || selectedFiles.has(imageKey)).length;
+        const visibleCount = filledCount + (assignments[key] || selectedFiles.has(key) ? 0 : 1);
+        return visibleCount >= 3 ? 0.58 : 1;
+    }
+    if (key.startsWith("gallery")) return 1;
+    if (key.startsWith("story")) return 1.45;
+    return 0.95;
+}
+
+function centerCropImage() {
+    if (!cropSession) return;
+    const { canvas, image, zoom } = cropSession;
+    const width = canvas.getBoundingClientRect().width;
+    const height = canvas.getBoundingClientRect().height;
+    if (!width || !height) return;
+    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
+    cropSession.offsetX = (width - image.naturalWidth * scale) / 2;
+    cropSession.offsetY = (height - image.naturalHeight * scale) / 2;
+}
+
+function drawCropPreview() {
+    if (!cropSession) return;
+    const { canvas, image, aspect, zoom } = cropSession;
+    const bounds = canvas.getBoundingClientRect();
+    const width = bounds.width;
+    const height = bounds.height;
+    if (!width || !height) return;
+    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
+    const drawWidth = image.naturalWidth * scale;
+    const drawHeight = image.naturalHeight * scale;
+    cropSession.scale = scale;
+    cropSession.offsetX = Math.max(width - drawWidth, Math.min(0, cropSession.offsetX));
+    cropSession.offsetY = Math.max(height - drawHeight, Math.min(0, cropSession.offsetY));
+    const context = canvas.getContext("2d");
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, height);
+    context.drawImage(image, cropSession.offsetX, cropSession.offsetY, drawWidth, drawHeight);
+}
+
+function openSpecimenCrop(key, file, sourceUrl, image) {
+    const aspect = getCropAspect(key);
+    const maxWidth = Math.min(560, window.innerWidth - 90);
+    const maxHeight = Math.min(600, window.innerHeight * 0.58);
+    const stageWidth = Math.min(maxWidth, maxHeight * aspect);
+    const stageHeight = stageWidth / aspect;
+    const canvas = $("specimenCropCanvas");
+    canvas.style.width = `${stageWidth}px`;
+    canvas.style.height = `${stageHeight}px`;
+    const filledBefore = Boolean(getFormImageSections()[key] || selectedFiles.has(key));
+    cropSession = {
+        key,
+        file,
+        sourceUrl,
+        image,
+        aspect,
+        canvas,
+        zoom: 1,
+        offsetX: 0,
+        offsetY: 0,
+        drag: null,
+        filledBefore,
+        previousFocus: document.activeElement
+    };
+    $("specimenCropTitle").textContent = `Crop for ${$("imageStatus-" + key).closest(".specimen-image-slot").querySelector("h4").textContent}`;
+    $("specimenCropZoom").value = "1";
+    $("specimenCropZoomValue").textContent = "1.00×";
+    $("specimenCropStatus").textContent = "Frame preview · " + aspect.toFixed(2) + ":1";
+    $("specimenCropStatus").classList.remove("is-error");
+    const modal = $("specimenCropModal");
+    modal.hidden = false;
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("specimen-crop-open");
+    centerCropImage();
+    drawCropPreview();
+    $("applySpecimenCrop").focus();
+}
+
+function closeSpecimenCrop() {
+    if (!cropSession) return;
+    const session = cropSession;
+    cropSession = null;
+    URL.revokeObjectURL(session.sourceUrl);
+    const modal = $("specimenCropModal");
+    modal.hidden = true;
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("specimen-crop-open");
+    session.previousFocus?.focus?.();
+}
+
+function cancelSpecimenCrop() {
+    if (!cropSession) return;
+    const { key, filledBefore } = cropSession;
+    closeSpecimenCrop();
+    $("imageFile-" + key).value = "";
+    setSlotStatus(key, filledBefore ? "Crop canceled. The previous image is unchanged." : "Crop canceled. No image selected.");
+}
+
+async function encodeCrop(session) {
+    const { image, canvas, scale, offsetX, offsetY, aspect } = session;
+    const sourceWidth = canvas.clientWidth / scale;
+    const sourceHeight = canvas.clientHeight / scale;
+    const sourceX = Math.max(0, Math.min(image.naturalWidth - sourceWidth, -offsetX / scale));
+    const sourceY = Math.max(0, Math.min(image.naturalHeight - sourceHeight, -offsetY / scale));
+    const outputWidth = aspect >= 1 ? 1800 : Math.round(1800 * aspect);
+    const outputHeight = Math.round(outputWidth / aspect);
+    const output = document.createElement("canvas");
+    output.width = outputWidth;
+    output.height = outputHeight;
+    output.getContext("2d").drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, outputWidth, outputHeight);
+    let blob = null;
+    for (const quality of [0.88, 0.78, 0.68]) {
+        blob = await new Promise(resolve => output.toBlob(resolve, "image/webp", quality));
+        if (blob && blob.size <= 5 * 1024 * 1024) break;
+    }
+    if (!blob) throw new Error("The crop could not be created. Please try again.");
+    if (blob.size > 5 * 1024 * 1024) throw new Error("The cropped image is still over 5 MB. Choose a smaller source image.");
+    const name = session.file.name.replace(/\.[^.]+$/, "") + "-cropped.webp";
+    return new File([blob], name, { type: "image/webp", lastModified: Date.now() });
+}
+
+async function applySpecimenCrop() {
+    if (!cropSession) return;
+    const session = cropSession;
+    const button = $("applySpecimenCrop");
+    const status = $("specimenCropStatus");
+    button.disabled = true;
+    button.textContent = "Preparing…";
+    status.textContent = "Preparing your cropped image…";
+    try {
+        const croppedFile = await encodeCrop(session);
+        if (cropSession !== session) return;
+        const croppedUrl = URL.createObjectURL(croppedFile);
+        clearObjectUrl(session.key);
+        objectUrls.set(session.key, croppedUrl);
+        selectedFiles.set(session.key, croppedFile);
+        $("imageFile-" + session.key).value = "";
+        $("imageUrl-" + session.key).value = "";
+        $("formError").textContent = "";
+        closeSpecimenCrop();
+        setSlotStatus(session.key, `Cropped and ready: ${croppedFile.name}`);
+        syncPlacementMap();
+    } catch (error) {
+        status.textContent = error.message;
+        status.classList.add("is-error");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Use this crop";
+    }
+}
+
 function acceptImageFile(key, file) {
     if (!file) return;
 
@@ -345,15 +505,15 @@ function acceptImageFile(key, file) {
 
     if (!allowedTypes.has(file.type) && !allowedExtensions.has(extension)) {
         setSlotStatus(key, "Unsupported file. Choose JPG, PNG or WEBP.", true);
+        $("imageFile-" + key).value = "";
         return;
     }
     if (file.size > 5 * 1024 * 1024) {
         setSlotStatus(key, "This image is larger than 5 MB.", true);
+        $("imageFile-" + key).value = "";
         return;
     }
 
-    clearObjectUrl(key);
-    selectedFiles.delete(key);
     const input = $("imageFile-" + key);
     if (input && input.files?.[0] !== file) {
         // The original File object remains in selectedFiles; the picker
@@ -370,15 +530,10 @@ function acceptImageFile(key, file) {
     }
 
     const probe = new Image();
-    probe.onload = () => {
-        objectUrls.set(key, objectUrl);
-        selectedFiles.set(key, file);
-        setSlotStatus(key, `Selected: ${file.name}`);
-        $("formError").textContent = "";
-        syncPlacementMap();
-    };
+    probe.onload = () => openSpecimenCrop(key, file, objectUrl, probe);
     probe.onerror = () => {
         URL.revokeObjectURL(objectUrl);
+        if (input) input.value = "";
         setSlotStatus(key, "This file is not a readable image. Try another JPG, PNG or WEBP.", true);
     };
     probe.src = objectUrl;
@@ -477,6 +632,40 @@ function installImageSlotEvents() {
             syncPlacementMap();
         });
     });
+}
+
+function installCropEvents() {
+    const canvas = $("specimenCropCanvas");
+    canvas.addEventListener("pointerdown", event => {
+        if (!cropSession) return;
+        canvas.setPointerCapture(event.pointerId);
+        canvas.classList.add("is-dragging");
+        cropSession.drag = { x: event.clientX, y: event.clientY, offsetX: cropSession.offsetX, offsetY: cropSession.offsetY };
+    });
+    canvas.addEventListener("pointermove", event => {
+        if (!cropSession?.drag) return;
+        cropSession.offsetX = cropSession.drag.offsetX + event.clientX - cropSession.drag.x;
+        cropSession.offsetY = cropSession.drag.offsetY + event.clientY - cropSession.drag.y;
+        drawCropPreview();
+    });
+    const stopDragging = () => {
+        if (!cropSession) return;
+        cropSession.drag = null;
+        canvas.classList.remove("is-dragging");
+    };
+    canvas.addEventListener("pointerup", stopDragging);
+    canvas.addEventListener("pointercancel", stopDragging);
+    $("specimenCropZoom").addEventListener("input", event => {
+        if (!cropSession) return;
+        cropSession.zoom = Number(event.target.value) || 1;
+        $("specimenCropZoomValue").textContent = cropSession.zoom.toFixed(2) + "×";
+        centerCropImage();
+        drawCropPreview();
+    });
+    $("applySpecimenCrop").addEventListener("click", applySpecimenCrop);
+    $("cancelSpecimenCrop").addEventListener("click", cancelSpecimenCrop);
+    $("closeSpecimenCrop").addEventListener("click", cancelSpecimenCrop);
+    $("specimenCropBackdrop").addEventListener("click", cancelSpecimenCrop);
 }
 
 function collectPayload() {
@@ -589,7 +778,8 @@ document.addEventListener("change", event => {
 
 document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
-    if (!$("specimenPreviewModal").hidden) closeFullPreview();
+    if (!$("specimenCropModal").hidden) cancelSpecimenCrop();
+    else if (!$("specimenPreviewModal").hidden) closeFullPreview();
     else if ($("specimenModal").classList.contains("open")) closeForm();
 });
 
@@ -636,5 +826,6 @@ $("logoutButton").addEventListener("click", () => {
 
 $("adminEmail").textContent = sessionStorage.getItem("mizumiAdminEmail") || "Administrator";
 installImageSlotEvents();
+installCropEvents();
 syncPlacementMap();
 load();

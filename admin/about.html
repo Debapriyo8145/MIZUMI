@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <script>try{if(localStorage.getItem("mizumiAdminTheme")==="dark")document.documentElement.classList.add("admin-dark-theme");}catch(e){}</script><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow"><title>About Page Manager | MIZUMI</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/about-manager.css?v=20261222-01">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/about-manager.css?v=20261226-01">
     <link rel="stylesheet" href="css/admin-theme.css?v=20261222-01">
-<link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01"><script src="js/about-manager.js?v=20261224-02" defer></script>  <link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
+<link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01"><script src="js/about-manager.js?v=20261226-03" defer></script>  <link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
 <script src="js/admin-theme.js?v=20261224-02" defer></script>
     <link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01">
     <script src="../js/api-config.js?v=20261224-02"></script>
     <script src="js/admin-session.js?v=20261224-02" defer></script>
-</head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0"></head>
 <body class="admin-body"><div class="admin-layout">
 <aside class="admin-sidebar" id="adminSidebar">
 
@@ -27,24 +27,25 @@
             <nav class="sidebar-nav">
 
                 <a href="index.html" class="sidebar-link">
-                    <span class="nav-symbol">◈</span><span>Overview</span>
+                    <span class="nav-symbol">dashboard</span><span>Overview</span>
                 </a>
                 <a href="products.html" class="sidebar-link">
-                    <span class="nav-symbol">▦</span><span>Products</span>
+                    <span class="nav-symbol">inventory_2</span><span>Products</span>
                 </a>
+                <a href="specimens.html" class="sidebar-link"><span class="nav-symbol">water</span><span>Add Speciments</span></a>
                 <a href="orders.html" class="sidebar-link">
-                    <span class="nav-symbol">▤</span><span>Orders</span>
+                    <span class="nav-symbol">receipt_long</span><span>Orders</span>
                 </a>
                 <a href="calendar.html" class="sidebar-link">
-                    <span class="nav-symbol">▦</span><span>Calendar</span>
+                    <span class="nav-symbol">calendar_month</span><span>Calendar</span>
                 </a>
                 <a href="messages.html" class="sidebar-link">
-                    <span class="nav-symbol">✉</span><span>Messages</span>
+                    <span class="nav-symbol">mail</span><span>Messages</span>
                     <span class="messages-nav-count" id="sidebarNewMessages">0</span>
                 </a>
                 <div class="sidebar-group is-open">
                     <button type="button" class="sidebar-group-toggle active" aria-expanded="true">
-                        <span class="nav-symbol">✎</span><span>Update content</span><span class="sidebar-group-chevron">⌄</span>
+                        <span class="nav-symbol">edit_note</span><span>Update content</span><span class="sidebar-group-chevron material-symbols-outlined" aria-hidden="true">expand_more</span>
                     </button>
                     <div class="sidebar-subnav">
                         <a href="announcement.html" class="sidebar-sublink">Announcement</a>
@@ -54,7 +55,7 @@
                     </div>
                 </div>
                 <a href="#" class="sidebar-link disabled" aria-disabled="true">
-                    <span class="nav-symbol">♙</span><span>Customers</span><small>SOON</small>
+                    <span class="nav-symbol">groups</span><span>Customers</span><small>SOON</small>
                 </a>
             </nav>
 
@@ -65,20 +66,20 @@
             <nav class="sidebar-nav">
 
                 <a href="analytics.html" class="sidebar-link">
-                    <span class="nav-symbol">▥</span>
+                    <span class="nav-symbol">analytics</span>
                     <span>Analytics overview</span>
                 </a>
                 <a href="sales-analytics.html" class="sidebar-link">
-                    <span class="nav-symbol">▤</span>
+                    <span class="nav-symbol">monitoring</span>
                     <span>Sales analytics</span>
                 </a>
                 <a href="customer-analytics.html" class="sidebar-link">
-                    <span class="nav-symbol">♙</span>
+                    <span class="nav-symbol">groups</span>
                     <span>Customer analytics</span>
                 </a>
-<a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a>
+<a href="shipping.html" class="sidebar-link"><span class="nav-symbol">local_shipping</span><span>Shipping</span></a>
 
-            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a>
+            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">settings</span><span>Settings</span></a>
 
             </nav>
 
@@ -101,6 +102,6 @@
             </div>
 
         </aside>
-<main class="admin-main"><header class="admin-topbar"><div class="topbar-left"><button type="button" class="mobile-menu-button" id="mobileMenuButton">☰</button><div class="breadcrumb"><span>Administration</span><span class="breadcrumb-separator">/</span><strong>About Page Manager</strong></div></div><div class="topbar-right"><div class="admin-user"><div class="admin-avatar">A</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store Admin</small></div></div><button type="button" class="logout-button" id="logoutButton">Sign out ↗</button></div></header>
+<main class="admin-main"><header class="admin-topbar"><div class="topbar-left"><button type="button" class="mobile-menu-button" id="mobileMenuButton"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button><div class="breadcrumb"><span>Administration</span><span class="breadcrumb-separator">/</span><strong>About Page Manager</strong></div></div><div class="topbar-right"><div class="admin-user"><div class="admin-avatar">A</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store Admin</small></div></div><button type="button" class="logout-button" id="logoutButton">Sign out ↗</button></div></header>
 <div class="about-manager"><div class="about-manager-heading"><div><span class="section-eyebrow">STOREFRONT CONTENT</span><h1>About Page Manager<span>.</span></h1><p>Edit each section, upload its image and control whether it appears on your About page.</p></div><a href="../about.html" target="_blank" class="about-preview-link">Preview page ↗</a></div>
 <div id="aboutManagerMessage" class="about-manager-message" role="status" hidden></div><div id="aboutSectionEditor"><p>Loading About page content…</p></div></div></main></div></body></html>

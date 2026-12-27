@@ -25,9 +25,9 @@ function applyAboutStoreMap() {
 document.addEventListener("mizumi:settings-loaded",applyAboutStoreMap);
 async function loadAboutCustomerPhotos(){
  const target=document.getElementById("aboutCustomerPhotos"); if(!target)return;
- try{const r=await fetch(ABOUT_API+"/reviews");const data=await r.json();const photos=Array.isArray(data.reviews)?data.reviews:[];if(!photos.length){target.innerHTML='<p class="about-no-photos">Customer photos will appear here as they are shared.</p>';return;}
- target.innerHTML=photos.map((p,i)=>'<button class="about-customer-photo" type="button" data-about-story="'+i+'"><img src="'+escapeAbout(aboutImage(p.imageUrl))+'" alt="Customer aquarium photo '+(i+1)+'" loading="lazy"></button>').join("");
- target.addEventListener("click",e=>{const b=e.target.closest("[data-about-story]");if(b){const homeGallery=document.querySelector("#customerReviewGallery [data-customer-story]");if(homeGallery){homeGallery.click();return;}window.open(aboutImage(photos[Number(b.dataset.aboutStory)]?.imageUrl),"_blank","noopener");}});
+ try{const r=await fetch(ABOUT_API+"/reviews");const data=await r.json();const photos=Array.isArray(data.reviews)?data.reviews:[];const photoUrls=photos.map(photo=>aboutImage(photo.imageUrl)).filter(Boolean);if(!photoUrls.length){target.innerHTML='<p class="about-no-photos">Customer photos will appear here as they are shared.</p>';return;}
+ target.innerHTML=photoUrls.map((url,i)=>'<button class="about-customer-photo" type="button" data-about-story="'+i+'" aria-label="View customer aquarium photo '+(i+1)+'"><img src="'+escapeAbout(url)+'" alt="Customer aquarium photo '+(i+1)+'" loading="lazy"></button>').join("");
+ target.addEventListener("click",e=>{const b=e.target.closest("[data-about-story]");if(b)window.CustomerStoryViewer?.open(photoUrls,Number(b.dataset.aboutStory));});
  }catch{target.innerHTML="";}
 }
 async function loadAboutPage(){
@@ -37,8 +37,16 @@ async function loadAboutPage(){
   const slides=Array.from(carousel.querySelectorAll(".about-carousel-slide"));if(slides.length<2)return;
   let index=0;const count=carousel.querySelector(".about-carousel-count");
   const show=next=>{index=(next+slides.length)%slides.length;slides.forEach((slide,i)=>slide.classList.toggle("is-active",i===index));count.textContent=(index+1)+" / "+slides.length;};
-  carousel.querySelector("[data-carousel-prev]").addEventListener("click",()=>show(index-1));
-  carousel.querySelector("[data-carousel-next]").addEventListener("click",()=>show(index+1));
+  let autoSlide=null;
+  const stop=()=>{clearInterval(autoSlide);autoSlide=null;};
+  const start=()=>{stop();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)autoSlide=setInterval(()=>show(index+1),5000);};
+  carousel.querySelector("[data-carousel-prev]").addEventListener("click",()=>{show(index-1);start();});
+  carousel.querySelector("[data-carousel-next]").addEventListener("click",()=>{show(index+1);start();});
+  carousel.addEventListener("mouseenter",stop);
+  carousel.addEventListener("mouseleave",start);
+  carousel.addEventListener("focusin",stop);
+  carousel.addEventListener("focusout",event=>{if(!carousel.contains(event.relatedTarget))start();});
+  start();
  });
  await loadAboutCustomerPhotos();}
  catch(error){console.error(error);aboutRoot.innerHTML='<section class="about-dynamic-section"><div class="container-custom"><p>We could not load this page right now. Please try again shortly.</p></div></section>';}

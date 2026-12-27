@@ -382,7 +382,7 @@
     /* CATEGORY GRID */
 
     .categories-section {
-      background: white;
+      background:#f8f7f1;
     }
 
     .category-card {
@@ -1414,17 +1414,21 @@
 
 
 /* Separate homepage category collections */
-.homepage-category-section{padding-top:clamp(42px,6vw,76px);padding-bottom:clamp(42px,6vw,76px)}
+.homepage-category-section{padding-top:clamp(36px,4.8vw,62px);padding-bottom:clamp(36px,4.8vw,62px)}
+.home-page .section{padding: 40px 0}
+.home-page .section-heading{margin-bottom:32px}
+.home-page .cta-section{padding:56px 0}
+.home-page .feature-banner{margin-top:16px}
 .homepage-category-section .section-topline{margin-bottom:26px}
 .homepage-category-section .section-topline h2{margin-bottom:8px}
 
 /* CUSTOMER REVIEW PHOTO GALLERY */
-.customer-reviews-section{padding:78px 0;background:var(--ivory,#f8f7f1)}
+.home-page .customer-reviews-section{padding:32px 0;background:var(--ivory,#f8f7f1)}
 .customer-review-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin-top:32px}
 .customer-review-photo{margin:0;overflow:hidden;background:#e9ece6;aspect-ratio:4/5}
 .customer-review-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
 .customer-review-photo:hover img{transform:scale(1.035)}
-@media(max-width:576px){.customer-reviews-section{padding:55px 0}.customer-review-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:576px){.home-page .customer-reviews-section{padding:44px 0}.customer-review-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 
 
 /* Customer aquarium story viewer */
@@ -1448,7 +1452,7 @@
 
 
 /* STORE LOCATION MAP */
-.store-location-section{padding:clamp(54px,7vw,88px) 0;background:#f8f7f1}
+.home-page .store-location-section{padding:clamp(48px,5.4vw,68px) 0;background:#f8f7f1}
 .store-location-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;margin-bottom:28px}
 .store-location-heading h2{margin:8px 0 10px;color:var(--forest,#173d35);font-family:var(--heading,"Cormorant Garamond",serif);font-size:clamp(34px,4vw,48px)}
 .store-location-heading p{max-width:620px;margin:0;color:var(--muted,#68766d);font-size:13px;line-height:1.8}
@@ -1457,7 +1461,7 @@
 .store-directions-button{display:inline-flex;align-items:center;gap:10px;margin-top:20px;text-decoration:none}
 .store-map-frame{width:100%;height:390px;overflow:hidden;border:1px solid #e2e7df;border-radius:5px;background:#e9eee8;box-shadow:0 14px 38px rgba(23,61,53,.08)}
 .store-map-frame iframe{display:block;width:100%;height:100%;border:0}
-@media(max-width:767px){.store-location-section{padding:54px 0}.store-location-heading{display:block}.store-map-frame{height:310px}.store-directions-button{margin-top:18px}}
+@media(max-width:767px){.home-page .store-location-section{padding:44px 0}.store-location-heading{display:block}.store-map-frame{height:310px}.store-directions-button{margin-top:18px}}
 
 /* HOW YOUR ORDER WORKS */
 .order-process-section {
@@ -2423,7 +2427,7 @@ html body :is(strong, b) {
 .home-social-showcase[hidden],
 .home-social-showcase [hidden]{display:none!important}
 .home-social-feed{
-  padding:28px 0 24px;
+  padding:15px 0 18px;
   overflow:hidden;
 }
 .home-instagram-feed,.home-youtube-feed{background:var(--ivory)}
@@ -2665,7 +2669,10 @@ html body :is(strong, b) {
 .home-social-arrow.is-next{right:12px}
 .home-social-arrow:hover{background:#fff}
 @media(max-width:700px){
-  .home-social-feed{padding:23px 0 19px}
+  .home-page .section{padding:46px 0}
+  .home-page .section-heading{margin-bottom:24px}
+  .home-page .cta-section{padding:46px 0}
+  .home-social-feed{padding:18px 0 15px}
   .home-social-heading{
     align-items:flex-start;
     flex-direction:column;

@@ -128,7 +128,7 @@
 .placement-hero{position:relative;display:grid;place-items:center;aspect-ratio:1.1/1;overflow:hidden;border-radius:4px;background:#edf1eb;color:#869286}
 .placement-hero img{width:100%;height:100%;object-fit:cover}
 .placement-hero span,.placement-gallery-thumbs span{padding:5px;color:#859184;font-size:8px;text-align:center}
-.placement-gallery-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:5px}
+.placement-gallery-thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:5px}
 .placement-gallery-thumbs>div{display:grid;place-items:center;aspect-ratio:1.2/1;overflow:hidden;border-radius:3px;background:#f0f3ee}
 .placement-gallery-thumbs img{width:100%;height:100%;object-fit:cover}
 .placement-product-info{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:5px;padding:4px 0}
@@ -215,3 +215,23 @@
 @media(prefers-reduced-motion:reduce){
   .specimen-image-slot,.specimen-file-button{transition:none}
 }
+.specimen-crop-modal{position:fixed;inset:0;z-index:6000;display:grid;place-items:center;padding:18px}
+.specimen-crop-modal[hidden]{display:none!important}
+.specimen-crop-backdrop{position:absolute;inset:0;border:0;background:rgba(8,17,11,.78);cursor:pointer}
+.specimen-crop-panel{position:relative;z-index:1;width:min(680px,100%);max-height:94vh;overflow:auto;padding:20px 22px;border-radius:10px;background:#fff;box-shadow:0 25px 90px #0007}
+.specimen-crop-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 10px}
+.specimen-crop-header h2{margin:4px 0 0;color:#2b3c30;font:600 25px "Cormorant Garamond",serif}
+.specimen-crop-help{margin:0 0 14px;color:#718074;font-size:11px;line-height:1.6}
+.specimen-crop-stage-wrap{display:grid;place-items:center;min-height:180px;padding:10px;overflow:hidden;border:1px solid #e3e9e1;border-radius:6px;background:#eef2ec}
+.specimen-crop-canvas{display:block;max-width:100%;max-height:min(58vh,600px);touch-action:none;border-radius:3px;background:#dce4da;cursor:grab}
+.specimen-crop-canvas.is-dragging{cursor:grabbing}
+.specimen-crop-zoom{display:grid;grid-template-columns:auto minmax(100px,1fr) auto;align-items:center;gap:12px;margin-top:15px;color:#405343;font-size:10px;font-weight:700}
+.specimen-crop-zoom input{width:100%;accent-color:#426447}
+.specimen-crop-zoom output{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.specimen-crop-status{min-height:16px;margin:10px 0 0;color:#788679;font-size:9px}
+.specimen-crop-status.is-error{color:#b44f43}
+.specimen-crop-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:5px}
+.specimen-crop-actions button{min-width:116px}
+body.specimen-crop-open{overflow:hidden}
+@media(max-width:560px){.specimen-crop-modal{padding:10px}.specimen-crop-panel{max-height:calc(100dvh - 20px);padding:15px}.specimen-crop-stage-wrap{min-height:140px;padding:5px}.specimen-crop-canvas{max-height:54vh}.specimen-crop-actions button{flex:1;min-width:0}}
+@media(prefers-reduced-motion:reduce){.specimen-crop-panel *{scroll-behavior:auto}}

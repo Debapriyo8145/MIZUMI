@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01">
     <script src="../js/api-config.js?v=20261224-02"></script>
     <script src="js/admin-session.js?v=20261224-02" defer></script>
-</head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0"></head>
 <body class="admin-body">
 <div class="admin-layout">
     <aside class="admin-sidebar" id="adminSidebar">
@@ -29,12 +29,13 @@
         <div class="sidebar-divider"></div>
         <div class="sidebar-label">STORE MANAGEMENT</div>
         <nav class="sidebar-nav">
-            <a href="index.html" class="sidebar-link"><span class="nav-symbol">◈</span><span>Overview</span></a>
-            <a href="products.html" class="sidebar-link active"><span class="nav-symbol">▦</span><span>Products</span></a>
-            <a href="orders.html" class="sidebar-link"><span class="nav-symbol">▤</span><span>Orders</span></a>
-            <a href="messages.html" class="sidebar-link"><span class="nav-symbol">✉</span><span>Messages</span></a>
+            <a href="index.html" class="sidebar-link"><span class="nav-symbol">dashboard</span><span>Overview</span></a>
+            <a href="products.html" class="sidebar-link active"><span class="nav-symbol">inventory_2</span><span>Products</span></a>
+                <a href="specimens.html" class="sidebar-link"><span class="nav-symbol">water</span><span>Add Speciments</span></a>
+            <a href="orders.html" class="sidebar-link"><span class="nav-symbol">receipt_long</span><span>Orders</span></a>
+            <a href="messages.html" class="sidebar-link"><span class="nav-symbol">mail</span><span>Messages</span></a>
             <div class="sidebar-group">
-                <button type="button" class="sidebar-group-toggle" aria-expanded="false"><span class="nav-symbol">✎</span><span>Update content</span><span class="sidebar-group-chevron">⌄</span></button>
+                <button type="button" class="sidebar-group-toggle" aria-expanded="false"><span class="nav-symbol">edit_note</span><span>Update content</span><span class="sidebar-group-chevron material-symbols-outlined" aria-hidden="true">expand_more</span></button>
                 <div class="sidebar-subnav">
                     <a href="announcement.html" class="sidebar-sublink">Announcement</a>
                     <a href="hero.html" class="sidebar-sublink">Hero Manager</a>
@@ -45,9 +46,9 @@
         </nav>
         <div class="sidebar-label sidebar-label-secondary">BUSINESS</div>
         <nav class="sidebar-nav">
-            <a href="analytics.html" class="sidebar-link"><span class="nav-symbol">▥</span><span>Analytics</span></a>
-            <a href="shipping.html" class="sidebar-link"><span class="nav-symbol">▱</span><span>Shipping</span></a>
-            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">⚙</span><span>Settings</span></a>
+            <a href="analytics.html" class="sidebar-link"><span class="nav-symbol">analytics</span><span>Analytics</span></a>
+            <a href="shipping.html" class="sidebar-link"><span class="nav-symbol">local_shipping</span><span>Shipping</span></a>
+            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">settings</span><span>Settings</span></a>
         </nav>
         <div class="sidebar-bottom">
             <div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div>
@@ -58,7 +59,7 @@
     <main class="admin-main">
         <header class="admin-topbar">
             <div class="topbar-left">
-                <button type="button" class="mobile-menu-button" id="mobileMenuButton" aria-label="Open navigation" aria-expanded="false">☰</button>
+                <button type="button" class="mobile-menu-button" id="mobileMenuButton" aria-label="Open navigation" aria-expanded="false"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
                 <div class="breadcrumb"><span>Administration</span><span class="breadcrumb-separator">/</span><a href="products.html">Products</a><span class="breadcrumb-separator">/</span><strong>Product details</strong></div>
             </div>
             <div class="topbar-right">

@@ -8,7 +8,7 @@
 (() => {
     const IMAGE_KEYS = [
         "hero", "gallery2", "gallery3", "gallery4",
-        "storySpecies", "storyProfile", "storyCare", "extra"
+        "storySpecies", "storyProfile", "storyCare", "extra", "gallery5"
     ];
 
     const escape = value => String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -39,7 +39,8 @@
             ? context.imageUrl
             : value => value || "";
         const images = getAssignedImages(specimen, resolveImage);
-        const [hero, gallery2, gallery3, gallery4, storySpecies, storyProfile, storyCare, extra] = images;
+        const [hero, gallery2, gallery3, gallery4, storySpecies, storyProfile, storyCare, extra, gallery5] = images;
+        const lightboxImages = [hero, gallery2, gallery3, gallery4, gallery5, storySpecies, storyProfile, storyCare, extra].filter(Boolean);
 
         const id = clean(specimen.specimenId);
         const title = clean(specimen.title) || "Selected specimen";
@@ -102,9 +103,13 @@
             </button>
         ` : "";
 
-        const galleryItems = [hero, gallery2, gallery3, gallery4]
-            .map((source, index) => source ? photo(source, index, `${title}, gallery photograph ${index + 1}`) : "")
-            .filter(Boolean);
+        const videoUrl = clean(specimen.videoUrl);
+        const videoMarkup = videoUrl ? renderGalleryVideo(videoUrl, hero, title) : "";
+        const galleryItems = [
+            videoMarkup || (hero ? photo(hero, 0, `${title}, gallery photograph 1`) : ""),
+            ...[gallery2, gallery3, gallery4, gallery5].map((source, index) =>
+                source ? photo(source, index + 1, `${title}, gallery photograph ${index + 2}`) : "")
+        ].filter(Boolean);
         const galleryCount = galleryItems.length;
         const galleryMarkup = galleryCount
             ? galleryItems.join("")
@@ -219,7 +224,7 @@
 
         return `
             <article class="premium-specimen-page mz-specimen-page spl-detail-page"
-                     data-photos="${escape(JSON.stringify(images.filter(Boolean)))}"
+                     data-photos="${escape(JSON.stringify(lightboxImages))}"
                      data-title="${escape(title)}">
                 <div class="spl-breadcrumb">
                     <a href="premium-specimens.html">Premium Specimens</a>
@@ -233,7 +238,7 @@
                             <span class="spl-eyebrow">INDIVIDUALLY PHOTOGRAPHED</span>
                             <span>${galleryCount} ${galleryCount === 1 ? "PHOTOGRAPH" : "PHOTOGRAPHS"}</span>
                         </div>
-                        <div class="spl-gallery-grid spl-gallery-count-${Math.min(galleryCount, 4)}">
+                        <div class="spl-gallery-grid spl-gallery-count-${Math.min(galleryCount, 5)}">
                             ${galleryMarkup}
                         </div>
                         <p class="spl-gallery-caption">
@@ -338,6 +343,24 @@
                 </section>
             </article>
         `;
+    }
+
+    function renderGalleryVideo(value, poster, title) {
+        let url;
+        try { url = new URL(value); } catch { return ""; }
+        if (url.protocol !== "https:") return "";
+        const host = url.hostname.toLowerCase();
+        const youtubeHosts = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com"]);
+        if (youtubeHosts.has(host)) {
+            const id = host === "youtu.be"
+                ? url.pathname.split("/").filter(Boolean)[0]
+                : url.searchParams.get("v") || url.pathname.match(/\/(?:shorts|embed|live)\/([^/?]+)/)?.[1];
+            if (!id || !/^[\w-]{6,20}$/.test(id)) return "";
+            const embed = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?playsinline=1&rel=0`;
+            return `<div class="spl-gallery-item spl-gallery-video" aria-label="${escape(title)} video"><iframe src="${embed}" title="${escape(title)} video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><span class="spl-video-badge">VIDEO</span></div>`;
+        }
+        if (!/\.(mp4|webm|mov)$/i.test(url.pathname)) return "";
+        return `<div class="spl-gallery-item spl-gallery-video"><video controls playsinline preload="metadata"${poster ? ` poster="${escape(poster)}"` : ""} aria-label="${escape(title)} video"><source src="${escape(url.href)}"></video><span class="spl-video-badge">VIDEO</span></div>`;
     }
 
     window.MIZUMI_SPECIMEN_PRESENTATION = Object.freeze({
