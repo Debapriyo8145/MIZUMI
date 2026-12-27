@@ -1325,7 +1325,7 @@ export const updateOrderStatus = async (req, res) => {
 
         const cleanNote = cleanString(note);
         const orderId = req.params.id;
-        const currentOrder = await Order.findById(orderId).select("orderStatus shippingStatus items");
+        const currentOrder = await Order.findById(orderId).select("orderStatus shippingStatus items paymentStatus");
         if (!currentOrder) return sendError(res, 404, "Order not found.");
 
         if (currentOrder.orderStatus === orderStatus) {
@@ -1334,6 +1334,10 @@ export const updateOrderStatus = async (req, res) => {
                 message: "Order is already in this status.",
                 order: await Order.findById(orderId)
             });
+        }
+
+        if (orderStatus !== "cancelled" && currentOrder.paymentStatus !== "paid") {
+            return sendError(res, 409, "This order cannot be processed until Razorpay payment is verified.");
         }
 
         const allowedTransitions = STATUS_TRANSITIONS[currentOrder.orderStatus] || [];
