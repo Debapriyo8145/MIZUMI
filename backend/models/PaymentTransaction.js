@@ -25,8 +25,8 @@ const paymentTransactionSchema = new mongoose.Schema({
     orderNumber: { type: String, trim: true, default: "", index: true },
     gateway: {
         type: String,
-        enum: ["phonepe"],
-        default: "phonepe",
+        enum: ["phonepe", "razorpay"],
+        default: "razorpay",
         required: true
     },
     environment: {
