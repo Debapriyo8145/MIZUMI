@@ -182,22 +182,29 @@ export const getProducts = async (req, res) => {
             ];
         }
 
-        // Preserve the existing customer-facing navigation while including new child categories.
+        // A collection card and product-type checkbox are independent filters.
+        // When both are selected, products must match both category branches.
+        let categorySlugs = null;
         if (category && category !== "all") {
             const branchSlugs = await getProductCategoryBranchSlugs(category);
-            filter.category = { $in: branchSlugs.length ? branchSlugs : [category.toLowerCase()] };
+            categorySlugs = new Set(branchSlugs.length ? branchSlugs : [category.toLowerCase()]);
         }
 
-        // Multiple product types may also point to parent categories.
+        // Multiple product types are ORed together, then intersected with a
+        // selected collection instead of replacing it.
         if (types) {
             const selectedTypes = types.split(",")
                 .map(type => type.trim().toLowerCase())
                 .filter(Boolean);
             if (selectedTypes.length) {
                 const expandedTypes = await Promise.all(selectedTypes.map(getProductCategoryBranchSlugs));
-                filter.category = { $in: [...new Set(expandedTypes.flat())] };
+                const typeSlugs = new Set(expandedTypes.flat());
+                categorySlugs = categorySlugs
+                    ? new Set([...categorySlugs].filter(slug => typeSlugs.has(slug)))
+                    : typeSlugs;
             }
         }
+        if (categorySlugs) filter.category = { $in: [...categorySlugs] };
 
         // Subcategory
         if (subcategory) {

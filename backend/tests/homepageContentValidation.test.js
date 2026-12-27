@@ -14,6 +14,14 @@ test("accepts valid homepage sections and relative or HTTPS links", () => {
   assert.equal(result.sections.length, 2);
 });
 
+test("encodes spaces in legacy relative image paths before saving", () => {
+  const sections = valid();
+  sections[0].items[0].imageUrl = "backend/img/Custom Aquarium Tank.jpg";
+  const result = validateHomepageSections(sections, defaults);
+  assert.equal(result.valid, true);
+  assert.equal(result.sections[0].items[0].imageUrl, "backend/img/Custom%20Aquarium%20Tank.jpg");
+});
+
 test("rejects malformed, missing, duplicate and unknown sections", () => {
   for (const sections of [null, {}, [], [{ key: "hero" }, { key: "hero" }], [{ key: "hero" }, { key: "other" }]]) {
     assert.equal(validateHomepageSections(sections, defaults).valid, false);

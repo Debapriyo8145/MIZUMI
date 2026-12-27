@@ -406,6 +406,10 @@ body:not(.admin-body) .policy-footer-nav .policy-back{box-shadow:none!important}
 }
 
 
+/* Shop filter toggle uses the shared CTA styling and stays mobile-only. */
+body.shop-page .shop-filter-mobile-toggle{display:none!important}
+@media(max-width:767px){body.shop-page .shop-filter-mobile-toggle{display:inline-flex!important;align-items:center!important;gap:8px!important}}
+
 /* Policy and delivery CTAs are included; the fixed mobile dock keeps its own layout. */
 body:not(.admin-body) :is(
   .shipping-policy-contact:not(.policy-footer-nav .shipping-policy-contact),

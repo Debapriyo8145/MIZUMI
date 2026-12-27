@@ -20,6 +20,24 @@ function validContentUrl(value) {
   return true;
 }
 
+function youtubeThumbnail(value) {
+  try {
+    const url = new URL(String(value || "").trim());
+    let id = "";
+    if (url.hostname === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
+    else if (/(^|\.)youtube\.com$/i.test(url.hostname)) {
+      id = url.searchParams.get("v") || "";
+      if (!id) {
+        const parts = url.pathname.split("/").filter(Boolean);
+        if (["shorts", "embed", "live"].includes(parts[0])) id = parts[1] || "";
+      }
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : "";
+  } catch {
+    return "";
+  }
+}
+
 function validateStringFields(source, target, fields, path, errors) {
   for (const field of fields) {
     if (source[field] === undefined) continue;
@@ -34,11 +52,14 @@ function validateStringFields(source, target, fields, path, errors) {
       errors.push(`${path}.${field} exceeds ${max} characters.`);
       continue;
     }
-    if (URL_FIELDS.has(field) && trimmed && !validContentUrl(trimmed)) {
+    const normalized = URL_FIELDS.has(field) && !/^[a-z][a-z0-9+.-]*:/i.test(trimmed)
+      ? trimmed.replace(/ /g, "%20")
+      : trimmed;
+    if (URL_FIELDS.has(field) && normalized && !validContentUrl(normalized)) {
       errors.push(`${path}.${field} must be an HTTPS URL or a relative path.`);
       continue;
     }
-    target[field] = trimmed;
+    target[field] = normalized;
   }
 }
 
@@ -139,6 +160,11 @@ export function validateHomepageSections(input, defaults) {
               continue;
             }
             next[field] = value;
+          }
+          // A valid YouTube link is enough to supply its standard thumbnail.
+          // This also covers admin saves where a thumbnail upload was skipped.
+          if (collection === "youtubeItems" && !next.imageUrl) {
+            next.imageUrl = youtubeThumbnail(next.url);
           }
           if (!next.title || !next.imageUrl || !next.url) {
             errors.push(`Section socialMedia.${collection} item ${index + 1} needs a title, thumbnail URL and destination URL.`);

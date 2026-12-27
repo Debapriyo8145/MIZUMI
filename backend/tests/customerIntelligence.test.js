@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import mongoose from "mongoose";
+import CustomerProfile from "../models/CustomerProfile.js";
 import {
     buildPriceBands,
     calculateCustomerIntelligence,
@@ -93,6 +95,26 @@ test("does not classify searches or events without server-derived item prices in
         standard: { score: 0, sharePercent: 0, interactions: 0 },
         premium: { score: 0, sharePercent: 0, interactions: 0 }
     });
+});
+
+test("price tier affinity scores stay within the profile schema range with high-volume activity", async () => {
+    const events = Array.from({ length: 160 }, () =>
+        event("product_view", { category: "fish", itemPrice: 10 })
+    );
+    const prices = [10, 20, 30, 40, 50, 60, 70, 80, 90]
+        .map(price => ({ category: "fish", price }));
+
+    const profile = calculateCustomerIntelligence(events, prices, now);
+
+    for (const affinity of Object.values(profile.priceTierAffinity)) {
+        assert.ok(affinity.score >= 0 && affinity.score <= 100);
+    }
+    assert.ok(profile.priceTierAffinity.budget.score > 0);
+    const document = new CustomerProfile({
+        customerId: new mongoose.Types.ObjectId(),
+        priceTierAffinity: profile.priceTierAffinity
+    });
+    await assert.doesNotReject(() => document.validate());
 });
 
 

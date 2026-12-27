@@ -25,9 +25,27 @@
   }
  };
  const safeText = value => String(value ?? "");
+ const youtubeThumbnail = value => {
+  try {
+   const url = new URL(String(value || "").trim());
+   let id = "";
+   if(url.hostname === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
+   else if(/(^|\.)youtube\.com$/i.test(url.hostname)) {
+    id = url.searchParams.get("v") || "";
+    if(!id) {
+     const parts = url.pathname.split("/").filter(Boolean);
+     if(["shorts","embed","live"].includes(parts[0])) id = parts[1] || "";
+    }
+   }
+   return /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : "";
+  } catch { return ""; }
+ };
  const renderSocialItems = (items, platform) => {
   if(!Array.isArray(items)) return "";
-  return items.slice(0,12).filter(item => item && item.title && item.imageUrl && item.url).map(item => {
+  return items.slice(0,12).map(item => {
+   if(platform === "youtube" && item && !item.imageUrl) item = { ...item, imageUrl: youtubeThumbnail(item.url) };
+   return item;
+  }).filter(item => item && item.title && item.imageUrl && item.url).map(item => {
    const href = safeUrl(item.url);
    const image = safeUrl(item.imageUrl);
    const title = safeText(item.title);
@@ -61,7 +79,9 @@
   if(!root || !instagram || !youtube || !section) return;
 
   const instagramItems = Array.isArray(section.instagramItems) ? section.instagramItems : [];
-  const youtubeItems = Array.isArray(section.youtubeItems) ? section.youtubeItems : [];
+  const youtubeItems = Array.isArray(section.youtubeItems) ? section.youtubeItems.map(item =>
+   item && !item.imageUrl ? { ...item, imageUrl: youtubeThumbnail(item.url) } : item
+  ) : [];
   const showInstagram = section.isActive !== false && section.instagramActive !== false && instagramItems.length > 0;
   const showYoutube = section.isActive !== false && section.youtubeActive !== false && youtubeItems.length > 0;
 

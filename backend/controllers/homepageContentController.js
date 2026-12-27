@@ -6,12 +6,13 @@ import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { ImageValidationError, validateImageBuffer } from "../utils/imageValidation.js";
 import { publicApiUrl, homepageMediaUploadDirectory } from "../config/uploads.js";
+import { resolveSocialMediaMetadata } from "../services/socialMediaMetadataService.js";
 
 const PAGE_ID = "homepage-content";
 
 const defaults = [
  { key:"benefits", label:"Store Benefits", isActive:true, items:[{title:"Selected Fish",description:"Thoughtfully sourced"},{title:"Aquatic Living",description:"Plants & aquascaping"},{title:"Aquarium Expertise",description:"Equipment & guidance"},{title:"Custom Setups",description:"Designed for your space"}] },
- { key:"categories", label:"Explore Categories", eyebrow:"EXPLORE OUR WORLD", heading:"Find Your Aquatic Passion", description:"From captivating freshwater fish to the smallest details of your aquarium, find everything in one place.", isActive:true, items:[{title:"Live Fish",description:"Explore species",imageUrl:"backend/img/ststic_img/parrot02.jpg",imageAlt:"Ornamental freshwater fish",url:"shop.html?category=fish"},{title:"Aquatic Plants",description:"Natural greenery",imageUrl:"backend/img/ststic_img/plant02.jpg",imageAlt:"Aquatic plants",url:"shop.html?category=plants"},{title:"Equipment",description:"Build your setup",imageUrl:"backend/img/ststic_img/equepment01.jpg",imageAlt:"Aquarium equipment",url:"shop.html?category=equipment"},{title:"Hardscape",description:"Rocks & driftwood",imageUrl:"backend/img/ststic_img/hardscape01.jpg",imageAlt:"Aquarium hardscape",url:"shop.html?category=hardscape"},{title:"Fish Food",description:"Daily nutrition",imageUrl:"backend/img/ststic_img/fishfood.jpg",imageAlt:"Aquarium fish food",url:"shop.html?category=food"},{title:"Custom Tanks",description:"Made for you",imageUrl:"backend/img/ststic_img/Custom Aquarium Stands _ Heavy-Duty Aluminum Tank Stands by Framing Te.jpg",imageAlt:"Custom aquarium",url:"#services"}] },
+ { key:"categories", label:"Explore Categories", eyebrow:"EXPLORE OUR WORLD", heading:"Find Your Aquatic Passion", description:"From captivating freshwater fish to the smallest details of your aquarium, find everything in one place.", isActive:true, items:[{title:"Live Fish",description:"Explore species",imageUrl:"backend/img/ststic_img/parrot02.jpg",imageAlt:"Ornamental freshwater fish",url:"shop.html?category=fish"},{title:"Aquatic Plants",description:"Natural greenery",imageUrl:"backend/img/ststic_img/plant02.jpg",imageAlt:"Aquatic plants",url:"shop.html?category=plants"},{title:"Equipment",description:"Build your setup",imageUrl:"backend/img/ststic_img/equepment01.jpg",imageAlt:"Aquarium equipment",url:"shop.html?category=equipment"},{title:"Hardscape",description:"Rocks & driftwood",imageUrl:"backend/img/ststic_img/hardscape01.jpg",imageAlt:"Aquarium hardscape",url:"shop.html?category=hardscape"},{title:"Fish Food",description:"Daily nutrition",imageUrl:"backend/img/ststic_img/fishfood.jpg",imageAlt:"Aquarium fish food",url:"shop.html?category=food"},{title:"Custom Tanks",description:"Made for you",imageUrl:"backend/img/ststic_img/Custom%20Aquarium%20Stands%20_%20Heavy-Duty%20Aluminum%20Tank%20Stands%20by%20Framing%20Te.jpg",imageAlt:"Custom aquarium",url:"#services"}] },
  { key:"featureBanner", label:"Feature Banner", eyebrow:"THE BEAUTY OF FRESHWATER", heading:"Every Aquarium\nHas a Story.", description:"Discover a world of vibrant colours, fascinating freshwater species and living underwater landscapes.", buttonText:"Discover Freshwater Fish", buttonUrl:"shop.html?category=fish", isActive:true },
  { key:"fish", label:"Freshwater Fish", eyebrow:"CURATED FOR AQUARISTS", heading:"Freshwater Collection", description:"Find the perfect additions to your underwater world.", buttonText:"VIEW ALL FISH →", buttonUrl:"shop.html?category=fish", isActive:true },
  { key:"essentials", label:"Aquarium Essentials", eyebrow:"THE RIGHT TOOLS MATTER", heading:"Aquarium Essentials", description:"Equipment and fish food to keep your aquatic ecosystem thriving.", buttonText:"EXPLORE EQUIPMENT →", buttonUrl:"shop.html?category=equipment", isActive:true },
@@ -138,5 +139,19 @@ export async function uploadHomepageMediaThumbnail(req, res) {
   }
   console.error("Upload homepage media thumbnail:", error);
   return res.status(500).json({ success:false, message:"Could not upload this media thumbnail." });
+ }
+}
+
+export async function resolveHomepageMediaLink(req, res) {
+ try {
+  const platform = req.body?.platform;
+  const url = req.body?.url;
+  if (!url || typeof url !== "string" || url.length > 2000) {
+   return res.status(400).json({ success:false, message:"Paste a valid post or video link." });
+  }
+  const metadata = await resolveSocialMediaMetadata({ platform, url });
+  return res.json(metadata);
+ } catch (error) {
+  return res.status(422).json({ success:false, message:error.message || "Could not read this public media link." });
  }
 }

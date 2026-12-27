@@ -1300,20 +1300,92 @@ function initShopPage() {
     // MOBILE FILTER PANEL
     // -----------------------------------------------------
 
-    document.getElementById("shopFilterToggle").addEventListener("click", () => {
+    const filterToggle = document.getElementById("shopFilterToggle");
+    const filterSidebar = document.getElementById("shopSidebar");
+    const filterClose = document.getElementById("shopFilterClose");
+    const filterBackdrop = document.getElementById("shopFilterBackdrop");
+    const filterMobileQuery = window.matchMedia("(max-width: 767px)");
+    let filterDrawerOpen = false;
+    let filterBackdropCloseTimer;
 
-        const sidebar = document.getElementById("shopSidebar");
+    function setFilterDrawer(open, { returnFocus = true } = {}) {
+        if (!filterMobileQuery.matches) return;
+        filterDrawerOpen = Boolean(open);
+        filterSidebar.classList.toggle("is-open", filterDrawerOpen);
+        document.body.classList.toggle("shop-filter-drawer-open", filterDrawerOpen);
+        filterSidebar.toggleAttribute("inert", !filterDrawerOpen);
+        filterSidebar.setAttribute("aria-hidden", String(!filterDrawerOpen));
+        filterToggle.setAttribute("aria-expanded", String(filterDrawerOpen));
+        filterToggle.innerHTML = filterDrawerOpen
+            ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i> Hide filters'
+            : '<i class="fa-solid fa-sliders" aria-hidden="true"></i> Show filters';
 
-        sidebar.classList.toggle("is-open");
+        clearTimeout(filterBackdropCloseTimer);
+        if (filterDrawerOpen) {
+            filterSidebar.setAttribute("role", "dialog");
+            filterSidebar.setAttribute("aria-modal", "true");
+            filterBackdrop.hidden = false;
+            requestAnimationFrame(() => {
+                if (filterDrawerOpen) filterBackdrop.classList.add("is-visible");
+            });
+            filterClose.focus();
+        } else {
+            filterSidebar.removeAttribute("role");
+            filterSidebar.removeAttribute("aria-modal");
+            filterBackdrop.classList.remove("is-visible");
+            filterBackdropCloseTimer = setTimeout(() => {
+                if (!filterDrawerOpen) filterBackdrop.hidden = true;
+            }, 260);
+            if (returnFocus) filterToggle.focus();
+        }
+    }
 
-        document.getElementById("shopFilterToggle").innerHTML =
-            sidebar.classList.contains("is-open")
+    function syncFilterDrawerForViewport() {
+        filterDrawerOpen = false;
+        filterSidebar.classList.remove("is-open");
+        filterSidebar.removeAttribute("role");
+        filterSidebar.removeAttribute("aria-modal");
+        document.body.classList.remove("shop-filter-drawer-open");
+        filterBackdrop.classList.remove("is-visible");
+        filterBackdrop.hidden = true;
+        filterToggle.setAttribute("aria-expanded", "false");
+        filterToggle.innerHTML = '<i class="fa-solid fa-sliders" aria-hidden="true"></i> Show filters';
+        if (filterMobileQuery.matches) {
+            filterSidebar.setAttribute("aria-hidden", "true");
+            filterSidebar.setAttribute("inert", "");
+        } else {
+            filterSidebar.removeAttribute("aria-hidden");
+            filterSidebar.removeAttribute("inert");
+        }
+    }
 
-                ? '<i class="fa-solid fa-xmark"></i> Close filters'
-
-                : '<i class="fa-solid fa-sliders"></i> Filters';
-
+    filterToggle.addEventListener("click", () => setFilterDrawer(!filterDrawerOpen));
+    filterClose.addEventListener("click", () => setFilterDrawer(false));
+    filterBackdrop.addEventListener("click", () => setFilterDrawer(false));
+    filterMobileQuery.addEventListener("change", syncFilterDrawerForViewport);
+    document.addEventListener("keydown", event => {
+        if (!filterDrawerOpen) return;
+        if (event.key === "Escape") {
+            event.preventDefault();
+            setFilterDrawer(false);
+            return;
+        }
+        if (event.key !== "Tab") return;
+        const focusable = [...filterSidebar.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )].filter(item => item.getClientRects().length);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
     });
+    syncFilterDrawerForViewport();
 
 
     // -----------------------------------------------------

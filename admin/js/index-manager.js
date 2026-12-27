@@ -13,6 +13,8 @@ let sections = [];
 let hero = {};
 const DRAFT_KEY = "mizumiIndexManagerDraft";
 const uploadingMediaItems = new WeakSet();
+const resolvingMediaItems = new WeakMap();
+const mediaResolveTimers = new WeakMap();
 
 function persistDraft() {
     try {
@@ -96,26 +98,6 @@ function previewSafeUrl(value) {
     return url;
 }
 
-function getYoutubeThumbnail(value) {
-    try {
-        const url = new URL(String(value || "").trim());
-        let id = "";
-        if (url.hostname === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
-        else if (/(^|\.)youtube\.com$/i.test(url.hostname)) {
-            id = url.searchParams.get("v") || "";
-            if (!id) {
-                const parts = url.pathname.split("/").filter(Boolean);
-                if (["shorts", "embed", "live"].includes(parts[0])) id = parts[1] || "";
-            }
-        }
-        return /^[A-Za-z0-9_-]{11}$/.test(id)
-            ? `https://img.youtube.com/vi/${id}/hqdefault.jpg`
-            : "";
-    } catch {
-        return "";
-    }
-}
-
 function updateMediaThumbPreview(collection, index) {
     const section = sections.find(item => item.key === "socialMedia");
     const imageUrl = section?.[collection]?.[index]?.imageUrl || "";
@@ -148,11 +130,15 @@ function renderMediaCollection(section, collection, label, description) {
                 <label>Card title<input data-media-field="title" data-collection="${collection}" data-index="${index}" value="${esc(item.title)}" placeholder="e.g. New Goldfish arrival"></label>
                 <label>Thumbnail image URL<input data-media-field="imageUrl" data-collection="${collection}" data-index="${index}" value="${esc(item.imageUrl)}" placeholder="https://…"></label>
                 <div class="index-media-upload-field">
-                    <span class="index-media-upload-label">Or upload thumbnail</span>
+                <span class="index-media-upload-label">Or upload thumbnail image</span>
                     <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-media-upload data-collection="${collection}" data-index="${index}">
                     <small data-media-upload-status role="status">JPG, PNG or WebP · max 5 MB</small>
                 </div>
-                <label>Destination URL<input data-media-field="url" data-collection="${collection}" data-index="${index}" value="${esc(item.url)}" placeholder="${isInstagram ? "Instagram post or reel URL" : "YouTube video URL"}"></label>
+                <div class="index-media-link-resolver">
+                    <label>Post or video link<input data-media-field="url" data-collection="${collection}" data-index="${index}" value="${esc(item.url)}" placeholder="${isInstagram ? "Paste an Instagram post or Reel link" : "Paste a YouTube video or Short link"}"></label>
+                    <button type="button" data-resolve-media="${collection}" data-index="${index}">Fetch details</button>
+                    <small data-media-resolve-status role="status">Paste a link to fill the title, caption and thumbnail.</small>
+                </div>
                 <label>Image alt text<input data-media-field="imageAlt" data-collection="${collection}" data-index="${index}" value="${esc(item.imageAlt)}" placeholder="Describe the image"></label>
                 <label class="wide">Short caption (optional)<textarea rows="2" data-media-field="description" data-collection="${collection}" data-index="${index}" placeholder="A short caption shown below or over the thumbnail">${esc(item.description)}</textarea></label>
             </div>
@@ -200,8 +186,8 @@ function renderSocialMediaSection(section, index) {
                 <label>YouTube button text<input data-social-field="youtubeButtonText" value="${esc(section.youtubeButtonText)}"></label>
                 <label>YouTube channel URL<input data-social-field="youtubeButtonUrl" value="${esc(section.youtubeButtonUrl)}" placeholder="https://www.youtube.com/@…"></label>
             </div>
-            ${renderMediaCollection(section, "instagramItems", "Instagram posts & reels", "Add the thumbnail and destination link for each post or reel.")}
-            ${renderMediaCollection(section, "youtubeItems", "YouTube videos", "Add the video thumbnail and the direct YouTube watch URL for each video.")}
+            ${renderMediaCollection(section, "instagramItems", "Instagram posts & reels", "Paste a public post or Reel link to fill available title, caption and thumbnail details.")}
+            ${renderMediaCollection(section, "youtubeItems", "YouTube videos & Shorts", "Paste a video or Short link to fill its title and thumbnail. Public captions are added when available.")}
         </section>`;
     return output;
 }
@@ -326,28 +312,78 @@ function render() {
             const update = () => {
                 const collection = input.dataset.collection;
                 const itemIndex = Number(input.dataset.index);
-                if (section[collection]?.[itemIndex]) {
-                    section[collection][itemIndex][input.dataset.mediaField] = input.value;
-
-                    if (collection === "youtubeItems" && input.dataset.mediaField === "url" &&
-                        !section[collection][itemIndex].imageUrl) {
-                        const thumbnail = getYoutubeThumbnail(input.value);
-                        if (thumbnail) {
-                            section[collection][itemIndex].imageUrl = thumbnail;
-                            const thumbnailInput = socialCard.querySelector(
-                                `[data-media-field="imageUrl"][data-collection="${collection}"][data-index="${itemIndex}"]`
-                            );
-                            if (thumbnailInput) thumbnailInput.value = thumbnail;
-                        }
-                    }
+                const item = section[collection]?.[itemIndex];
+                if (item) {
+                    item[input.dataset.mediaField] = input.value;
 
                     if (input.dataset.mediaField === "imageUrl" || input.dataset.mediaField === "url") {
                         updateMediaThumbPreview(collection, itemIndex);
+                    }
+                    if (input.dataset.mediaField === "url") {
+                        clearTimeout(mediaResolveTimers.get(item));
+                        if (/^https:\/\/(?:www\.|m\.)?(?:instagram\.com|youtube\.com)\//i.test(input.value.trim()) || /^https:\/\/youtu\.be\//i.test(input.value.trim())) {
+                            mediaResolveTimers.set(item, setTimeout(() => resolveMediaLink(collection, item), 700));
+                        }
                     }
                 }
             };
             input.addEventListener("input", update);
             input.addEventListener("change", update);
+        });
+
+        async function resolveMediaLink(collection, item) {
+            const itemIndex = section[collection]?.indexOf(item) ?? -1;
+            if (itemIndex < 0 || !item.url.trim()) return;
+            resolvingMediaItems.get(item)?.abort();
+            const controller = new AbortController();
+            resolvingMediaItems.set(item, controller);
+            const card = socialCard.querySelector(`[data-media-item][data-collection="${collection}"][data-index="${itemIndex}"]`);
+            const status = card?.querySelector("[data-media-resolve-status]");
+            const button = card?.querySelector("[data-resolve-media]");
+            const sourceUrl = item.url.trim();
+            if (status) { status.textContent = "Reading public post details…"; status.classList.remove("is-error"); }
+            if (button) { button.disabled = true; button.textContent = "Reading…"; }
+            try {
+                const result = await request("/homepage-content/media-metadata", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ platform: collection === "instagramItems" ? "instagram" : "youtube", url: sourceUrl }),
+                    signal: controller.signal,
+                    redirectOnAuthError: false
+                });
+                if (item.url.trim() !== sourceUrl || !section[collection].includes(item)) return;
+                item.url = result.url || sourceUrl;
+                item.title = result.title || item.title;
+                item.description = result.description || "";
+                item.imageUrl = result.imageUrl || "";
+                item.imageAlt = result.imageAlt || item.title || item.imageAlt;
+                for (const [fieldName, value] of Object.entries(item)) {
+                    const field = socialCard.querySelector(`[data-media-field="${fieldName}"][data-collection="${collection}"][data-index="${itemIndex}"]`);
+                    if (field) field.value = value || "";
+                }
+                updateMediaThumbPreview(collection, itemIndex);
+                persistDraft();
+                if (status) { status.textContent = "Details filled from the link. Save homepage changes to publish."; status.classList.remove("is-error"); }
+            } catch (error) {
+                if (error.name !== "AbortError" && status) {
+                    status.textContent = error.message || "Could not read public post details.";
+                    status.classList.add("is-error");
+                }
+            } finally {
+                if (resolvingMediaItems.get(item) === controller) resolvingMediaItems.delete(item);
+                const currentIndex = section[collection]?.indexOf(item) ?? -1;
+                const currentCard = currentIndex < 0 ? null : socialCard.querySelector(`[data-media-item][data-collection="${collection}"][data-index="${currentIndex}"]`);
+                const currentButton = currentCard?.querySelector("[data-resolve-media]");
+                if (currentButton) { currentButton.disabled = false; currentButton.textContent = "Fetch details"; }
+            }
+        }
+
+        socialCard.querySelectorAll("[data-resolve-media]").forEach(button => {
+            button.addEventListener("click", () => {
+                const collection = button.dataset.resolveMedia;
+                const item = section[collection]?.[Number(button.dataset.index)];
+                if (item) resolveMediaLink(collection, item);
+            });
         });
 
         socialCard.querySelectorAll("[data-media-upload]").forEach(input => {
@@ -505,14 +541,6 @@ async function save() {
     button.disabled = true;
     button.textContent = "Saving…";
     try {
-        const heroData = { ...hero };
-        ["_id", "createdAt", "updatedAt", "__v"].forEach(key => delete heroData[key]);
-        await request("/hero", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(heroData)
-        });
-
         const result = await request("/homepage-content", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -520,8 +548,19 @@ async function save() {
         });
         sections = result.sections || sections;
         sessionStorage.removeItem(DRAFT_KEY);
-        message("Homepage content saved successfully.");
         render();
+        try {
+            const heroData = { ...hero };
+            ["_id", "createdAt", "updatedAt", "__v"].forEach(key => delete heroData[key]);
+            await request("/hero", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(heroData)
+            });
+            message("Homepage content saved successfully.");
+        } catch (error) {
+            message("Homepage sections were saved, but the hero update failed: " + error.message, true);
+        }
     } catch (error) {
         message(error.message, true);
     } finally {

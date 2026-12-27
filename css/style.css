@@ -2413,7 +2413,7 @@ html body :is(strong, b) {
 .home-social-showcase{
   --home-social-ink:#25332a;
   --home-social-muted:#7c857c;
-  --home-social-cream:#fbf8ef;
+  --home-social-cream:var(--ivory);
   display:block;
   width:100%;
   margin:0;
@@ -2426,8 +2426,7 @@ html body :is(strong, b) {
   padding:28px 0 24px;
   overflow:hidden;
 }
-.home-instagram-feed{background:#fbf9f1}
-.home-youtube-feed{background:#f5eadb}
+.home-instagram-feed,.home-youtube-feed{background:var(--ivory)}
 .home-social-heading{
   display:flex;
   align-items:center;

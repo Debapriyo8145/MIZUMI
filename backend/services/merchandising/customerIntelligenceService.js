@@ -174,7 +174,9 @@ function buildPriceTierAffinity(events, bands, now) {
     }
     const total = Object.values(scores).reduce((sum, row) => sum + row.score, 0);
     return Object.fromEntries(Object.entries(scores).map(([tier, row]) => [tier, {
-        score: round(row.score),
+        // Keep the affinity score on the same 0–100 scale used by the profile
+        // schema while preserving a diminishing return for repeated events.
+        score: row.score > 0 ? round(100 * row.score / (row.score + 10)) : 0,
         sharePercent: total > 0 ? percent(row.score / total * 100) : 0,
         interactions: row.interactions
     }]));

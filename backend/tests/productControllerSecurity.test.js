@@ -65,6 +65,58 @@ test("public product listing controller uses the DB allowlist and preserves stor
     assert.deepEqual(product.specifications, { scientificName: "Betta splendens" });
 });
 
+test("shop collection and product-type filters intersect instead of overriding each other", async t => {
+    let selectedFilter;
+    const query = {
+        select() { return this; },
+        sort() { return this; },
+        skip() { return this; },
+        limit() { return this; },
+        lean: async () => []
+    };
+    t.mock.method(Product, "countDocuments", async filter => {
+        selectedFilter = filter;
+        return 0;
+    });
+    t.mock.method(Product, "find", filter => {
+        selectedFilter = filter;
+        return query;
+    });
+
+    const res = response();
+    await getProducts({ query: { category: "fish", types: "plants", sort: "name" } }, res);
+
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(selectedFilter.category, { $in: [] });
+    assert.equal(res.body.totalProducts, 0);
+});
+
+test("matching shop collection and product-type filters keep the shared category branch", async t => {
+    let selectedFilter;
+    const query = {
+        select() { return this; },
+        sort() { return this; },
+        skip() { return this; },
+        limit() { return this; },
+        lean: async () => []
+    };
+    t.mock.method(Product, "countDocuments", async filter => {
+        selectedFilter = filter;
+        return 0;
+    });
+    t.mock.method(Product, "find", filter => {
+        selectedFilter = filter;
+        return query;
+    });
+
+    const res = response();
+    await getProducts({ query: { category: "fish", types: "fish", sort: "name" } }, res);
+
+    assert.equal(res.statusCode, 200);
+    assert.ok(selectedFilter.category.$in.includes("fish"));
+    assert.ok(selectedFilter.category.$in.includes("betta"));
+});
+
 test("single public product controller serializes Mongoose documents through the allowlist", async t => {
     const document = new Product(publicProductFixture());
     t.mock.method(Product, "findOne", () => ({
