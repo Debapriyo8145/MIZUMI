@@ -11,6 +11,7 @@ import productRoutes from "./routes/productRoutes.js";
 import fishSpecimenRoutes from "./routes/fishSpecimenRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import eventRoutes from "./routes/eventRoutes.js";
 import customerAuthRoutes from "./routes/customerAuthRoutes.js";
@@ -79,7 +80,12 @@ app.use(cors({
 // SECURITY AND REQUEST MIDDLEWARE
 // =====================================================
 
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({
+    limit: "1mb",
+    verify: (req, res, buffer) => {
+        if (req.originalUrl === "/api/v1/payments/razorpay/webhook") req.rawBody = Buffer.from(buffer);
+    }
+}));
 app.use(express.urlencoded({ extended: true, limit: "100kb", parameterLimit: 100 }));
 app.use(cookieParser());
 
@@ -109,6 +115,7 @@ app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/specimens", fishSpecimenRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/orders", orderRoutes);
+app.use("/api/v1/payments", paymentRoutes);
 app.use("/api/v1/analytics", analyticsRoutes);
 app.use("/api/v1/events", eventRoutes);
 app.use("/api/v1/customer-auth", customerAuthRoutes);
