@@ -244,8 +244,8 @@ const orderSchema = new mongoose.Schema({
 
     paymentMethod: {
         type: String,
-        enum: ["phonepe"],
-        default: "phonepe"
+        enum: ["phonepe", "razorpay"],
+        default: "razorpay"
     },
 
     paymentStatus: {
