@@ -222,3 +222,10 @@
 @media(prefers-reduced-motion:reduce) {
     .product-details-content * { transition-duration:.01ms !important; scroll-behavior:auto !important; }
 }
+
+/* Old-price helper copy in the product pricing editor */
+#oldPrice + small {
+  display: block; margin-top: 6px;
+  color: var(--admin-text-muted, #87918a);
+  font-size: 11px; line-height: 1.45;
+}
