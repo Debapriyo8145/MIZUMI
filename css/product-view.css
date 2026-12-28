@@ -1,4 +1,6 @@
 /* Amazon-style product pricing: discount, selling price and MRP */
+.product-discount[hidden],.product-mrp-line[hidden]{display:none!important}
+
 .product-detail-price-line{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
 .product-detail-price-line .product-price{font-size:clamp(27px,3vw,34px);line-height:1.1}
 .product-discount{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;background:#fff0f0;color:#b42332;font-size:15px;font-weight:600;line-height:1;border-radius:3px}
