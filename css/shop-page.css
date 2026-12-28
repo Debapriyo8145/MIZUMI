@@ -698,6 +698,10 @@
 .shop-page .shop-intro-content p{max-width:620px;color:rgba(255,255,255,.82)}
 @media(max-width:767px){.shop-page .shop-intro{min-height:350px;padding:22px 0 40px;background-position:center}.shop-page .shop-intro-content{min-height:230px;align-items:flex-start}.shop-page .shop-intro h1{font-size:clamp(42px,11vw,56px)}.shop-page .shop-intro-note{display:flex;margin-top:22px;padding:8px 0 8px 13px}}
 
+/* Percentage-only discount badge on shop cards */
+.shop-page .shop-product-price .product-discount-badge{font-size:10px;padding:4px 6px}
+.shop-page .shop-product-price small{display:block;margin-top:3px}
+
 /* Old and current price hierarchy on shop cards */
 .shop-page .shop-product-price .product-old-price {
   display: block; margin: 0 0 2px; color: #92988f !important;
