@@ -566,9 +566,8 @@ function createProductCard(product) {
                     <div class="product-bottom">
                         <div class="product-price-wrap">
                             ${Number(product.oldPrice) > Number(product.price) ? `
-                                <span class="product-old-price">${formatPrice(product.oldPrice)}</span>
+                                <span class="product-discount-badge">-${Math.round(((Number(product.oldPrice) - Number(product.price)) / Number(product.oldPrice)) * 100)}%</span>
                             ` : ""}
-                            <span class="product-price">${formatPrice(product.price)}</span>
                             <small class="product-availability ${isAvailable ? "is-available" : "is-unavailable"}">
                                 ${isAvailable ? "Available to enquire" : "Currently unavailable"}
                             </small>
