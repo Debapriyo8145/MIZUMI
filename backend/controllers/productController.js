@@ -444,6 +444,7 @@ export const createProduct = async (req, res) => {
             category,
             subcategory,
             price,
+            oldPrice,
             stock,
             tag,
             description,
@@ -522,6 +523,11 @@ export const createProduct = async (req, res) => {
             }
         }
 
+        const numericOldPrice = oldPrice === undefined || oldPrice === null || oldPrice === "" ? null : Number(oldPrice);
+        if (numericOldPrice !== null && (!Number.isFinite(numericOldPrice) || numericOldPrice <= finalPrice)) {
+            return res.status(400).json({ success: false, message: "Old price must be greater than the current selling price." });
+        }
+
         const sku = await generateProductSku(name, categorySlug);
 
 
@@ -531,6 +537,7 @@ export const createProduct = async (req, res) => {
             category: categorySlug,
             subcategory: subcategory?.trim() || "",
             price: finalPrice,
+            oldPrice: numericOldPrice,
             ...(normalizedPricing ? { pricing: normalizedPricing.pricing } : {}),
             stock: numericStock,
             tag: tag?.trim() || "",
@@ -649,6 +656,7 @@ export const updateProduct = async (req, res) => {
             "category",
             "subcategory",
             "price",
+            "oldPrice",
             "pricing",
             "stock",
             "tag",
@@ -675,7 +683,7 @@ export const updateProduct = async (req, res) => {
             });
         }
 
-        const existingProduct = await Product.findById(id).select("category shipping pricing price").lean();
+        const existingProduct = await Product.findById(id).select("category shipping pricing price oldPrice").lean();
         if (!existingProduct) return res.status(404).json({ success: false, message: "Product not found." });
 
         if ("category" in updates) {
@@ -743,6 +751,22 @@ export const updateProduct = async (req, res) => {
             }
 
             updates.price = price;
+        }
+
+        if ("oldPrice" in updates) {
+            if (updates.oldPrice === null || updates.oldPrice === "") {
+                updates.oldPrice = null;
+            } else {
+                const oldPrice = Number(updates.oldPrice);
+                const effectivePrice = Number(updates.price ?? existingProduct.price);
+                if (!Number.isFinite(oldPrice) || oldPrice <= effectivePrice) {
+                    return res.status(400).json({ success: false, message: "Old price must be greater than the current selling price." });
+                }
+                updates.oldPrice = oldPrice;
+            }
+        } else if ("price" in updates && existingProduct.oldPrice !== null &&
+            existingProduct.oldPrice !== undefined && Number(existingProduct.oldPrice) <= Number(updates.price)) {
+            return res.status(400).json({ success: false, message: "The existing old price is no longer above the new selling price. Update or clear the old price." });
         }
 
         // Validate stock
