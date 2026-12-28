@@ -276,7 +276,10 @@ function renderShopProduct(product) {
                 <div class="shop-product-bottom">
 
                     <span class="shop-product-price">
-                        ${shopMoney(product.price)}
+                        ${Number(product.oldPrice) > Number(product.price) ? `
+                            <span class="product-old-price">${shopMoney(product.oldPrice)}</span>
+                        ` : ""}
+                        <strong class="product-current-price">${shopMoney(product.price)}</strong>
 
                         <small>
                             ${product.stock
