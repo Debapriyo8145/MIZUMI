@@ -58,6 +58,7 @@ const elements = {
     packagingCost: $("packagingCost"),
     gstPercent: $("gstPercent"),
     websitePrice: $("websitePrice"),
+    oldPrice: $("oldPrice"),
     websiteShippingCharge: $("websiteShippingCharge"),
     websiteHandlingFee: $("websiteHandlingFee"),
     websiteHandlingWrap: $("websiteHandlingWrap"),
@@ -492,6 +493,14 @@ function validateProductForm() {
     if (elements.websitePrice.value.trim() === "" || !Number.isFinite(Number(elements.websitePrice.value)) || Number(elements.websitePrice.value) < 0) {
         elements.websitePrice.focus(); throw new Error("Enter a valid website selling price before GST.");
     }
+    if (elements.oldPrice.value.trim() !== "") {
+        const oldPrice = Number(elements.oldPrice.value);
+        const currentPrice = Number(elements.websitePrice.value) * (1 + Number($("gstPercent").value || 0) / 100);
+        if (!Number.isFinite(oldPrice) || oldPrice <= currentPrice) {
+            elements.oldPrice.focus();
+            throw new Error("Old price must be greater than the current customer-facing price (including GST).");
+        }
+    }
     if ($("gstPercent").value.trim() === "") {
         elements.gstPercent.focus();
         throw new Error("Enter the GST percentage for this product (enter 0 if GST does not apply).");
@@ -596,6 +605,7 @@ function getProductPayload() {
         // or product varieties in the legacy free-text subcategory field.
         subcategory: "",
         price: Math.round((websiteItemPrice + Number.EPSILON) * 100) / 100,
+        oldPrice: elements.oldPrice.value.trim() === "" ? null : Number(elements.oldPrice.value),
         stock: Number(elements.stock.value),
         tag: elements.tag.value.trim(),
         description: elements.description.value.trim(),
@@ -752,6 +762,7 @@ function populateForm(product) {
     elements.productCost.value = product ? (pricing.productCost ?? "") : "";
     elements.packagingCost.value = pricing.packagingCost ?? 0;
     elements.gstPercent.value = product ? (pricing.gstPercent ?? "") : "";
+    elements.oldPrice.value = product?.oldPrice ?? "";
     elements.websitePrice.value = Number(website.sellingPriceBeforeGst) > 0 || oldDisplayedPrice === 0
         ? website.sellingPriceBeforeGst
         : fallbackBeforeTax;
