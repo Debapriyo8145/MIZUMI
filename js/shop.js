@@ -277,9 +277,8 @@ function renderShopProduct(product) {
 
                     <span class="shop-product-price">
                         ${Number(product.oldPrice) > Number(product.price) ? `
-                            <span class="product-old-price">${shopMoney(product.oldPrice)}</span>
+                            <span class="product-discount-badge">-${Math.round(((Number(product.oldPrice) - Number(product.price)) / Number(product.oldPrice)) * 100)}%</span>
                         ` : ""}
-                        <strong class="product-current-price">${shopMoney(product.price)}</strong>
 
                         <small>
                             ${product.stock
