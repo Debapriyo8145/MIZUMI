@@ -697,3 +697,15 @@
 .shop-page .shop-intro-content>div:first-child{max-width:760px}
 .shop-page .shop-intro-content p{max-width:620px;color:rgba(255,255,255,.82)}
 @media(max-width:767px){.shop-page .shop-intro{min-height:350px;padding:22px 0 40px;background-position:center}.shop-page .shop-intro-content{min-height:230px;align-items:flex-start}.shop-page .shop-intro h1{font-size:clamp(42px,11vw,56px)}.shop-page .shop-intro-note{display:flex;margin-top:22px;padding:8px 0 8px 13px}}
+
+/* Old and current price hierarchy on shop cards */
+.shop-page .shop-product-price .product-old-price {
+  display: block; margin: 0 0 2px; color: #92988f !important;
+  font-size: 10px !important; font-weight: 500 !important; line-height: 1.15;
+  text-decoration: line-through; text-decoration-thickness: 1px;
+  text-decoration-color: #a3a99f;
+}
+.shop-page .shop-product-price .product-current-price {
+  display: block; color: #173d35 !important; font-size: 12px !important;
+  font-weight: 800 !important; line-height: 1.25;
+}
