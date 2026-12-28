@@ -231,7 +231,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <!-- PRICE AND STOCK -->
             <div class="product-price-row">
               <div class="product-price-main">
-                <span class="product-price" id="productPrice"></span>
+                <div class="product-detail-price-line">
+                  <span class="product-discount" id="productDiscount" hidden></span>
+                  <span class="product-price" id="productPrice"></span>
+                </div>
+                <small class="product-mrp-line" id="productMrpLine" hidden>M.R.P.: <s id="productMrp"></s></small>
                 <small id="productAvailability"></small>
               </div>
               <div class="product-stock-indicators">
