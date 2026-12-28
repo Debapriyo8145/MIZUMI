@@ -350,6 +350,7 @@ function normalizeProduct(product) {
         subcategory: subcategoryAliases[rawSubcategory] || rawSubcategory,
         description: product.description || "",
         price: Number(product.price) || 0,
+        oldPrice: Number(product.oldPrice) || 0,
         image: product.image || "",
         tag: product.tag || "",
         stock: Number(product.stock) || 0,
