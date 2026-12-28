@@ -1,6 +1,6 @@
 // Public catalogue contract. Add fields here only after confirming they are required by the storefront.
 export const PUBLIC_PRODUCT_FIELDS = Object.freeze([
-    "_id", "sku", "name", "category", "subcategory", "price", "stock", "tag",
+    "_id", "sku", "name", "category", "subcategory", "price", "oldPrice", "stock", "tag",
     "description", "image", "gallery", "specifications", "size", "care", "isActive", "createdAt"
 ]);
 
