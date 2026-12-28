@@ -2692,3 +2692,14 @@ html body :is(strong, b) {
   .home-instagram-card>img,.home-youtube-thumb>img,.home-youtube-play,.home-social-arrow,.home-social-follow{transition:none}
   .home-social-track{scroll-behavior:auto}
 }
+
+/* Optional old-price anchoring for regular product cards */
+.product-price-wrap { gap: 2px; }
+.product-old-price {
+  display: block; width: fit-content; color: #92988f !important;
+  font-size: 10px !important; font-weight: 500 !important; line-height: 1.15;
+  text-decoration: line-through; text-decoration-thickness: 1px;
+  text-decoration-color: #a3a99f;
+}
+.product-current-price { color: #173d35; font-weight: 800; }
+.product-price-wrap .product-price { display: block; }
