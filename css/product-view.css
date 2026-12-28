@@ -1,3 +1,11 @@
+/* Amazon-style product pricing: discount, selling price and MRP */
+.product-detail-price-line{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.product-detail-price-line .product-price{font-size:clamp(27px,3vw,34px);line-height:1.1}
+.product-discount{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;background:#fff0f0;color:#b42332;font-size:15px;font-weight:600;line-height:1;border-radius:3px}
+.product-mrp-line{display:block;margin-top:7px;color:#737b73;font-size:11px}
+.product-mrp-line s{color:#737b73;text-decoration-thickness:1px}
+.product-view-page .product-price-main #productAvailability{margin-top:8px}
+
 /* MIZUMI product details page */
 .product-view-page{background:#fff;color:var(--ink)}
 .product-view-page .main-nav{z-index:1050}
