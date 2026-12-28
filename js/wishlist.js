@@ -70,8 +70,7 @@
           </div>
           <div class="shop-product-bottom wishlist-card-bottom">
             <span class="shop-product-price">
-              ${Number(product.oldPrice) > Number(product.price) ? `<span class="product-old-price">${money(product.oldPrice)}</span>` : ""}
-              <span class="wishlist-price-value">${money(product.price)}</span>
+              ${Number(product.oldPrice) > Number(product.price) ? `<span class="product-discount-badge">-${Math.round(((Number(product.oldPrice) - Number(product.price)) / Number(product.oldPrice)) * 100)}%</span>` : ""}
               <small class="${inStock ? "is-available" : "is-unavailable"}">${inStock ? "Available to enquire" : "Currently unavailable"}</small>
             </span>
             <a class="shop-view-details wishlist-details" href="${productUrl}">Details <i class="fa-solid fa-arrow-right"></i></a>
