@@ -40,6 +40,12 @@ const productSchema = new mongoose.Schema(
             min: 0
         },
 
+        oldPrice: {
+            type: Number,
+            default: null,
+            min: 0
+        },
+
         // price remains the customer-facing website item price, inclusive of product GST.
         pricing: {
             productCost: { type: Number, min: 0, default: 0 },
