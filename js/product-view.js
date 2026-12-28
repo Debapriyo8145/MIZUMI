@@ -211,7 +211,18 @@ function renderProduct(product) {
     $("productLongDescription").textContent =
         product.description || "Product information will be updated soon.";
 
-    $("productPrice").textContent = money(product.price);
+    const sellingPrice = Math.max(0, Number(product.price) || 0);
+    const mrp = Math.max(0, Number(product.oldPrice) || 0);
+    const hasDiscount = mrp > sellingPrice && mrp > 0;
+    const discountPercent = hasDiscount
+        ? Math.round(((mrp - sellingPrice) / mrp) * 100)
+        : 0;
+
+    $("productPrice").textContent = money(sellingPrice);
+    $("productDiscount").hidden = !hasDiscount;
+    $("productDiscount").textContent = hasDiscount ? `-${discountPercent}%` : "";
+    $("productMrpLine").hidden = !hasDiscount;
+    $("productMrp").textContent = hasDiscount ? money(mrp) : "";
 
     $("productAvailability").textContent = available
         ? "Available to order"
