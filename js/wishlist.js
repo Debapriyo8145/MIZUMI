@@ -69,7 +69,11 @@
             <span><i class="fa-solid fa-seedling"></i> ${escapeHTML(product.care || "—")}</span>
           </div>
           <div class="shop-product-bottom wishlist-card-bottom">
-            <span class="shop-product-price"><span class="wishlist-price-value">${money(product.price)}</span><small class="${inStock ? "is-available" : "is-unavailable"}">${inStock ? "Available to enquire" : "Currently unavailable"}</small></span>
+            <span class="shop-product-price">
+              ${Number(product.oldPrice) > Number(product.price) ? `<span class="product-old-price">${money(product.oldPrice)}</span>` : ""}
+              <span class="wishlist-price-value">${money(product.price)}</span>
+              <small class="${inStock ? "is-available" : "is-unavailable"}">${inStock ? "Available to enquire" : "Currently unavailable"}</small>
+            </span>
             <a class="shop-view-details wishlist-details" href="${productUrl}">Details <i class="fa-solid fa-arrow-right"></i></a>
             <button type="button" class="shop-add-btn wishlist-add" data-wishlist-add="${escapeHTML(id)}" ${inStock ? "" : "disabled"}>${inStock ? '<i class="fa-solid fa-bag-shopping"></i> Add' : "Sold out"}</button>
           </div>
