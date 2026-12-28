@@ -525,7 +525,7 @@ export const createProduct = async (req, res) => {
 
         const numericOldPrice = oldPrice === undefined || oldPrice === null || oldPrice === "" ? null : Number(oldPrice);
         if (numericOldPrice !== null && (!Number.isFinite(numericOldPrice) || numericOldPrice <= finalPrice)) {
-            return res.status(400).json({ success: false, message: "Old price must be greater than the current selling price." });
+            return res.status(400).json({ success: false, message: "MRP must be greater than the current selling price." });
         }
 
         const sku = await generateProductSku(name, categorySlug);
@@ -760,13 +760,13 @@ export const updateProduct = async (req, res) => {
                 const oldPrice = Number(updates.oldPrice);
                 const effectivePrice = Number(updates.price ?? existingProduct.price);
                 if (!Number.isFinite(oldPrice) || oldPrice <= effectivePrice) {
-                    return res.status(400).json({ success: false, message: "Old price must be greater than the current selling price." });
+                    return res.status(400).json({ success: false, message: "MRP must be greater than the current selling price." });
                 }
                 updates.oldPrice = oldPrice;
             }
         } else if ("price" in updates && existingProduct.oldPrice !== null &&
             existingProduct.oldPrice !== undefined && Number(existingProduct.oldPrice) <= Number(updates.price)) {
-            return res.status(400).json({ success: false, message: "The existing old price is no longer above the new selling price. Update or clear the old price." });
+            return res.status(400).json({ success: false, message: "The existing MRP is no longer above the new selling price. Update or clear the MRP." });
         }
 
         // Validate stock
