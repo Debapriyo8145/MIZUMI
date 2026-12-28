@@ -498,7 +498,7 @@ function validateProductForm() {
         const currentPrice = Number(elements.websitePrice.value) * (1 + Number($("gstPercent").value || 0) / 100);
         if (!Number.isFinite(oldPrice) || oldPrice <= currentPrice) {
             elements.oldPrice.focus();
-            throw new Error("Old price must be greater than the current customer-facing price (including GST).");
+            throw new Error("MRP must be greater than the current customer-facing selling price (including GST).");
         }
     }
     if ($("gstPercent").value.trim() === "") {
