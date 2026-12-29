@@ -1,6 +1,6 @@
 import Product from "../models/Product.js";
 import ShippingSettings from "../models/ShippingSettings.js";
-import { calculateLiveShipping, calculateSurfaceShipping, matchesPin, resolveLiveShippingMethod, selectLivePackagingProfile } from "../utils/liveShippingCalculator.js";
+import { calculateLiveShipping, calculateSurfaceShipping, matchesPin, resolveLiveShippingMethod, resolveAvailableLiveShippingMethod, selectLivePackagingProfile } from "../utils/liveShippingCalculator.js";
 
 const roundMoney = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const pinLookupCache = new Map();
@@ -203,19 +203,25 @@ export const estimateCheckoutShipping = async (req, res) => {
                 });
             }
 
-            liveMethod = resolveLiveShippingMethod({
+            const preferredLiveMethod = resolveLiveShippingMethod({
                 pin,
                 stateName: pinDetails?.state || "",
                 districtName: pinDetails?.district || "",
                 routing,
                 requiresAirOnly
             });
-            if (rates[liveMethod]?.enabled === false) {
-                if (liveMethod === "local" && rates.train.enabled !== false) liveMethod = "train";
-                else if (rates.train.enabled === false && rates.air.enabled !== false) liveMethod = "air";
-                else if (rates.air.enabled === false) {
-                    return res.status(422).json({ success: false, message: "No configured live-fish delivery method is available for this PIN code." });
-                }
+            liveMethod = resolveAvailableLiveShippingMethod({
+                preferredMethod: preferredLiveMethod,
+                rates,
+                requiresAirOnly
+            });
+            if (!liveMethod) {
+                return res.status(422).json({
+                    success: false,
+                    message: requiresAirOnly
+                        ? "This product requires Air Cargo D2D, but air delivery is not enabled for the destination. Please contact MIZUMI."
+                        : "No configured live-fish delivery method is available for this PIN code."
+                });
             }
 
             const fishWeight = aquaticItems.reduce((sum, item) => sum + item.perUnitGrossWeight * item.quantity, 0);
