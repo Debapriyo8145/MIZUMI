@@ -1,7 +1,25 @@
 import Product from "../models/Product.js";
 import ShippingSettings from "../models/ShippingSettings.js";
+import { calculateLiveShipping, matchesPin, resolveLiveShippingMethod } from "../utils/liveShippingCalculator.js";
 
-const roundMoney = value => Math.round((value + Number.EPSILON) * 100) / 100;
+const roundMoney = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+const pinLookupCache = new Map();
+
+const DEFAULT_TRANSPORT_RATES = {
+    local: { enabled: true, flatFee: 150, ratePerKg: 0, minChargeableKg: 0, billingSlabKg: 1, packagingFee: 150, terminalHandlingFee: 0, lastMileD2dFee: 0, fuelSurchargePercent: 0, volumetricDivisor: 5000 },
+    train: { enabled: true, ratePerKg: 6, minChargeableKg: 10, billingSlabKg: 10, packagingFee: 200, terminalHandlingFee: 150, lastMileD2dFee: 150, fuelSurchargePercent: 5, volumetricDivisor: 6000 },
+    air: { enabled: true, ratePerKg: 140, minChargeableKg: 5, billingSlabKg: 1, packagingFee: 300, terminalHandlingFee: 400, lastMileD2dFee: 350, fuelSurchargePercent: 18, volumetricDivisor: 5000 }
+};
+
+const DEFAULT_ROUTING = {
+    localPostalCodes: [],
+    localPostalCodePrefixes: [],
+    regionalStates: ["West Bengal", "Odisha", "Bihar", "Jharkhand", "Assam"],
+    regionalPostalCodePrefixes: [],
+    remotePostalCodes: [],
+    remotePostalCodePrefixes: [],
+    remotePincodeSurcharge: 0
+};
 
 function findRateForPin(service, pin) {
     const rates = service.zoneRates || [];
@@ -13,7 +31,6 @@ function findRateForPin(service, pin) {
             .map(prefix => ({ rate, prefix })))
         .sort((a, b) => b.prefix.length - a.prefix.length);
     if (prefixes.length) return prefixes[0].rate;
-    // If no PIN mapping is configured at all, use the service's first rate.
     const hasMappings = rates.some(rate =>
         (rate.postalCodes || []).length || (rate.postalCodePrefixes || []).length
     );
@@ -28,11 +45,52 @@ function roundBillableWeight(weight, service) {
     return (service.roundingMode === "nearest" ? Math.round(units) : Math.ceil(units - 1e-10)) * increment;
 }
 
+async function lookupIndianPin(pin) {
+    const cached = pinLookupCache.get(pin);
+    if (cached && cached.expiresAt > Date.now()) return cached.value;
+    try {
+        const response = await fetch("https://api.postalpincode.in/pincode/" + encodeURIComponent(pin), {
+            headers: { Accept: "application/json" },
+            signal: AbortSignal.timeout(4500)
+        });
+        if (!response.ok) throw new Error("PIN lookup failed.");
+        const payload = await response.json();
+        const record = Array.isArray(payload) ? payload[0] : null;
+        const office = Array.isArray(record?.PostOffice) ? record.PostOffice[0] : null;
+        const value = record?.Status === "Success" && office
+            ? { state: String(office.State || "").trim(), district: String(office.District || "").trim(), city: String(office.Name || office.Block || "").trim() }
+            : null;
+        pinLookupCache.set(pin, { value, expiresAt: Date.now() + (value ? 6 * 60 * 60 * 1000 : 2 * 60 * 1000) });
+        return value;
+    } catch {
+        return null;
+    }
+}
+
+function chooseLivePackagingProfile(profiles, grossFishWeightKg) {
+    const candidates = (profiles || [])
+        .filter(profile => profile.enabled !== false && profile.profileType === "live_aquatic")
+        .sort((a, b) => (Number(a.lengthCm) * Number(a.widthCm) * Number(a.heightCm)) -
+            (Number(b.lengthCm) * Number(b.widthCm) * Number(b.heightCm)));
+    return candidates.find(profile => {
+        const max = Number(profile.maxGrossWeightKg || 0);
+        const total = grossFishWeightKg + Number(profile.tareWeightKg || 0);
+        return max <= 0 || total <= max;
+    }) || null;
+}
+
+function defaultRouteLabel(method) {
+    return ({
+        local: "Local doorstep delivery",
+        train: "Train-assisted doorstep delivery",
+        air: "Air Cargo D2D"
+    })[method] || "Live aquatic delivery";
+}
+
 export const estimateCheckoutShipping = async (req, res) => {
     try {
         const pin = String(req.body?.postalCode || "").replace(/\D/g, "");
         const requestedItems = req.body?.items;
-
         if (!/^[1-9]\d{5}$/.test(pin)) {
             return res.status(400).json({ success: false, message: "Enter a valid six-digit Indian PIN code." });
         }
@@ -59,13 +117,16 @@ export const estimateCheckoutShipping = async (req, res) => {
             return res.status(409).json({ success: false, message: "One or more products in your cart are no longer available." });
         }
 
-        const settings = await ShippingSettings.findById("shipping-settings").lean();
-        if (!settings?.carrierServices?.some(service => service.enabled !== false)) {
-            return res.status(503).json({ success: false, message: "Shipping rates are not configured yet. Please contact MIZUMI Aquatics." });
-        }
-
+        const settings = await ShippingSettings.findById("shipping-settings").lean() || {};
+        const rates = {
+            local: { ...DEFAULT_TRANSPORT_RATES.local, ...(settings.transportRates?.local || {}) },
+            train: { ...DEFAULT_TRANSPORT_RATES.train, ...(settings.transportRates?.train || {}) },
+            air: { ...DEFAULT_TRANSPORT_RATES.air, ...(settings.transportRates?.air || {}) }
+        };
+        const routing = { ...DEFAULT_ROUTING, ...(settings.shippingRouting || {}) };
         const profiles = settings.packagingProfiles || [];
-        const groups = new Map();
+        const aquaticItems = [];
+        const standardGroups = new Map();
         let subtotal = 0;
 
         for (const product of products) {
@@ -74,15 +135,33 @@ export const estimateCheckoutShipping = async (req, res) => {
                 return res.status(422).json({ success: false, message: `Invalid price for "${product.name}".` });
             }
             subtotal += Number(product.price) * quantity;
+
             const category = String(product.category || "").toLowerCase();
-            const aquaticCategories = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "other-invertebrates", "plants", "oscars"];
             const configuredType = product.shipping?.shippingType || "standard";
-            const type = aquaticCategories.includes(category) && configuredType === "standard"
-                ? "live_aquatic" : configuredType;
+            const aquaticCategories = ["fish", "cichlid", "goldfish", "shrimp", "snail", "invertebrates", "other-invertebrates", "plants", "oscars", "corals"];
+            const type = aquaticCategories.includes(category) && configuredType === "standard" ? "live_aquatic" : configuredType;
 
             if (type === "service") continue;
             if (type === "manual_quote") {
                 return res.status(422).json({ success: false, message: "An item in your cart requires a manual shipping quotation. Please contact MIZUMI before checkout." });
+            }
+
+            if (type === "live_aquatic") {
+                const perUnitGrossWeight = Number(product.shipping?.packageWeightKg);
+                if (!(perUnitGrossWeight > 0)) {
+                    return res.status(422).json({
+                        success: false,
+                        message: `Shipping estimate is unavailable for "${product.name}". Enter its packed fish + water + transport-bag gross weight in Add Product.`
+                    });
+                }
+                aquaticItems.push({
+                    productId: String(product._id),
+                    name: product.name,
+                    quantity,
+                    perUnitGrossWeight,
+                    requiresAirOnly: product.shipping?.requiresAirOnly === true
+                });
+                continue;
             }
 
             const profileId = product.shipping?.packagingProfileId || "";
@@ -91,100 +170,181 @@ export const estimateCheckoutShipping = async (req, res) => {
             const length = Number(profile?.lengthCm ?? product.shipping?.packageLengthCm);
             const width = Number(profile?.widthCm ?? product.shipping?.packageWidthCm);
             const height = Number(profile?.heightCm ?? product.shipping?.packageHeightCm);
-
             if (!(weight > 0) || !(length > 0) || !(width > 0) || !(height > 0)) {
                 return res.status(422).json({
                     success: false,
                     message: `Shipping estimate is unavailable for "${product.name}". Add its package weight and dimensions in the product shipping settings.`
                 });
             }
-
-            const key = `${type}:${profileId || product._id}`;
-            const group = groups.get(key) || {
-                packageType: type === "live_aquatic" ? "live_aquatic" : "standard",
-                shippingType: type,
+            const key = `standard:${profileId || product._id}`;
+            const group = standardGroups.get(key) || {
+                packageType: "standard",
                 profile,
                 actualWeightKg: 0,
                 lengthCm: length,
                 widthCm: width,
                 heightCm: height,
-                materialCost: Number(profile?.materialCost || 0)
+                productNames: []
             };
             group.actualWeightKg += weight * quantity;
             group.lengthCm = Math.max(group.lengthCm, length);
             group.widthCm = Math.max(group.widthCm, width);
             group.heightCm = Math.max(group.heightCm, height);
-            groups.set(key, group);
-        }
-
-        if (!groups.size) {
-            return res.json({ success: true, subtotal: roundMoney(subtotal), shippingFee: 0, total: roundMoney(subtotal), packages: [], note: "No parcel shipping is required for these items." });
+            group.productNames.push(product.name);
+            standardGroups.set(key, group);
         }
 
         const packages = [];
-        let courierTotal = 0;
-        let packagingTotal = 0;
+        let shippingFee = 0;
+        let liveMethod = null;
 
-        for (const group of groups.values()) {
-            const candidates = [];
-            for (const service of settings.carrierServices || []) {
-                if (service.enabled === false) continue;
-                if (group.packageType === "live_aquatic" && service.acceptsLiveAquatic !== true) continue;
-                if (group.packageType === "standard" && service.acceptsStandardShipments === false) continue;
-
-                const rate = findRateForPin(service, pin);
-                if (!rate) continue;
-
-                const volumetric = (group.lengthCm * group.widthCm * group.heightCm) / Number(service.volumetricDivisor || 5000);
-                const rawChargeable = Math.max(group.actualWeightKg + Number(group.profile?.tareWeightKg || 0), volumetric);
-                const billable = roundBillableWeight(rawChargeable, service);
-                const courierCharge = roundMoney(Number(rate.baseRate || 0) +
-                    Math.max(0, billable - Number(rate.baseWeightKg || 0)) * Number(rate.additionalRatePerKg || 0));
-
-                candidates.push({ service, rate, volumetric, rawChargeable, billable, courierCharge });
+        if (aquaticItems.length) {
+            const routingHasExplicitMatch =
+                matchesPin(pin, routing.localPostalCodes, routing.localPostalCodePrefixes) ||
+                matchesPin(pin, [], routing.regionalPostalCodePrefixes);
+            const requiresAirOnly = aquaticItems.some(item => item.requiresAirOnly);
+            const pinDetails = requiresAirOnly || routingHasExplicitMatch ? null : await lookupIndianPin(pin);
+            if (!requiresAirOnly && !routingHasExplicitMatch && !pinDetails?.state) {
+                return res.status(422).json({
+                    success: false,
+                    message: "We could not verify this PIN code for live-fish delivery. Check the PIN or contact MIZUMI for a manual serviceability check."
+                });
             }
 
+            liveMethod = resolveLiveShippingMethod({
+                pin,
+                stateName: pinDetails?.state || "",
+                routing,
+                requiresAirOnly
+            });
+            if (rates[liveMethod]?.enabled === false) {
+                if (liveMethod === "local" && rates.train.enabled !== false) liveMethod = "train";
+                else if (rates.train.enabled === false && rates.air.enabled !== false) liveMethod = "air";
+                else if (rates.air.enabled === false) {
+                    return res.status(422).json({ success: false, message: "No configured live-fish delivery method is available for this PIN code." });
+                }
+            }
+
+            const fishWeight = aquaticItems.reduce((sum, item) => sum + item.perUnitGrossWeight * item.quantity, 0);
+            const profile = chooseLivePackagingProfile(profiles, fishWeight);
+            if (!profile) {
+                return res.status(422).json({
+                    success: false,
+                    message: "No enabled live-aquatic packaging box can safely hold this cart. Configure suitable Small, Medium or Large live-fish packaging profiles."
+                });
+            }
+
+            const weatherSurcharge = settings.weatherPackaging?.extremeWeatherEnabled === true
+                ? Number(settings.weatherPackaging.extremeWeatherSurcharge || 0) : 0;
+            const remoteSurcharge = matchesPin(pin, routing.remotePostalCodes, routing.remotePostalCodePrefixes)
+                ? Number(routing.remotePincodeSurcharge || 0) : 0;
+            let quote;
+            try {
+                quote = calculateLiveShipping({
+                    method: liveMethod,
+                    actualWeightKg: fishWeight + Number(profile.tareWeightKg || 0),
+                    dimensions: profile,
+                    rate: rates[liveMethod],
+                    weatherSurcharge,
+                    remoteSurcharge
+                });
+            } catch (error) {
+                return res.status(422).json({ success: false, message: error.message });
+            }
+
+            shippingFee += quote.shippingFee;
+            packages.push({
+                packageType: "live_aquatic",
+                deliveryMethod: liveMethod,
+                deliveryLabel: defaultRouteLabel(liveMethod),
+                productNames: aquaticItems.map(item => item.name),
+                itemCount: aquaticItems.reduce((sum, item) => sum + item.quantity, 0),
+                packagingProfile: profile.name,
+                packagingDimensionsCm: { length: profile.lengthCm, width: profile.widthCm, height: profile.heightCm },
+                tareWeightKg: roundMoney(profile.tareWeightKg || 0),
+                ...quote
+            });
+        }
+
+        for (const group of standardGroups.values()) {
+            const candidates = [];
+            for (const service of settings.carrierServices || []) {
+                if (service.enabled === false || service.acceptsStandardShipments === false) continue;
+                const rate = findRateForPin(service, pin);
+                if (!rate) continue;
+                const volumetric = (group.lengthCm * group.widthCm * group.heightCm) / Number(service.volumetricDivisor || 5000);
+                const actualWeightKg = group.actualWeightKg + Number(group.profile?.tareWeightKg || 0);
+                const billable = roundBillableWeight(Math.max(actualWeightKg, volumetric), service);
+                const courierCharge = roundMoney(Number(rate.baseRate || 0) +
+                    Math.max(0, billable - Number(rate.baseWeightKg || 0)) * Number(rate.additionalRatePerKg || 0));
+                candidates.push({ service, rate, volumetric, actualWeightKg, billable, courierCharge });
+            }
             candidates.sort((a, b) => a.courierCharge - b.courierCharge);
             const selected = candidates[0];
             if (!selected) {
                 return res.status(422).json({
                     success: false,
-                    message: `No configured courier service covers PIN ${pin} for ${group.packageType === "live_aquatic" ? "live aquatic" : "standard"} shipments.`
+                    message: `No configured surface courier covers PIN ${pin} for your dry equipment shipment.`
                 });
             }
-
-            const materialCost = roundMoney(group.materialCost);
-            courierTotal += selected.courierCharge;
-            packagingTotal += materialCost;
+            const packagingMaterialCost = roundMoney(group.profile?.materialCost || 0);
+            const standardShipping = roundMoney(selected.courierCharge + packagingMaterialCost);
+            shippingFee += standardShipping;
             packages.push({
-                packageType: group.packageType,
+                packageType: "standard",
+                deliveryMethod: "surface",
+                deliveryLabel: "Standard surface courier",
                 carrierName: selected.service.carrierName,
                 serviceName: selected.service.serviceName,
                 zoneCode: selected.rate.zoneCode,
-                actualWeightKg: roundMoney(group.actualWeightKg + Number(group.profile?.tareWeightKg || 0)),
+                productNames: group.productNames,
+                actualWeightKg: roundMoney(selected.actualWeightKg),
                 volumetricWeightKg: roundMoney(selected.volumetric),
                 billableWeightKg: roundMoney(selected.billable),
                 courierCharge: selected.courierCharge,
-                packagingMaterialCost: materialCost
+                packagingMaterialCost,
+                shippingFee: standardShipping
             });
         }
 
-        const hasLiveAquatic = packages.some(item => item.packageType === "live_aquatic");
-        const specialHandlingFee = hasLiveAquatic
-            ? roundMoney(Number(settings.liveAquatic?.specialHandlingFee || 0)) : 0;
-        const courierCost = roundMoney(courierTotal);
-        const packagingMaterialCost = roundMoney(packagingTotal);
-        const shippingFee = roundMoney(courierCost + packagingMaterialCost + specialHandlingFee);
+        if (!packages.length) {
+            return res.json({
+                success: true,
+                subtotal: roundMoney(subtotal),
+                shippingFee: 0,
+                total: roundMoney(subtotal),
+                packages: [],
+                deliveryMethod: "none",
+                deliveryLabel: "No parcel delivery required",
+                estimateOnly: true
+            });
+        }
+
+        shippingFee = roundMoney(shippingFee);
+        const deliveryMethods = [...new Set(packages.map(item => item.deliveryMethod))];
+        const deliveryLabel = deliveryMethods.length === 1
+            ? (packages[0].deliveryLabel || defaultRouteLabel(deliveryMethods[0]))
+            : "Split delivery · Live fish + dry goods";
+        const deliveryWindow = liveMethod === "local"
+            ? "Same day / next day, subject to local courier availability"
+            : liveMethod === "train"
+                ? "Train-assisted delivery; transit estimate confirmed after dispatch planning"
+                : liveMethod === "air"
+                    ? "Air Cargo D2D; flight and last-mile availability confirmed before dispatch"
+                    : "Courier transit estimate supplied by the selected carrier";
 
         return res.json({
             success: true,
             subtotal: roundMoney(subtotal),
             shippingFee,
             total: roundMoney(subtotal + shippingFee),
-            breakdown: { courierCost, packagingMaterialCost, specialHandlingFee },
+            deliveryMethod: deliveryMethods.length === 1 ? deliveryMethods[0] : "split",
+            deliveryLabel,
+            deliveryWindow,
+            destination: { postalCode: pin, state: undefined },
             packages,
             estimateOnly: true,
-            note: "Estimated from saved product and packaging data. MIZUMI will absorb any difference from the final packed shipment cost."
+            note: "Shipping is estimated from configured rates and saved package data. Final route and packed dimensions are checked before dispatch; MIZUMI handles normal estimation differences."
         });
     } catch (error) {
         console.error("Checkout shipping estimate error:", error);
