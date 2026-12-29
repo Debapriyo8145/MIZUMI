@@ -504,6 +504,8 @@
         quantity: Number(item.quantity)
       })),
 
+      shippingQuoteTotal: shippingQuote?.total,
+
       paymentMethod: "razorpay",
 
       customerNote: getField("customerNote"),
@@ -521,6 +523,13 @@
 
   async function placeOrder() {
     if (submitting || !validateCheckout()) return;
+    if (!shippingQuote) {
+      await loadShippingQuote();
+      if (!shippingQuote) {
+        showAlert("Check delivery availability for your PIN before placing the order.");
+        return;
+      }
+    }
     if (typeof window.Razorpay !== "function") {
       showAlert("Secure checkout could not load. Please refresh the page and try again.");
       return;
@@ -534,6 +543,15 @@
         body: JSON.stringify(buildOrderPayload())
       });
       const result = await response.json();
+      if (response.status === 409 && result.code === "SHIPPING_QUOTE_CHANGED" && result.shippingQuote) {
+        shippingQuote = result.shippingQuote;
+        elements.subtotal.textContent = formatPrice(shippingQuote.subtotal);
+        elements.shipping.textContent = formatPrice(shippingQuote.shippingFee);
+        elements.total.textContent = formatPrice(shippingQuote.total);
+        if (elements.shippingMethod) elements.shippingMethod.textContent =
+          [shippingQuote.deliveryLabel, shippingQuote.deliveryWindow].filter(Boolean).join(" — ");
+        throw new Error("Shipping was recalculated. Review the updated delivery charge and place the order again.");
+      }
       if (!response.ok || result.success !== true || !result.payment?.providerOrderId) {
         throw new Error(result.message || "Unable to start secure payment.");
       }
@@ -629,7 +647,7 @@
           const group = item.packageType === "live_aquatic" ? "Live fish" : "Dry equipment";
           return group + ": " + (item.deliveryLabel || item.serviceName || "Delivery");
         });
-        const routeText = packageRoutes.length ? " " + packageRoutes.join(" · ") : "";
+        const routeText = packageRoutes.length > 1 ? " · " + packageRoutes.join(" · ") : "";
         elements.shippingMethod.textContent = [result.deliveryLabel, result.deliveryWindow].filter(Boolean).join(" — ") + routeText;
       }
     } catch (error) {
