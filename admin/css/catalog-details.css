@@ -310,28 +310,26 @@
 }
 
 
-/* Live shipment controls and store-wide shipping rate configuration */
+/* Product-level shipping controls only */
 .shipping-product-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 15px; }
-.shipping-product-grid select,.shipping-config-panel textarea,.shipping-config-panel input {
-    width:100%; min-width:0; min-height:39px; padding:8px 10px; border:1px solid var(--border);
-    border-radius:6px; background:#fff; color:var(--ink); font:11px/1.45 var(--body);
+.shipping-product-grid select {
+    width:100%; min-width:0; min-height:39px; padding:8px 10px;
+    border:1px solid var(--border); border-radius:6px;
+    background:#fff; color:var(--ink); font:11px/1.45 var(--body);
 }
 .shipping-air-only-toggle {
     min-height:65px; padding:11px 13px; display:flex; align-items:flex-start; gap:10px;
     border:1px solid #d9e4d8; border-radius:7px; background:#f5f8f3; cursor:pointer;
 }
-.shipping-air-only-toggle input,.shipping-config-enable input,.shipping-profile-enabled input {
-    width:16px; height:16px; margin-top:2px; accent-color:var(--forest); flex:0 0 auto;
-}
+.shipping-air-only-toggle input { width:16px; height:16px; margin-top:2px; accent-color:var(--forest); flex:0 0 auto; }
 .shipping-air-only-toggle span { display:grid; gap:4px; }
 .shipping-air-only-toggle strong { color:var(--forest); font-size:11px; }
 .shipping-air-only-toggle small { color:var(--muted); font-size:9px; line-height:1.5; }
 .product-shipping-note { margin-top:12px; padding:10px 12px; border-radius:6px; background:#f6f7f3; color:var(--muted); font-size:10px; line-height:1.6; }
-
-@media(max-width:1000px) {
-    .shipping-config-grid { grid-template-columns:1fr; }
-    .shipping-packaging-profiles { grid-template-columns:1fr 1fr; }
-}
+.shipping-standard-dimensions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.shipping-standard-dimensions[hidden] { display:none !important; }
+.shipping-standard-dimensions .product-form-field > span { font-size:10px; }
+.shipping-standard-dimensions input { min-height:38px; padding:8px 9px; border:1px solid var(--border); border-radius:6px; font:11px var(--body); }
 @media(max-width:650px) {
-    .shipping-product-grid,.shipping-rate-fields,.shipping-config-grid,.shipping-packaging-profiles { grid-template-columns:1fr; }
-    .shipping-standard-dimensions { grid-template-columns:1fr; } }
+    .shipping-product-grid,.shipping-standard-dimensions { grid-template-columns:1fr; }
+}
