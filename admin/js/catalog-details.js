@@ -47,6 +47,11 @@ const elements = {
     packageWidthCm: $("packageWidthCm"),
     packageHeightCm: $("packageHeightCm"),
     shippingHint: $("shippingHint"),
+    requiresAirOnly: $("requiresAirOnly"),
+    shippingConfigSave: $("saveShippingConfigButton"),
+    shippingConfigStatus: $("shippingConfigStatus"),
+    shippingProfilesEditor: $("shippingPackagingProfilesEditor"),
+    addShippingProfile: $("addShippingProfileButton"),
     mainImageInput: $("mainImageInput"),
     mainImagePreview: $("mainImagePreview"),
     removeMainImage: $("removeMainImage"),
@@ -96,7 +101,9 @@ const state = {
     newGalleryFiles: [],
     saving: false,
     savedProductId: "",
-    originalSpecifications: {}
+    originalSpecifications: {},
+    shippingLiveProfiles: [],
+    shippingOtherProfiles: []
 };
 
 const adminEmail = sessionStorage.getItem(EMAIL_KEY);
@@ -346,6 +353,9 @@ function updateShippingUI() {
     const type = elements.shippingType.value;
     const isLive = type === "live_aquatic";
     const noProfile = type === "manual_quote" || type === "service";
+    elements.requiresAirOnly.disabled = !isLive;
+    if (!isLive) elements.requiresAirOnly.checked = false;
+    elements.packageWeightKg.required = isLive;
     elements.packagingProfileWrap.hidden = noProfile;
     elements.packageMeasurements.hidden = isLive || type === "manual_quote" || type === "service";
     elements.websiteHandlingWrap.hidden = !isLive;
@@ -360,7 +370,7 @@ function updateShippingUI() {
     }
 
     if (isLive) {
-        elements.shippingHint.textContent = "Live aquatic stock: leave product-level parcel weight and dimensions blank. After packing an order, weigh all sealed water-filled bags together with the outer parcel and measure the outside of that parcel.";
+        elements.shippingHint.textContent = "Enter the gross weight per fish unit including fish, water and transport bag. Checkout combines cart quantities, adds the selected box tare, and calculates volumetric weight.";
     } else if (type === "manual_quote") {
         elements.shippingHint.textContent = "Final delivery cost and parcel details will be confirmed manually for each order.";
     } else if (type === "service") {
@@ -563,6 +573,11 @@ function validateProductForm() {
     validateImages();
 
     const type = elements.shippingType.value;
+    if (type === "live_aquatic" && (!elements.packageWeightKg.value.trim() ||
+        !Number.isFinite(Number(elements.packageWeightKg.value)) || Number(elements.packageWeightKg.value) <= 0)) {
+        elements.packageWeightKg.focus();
+        throw new Error("Enter the gross fish + water + transport-bag weight per unit for live aquatic products.");
+    }
     const measurements = [elements.packageWeightKg, elements.packageLengthCm, elements.packageWidthCm, elements.packageHeightCm];
     const values = measurements.map(input => input.value.trim());
     const hasAny = values.some(Boolean);
@@ -614,11 +629,12 @@ function getShippingPayload() {
     const standardParcel = !["live_aquatic","manual_quote","service"].includes(type);
     return {
         shippingType: type,
-        packageWeightKg: standardParcel && elements.packageWeightKg.value.trim() ? Number(elements.packageWeightKg.value) : null,
+        packageWeightKg: !["manual_quote", "service"].includes(type) && elements.packageWeightKg.value.trim() ? Number(elements.packageWeightKg.value) : null,
         packageLengthCm: standardParcel && elements.packageLengthCm.value.trim() ? Number(elements.packageLengthCm.value) : null,
         packageWidthCm: standardParcel && elements.packageWidthCm.value.trim() ? Number(elements.packageWidthCm.value) : null,
         packageHeightCm: standardParcel && elements.packageHeightCm.value.trim() ? Number(elements.packageHeightCm.value) : null,
-        packagingProfileId: elements.packagingProfile.value || ""
+        packagingProfileId: elements.packagingProfile.value || "",
+        requiresAirOnly: type === "live_aquatic" && elements.requiresAirOnly.checked
     };
 }
 
@@ -761,6 +777,7 @@ function populateForm(product) {
 
     const shipping = product?.shipping || {};
     elements.shippingType.value = shipping.shippingType || defaultShippingType(state.category);
+    elements.requiresAirOnly.checked = shipping.requiresAirOnly === true;
     elements.packageWeightKg.value = shipping.packageWeightKg ?? "";
     elements.packageLengthCm.value = shipping.packageLengthCm ?? "";
     elements.packageWidthCm.value = shipping.packageWidthCm ?? "";
