@@ -118,7 +118,8 @@ const productSchema = new mongoose.Schema(
             packageLengthCm: { type: Number, default: null, min: 0 },
             packageWidthCm: { type: Number, default: null, min: 0 },
             packageHeightCm: { type: Number, default: null, min: 0 },
-            packagingProfileId: { type: String, trim: true, default: "" }
+            packagingProfileId: { type: String, trim: true, default: "" },
+            requiresAirOnly: { type: Boolean, default: false }
         },
 
         // Flexible category-specific specifications.
