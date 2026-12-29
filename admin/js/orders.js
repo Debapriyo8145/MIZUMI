@@ -1262,6 +1262,11 @@ function renderShippingPackagesEditor(order) {
     const fee = Number(order.shippingFee || 0);
     const breakdown = order.shippingBreakdown || {};
     const hasSavedQuote = order.shippingStatus === "quoted" || order.shippingStatus === "confirmed" || order.shippingStatus === "dispatched";
+    const shippingPaidAtCheckout = Boolean(order.shippingDeliveryMethod && order.paymentStatus === "paid");
+    const configuredRates = settings.transportRates || {};
+    const hasLiveShippingRate = ["local", "train", "air"].some(method => configuredRates[method]?.enabled !== false);
+    const hasSurfaceShippingRate = configuredRates.surface?.enabled === true || (settings.carrierServices || []).length > 0;
+    const missingShippingRates = (hasLive && !hasLiveShippingRate) || (hasStandard && !hasSurfaceShippingRate);
 
     const packageSummary = packages.map((item, index) => `
         <div class="shipping-quote-parcel">
@@ -1309,19 +1314,25 @@ function renderShippingPackagesEditor(order) {
                     <h4>Saved shipping quote</h4>
                     ${packageSummary || ""}
                     <div class="shipping-quote-totals">
-                        <div><span>Courier cost</span><strong>${ordersMoney(breakdown.courierCost)}</strong></div>
-                        <div><span>Packaging materials</span><strong>${ordersMoney(breakdown.packagingMaterialCost)}</strong></div>
-                        <div><span>Live special handling</span><strong>${ordersMoney(breakdown.specialHandlingFee)}</strong></div>
+                        <div><span>Base freight / courier</span><strong>${ordersMoney(breakdown.courierCost)}</strong></div>
+                        <div><span>Packaging materials &amp; weather pack</span><strong>${ordersMoney(breakdown.packagingMaterialCost)}</strong></div>
+                        <div><span>Terminal / station handling</span><strong>${ordersMoney(breakdown.terminalHandlingFee)}</strong></div>
+                        <div><span>Last-mile D2D</span><strong>${ordersMoney(breakdown.lastMileD2dFee)}</strong></div>
+                        <div><span>Remote PIN surcharge</span><strong>${ordersMoney(breakdown.remotePincodeSurcharge)}</strong></div>
+                        <div><span>Fuel surcharge</span><strong>${ordersMoney(breakdown.fuelSurcharge)}</strong></div>
+                        <div><span>Legacy live special handling</span><strong>${ordersMoney(breakdown.specialHandlingFee)}</strong></div>
                         ${hasManual ? `<div><span>Manual shipping quote</span><strong>${ordersMoney(breakdown.manualQuoteAmount)}</strong></div><p>${ordersEscape(breakdown.manualQuoteNote || "")}</p>` : ""}
-                        <div class="total"><span>Shipping fee added to order</span><strong>${ordersMoney(fee)}</strong></div>
+                        <div class="total"><span>Shipping fee charged at checkout</span><strong>${ordersMoney(fee)}</strong></div>
                     </div>
-                    <p class="order-shipping-note">Confirm this revised total with the customer before dispatch. The quote does not automatically notify or charge the customer.</p>
-                    ${order.shippingStatus === "quoted" && !shippingLocked ? `<button type="button" class="shipping-confirm-customer" id="confirmShippingWithCustomer">Record customer approval</button><small class="order-shipping-note">Only use this after the customer has explicitly agreed to the quoted total.</small>` : ""}
-                    ${order.shippingStatus === "confirmed" ? `<p class="shipping-customer-confirmed">Customer approval recorded. You may now mark the order as shipped.</p>` : ""}
+                    ${shippingPaidAtCheckout
+                        ? `<p class="order-shipping-note">This delivery method and shipping charge were confirmed and paid during checkout. MIZUMI absorbs normal differences between this estimate and the final packed shipment cost.</p>`
+                        : `<p class="order-shipping-note">This quote is saved with the order. Confirm the final amount with the customer before dispatch if it was not prepaid at checkout.</p>`}
+                    ${order.shippingStatus === "quoted" && !shippingLocked && !shippingPaidAtCheckout ? `<button type="button" class="shipping-confirm-customer" id="confirmShippingWithCustomer">Record customer approval</button><small class="order-shipping-note">Only use this after the customer has explicitly agreed to the quoted total.</small>` : ""}
+                    ${order.shippingStatus === "confirmed" ? `<p class="shipping-customer-confirmed">${shippingPaidAtCheckout ? "Shipping was paid at checkout. Prepare the shipment and add tracking details after carrier booking." : "Customer approval recorded. You may now mark the order as shipped."}</p>` : ""}
                     ${order.shippingStatus === "dispatched" ? `<p class="shipping-customer-confirmed">Shipment marked as dispatched.</p>` : ""}
                 </div>
             ` : ""}
-            ${hasPackageItems && !(settings.carrierServices || []).length ? `<p class="order-shipping-warning">No courier services are configured yet. Add approved courier services and destination rate zones in Shipping Manager.</p>` : ""}
+            ${hasPackageItems && missingShippingRates ? `<p class="order-shipping-warning">One or more shipment types have no enabled rate configuration. Review the Train / Air / Surface rate cards in Add Product before dispatch.</p>` : ""}
         </section>
     `;
     return editor.firstElementChild.outerHTML;
