@@ -69,15 +69,17 @@ async function lookupIndianPin(pin) {
     }
 }
 
-function chooseLivePackagingProfile(profiles, grossFishWeightKg) {
+function chooseLivePackagingProfile(profiles, grossFishWeightKg, itemCount) {
     const candidates = (profiles || [])
         .filter(profile => profile.enabled !== false && profile.profileType === "live_aquatic")
         .sort((a, b) => (Number(a.lengthCm) * Number(a.widthCm) * Number(a.heightCm)) -
             (Number(b.lengthCm) * Number(b.widthCm) * Number(b.heightCm)));
     return candidates.find(profile => {
-        const max = Number(profile.maxGrossWeightKg || 0);
-        const total = grossFishWeightKg + Number(profile.tareWeightKg || 0);
-        return max > 0 && total <= max;
+        const maxGrossWeight = Number(profile.maxGrossWeightKg || 0);
+        const maxItems = Number(profile.maxItems || 0);
+        const totalGrossWeight = grossFishWeightKg + Number(profile.tareWeightKg || 0);
+        return maxGrossWeight > 0 && maxItems > 0 &&
+            totalGrossWeight <= maxGrossWeight && itemCount <= maxItems;
     }) || null;
 }
 
@@ -231,7 +233,8 @@ export const estimateCheckoutShipping = async (req, res) => {
             }
 
             const fishWeight = aquaticItems.reduce((sum, item) => sum + item.perUnitGrossWeight * item.quantity, 0);
-            const profile = chooseLivePackagingProfile(profiles, fishWeight);
+            const fishItemCount = aquaticItems.reduce((sum, item) => sum + item.quantity, 0);
+            const profile = chooseLivePackagingProfile(profiles, fishWeight, fishItemCount);
             if (!profile) {
                 return res.status(422).json({
                     success: false,
@@ -264,7 +267,7 @@ export const estimateCheckoutShipping = async (req, res) => {
                 deliveryMethod: liveMethod,
                 deliveryLabel: defaultRouteLabel(liveMethod),
                 productNames: aquaticItems.map(item => item.name),
-                itemCount: aquaticItems.reduce((sum, item) => sum + item.quantity, 0),
+                itemCount: fishItemCount,
                 profileId: profile.profileId,
                 packagingProfile: profile.name,
                 lengthCm: Number(profile.lengthCm),
