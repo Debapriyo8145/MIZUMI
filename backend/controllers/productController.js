@@ -42,7 +42,7 @@ async function normalizeProductShipping(value, category = "") {
         packageWidthCm: null,
         packageHeightCm: null,
         packagingProfileId: typeof input.packagingProfileId === "string" ? input.packagingProfileId.trim().slice(0, 80) : "",
-        requiresAirOnly: input.requiresAirOnly === true
+        requiresAirOnly: shippingType === "live_aquatic" && input.requiresAirOnly === true
     };
     let supplied = 0;
     for (const field of fields) {
