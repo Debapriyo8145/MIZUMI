@@ -20,6 +20,7 @@ const packagingProfileSchema = new mongoose.Schema({
     tareWeightKg: { type: Number, min: 0, default: 0 },
     materialCost: { type: Number, min: 0, default: 0 },
     maxGrossWeightKg: { type: Number, min: 0, default: 0 },
+    maxItems: { type: Number, min: 1, default: 1 },
     enabled: { type: Boolean, default: true }
 }, { _id: false });
 
