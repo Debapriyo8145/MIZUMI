@@ -1264,7 +1264,7 @@ function renderShippingPackagesEditor(order) {
     const hasSavedQuote = order.shippingStatus === "quoted" || order.shippingStatus === "confirmed" || order.shippingStatus === "dispatched";
     const shippingPaidAtCheckout = Boolean(order.shippingDeliveryMethod && order.paymentStatus === "paid");
     const configuredRates = settings.transportRates || {};
-    const hasLiveShippingRate = ["local", "train", "air"].some(method => configuredRates[method]?.enabled !== false);
+    const hasLiveShippingRate = !["local", "train", "air"].every(method => configuredRates[method]?.enabled === false);
     const hasSurfaceShippingRate = configuredRates.surface?.enabled === true || (settings.carrierServices || []).length > 0;
     const missingShippingRates = (hasLive && !hasLiveShippingRate) || (hasStandard && !hasSurfaceShippingRate);
 
