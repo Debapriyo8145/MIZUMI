@@ -29,7 +29,7 @@ async function normalizeProductShipping(value, category = "") {
     const input = value && typeof value === "object" && !Array.isArray(value) ? value : {};
     const defaultType = await isLiveAquaticProductCategory(category) ? "live_aquatic" : "standard";
     const requestedType = String(input.shippingType || defaultType).trim();
-    const shippingType = defaultType === "live_aquatic" && requestedType === "standard"
+    const shippingType = defaultType === "live_aquatic" && !["manual_quote", "service"].includes(requestedType)
         ? "live_aquatic"
         : requestedType;
     if (!PRODUCT_SHIPPING_TYPES.has(shippingType)) throw new Error("Invalid product shipping type.");
