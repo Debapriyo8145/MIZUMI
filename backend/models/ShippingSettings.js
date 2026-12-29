@@ -78,7 +78,7 @@ const transportRateSchema = new mongoose.Schema({
 const shippingRoutingSchema = new mongoose.Schema({
     originHub: { type: String, trim: true, default: "Ranaghat, Nadia, West Bengal", maxlength: 120 },
     localPostalCodes: { type: [String], default: [] },
-    localDistricts: { type: [String], default: [] },
+    localDistricts: { type: [String], default: ["Nadia", "Kolkata", "Hooghly"] },
     localPostalCodePrefixes: { type: [String], default: [] },
     regionalStates: { type: [String], default: ["West Bengal", "Odisha", "Bihar", "Jharkhand", "Assam"] },
     regionalPostalCodePrefixes: { type: [String], default: [] },
