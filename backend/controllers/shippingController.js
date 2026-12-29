@@ -96,6 +96,68 @@ const normalizeProfiles = input => {
     return normalizedProfiles;
 };
 
+const parseList = (value, field, pattern, maxItems = 500) => {
+    const items = Array.isArray(value)
+        ? value
+        : String(value || "").split(/[\\n,;]+/);
+    const normalized = [...new Set(items.map(item => String(item).trim()).filter(Boolean))];
+    if (normalized.length > maxItems || normalized.some(item => !pattern.test(item))) {
+        throw new Error(`Invalid ${field}. Use valid comma- or line-separated values.`);
+    }
+    return normalized;
+};
+
+const normalizeTransportRate = (input, mode) => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error(`Invalid ${mode} shipping rates.`);
+    const percent = asNumber(input.fuelSurchargePercent ?? 0, `${mode} fuel surcharge`);
+    if (percent > 100) throw new Error(`${mode} fuel surcharge cannot exceed 100%.`);
+    const divisor = asNumber(input.volumetricDivisor ?? (mode === "air" ? 5000 : 6000), `${mode} volumetric divisor`, 1);
+    const slab = asNumber(input.billingSlabKg ?? 1, `${mode} billing slab`, 0.001);
+    return {
+        enabled: input.enabled !== false,
+        flatFee: asNumber(input.flatFee ?? 0, `${mode} flat fee`),
+        ratePerKg: asNumber(input.ratePerKg ?? 0, `${mode} rate per kg`),
+        minChargeableKg: asNumber(input.minChargeableKg ?? 0, `${mode} minimum chargeable weight`),
+        billingSlabKg: slab,
+        packagingFee: asNumber(input.packagingFee ?? 0, `${mode} packaging fee`),
+        terminalHandlingFee: asNumber(input.terminalHandlingFee ?? 0, `${mode} terminal handling fee`),
+        lastMileD2dFee: asNumber(input.lastMileD2dFee ?? 0, `${mode} last-mile fee`),
+        fuelSurchargePercent: percent,
+        volumetricDivisor: divisor
+    };
+};
+
+const normalizeTransportRates = input => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid transport rates.");
+    return {
+        local: normalizeTransportRate(input.local || {}, "local"),
+        train: normalizeTransportRate(input.train || {}, "train"),
+        air: normalizeTransportRate(input.air || {}, "air")
+    };
+};
+
+const normalizeShippingRouting = input => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid shipping routing settings.");
+    return {
+        originHub: typeof input.originHub === "string" ? input.originHub.trim().slice(0, 120) : "Ranaghat, Nadia, West Bengal",
+        localPostalCodes: parseList(input.localPostalCodes, "local PIN codes", /^[1-9]\\d{5}$/),
+        localPostalCodePrefixes: parseList(input.localPostalCodePrefixes, "local PIN prefixes", /^[1-9]\\d{1,5}$/),
+        regionalStates: parseList(input.regionalStates, "regional states", /^[A-Za-z .'-]{2,60}$/),
+        regionalPostalCodePrefixes: parseList(input.regionalPostalCodePrefixes, "regional PIN prefixes", /^[1-9]\\d{1,5}$/),
+        remotePostalCodes: parseList(input.remotePostalCodes, "remote PIN codes", /^[1-9]\\d{5}$/),
+        remotePostalCodePrefixes: parseList(input.remotePostalCodePrefixes, "remote PIN prefixes", /^[1-9]\\d{1,5}$/),
+        remotePincodeSurcharge: asNumber(input.remotePincodeSurcharge ?? 0, "remote PIN surcharge")
+    };
+};
+
+const normalizeWeatherPackaging = input => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid weather packaging settings.");
+    return {
+        extremeWeatherEnabled: input.extremeWeatherEnabled === true,
+        extremeWeatherSurcharge: asNumber(input.extremeWeatherSurcharge ?? 60, "extreme weather packaging surcharge")
+    };
+};
+
 const normalizeServices = input => {
     if (!Array.isArray(input) || input.length > 100) throw new Error("Courier services must be a list of up to 100 entries.");
     const normalizedServices = input.map((service, index) => {
@@ -195,6 +257,9 @@ export const updateShippingSettings = async (req, res) => {
         if (body.packagingProfiles !== undefined) updates.packagingProfiles = normalizeProfiles(body.packagingProfiles);
         if (body.carrierServices !== undefined) updates.carrierServices = normalizeServices(body.carrierServices);
         if (body.deliveryPolicies !== undefined) updates.deliveryPolicies = normalizeDeliveryPolicies(body.deliveryPolicies);
+        if (body.transportRates !== undefined) updates.transportRates = normalizeTransportRates(body.transportRates);
+        if (body.shippingRouting !== undefined) updates.shippingRouting = normalizeShippingRouting(body.shippingRouting);
+        if (body.weatherPackaging !== undefined) updates.weatherPackaging = normalizeWeatherPackaging(body.weatherPackaging);
         if (!Object.keys(updates).length) return res.status(400).json({ success: false, message: "No shipping settings were provided." });
 
         const settings = await ShippingSettings.findByIdAndUpdate(
