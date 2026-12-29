@@ -29,8 +29,11 @@ async function markCapturedPayment({ providerOrderId, payment }) {
                 $push: { statusHistory: { status: "cancelled", note: "Payment was captured after cancellation. Manual refund review is required." } }
             }
             : {
-                $set: { paymentStatus: "paid" },
-                $push: { statusHistory: { status: order.orderStatus, note: "Razorpay payment captured and verified by MIZUMI." } }
+                $set: {
+                    paymentStatus: "paid",
+                    ...(order.shippingStatus === "quoted" ? { shippingStatus: "confirmed" } : {})
+                },
+                $push: { statusHistory: { status: order.orderStatus, note: "Razorpay payment captured and verified by MIZUMI. The checkout shipping quote is confirmed because the customer paid the displayed shipping charge." } }
             };
         await Order.updateOne({ _id: order._id, paymentStatus: { $ne: "paid" } }, update);
     }
