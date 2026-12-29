@@ -359,8 +359,8 @@ const SHIPPING_RATE_DEFAULTS = {
 
 function defaultLivePackagingProfiles() {
     return [
-        { profileId: "live-small", name: "Small thermocol box", profileType: "live_aquatic", lengthCm: 30, widthCm: 20, heightCm: 20, tareWeightKg: 0, materialCost: 0, maxGrossWeightKg: 0, enabled: true },
-        { profileId: "live-medium", name: "Medium thermocol box", profileType: "live_aquatic", lengthCm: 45, widthCm: 30, heightCm: 30, tareWeightKg: 0, materialCost: 0, maxGrossWeightKg: 0, enabled: true }
+        { profileId: "live-small", name: "Small thermocol box", profileType: "live_aquatic", lengthCm: 30, widthCm: 20, heightCm: 20, tareWeightKg: 0, materialCost: 0, maxGrossWeightKg: 0, maxItems: 1, enabled: true },
+        { profileId: "live-medium", name: "Medium thermocol box", profileType: "live_aquatic", lengthCm: 45, widthCm: 30, heightCm: 30, tareWeightKg: 0, materialCost: 0, maxGrossWeightKg: 0, maxItems: 5, enabled: true }
     ];
 }
 
@@ -417,6 +417,7 @@ function renderShippingPackagingProfiles() {
             field("heightCm", "Height (cm)", profile.heightCm) +
             field("tareWeightKg", "Empty box tare (kg)", profile.tareWeightKg) +
             field("maxGrossWeightKg", "Maximum gross weight (kg) · Required", profile.maxGrossWeightKg) +
+            field("maxItems", "Maximum live items · Required", profile.maxItems, "number", "1") +
             field("materialCost", "Box material cost (₹)", profile.materialCost) +
             '</div><label class="shipping-profile-enabled"><input type="checkbox" data-profile-field="enabled" ' +
             (profile.enabled !== false ? "checked" : "") + '> Enable this carton for automatic selection</label></article>';
@@ -466,10 +467,12 @@ function readShippingPackagingProfiles() {
         const widthCm = Number(get("widthCm").value);
         const heightCm = Number(get("heightCm").value);
         const maxGrossWeightKg = Number(get("maxGrossWeightKg").value);
+        const maxItems = Number(get("maxItems").value);
         const tareWeightKg = Number(get("tareWeightKg").value || 0);
         const materialCost = Number(get("materialCost").value || 0);
-        if (!name || ![lengthCm, widthCm, heightCm, maxGrossWeightKg].every(value => Number.isFinite(value) && value > 0)) {
-            throw new Error("Packaging box " + (index + 1) + " needs a name, positive dimensions and a maximum gross weight.");
+        if (!name || ![lengthCm, widthCm, heightCm, maxGrossWeightKg, maxItems].every(value => Number.isFinite(value) && value > 0) ||
+            !Number.isInteger(maxItems)) {
+            throw new Error("Packaging box " + (index + 1) + " needs a name, positive dimensions, maximum gross weight and whole-number item capacity.");
         }
         if (![tareWeightKg, materialCost].every(value => Number.isFinite(value) && value >= 0)) {
             throw new Error("Packaging tare weight and material cost cannot be negative.");
@@ -478,7 +481,7 @@ function readShippingPackagingProfiles() {
             profileId: state.shippingLiveProfiles[index]?.profileId || ("live-box-" + Date.now() + "-" + index),
             name,
             profileType: "live_aquatic",
-            lengthCm, widthCm, heightCm, tareWeightKg, materialCost, maxGrossWeightKg,
+            lengthCm, widthCm, heightCm, tareWeightKg, materialCost, maxGrossWeightKg, maxItems,
             enabled: get("enabled").checked
         };
     });
@@ -1173,7 +1176,7 @@ elements.addShippingProfile?.addEventListener("click", () => {
     state.shippingLiveProfiles.push({
         profileId: id, name: "New live-fish box", profileType: "live_aquatic",
         lengthCm: 30, widthCm: 20, heightCm: 20, tareWeightKg: 0, materialCost: 0,
-        maxGrossWeightKg: "", enabled: true
+        maxGrossWeightKg: "", maxItems: "", enabled: true
     });
     renderShippingPackagingProfiles();
 });
