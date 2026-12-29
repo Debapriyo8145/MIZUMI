@@ -1270,9 +1270,10 @@ function renderShippingPackagesEditor(order) {
 
     const packageSummary = packages.map((item, index) => `
         <div class="shipping-quote-parcel">
-            <strong>Parcel ${index + 1}: ${ordersEscape(item.profileName || "Custom package")} (${ordersEscape(item.packageType || "standard")})</strong>
-            <span>${ordersEscape(item.lengthCm)} × ${ordersEscape(item.widthCm)} × ${ordersEscape(item.heightCm)} cm · ${ordersEscape(item.actualWeightKg)} kg actual · ${ordersEscape(item.volumetricWeightKg)} kg volumetric · ${ordersEscape(item.billableWeightKg)} kg billable</span>
-            <span>${ordersEscape(item.carrierName)} — ${ordersEscape(item.serviceName)} · ${ordersEscape(item.zoneCode)} · ${ordersMoney(item.courierCharge)}</span>
+            <strong>Parcel ${index + 1}: ${ordersEscape(item.profileName || "Custom package")} · ${ordersEscape(item.deliveryLabel || item.serviceName || item.deliveryMethod || "Delivery")} (${ordersEscape(item.packageType || "standard")})</strong>
+            <span>${ordersEscape(item.lengthCm)} × ${ordersEscape(item.widthCm)} × ${ordersEscape(item.heightCm)} cm · ${ordersEscape(item.actualWeightKg)} kg actual · ${ordersEscape(item.volumetricWeightKg)} kg volumetric · ${ordersEscape(item.billableWeightKg)} kg billed</span>
+            <span>Carrier: ${ordersEscape(item.carrierName || "Book carrier after packing")} · Service: ${ordersEscape(item.serviceName || item.deliveryMethod || "—")} · ${ordersMoney(item.courierCharge)} base freight</span>
+            <span>Packaging ${ordersMoney(item.packagingMaterialCost)} · Terminal ${ordersMoney(item.terminalHandlingFee)} · Last mile ${ordersMoney(item.lastMileD2dFee)} · Fuel ${ordersMoney(item.fuelSurcharge)} · Parcel total ${ordersMoney(item.shippingFee)}</span>
         </div>
     `).join("");
 
