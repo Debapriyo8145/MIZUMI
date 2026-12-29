@@ -53,7 +53,7 @@ export function calculateSurfaceShipping({ actualWeightKg, dimensions, rate, pac
 
 const roundMoney = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
-export function calculateLiveShipping({ method, actualWeightKg, dimensions, rate, weatherSurcharge = 0, remoteSurcharge = 0 }) {
+export function calculateLiveShipping({ method, actualWeightKg, dimensions, rate, packagingMaterialCost = 0, weatherSurcharge = 0, remoteSurcharge = 0 }) {
     if (!["local", "train", "air"].includes(method)) throw new Error("Unsupported live shipping method.");
     const actual = Number(actualWeightKg);
     const length = Number(dimensions?.lengthCm);
@@ -74,7 +74,7 @@ export function calculateLiveShipping({ method, actualWeightKg, dimensions, rate
     const baseFreight = method === "local"
         ? Math.max(0, Number(rate.flatFee) || 0)
         : billableWeightKg * Math.max(0, Number(rate.ratePerKg) || 0);
-    const packagingFee = Math.max(0, Number(rate.packagingFee) || 0) + Math.max(0, Number(weatherSurcharge) || 0);
+    const packagingFee = Math.max(0, Number(rate.packagingFee) || 0) + Math.max(0, Number(packagingMaterialCost) || 0) + Math.max(0, Number(weatherSurcharge) || 0);
     const terminalHandlingFee = Math.max(0, Number(rate.terminalHandlingFee) || 0);
     const lastMileD2dFee = Math.max(0, Number(rate.lastMileD2dFee) || 0);
     const remotePincodeSurcharge = Math.max(0, Number(remoteSurcharge) || 0);
