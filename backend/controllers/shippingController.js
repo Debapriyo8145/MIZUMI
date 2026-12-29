@@ -99,7 +99,7 @@ const normalizeProfiles = input => {
 const parseList = (value, field, pattern, maxItems = 500) => {
     const items = Array.isArray(value)
         ? value
-        : String(value || "").split(/[\\n,;]+/);
+        : String(value || "").split(/[\r\n,;]+/);
     const normalized = [...new Set(items.map(item => String(item).trim()).filter(Boolean))];
     if (normalized.length > maxItems || normalized.some(item => !pattern.test(item))) {
         throw new Error(`Invalid ${field}. Use valid comma- or line-separated values.`);
