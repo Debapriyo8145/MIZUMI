@@ -229,3 +229,82 @@
   color: var(--admin-text-muted, #87918a);
   font-size: 11px; line-height: 1.45;
 }
+
+
+/* MIZUMI — streamlined unified product listing */
+.product-details-content { padding-bottom: 110px; }
+.product-builder-grid { grid-template-columns:minmax(0,65fr) minmax(285px,35fr); gap:20px; }
+.product-builder-main { display:block; }
+.product-unified-card { padding:25px 28px; border-radius:10px; }
+.unified-form-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:19px; }
+.unified-form-header h2 { margin-top:5px; color:var(--forest); font:600 29px/1.1 var(--heading); }
+.unified-header-actions { display:flex; align-items:center; gap:12px; }
+.unified-header-actions .product-category-pill { max-width:240px; text-align:center; border-radius:30px; }
+.unified-header-actions .product-details-back { padding:8px 12px; border:1px solid var(--border); border-radius:7px; font-size:10px; }
+.unified-form-section { padding:21px 0 23px; border-top:1px solid var(--border); }
+.unified-section-heading { display:flex; align-items:center; gap:12px; margin-bottom:17px; }
+.unified-section-heading > span:first-child { width:28px; height:28px; display:grid; place-items:center; border-radius:50%; background:var(--sage-light); color:var(--forest); font-size:10px; font-weight:800; }
+.unified-section-heading h3 { color:var(--forest); font:600 22px/1.15 var(--heading); }
+.unified-section-heading p { margin-top:3px; color:var(--muted); font-size:10px; line-height:1.5; }
+.unified-section-heading .pricing-live-indicator { margin-left:auto; }
+.essentials-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px 14px; }
+.essentials-grid .field-wide { grid-column:1/-1; }
+.essentials-grid textarea { min-height:76px; }
+.sku-field input { border-style:dashed !important; background:#f3f6f1 !important; color:#627467 !important; }
+.specification-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px 14px; }
+.product-dynamic-field { gap:5px; }
+.product-dynamic-field > label { font-size:10px; }
+.product-dynamic-field input,.product-dynamic-field select,.product-dynamic-field textarea { min-height:38px; padding:8px 9px; border-radius:6px; font-size:11px; }
+.product-dynamic-field textarea { min-height:72px; }
+.product-unit-wrap { grid-template-columns:minmax(0,1fr) auto !important; gap:0 !important; }
+.product-unit-wrap input { border-radius:6px 0 0 6px !important; }
+.product-unit-wrap > span { min-height:38px; padding:0 10px; display:flex; align-items:center; border:1px solid var(--border); border-left:0; border-radius:0 6px 6px 0; background:#f4f6f2; color:var(--muted) !important; font-size:10px !important; }
+.unified-pricing-section { padding-bottom:5px; }
+.unified-pricing-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 16px; }
+.unified-pricing-grid input { border-radius:6px !important; }
+.pricing-inline-summary { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+.pricing-inline-summary > div { min-width:180px; padding:10px 13px; display:flex; align-items:center; gap:10px; border:1px solid #e1e8df; border-radius:7px; background:#f5f8f3; }
+.pricing-inline-summary span { color:var(--muted); font-size:10px; }
+.pricing-inline-summary strong { color:var(--forest); font-size:12px; font-variant-numeric:tabular-nums; }
+.pricing-info { margin-top:13px; color:var(--muted); font-size:10px; }
+.pricing-info summary { width:max-content; display:flex; align-items:center; gap:7px; cursor:pointer; list-style:none; font-weight:600; }
+.pricing-info summary::-webkit-details-marker { display:none; }
+.pricing-info summary span { width:17px; height:17px; display:grid; place-items:center; border:1px solid #aab8aa; border-radius:50%; color:var(--forest); font:700 10px var(--body); }
+.pricing-info p { max-width:680px; padding:10px 12px; margin-top:8px; border-left:2px solid var(--sage); background:#f6f7f3; line-height:1.65; }
+.product-builder-aside { position:sticky; top:16px; gap:13px; }
+.product-image-card,.product-aside-note,.live-profit-widget { border-radius:9px; }
+.product-image-card { padding:18px; }
+.product-image-drop { min-height:120px; border-radius:7px; }
+.product-image-drop-small { min-height:88px; }
+.product-aside-note { padding:17px 18px; }
+.live-profit-widget { padding:18px; background:#f3f6f0; border:1px solid #dfe7dc; }
+.live-profit-widget h3 { margin:5px 0 13px; color:var(--forest); font:600 23px var(--heading); }
+.profit-widget-line { min-height:35px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid #dfe6dc; }
+.profit-widget-line span { color:#68756b; font-size:10px; }
+.profit-widget-line strong { color:var(--forest); font-size:12px; font-variant-numeric:tabular-nums; }
+.profit-widget-line strong.is-negative { color:#a34d43; }
+.live-profit-widget > small { display:block; margin-top:10px; color:var(--muted); font-size:9px; line-height:1.5; }
+.product-save-bar { position:sticky; bottom:0; z-index:100; margin-top:18px; padding:12px 18px; border-radius:9px; box-shadow:0 -8px 24px rgba(19,42,36,.08); }
+.product-save-button,.product-cancel-button { border-radius:6px; }
+@media(max-width:1100px) {
+    .product-builder-grid { grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr); }
+    .specification-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:850px) {
+    .product-builder-grid { grid-template-columns:1fr; }
+    .product-builder-aside { position:static; grid-row:auto; }
+    .product-image-card { display:block; }
+    .product-image-section + .product-image-section { margin-top:17px; padding-top:16px; border-top:1px solid var(--border); }
+}
+@media(max-width:600px) {
+    .product-unified-card { padding:17px 14px; }
+    .unified-form-header { align-items:flex-start; flex-direction:column; }
+    .unified-header-actions { width:100%; align-items:flex-start; flex-direction:column; }
+    .unified-header-actions .product-category-pill { max-width:100%; }
+    .essentials-grid,.specification-grid,.unified-pricing-grid { grid-template-columns:1fr; }
+    .essentials-grid .field-wide { grid-column:auto; }
+    .unified-section-heading h3 { font-size:20px; }
+    .product-save-bar { position:sticky; bottom:0; align-items:stretch; flex-direction:column; }
+    .product-save-bar > div { flex-direction:row; }
+    .product-save-bar > div > * { width:auto; flex:1; }
+}
