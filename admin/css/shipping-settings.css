@@ -98,3 +98,60 @@
     color: var(--admin-text, #e7ece8);
     border-color: var(--admin-border, #33453b);
 }
+
+
+/* Shared form typography used by the dedicated shipping configuration editor */
+.panel-eyebrow {
+    color: var(--sage, #809681);
+    font: 700 9px/1.4 "DM Sans", sans-serif;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+}
+.pricing-live-indicator {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 9px;
+    border: 1px solid #dce7d9;
+    border-radius: 30px;
+    background: #f3f7f0;
+    color: #526b57;
+    font: 700 8px/1 "DM Sans", sans-serif;
+    letter-spacing: .7px;
+    white-space: nowrap;
+}
+.shipping-config-panel .product-form-field {
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+}
+.shipping-config-panel .product-form-field > span {
+    color: var(--forest, #25352f);
+    font: 700 10px/1.4 "DM Sans", sans-serif;
+}
+.shipping-config-panel .product-form-field small {
+    color: var(--muted, #77817a);
+    font: 9px/1.55 "DM Sans", sans-serif;
+}
+.shipping-config-panel input:focus,
+.shipping-config-panel textarea:focus {
+    border-color: var(--sage, #809681);
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(120,148,123,.12);
+}
+.shipping-config-panel textarea { resize: vertical; }
+.shipping-profile-editor-head button:hover { text-decoration: underline; }
+.shipping-profile-field-grid .product-form-field {
+    min-width: 0;
+    display: grid;
+    gap: 5px;
+}
+.shipping-profile-field-grid .product-form-field > span {
+    color: var(--forest, #25352f);
+    font: 700 9px/1.45 "DM Sans", sans-serif;
+}
+.shipping-settings-content .section-eyebrow {
+    color: var(--sage, #809681);
+    font: 700 9px/1.4 "DM Sans", sans-serif;
+    letter-spacing: 1.4px;
+}
