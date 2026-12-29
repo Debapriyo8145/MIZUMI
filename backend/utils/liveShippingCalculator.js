@@ -8,13 +8,47 @@ export function matchesPin(pin, exactCodes = [], prefixes = []) {
         });
 }
 
-export function resolveLiveShippingMethod({ pin, stateName, routing = {}, requiresAirOnly = false }) {
+export function resolveLiveShippingMethod({ pin, stateName, districtName, routing = {}, requiresAirOnly = false }) {
     if (requiresAirOnly) return "air";
     if (matchesPin(pin, routing.localPostalCodes, routing.localPostalCodePrefixes)) return "local";
+    const localDistricts = (routing.localDistricts || []).map(normalize);
+    if (districtName && localDistricts.includes(normalize(districtName))) return "local";
     if (matchesPin(pin, [], routing.regionalPostalCodePrefixes)) return "train";
     const regionalStates = (routing.regionalStates || []).map(normalize);
     if (stateName && regionalStates.includes(normalize(stateName))) return "train";
     return "air";
+}
+
+export function calculateSurfaceShipping({ actualWeightKg, dimensions, rate, packagingMaterialCost = 0 }) {
+    const actual = Number(actualWeightKg);
+    const length = Number(dimensions?.lengthCm);
+    const width = Number(dimensions?.widthCm);
+    const height = Number(dimensions?.heightCm);
+    if (!(actual > 0) || !(length > 0) || !(width > 0) || !(height > 0)) {
+        throw new Error("Dry parcel weight and dimensions must be greater than zero.");
+    }
+    const divisor = Math.max(1, Number(rate.volumetricDivisor) || 5000);
+    const volumetric = (length * width * height) / divisor;
+    const minimum = Math.max(0, Number(rate.minChargeableKg) || 0);
+    const slab = Math.max(0.001, Number(rate.billingSlabKg) || 1);
+    const billableWeightKg = Math.ceil((Math.max(actual, volumetric, minimum) - 1e-10) / slab) * slab;
+    const baseFreight = Math.max(0, Number(rate.flatFee) || 0) +
+        billableWeightKg * Math.max(0, Number(rate.ratePerKg) || 0);
+    const packagingFee = Math.max(0, Number(rate.packagingFee) || 0) + Math.max(0, Number(packagingMaterialCost) || 0);
+    const lastMileD2dFee = Math.max(0, Number(rate.lastMileD2dFee) || 0);
+    const subtotal = baseFreight + packagingFee + lastMileD2dFee;
+    const fuelSurcharge = subtotal * Math.min(100, Math.max(0, Number(rate.fuelSurchargePercent) || 0)) / 100;
+    return {
+        actualWeightKg: roundMoney(actual),
+        volumetricWeightKg: roundMoney(volumetric),
+        billableWeightKg: roundMoney(billableWeightKg),
+        carrierLabel: String(rate.carrierLabel || "Surface courier"),
+        baseFreight: roundMoney(baseFreight),
+        packagingFee: roundMoney(packagingFee),
+        lastMileD2dFee: roundMoney(lastMileD2dFee),
+        fuelSurcharge: roundMoney(fuelSurcharge),
+        shippingFee: roundMoney(subtotal + fuelSurcharge)
+    };
 }
 
 const roundMoney = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
