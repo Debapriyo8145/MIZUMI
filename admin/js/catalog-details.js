@@ -431,7 +431,7 @@ function populateShippingConfiguration(settings) {
 }
 
 function readConfigList(id) {
-    return $(id).value.split(/[\\r\\n,;]+/).map(value => value.trim()).filter(Boolean);
+    return $(id).value.split(/[\r\n,;]+/).map(value => value.trim()).filter(Boolean);
 }
 
 function readTransportRate(mode) {
