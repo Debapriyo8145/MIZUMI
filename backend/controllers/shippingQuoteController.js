@@ -250,6 +250,7 @@ export const estimateCheckoutShipping = async (req, res) => {
                     actualWeightKg: fishWeight + Number(profile.tareWeightKg || 0),
                     dimensions: profile,
                     rate: rates[liveMethod],
+                    packagingMaterialCost: Number(profile.materialCost || 0),
                     weatherSurcharge,
                     remoteSurcharge
                 });
