@@ -48,6 +48,7 @@ const elements = {
     packageHeightCm: $("packageHeightCm"),
     shippingHint: $("shippingHint"),
     requiresAirOnly: $("requiresAirOnly"),
+    packageWeightLabel: $("packageWeightLabel"),
     shippingConfigSave: $("saveShippingConfigButton"),
     shippingConfigStatus: $("shippingConfigStatus"),
     shippingProfilesEditor: $("shippingPackagingProfilesEditor"),
@@ -352,7 +353,8 @@ function renderPackagingProfiles(selectedId) {
 const SHIPPING_RATE_DEFAULTS = {
     local: { enabled: true, flatFee: 150, packagingFee: 150, ratePerKg: 0, minChargeableKg: 0, billingSlabKg: 1, terminalHandlingFee: 0, lastMileD2dFee: 0, fuelSurchargePercent: 0, volumetricDivisor: 5000 },
     train: { enabled: true, ratePerKg: 6, minChargeableKg: 10, billingSlabKg: 10, packagingFee: 200, terminalHandlingFee: 150, lastMileD2dFee: 150, fuelSurchargePercent: 5, volumetricDivisor: 6000 },
-    air: { enabled: true, ratePerKg: 140, minChargeableKg: 5, billingSlabKg: 1, packagingFee: 300, terminalHandlingFee: 400, lastMileD2dFee: 350, fuelSurchargePercent: 18, volumetricDivisor: 5000 }
+    air: { enabled: true, ratePerKg: 140, minChargeableKg: 5, billingSlabKg: 1, packagingFee: 300, terminalHandlingFee: 400, lastMileD2dFee: 350, fuelSurchargePercent: 18, volumetricDivisor: 5000 },
+    surface: { carrierLabel: "Standard surface courier", enabled: false, flatFee: 0, ratePerKg: 0, minChargeableKg: 1, billingSlabKg: 1, packagingFee: 0, terminalHandlingFee: 0, lastMileD2dFee: 0, fuelSurchargePercent: 0, volumetricDivisor: 5000 }
 };
 
 function defaultLivePackagingProfiles() {
@@ -370,9 +372,10 @@ function fillShippingRateFields(settings) {
     const setChecked = (id, value) => { const field = $(id); if (field) field.checked = value !== false; };
     setValue("shippingOriginHub", routing.originHub || "Ranaghat, Nadia, West Bengal");
 
-    for (const mode of ["local", "train", "air"]) {
+    for (const mode of ["local", "train", "air", "surface"]) {
         const rate = { ...SHIPPING_RATE_DEFAULTS[mode], ...(rates[mode] || {}) };
         setChecked(mode + "Enabled", rate.enabled);
+        if ($(mode + "CarrierLabel")) setValue(mode + "CarrierLabel", rate.carrierLabel || "Standard surface courier");
         for (const [key, idSuffix] of Object.entries({
             flatFee: "FlatFee", ratePerKg: "RatePerKg", minChargeableKg: "MinChargeableKg",
             billingSlabKg: "BillingSlabKg", packagingFee: "PackagingFee",
@@ -386,6 +389,7 @@ function fillShippingRateFields(settings) {
 
     const listText = value => Array.isArray(value) ? value.join("\n") : "";
     setValue("shippingLocalPincodes", listText(routing.localPostalCodes));
+    setValue("shippingLocalDistricts", listText(routing.localDistricts || ["Nadia", "Kolkata", "Hooghly"]));
     setValue("shippingLocalPrefixes", listText(routing.localPostalCodePrefixes));
     setValue("shippingRegionalStates", listText(routing.regionalStates || ["West Bengal", "Odisha", "Bihar", "Jharkhand", "Assam"]));
     setValue("shippingRegionalPrefixes", listText(routing.regionalPostalCodePrefixes));
@@ -437,6 +441,7 @@ function readConfigList(id) {
 function readTransportRate(mode) {
     const read = suffix => numberValue(mode + suffix);
     return {
+        carrierLabel: $(mode + "CarrierLabel") ? $(mode + "CarrierLabel").value.trim() : "",
         enabled: $(mode + "Enabled").checked,
         flatFee: read("FlatFee"),
         ratePerKg: read("RatePerKg"),
@@ -504,6 +509,7 @@ async function saveShippingConfiguration() {
             shippingRouting: {
                 originHub: $("shippingOriginHub").value.trim(),
                 localPostalCodes: readConfigList("shippingLocalPincodes"),
+                localDistricts: readConfigList("shippingLocalDistricts"),
                 localPostalCodePrefixes: readConfigList("shippingLocalPrefixes"),
                 regionalStates: readConfigList("shippingRegionalStates"),
                 regionalPostalCodePrefixes: readConfigList("shippingRegionalPrefixes"),
@@ -537,6 +543,9 @@ function updateShippingUI() {
     const type = elements.shippingType.value;
     const isLive = type === "live_aquatic";
     const noProfile = type === "manual_quote" || type === "service";
+    elements.packageWeightLabel.textContent = isLive
+        ? "Gross fish + water + transport bag weight (kg / unit)"
+        : "Packed parcel gross weight (kg)";
     elements.requiresAirOnly.disabled = !isLive;
     if (!isLive) elements.requiresAirOnly.checked = false;
     elements.packageWeightKg.required = isLive;
