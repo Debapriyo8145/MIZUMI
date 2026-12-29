@@ -23,6 +23,7 @@
     subtotal: document.getElementById("checkoutSubtotal"),
     total: document.getElementById("checkoutTotal"),
     shipping: document.getElementById("checkoutShipping"),
+    shippingMethod: document.getElementById("checkoutShippingMethod"),
 
     placeOrder: document.getElementById("placeOrderBtn"),
     placeOrderText: document.getElementById("placeOrderText"),
@@ -603,6 +604,7 @@
 
     if (!/^[1-9]\d{5}$/.test(pin) || !cart.length) {
       if (elements.shipping) elements.shipping.textContent = "Enter 6-digit PIN";
+      if (elements.shippingMethod) elements.shippingMethod.textContent = "Enter your PIN to see the available delivery method.";
       return;
     }
 
@@ -622,10 +624,19 @@
       elements.subtotal.textContent = formatPrice(result.subtotal);
       elements.shipping.textContent = formatPrice(result.shippingFee);
       elements.total.textContent = formatPrice(result.total);
+      if (elements.shippingMethod) {
+        const packageRoutes = (result.packages || []).map(item => {
+          const group = item.packageType === "live_aquatic" ? "Live fish" : "Dry equipment";
+          return group + ": " + (item.deliveryLabel || item.serviceName || "Delivery");
+        });
+        const routeText = packageRoutes.length ? " " + packageRoutes.join(" · ") : "";
+        elements.shippingMethod.textContent = [result.deliveryLabel, result.deliveryWindow].filter(Boolean).join(" — ") + routeText;
+      }
     } catch (error) {
       if (requestId !== shippingQuoteRequest) return;
       shippingQuote = null;
       if (elements.shipping) elements.shipping.textContent = "Unavailable";
+      if (elements.shippingMethod) elements.shippingMethod.textContent = error.message || "Live-fish delivery could not be confirmed for this PIN.";
       elements.total.textContent = formatPrice(getCartSubtotal());
       showAlert(error.message || "Shipping estimate unavailable. Check the PIN and try again.");
     }
