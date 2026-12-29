@@ -439,19 +439,20 @@ function readConfigList(id) {
 }
 
 function readTransportRate(mode) {
-    const read = suffix => numberValue(mode + suffix);
+    const defaults = SHIPPING_RATE_DEFAULTS[mode] || {};
+    const read = (suffix, key) => $(mode + suffix) ? numberValue(mode + suffix) : Number(defaults[key] || 0);
     return {
-        carrierLabel: $(mode + "CarrierLabel") ? $(mode + "CarrierLabel").value.trim() : "",
-        enabled: $(mode + "Enabled").checked,
-        flatFee: read("FlatFee"),
-        ratePerKg: read("RatePerKg"),
-        minChargeableKg: read("MinChargeableKg"),
-        billingSlabKg: read("BillingSlabKg"),
-        packagingFee: read("PackagingFee"),
-        terminalHandlingFee: read("TerminalHandlingFee"),
-        lastMileD2dFee: read("LastMileD2dFee"),
-        fuelSurchargePercent: read("FuelSurchargePercent"),
-        volumetricDivisor: read("VolumetricDivisor")
+        carrierLabel: $(mode + "CarrierLabel") ? $(mode + "CarrierLabel").value.trim() : (defaults.carrierLabel || ""),
+        enabled: $(mode + "Enabled") ? $(mode + "Enabled").checked : defaults.enabled === true,
+        flatFee: read("FlatFee", "flatFee"),
+        ratePerKg: read("RatePerKg", "ratePerKg"),
+        minChargeableKg: read("MinChargeableKg", "minChargeableKg"),
+        billingSlabKg: read("BillingSlabKg", "billingSlabKg"),
+        packagingFee: read("PackagingFee", "packagingFee"),
+        terminalHandlingFee: read("TerminalHandlingFee", "terminalHandlingFee"),
+        lastMileD2dFee: read("LastMileD2dFee", "lastMileD2dFee"),
+        fuelSurchargePercent: read("FuelSurchargePercent", "fuelSurchargePercent"),
+        volumetricDivisor: read("VolumetricDivisor", "volumetricDivisor")
     };
 }
 
@@ -493,14 +494,16 @@ async function saveShippingConfiguration() {
         const transportRates = {
             local: readTransportRate("local"),
             train: readTransportRate("train"),
-            air: readTransportRate("air")
+            air: readTransportRate("air"),
+            surface: readTransportRate("surface")
         };
         for (const [mode, rate] of Object.entries(transportRates)) {
             const numeric = [rate.flatFee, rate.ratePerKg, rate.minChargeableKg, rate.billingSlabKg,
                 rate.packagingFee, rate.terminalHandlingFee, rate.lastMileD2dFee, rate.fuelSurchargePercent, rate.volumetricDivisor];
             if (numeric.some(value => !Number.isFinite(value) || value < 0) ||
-                (mode !== "local" && rate.billingSlabKg <= 0) ||
-                rate.volumetricDivisor <= 0 || rate.fuelSurchargePercent > 100) {
+                (mode !== "local" && rate.enabled && rate.billingSlabKg <= 0) ||
+                (mode !== "local" && rate.enabled && rate.volumetricDivisor <= 0) ||
+                rate.fuelSurchargePercent > 100) {
                 throw new Error("Check the " + mode + " shipping rates. Values must be non-negative and percentages cannot exceed 100.");
             }
         }
@@ -548,9 +551,13 @@ function updateShippingUI() {
         : "Packed parcel gross weight (kg)";
     elements.requiresAirOnly.disabled = !isLive;
     if (!isLive) elements.requiresAirOnly.checked = false;
-    elements.packageWeightKg.required = isLive;
+    const needsParcelMeasurements = !isLive && !noProfile;
+    elements.packageWeightKg.required = isLive || needsParcelMeasurements;
+    elements.packageMeasurements.hidden = !needsParcelMeasurements;
+    [elements.packageLengthCm, elements.packageWidthCm, elements.packageHeightCm].forEach(field => {
+        field.required = needsParcelMeasurements;
+    });
     elements.packagingProfileWrap.hidden = noProfile;
-    elements.packageMeasurements.hidden = isLive || type === "manual_quote" || type === "service";
     elements.websiteHandlingWrap.hidden = !isLive;
     elements.marketplaceHandlingWrap.hidden = !isLive;
 
@@ -771,12 +778,16 @@ function validateProductForm() {
         elements.packageWeightKg.focus();
         throw new Error("Enter the gross fish + water + transport-bag weight per unit for live aquatic products.");
     }
-    const measurements = [elements.packageWeightKg, elements.packageLengthCm, elements.packageWidthCm, elements.packageHeightCm];
-    const values = measurements.map(input => input.value.trim());
-    const hasAny = values.some(Boolean);
-    if (!["live_aquatic","manual_quote","service"].includes(type) && hasAny) {
-        if (values.some(value => !value)) throw new Error("Enter all four packed measurements or leave them all blank.");
-        if (values.some(value => !Number.isFinite(Number(value)) || Number(value) <= 0)) throw new Error("Packed weight and dimensions must be greater than zero.");
+    if (!["live_aquatic","manual_quote","service"].includes(type)) {
+        const measurements = [elements.packageWeightKg, elements.packageLengthCm, elements.packageWidthCm, elements.packageHeightCm];
+        const values = measurements.map(input => input.value.trim());
+        if (values.some(value => !value)) {
+            (measurements.find(input => !input.value.trim()) || elements.packageWeightKg).focus();
+            throw new Error("Enter packed parcel gross weight and all three parcel dimensions for standard shipping.");
+        }
+        if (values.some(value => !Number.isFinite(Number(value)) || Number(value) <= 0)) {
+            throw new Error("Packed weight and dimensions must all be greater than zero.");
+        }
     }
 }
 
