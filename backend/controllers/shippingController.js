@@ -140,12 +140,12 @@ const normalizeShippingRouting = input => {
     if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid shipping routing settings.");
     return {
         originHub: typeof input.originHub === "string" ? input.originHub.trim().slice(0, 120) : "Ranaghat, Nadia, West Bengal",
-        localPostalCodes: parseList(input.localPostalCodes, "local PIN codes", /^[1-9]\\d{5}$/),
-        localPostalCodePrefixes: parseList(input.localPostalCodePrefixes, "local PIN prefixes", /^[1-9]\\d{1,5}$/),
+        localPostalCodes: parseList(input.localPostalCodes, "local PIN codes", /^[1-9]\d{5}$/),
+        localPostalCodePrefixes: parseList(input.localPostalCodePrefixes, "local PIN prefixes", /^[1-9]\d{1,5}$/),
         regionalStates: parseList(input.regionalStates, "regional states", /^[A-Za-z .'-]{2,60}$/),
-        regionalPostalCodePrefixes: parseList(input.regionalPostalCodePrefixes, "regional PIN prefixes", /^[1-9]\\d{1,5}$/),
-        remotePostalCodes: parseList(input.remotePostalCodes, "remote PIN codes", /^[1-9]\\d{5}$/),
-        remotePostalCodePrefixes: parseList(input.remotePostalCodePrefixes, "remote PIN prefixes", /^[1-9]\\d{1,5}$/),
+        regionalPostalCodePrefixes: parseList(input.regionalPostalCodePrefixes, "regional PIN prefixes", /^[1-9]\d{1,5}$/),
+        remotePostalCodes: parseList(input.remotePostalCodes, "remote PIN codes", /^[1-9]\d{5}$/),
+        remotePostalCodePrefixes: parseList(input.remotePostalCodePrefixes, "remote PIN prefixes", /^[1-9]\d{1,5}$/),
         remotePincodeSurcharge: asNumber(input.remotePincodeSurcharge ?? 0, "remote PIN surcharge")
     };
 };
