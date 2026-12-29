@@ -671,8 +671,16 @@
     elements.confirmationTotal.textContent =
       formatPrice(order.total);
 
+    const packageDeliveryLabels = [...new Set((order.shippingPackages || [])
+      .map(item => item.deliveryLabel || item.serviceName || item.carrierName)
+      .filter(Boolean))];
+    const deliverySummary = packageDeliveryLabels.length
+      ? " Planned delivery: " + packageDeliveryLabels.join(" · ") + "."
+      : order.shippingDeliveryLabel ? " Planned delivery: " + order.shippingDeliveryLabel + "." : "";
+
     elements.confirmationMessage.textContent =
-      "Your payment has been verified by MIZUMI. Your prepaid order is received and will be reviewed for processing. Thank you for shopping with MIZUMI Aquatics.";
+      "Your payment has been verified by MIZUMI. Your prepaid order is received and will be reviewed for processing." +
+      deliverySummary + " Thank you for shopping with MIZUMI Aquatics.";
 
     document.querySelector(".checkout-hero").hidden = true;
 
