@@ -7,6 +7,7 @@ import Product from "../models/Product.js";
 import ShippingSettings from "../models/ShippingSettings.js";
 import StoreSettings from "../models/StoreSettings.js";
 import { getMinimumPurchaseStatus } from "../utils/minimumPurchase.js";
+import { calculateCheckoutShippingQuote } from "./shippingQuoteController.js";
 
 /* =====================================================
    ORDER CONTROLLER
@@ -342,6 +343,28 @@ export const createOrder = async (req, res) => {
             quantities.set(productId, newQuantity);
         }
 
+        /* SERVER-CALCULATED SHIPPING QUOTE */
+        let shippingQuote;
+        try {
+            shippingQuote = await calculateCheckoutShippingQuote({
+                postalCode,
+                items: [...quantities.entries()].map(([productId, quantity]) => ({ productId, quantity }))
+            });
+        } catch (shippingError) {
+            return sendError(res, shippingError.statusCode || 422, shippingError.message || "Shipping is unavailable for this address.");
+        }
+
+        const clientShippingQuoteTotal = Number(req.body?.shippingQuoteTotal);
+        if (!Number.isFinite(clientShippingQuoteTotal) ||
+            Math.abs(clientShippingQuoteTotal - Number(shippingQuote.total)) > 0.01) {
+            return res.status(409).json({
+                success: false,
+                code: "SHIPPING_QUOTE_CHANGED",
+                message: "The shipping estimate has changed. Review the updated delivery method and total before placing the order.",
+                shippingQuote
+            });
+        }
+
         /* DATABASE TRANSACTION */
 
         session = await mongoose.startSession();
@@ -438,7 +461,8 @@ export const createOrder = async (req, res) => {
                     packageLengthCm: product.shipping?.packageLengthCm ?? null,
                     packageWidthCm: product.shipping?.packageWidthCm ?? null,
                     packageHeightCm: product.shipping?.packageHeightCm ?? null,
-                    packagingProfileId: product.shipping?.packagingProfileId || ""
+                    packagingProfileId: product.shipping?.packagingProfileId || "",
+                    requiresAirOnly: product.shipping?.requiresAirOnly === true
                 });
             }
 
@@ -457,9 +481,50 @@ export const createOrder = async (req, res) => {
                 throw minimumError;
             }
 
-            // Shipping, handling and tax are not part of the eligible subtotal.
-            const shippingFee = 0;
+            if (Math.abs(Number(shippingQuote.subtotal) - subtotal) > 0.01) {
+                throw new Error("ORDER_PRICE_CHANGED");
+            }
+
+            const shippingFee = roundMoney(Number(shippingQuote.shippingFee) || 0);
             const discount = 0;
+            const shippingPackages = (shippingQuote.packages || []).map((item, index) => {
+                const dimensions = item.packagingDimensionsCm || {};
+                return {
+                    packageId: "PKG-" + String(index + 1).padStart(2, "0"),
+                    profileId: item.profileId || "",
+                    profileName: item.packagingProfile || "",
+                    carrierServiceId: item.serviceId || item.deliveryMethod || "configured",
+                    carrierName: item.carrierName || item.deliveryLabel || "MIZUMI configured delivery",
+                    serviceName: item.serviceName || item.deliveryLabel || "Configured service",
+                    packageType: item.packageType === "live_aquatic" ? "live_aquatic" : "standard",
+                    zoneCode: item.zoneCode || "CONFIGURED",
+                    deliveryMethod: item.deliveryMethod || "legacy",
+                    deliveryLabel: item.deliveryLabel || "",
+                    productNames: item.productNames || [],
+                    lengthCm: Number(dimensions.length ?? item.lengthCm ?? 0),
+                    widthCm: Number(dimensions.width ?? item.widthCm ?? 0),
+                    heightCm: Number(dimensions.height ?? item.heightCm ?? 0),
+                    actualWeightKg: Number(item.actualWeightKg || 0),
+                    volumetricWeightKg: Number(item.volumetricWeightKg || 0),
+                    rawChargeableWeightKg: Number(item.chargeableWeightKg ?? item.billableWeightKg ?? 0),
+                    billableWeightKg: Number(item.billableWeightKg || 0),
+                    courierCharge: Number(item.baseFreight ?? item.courierCharge ?? 0),
+                    packagingMaterialCost: Number(item.packagingFee ?? item.packagingMaterialCost ?? 0),
+                    terminalHandlingFee: Number(item.terminalHandlingFee || 0),
+                    lastMileD2dFee: Number(item.lastMileD2dFee || 0),
+                    remotePincodeSurcharge: Number(item.remotePincodeSurcharge || 0),
+                    fuelSurcharge: Number(item.fuelSurcharge || 0),
+                    shippingFee: Number(item.shippingFee || 0)
+                };
+            });
+            const shippingBreakdown = shippingPackages.reduce((total, item) => ({
+                courierCost: roundMoney(total.courierCost + item.courierCharge),
+                packagingMaterialCost: roundMoney(total.packagingMaterialCost + item.packagingMaterialCost),
+                terminalHandlingFee: roundMoney(total.terminalHandlingFee + item.terminalHandlingFee),
+                lastMileD2dFee: roundMoney(total.lastMileD2dFee + item.lastMileD2dFee),
+                remotePincodeSurcharge: roundMoney(total.remotePincodeSurcharge + item.remotePincodeSurcharge),
+                fuelSurcharge: roundMoney(total.fuelSurcharge + item.fuelSurcharge)
+            }), { courierCost: 0, packagingMaterialCost: 0, terminalHandlingFee: 0, lastMileD2dFee: 0, remotePincodeSurcharge: 0, fuelSurcharge: 0 });
 
             const total = roundMoney(
                 subtotal + shippingFee - discount
@@ -492,6 +557,11 @@ export const createOrder = async (req, res) => {
 
                         subtotal,
                         shippingFee,
+                        shippingStatus: shippingPackages.length ? "quoted" : "pending",
+                        shippingPackages,
+                        shippingDeliveryMethod: shippingQuote.deliveryMethod || "none",
+                        shippingDeliveryLabel: shippingQuote.deliveryLabel || "",
+                        shippingBreakdown: { ...shippingBreakdown, quotedAt: new Date() },
                         discount,
                         total,
 
