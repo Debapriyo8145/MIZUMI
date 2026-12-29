@@ -130,12 +130,22 @@ const normalizeTransportRate = (input, mode) => {
 
 const normalizeTransportRates = input => {
     if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid transport rates.");
-    return {
+    const rates = {
         local: normalizeTransportRate(input.local || {}, "local"),
         train: normalizeTransportRate(input.train || {}, "train"),
         air: normalizeTransportRate(input.air || {}, "air"),
         surface: normalizeTransportRate(input.surface || {}, "surface")
     };
+    if (rates.local.enabled && rates.local.flatFee <= 0) throw new Error("Local delivery needs a flat fee greater than zero.");
+    for (const mode of ["train", "air"]) {
+        if (rates[mode].enabled && rates[mode].ratePerKg <= 0) {
+            throw new Error(`${mode === "train" ? "Train" : "Air"} delivery needs a per-kg rate greater than zero.`);
+        }
+    }
+    if (rates.surface.enabled && rates.surface.flatFee + rates.surface.ratePerKg <= 0) {
+        throw new Error("Surface courier needs a flat fee or per-kg rate greater than zero.");
+    }
+    return rates;
 };
 
 const normalizeShippingRouting = input => {
