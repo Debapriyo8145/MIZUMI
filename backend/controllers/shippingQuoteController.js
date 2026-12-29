@@ -1,6 +1,6 @@
 import Product from "../models/Product.js";
 import ShippingSettings from "../models/ShippingSettings.js";
-import { calculateLiveShipping, calculateSurfaceShipping, matchesPin, resolveLiveShippingMethod } from "../utils/liveShippingCalculator.js";
+import { calculateLiveShipping, calculateSurfaceShipping, matchesPin, resolveLiveShippingMethod, selectLivePackagingProfile } from "../utils/liveShippingCalculator.js";
 
 const roundMoney = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const pinLookupCache = new Map();
@@ -67,20 +67,6 @@ async function lookupIndianPin(pin) {
     } catch {
         return null;
     }
-}
-
-function chooseLivePackagingProfile(profiles, grossFishWeightKg, itemCount) {
-    const candidates = (profiles || [])
-        .filter(profile => profile.enabled !== false && profile.profileType === "live_aquatic")
-        .sort((a, b) => (Number(a.lengthCm) * Number(a.widthCm) * Number(a.heightCm)) -
-            (Number(b.lengthCm) * Number(b.widthCm) * Number(b.heightCm)));
-    return candidates.find(profile => {
-        const maxGrossWeight = Number(profile.maxGrossWeightKg || 0);
-        const maxItems = Number(profile.maxItems || 0);
-        const totalGrossWeight = grossFishWeightKg + Number(profile.tareWeightKg || 0);
-        return maxGrossWeight > 0 && maxItems > 0 &&
-            totalGrossWeight <= maxGrossWeight && itemCount <= maxItems;
-    }) || null;
 }
 
 function defaultRouteLabel(method) {
@@ -234,7 +220,7 @@ export const estimateCheckoutShipping = async (req, res) => {
 
             const fishWeight = aquaticItems.reduce((sum, item) => sum + item.perUnitGrossWeight * item.quantity, 0);
             const fishItemCount = aquaticItems.reduce((sum, item) => sum + item.quantity, 0);
-            const profile = chooseLivePackagingProfile(profiles, fishWeight, fishItemCount);
+            const profile = selectLivePackagingProfile(profiles, fishWeight, fishItemCount);
             if (!profile) {
                 return res.status(422).json({
                     success: false,
