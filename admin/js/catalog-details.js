@@ -579,7 +579,7 @@ function updateShippingUI() {
     } else if (type === "service") {
         elements.shippingHint.textContent = "This listing is a service and does not require parcel measurements.";
     } else {
-        elements.shippingHint.textContent = "Enter packed measurements only when they are known. The final gross parcel measurements should be confirmed while preparing the order.";
+        elements.shippingHint.textContent = "Required for standard parcel estimates. Enter the sealed parcel gross weight and all three outer dimensions in centimetres.";
     }
     renderPricing();
 }
