@@ -327,42 +327,7 @@
 .shipping-air-only-toggle strong { color:var(--forest); font-size:11px; }
 .shipping-air-only-toggle small { color:var(--muted); font-size:9px; line-height:1.5; }
 .product-shipping-note { margin-top:12px; padding:10px 12px; border-radius:6px; background:#f6f7f3; color:var(--muted); font-size:10px; line-height:1.6; }
-.shipping-admin-card { margin-top:18px; padding:24px; border-radius:10px; }
-.shipping-admin-heading,.shipping-packaging-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
-.shipping-admin-heading h2 { margin-top:5px; color:var(--forest); font:600 29px/1.1 var(--heading); }
-.shipping-admin-heading p,.shipping-packaging-heading p { margin-top:5px; color:var(--muted); font-size:10px; line-height:1.6; }
-.shipping-config-intro { display:grid; gap:5px; margin:17px 0; padding:13px 15px; border:1px solid #e0e8dd; border-radius:7px; background:#f5f8f3; }
-.shipping-config-intro strong { color:var(--forest); font-size:11px; }
-.shipping-config-intro p { color:var(--muted); font-size:10px; line-height:1.6; }
-.shipping-origin-field { max-width:520px; }
-.shipping-config-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
-.shipping-config-panel { min-width:0; padding:16px; display:grid; align-content:start; gap:12px; border:1px solid var(--border); border-radius:8px; background:#fff; }
-.shipping-config-panel h3,.shipping-packaging-heading h3 { margin-top:4px; color:var(--forest); font:600 22px/1.1 var(--heading); }
-.shipping-config-panel .product-form-field > span { font-size:10px; }
-.shipping-config-panel .product-form-field small { font-size:9px; }
-.shipping-config-panel textarea { min-height:56px; resize:vertical; }
-.shipping-rate-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 11px; }
-.shipping-config-enable { min-height:31px; display:flex; align-items:center; gap:8px; color:var(--forest); font-size:10px; font-weight:700; }
-.shipping-config-enable input { margin-top:0; }
-.shipping-packaging-editor { margin-top:18px; padding-top:19px; border-top:1px solid var(--border); }
-.shipping-packaging-heading { align-items:center; margin-bottom:13px; }
-.shipping-secondary-button { min-height:35px; padding:0 12px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--forest); font:700 10px var(--body); cursor:pointer; white-space:nowrap; }
-.shipping-secondary-button:hover { background:var(--sage-light); }
-.shipping-packaging-profiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.shipping-profile-editor-row { min-width:0; padding:14px; border:1px solid var(--border); border-radius:8px; background:#fbfcfa; }
-.shipping-profile-editor-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:11px; }
-.shipping-profile-editor-head strong { color:var(--forest); font-size:11px; }
-.shipping-profile-remove { border:0; background:transparent; color:#a05b4e; font:700 9px var(--body); cursor:pointer; }
-.shipping-profile-field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-.shipping-profile-field-grid .product-form-field > span { font-size:9px; }
-.shipping-profile-field-grid input { min-height:35px; padding:7px 8px; border:1px solid var(--border); border-radius:5px; background:#fff; font:10px var(--body); }
-.shipping-profile-enabled { margin-top:10px; display:flex; align-items:center; gap:7px; color:var(--muted); font-size:9px; }
-.shipping-profile-enabled input { width:14px; height:14px; accent-color:var(--forest); }
-.shipping-config-actions,.shipping-admin-actions { margin-top:15px; padding-top:14px; display:flex; align-items:center; justify-content:space-between; gap:14px; border-top:1px solid var(--border); }
-.shipping-admin-actions p { color:var(--muted); font-size:10px; line-height:1.5; }
-.shipping-config-status.success { color:#36734d; }
-.shipping-config-status.error { color:#a04f43; }
-.checkout-shipping-method { margin:7px 0 0; color:var(--muted); font-size:10px; line-height:1.55; }
+
 @media(max-width:1000px) {
     .shipping-config-grid { grid-template-columns:1fr; }
     .shipping-packaging-profiles { grid-template-columns:1fr 1fr; }
