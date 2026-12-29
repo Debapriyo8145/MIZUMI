@@ -5,6 +5,7 @@ import {
     calculateSurfaceShipping,
     matchesPin,
     resolveLiveShippingMethod,
+    resolveAvailableLiveShippingMethod,
     selectLivePackagingProfile
 } from "../utils/liveShippingCalculator.js";
 
@@ -122,4 +123,27 @@ test("live carton selection considers both fish count and gross weight", () => {
     assert.equal(selectLivePackagingProfile(profiles, 1.5, 2).profileId, "small");
     assert.equal(selectLivePackagingProfile(profiles, 1.5, 4).profileId, "medium");
     assert.equal(selectLivePackagingProfile(profiles, 8, 2), null);
+});
+
+test("disabled local routing falls back to train, then air", () => {
+    const rates = {
+        local: { enabled: false },
+        train: { enabled: true },
+        air: { enabled: true }
+    };
+    assert.equal(resolveAvailableLiveShippingMethod({ preferredMethod: "local", rates }), "train");
+    rates.train.enabled = false;
+    assert.equal(resolveAvailableLiveShippingMethod({ preferredMethod: "local", rates }), "air");
+});
+
+test("disabled train routing can fall back to air but Air-only never downgrades", () => {
+    const rates = {
+        local: { enabled: true },
+        train: { enabled: false },
+        air: { enabled: true }
+    };
+    assert.equal(resolveAvailableLiveShippingMethod({ preferredMethod: "train", rates }), "air");
+    rates.air.enabled = false;
+    assert.equal(resolveAvailableLiveShippingMethod({ preferredMethod: "air", rates, requiresAirOnly: true }), null);
+    assert.equal(resolveAvailableLiveShippingMethod({ preferredMethod: "train", rates, requiresAirOnly: true }), null);
 });
