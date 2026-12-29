@@ -380,3 +380,27 @@ export const estimateCheckoutShipping = async (req, res) => {
         return res.status(500).json({ success: false, message: "Unable to estimate shipping right now." });
     }
 };
+
+
+export async function calculateCheckoutShippingQuote({ postalCode, items }) {
+    let statusCode = 200;
+    let payload = null;
+    const response = {
+        status(code) {
+            statusCode = code;
+            return this;
+        },
+        json(body) {
+            payload = body;
+            return body;
+        }
+    };
+    await estimateCheckoutShipping({ body: { postalCode, items } }, response);
+    if (statusCode < 200 || statusCode >= 300 || payload?.success !== true) {
+        const error = new Error(payload?.message || "Unable to calculate shipping.");
+        error.statusCode = statusCode;
+        error.shippingQuote = payload;
+        throw error;
+    }
+    return payload;
+}
