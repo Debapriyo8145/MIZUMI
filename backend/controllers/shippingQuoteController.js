@@ -1,6 +1,6 @@
 import Product from "../models/Product.js";
 import ShippingSettings from "../models/ShippingSettings.js";
-import { calculateLiveShipping, matchesPin, resolveLiveShippingMethod } from "../utils/liveShippingCalculator.js";
+import { calculateLiveShipping, calculateSurfaceShipping, matchesPin, resolveLiveShippingMethod } from "../utils/liveShippingCalculator.js";
 
 const roundMoney = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const pinLookupCache = new Map();
@@ -8,11 +8,13 @@ const pinLookupCache = new Map();
 const DEFAULT_TRANSPORT_RATES = {
     local: { enabled: true, flatFee: 150, ratePerKg: 0, minChargeableKg: 0, billingSlabKg: 1, packagingFee: 150, terminalHandlingFee: 0, lastMileD2dFee: 0, fuelSurchargePercent: 0, volumetricDivisor: 5000 },
     train: { enabled: true, ratePerKg: 6, minChargeableKg: 10, billingSlabKg: 10, packagingFee: 200, terminalHandlingFee: 150, lastMileD2dFee: 150, fuelSurchargePercent: 5, volumetricDivisor: 6000 },
-    air: { enabled: true, ratePerKg: 140, minChargeableKg: 5, billingSlabKg: 1, packagingFee: 300, terminalHandlingFee: 400, lastMileD2dFee: 350, fuelSurchargePercent: 18, volumetricDivisor: 5000 }
+    air: { enabled: true, ratePerKg: 140, minChargeableKg: 5, billingSlabKg: 1, packagingFee: 300, terminalHandlingFee: 400, lastMileD2dFee: 350, fuelSurchargePercent: 18, volumetricDivisor: 5000 },
+    surface: { carrierLabel: "Surface courier", enabled: false, flatFee: 0, ratePerKg: 0, minChargeableKg: 1, billingSlabKg: 1, packagingFee: 0, lastMileD2dFee: 0, fuelSurchargePercent: 0, volumetricDivisor: 5000 }
 };
 
 const DEFAULT_ROUTING = {
     localPostalCodes: [],
+    localDistricts: ["Nadia", "Kolkata", "Hooghly"],
     localPostalCodePrefixes: [],
     regionalStates: ["West Bengal", "Odisha", "Bihar", "Jharkhand", "Assam"],
     regionalPostalCodePrefixes: [],
@@ -121,7 +123,8 @@ export const estimateCheckoutShipping = async (req, res) => {
         const rates = {
             local: { ...DEFAULT_TRANSPORT_RATES.local, ...(settings.transportRates?.local || {}) },
             train: { ...DEFAULT_TRANSPORT_RATES.train, ...(settings.transportRates?.train || {}) },
-            air: { ...DEFAULT_TRANSPORT_RATES.air, ...(settings.transportRates?.air || {}) }
+            air: { ...DEFAULT_TRANSPORT_RATES.air, ...(settings.transportRates?.air || {}) },
+            surface: { ...DEFAULT_TRANSPORT_RATES.surface, ...(settings.transportRates?.surface || {}) }
         };
         const routing = { ...DEFAULT_ROUTING, ...(settings.shippingRouting || {}) };
         const profiles = settings.packagingProfiles || [];
@@ -199,11 +202,12 @@ export const estimateCheckoutShipping = async (req, res) => {
         let liveMethod = null;
 
         if (aquaticItems.length) {
-            const routingHasExplicitMatch =
-                matchesPin(pin, routing.localPostalCodes, routing.localPostalCodePrefixes) ||
-                matchesPin(pin, [], routing.regionalPostalCodePrefixes);
+            const hasLocalPinMatch = matchesPin(pin, routing.localPostalCodes, routing.localPostalCodePrefixes);
+            const hasRegionalPinMatch = matchesPin(pin, [], routing.regionalPostalCodePrefixes);
+            const routingHasExplicitMatch = hasLocalPinMatch || hasRegionalPinMatch;
             const requiresAirOnly = aquaticItems.some(item => item.requiresAirOnly);
-            const pinDetails = requiresAirOnly || routingHasExplicitMatch ? null : await lookupIndianPin(pin);
+            const needsPinLookup = !requiresAirOnly && (!routingHasExplicitMatch || (!hasLocalPinMatch && (routing.localDistricts || []).length > 0));
+            const pinDetails = needsPinLookup ? await lookupIndianPin(pin) : null;
             if (!requiresAirOnly && !routingHasExplicitMatch && !pinDetails?.state) {
                 return res.status(422).json({
                     success: false,
@@ -214,6 +218,7 @@ export const estimateCheckoutShipping = async (req, res) => {
             liveMethod = resolveLiveShippingMethod({
                 pin,
                 stateName: pinDetails?.state || "",
+                districtName: pinDetails?.district || "",
                 routing,
                 requiresAirOnly
             });
@@ -267,6 +272,30 @@ export const estimateCheckoutShipping = async (req, res) => {
         }
 
         for (const group of standardGroups.values()) {
+            if (rates.surface.enabled === true) {
+                const actualWeightKg = group.actualWeightKg + Number(group.profile?.tareWeightKg || 0);
+                let surfaceQuote;
+                try {
+                    surfaceQuote = calculateSurfaceShipping({
+                        actualWeightKg,
+                        dimensions: { lengthCm: group.lengthCm, widthCm: group.widthCm, heightCm: group.heightCm },
+                        rate: rates.surface,
+                        packagingMaterialCost: group.profile?.materialCost || 0
+                    });
+                } catch (error) {
+                    return res.status(422).json({ success: false, message: error.message });
+                }
+                shippingFee += surfaceQuote.shippingFee;
+                packages.push({
+                    packageType: "standard",
+                    deliveryMethod: "surface",
+                    deliveryLabel: rates.surface.carrierLabel || "Standard surface courier",
+                    productNames: group.productNames,
+                    ...surfaceQuote
+                });
+                continue;
+            }
+
             const candidates = [];
             for (const service of settings.carrierServices || []) {
                 if (service.enabled === false || service.acceptsStandardShipments === false) continue;
@@ -341,7 +370,7 @@ export const estimateCheckoutShipping = async (req, res) => {
             deliveryMethod: deliveryMethods.length === 1 ? deliveryMethods[0] : "split",
             deliveryLabel,
             deliveryWindow,
-            destination: { postalCode: pin, state: undefined },
+            destination: { postalCode: pin, state: aquaticItems.length ? (await lookupIndianPin(pin))?.state || "" : "" },
             packages,
             estimateOnly: true,
             note: "Shipping is estimated from configured rates and saved package data. Final route and packed dimensions are checked before dispatch; MIZUMI handles normal estimation differences."
