@@ -131,48 +131,16 @@
                             <p id="noSpecificationFields" class="product-muted-note" hidden>No additional fields are configured for this category.</p>
                         </section>
 
-                        <section class="product-card">
-                            <div class="product-card-heading">
-                                <div><span class="panel-eyebrow">FULFILMENT</span><h2>Shipping &amp; packaging</h2></div>
+                        <!-- Shipping controls are temporarily hidden while the fulfilment UI is being redesigned. Keep these fields for existing product data compatibility. -->
+                        <div hidden aria-hidden="true">
+                            <select id="shippingType"><option value="standard">Standard parcel</option><option value="fragile">Fragile parcel</option><option value="oversized">Heavy / oversized parcel</option><option value="live_aquatic">Live aquatic stock</option><option value="manual_quote">Manual shipping quotation</option><option value="service">Service / no parcel</option></select>
+                            <div id="packagingProfileWrap"><select id="packagingProfile"><option value="">No default profile</option></select></div>
+                            <div id="packageMeasurements">
+                                <input id="packageWeightKg" type="number"><input id="packageLengthCm" type="number"><input id="packageWidthCm" type="number"><input id="packageHeightCm" type="number">
                             </div>
-                            <div class="product-form-grid">
-                                <label class="product-form-field">
-                                    <span>Shipping type <b>*</b></span>
-                                    <select id="shippingType" required>
-                                        <option value="standard">Standard parcel</option>
-                                        <option value="fragile">Fragile parcel</option>
-                                        <option value="oversized">Heavy / oversized parcel</option>
-                                        <option value="live_aquatic">Live aquatic stock</option>
-                                        <option value="manual_quote">Manual shipping quotation</option>
-                                        <option value="service">Service / no parcel</option>
-                                    </select>
-                                </label>
-                                <label class="product-form-field" id="packagingProfileWrap">
-                                    <span>Default packaging profile</span>
-                                    <select id="packagingProfile"><option value="">No default profile</option></select>
-                                </label>
-                                <div class="product-package-fields field-wide" id="packageMeasurements">
-                                    <label class="product-form-field">
-                                        <span>Packed weight (kg)</span>
-                                        <input type="number" id="packageWeightKg" min="0.001" step="0.001" placeholder="Leave blank if unknown">
-                                    </label>
-                                    <label class="product-form-field">
-                                        <span>Length (cm)</span>
-                                        <input type="number" id="packageLengthCm" min="0.1" step="0.1">
-                                    </label>
-                                    <label class="product-form-field">
-                                        <span>Width (cm)</span>
-                                        <input type="number" id="packageWidthCm" min="0.1" step="0.1">
-                                    </label>
-                                    <label class="product-form-field">
-                                        <span>Height (cm)</span>
-                                        <input type="number" id="packageHeightCm" min="0.1" step="0.1">
-                                    </label>
-                                </div>
-                            </div>
-                            <p class="product-shipping-hint" id="shippingHint">Shipping details can be confirmed while packing an order.</p>
-                        </section>
-                    </main>
+                            <p id="shippingHint"></p>
+                        </div>
+</main>
 
                     <aside class="product-builder-aside">
                         <section class="product-card product-image-card">
