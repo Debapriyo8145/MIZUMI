@@ -8,6 +8,20 @@ export function matchesPin(pin, exactCodes = [], prefixes = []) {
         });
 }
 
+export function selectLivePackagingProfile(profiles, grossFishWeightKg, itemCount) {
+    const candidates = (profiles || [])
+        .filter(profile => profile.enabled !== false && profile.profileType === "live_aquatic")
+        .sort((a, b) => (Number(a.lengthCm) * Number(a.widthCm) * Number(a.heightCm)) -
+            (Number(b.lengthCm) * Number(b.widthCm) * Number(b.heightCm)));
+    return candidates.find(profile => {
+        const maxGrossWeight = Number(profile.maxGrossWeightKg || 0);
+        const maxItems = Number(profile.maxItems || 0);
+        const totalGrossWeight = Number(grossFishWeightKg) + Number(profile.tareWeightKg || 0);
+        return maxGrossWeight > 0 && maxItems > 0 &&
+            totalGrossWeight <= maxGrossWeight && Number(itemCount) <= maxItems;
+    }) || null;
+}
+
 export function resolveLiveShippingMethod({ pin, stateName, districtName, routing = {}, requiresAirOnly = false }) {
     if (requiresAirOnly) return "air";
     if (matchesPin(pin, routing.localPostalCodes, routing.localPostalCodePrefixes)) return "local";
