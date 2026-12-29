@@ -61,11 +61,47 @@ const deliveryPoliciesSchema = new mongoose.Schema({
     liveAquatic: { type: liveDeliveryPolicySchema, default: () => ({}) }
 }, { _id: false });
 
+const transportRateSchema = new mongoose.Schema({
+    enabled: { type: Boolean, default: true },
+    flatFee: { type: Number, min: 0, default: 150 },
+    ratePerKg: { type: Number, min: 0, default: 0 },
+    minChargeableKg: { type: Number, min: 0, default: 0 },
+    billingSlabKg: { type: Number, min: 0.001, default: 1 },
+    packagingFee: { type: Number, min: 0, default: 0 },
+    terminalHandlingFee: { type: Number, min: 0, default: 0 },
+    lastMileD2dFee: { type: Number, min: 0, default: 0 },
+    fuelSurchargePercent: { type: Number, min: 0, max: 100, default: 0 },
+    volumetricDivisor: { type: Number, min: 1, default: 5000 }
+}, { _id: false });
+
+const shippingRoutingSchema = new mongoose.Schema({
+    originHub: { type: String, trim: true, default: "Ranaghat, Nadia, West Bengal", maxlength: 120 },
+    localPostalCodes: { type: [String], default: [] },
+    localPostalCodePrefixes: { type: [String], default: [] },
+    regionalStates: { type: [String], default: ["West Bengal", "Odisha", "Bihar", "Jharkhand", "Assam"] },
+    regionalPostalCodePrefixes: { type: [String], default: [] },
+    remotePostalCodes: { type: [String], default: [] },
+    remotePostalCodePrefixes: { type: [String], default: [] },
+    remotePincodeSurcharge: { type: Number, min: 0, default: 0 }
+}, { _id: false });
+
+const weatherPackagingSchema = new mongoose.Schema({
+    extremeWeatherEnabled: { type: Boolean, default: false },
+    extremeWeatherSurcharge: { type: Number, min: 0, default: 60 }
+}, { _id: false });
+
 const shippingSettingsSchema = new mongoose.Schema({
     _id: { type: String, default: "shipping-settings" },
     liveAquatic: {
         specialHandlingFee: { type: Number, min: 0, default: 0 }
     },
+    transportRates: {
+        local: { type: transportRateSchema, default: () => ({ enabled: true, flatFee: 150, packagingFee: 150 }) },
+        train: { type: transportRateSchema, default: () => ({ enabled: true, ratePerKg: 6, minChargeableKg: 10, billingSlabKg: 10, packagingFee: 200, terminalHandlingFee: 150, lastMileD2dFee: 150, fuelSurchargePercent: 5, volumetricDivisor: 6000 }) },
+        air: { type: transportRateSchema, default: () => ({ enabled: true, ratePerKg: 140, minChargeableKg: 5, billingSlabKg: 1, packagingFee: 300, terminalHandlingFee: 400, lastMileD2dFee: 350, fuelSurchargePercent: 18, volumetricDivisor: 5000 }) }
+    },
+    shippingRouting: { type: shippingRoutingSchema, default: () => ({}) },
+    weatherPackaging: { type: weatherPackagingSchema, default: () => ({}) },
     deliveryPolicies: { type: deliveryPoliciesSchema, default: () => ({}) },
     packagingProfiles: { type: [packagingProfileSchema], default: [] },
     carrierServices: { type: [carrierServiceSchema], default: [] }
