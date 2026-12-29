@@ -548,7 +548,7 @@ function validateProductForm() {
         }
     });
     const positiveIds = [
-        "productCost","packagingCost","gstPercent","websitePrice","websiteShippingCharge","websiteHandlingFee",
+        "productCost","packagingCost","gstPercent","websitePrice","oldPrice","websiteShippingCharge","websiteHandlingFee",
         "websitePaymentFixedFee","websiteActualShippingCost","websiteOtherCosts","marketplacePrice",
         "marketplaceShippingCharge","marketplaceHandlingFee","marketplaceFixedFee","marketplaceShippingDeduction",
         "marketplaceOtherDeductions","marketplaceTaxWithheld"
