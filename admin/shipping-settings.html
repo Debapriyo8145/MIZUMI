@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>try{if(localStorage.getItem("mizumiAdminTheme")==="dark")document.documentElement.classList.add("admin-dark-theme");}catch(e){}</script><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shipping Settings | MIZUMI Aquatics</title><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/shipping-settings.css?v=20261229-01">
+    <link rel="stylesheet" href="css/admin-theme.css?v=20261222-01">
+<link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01">
+<script src="js/shipping-settings.js?v=20261229-01" defer></script>
+  <link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
+<script src="js/admin-theme.js?v=20261224-02" defer></script>
+    <link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01">
+    <script src="../js/api-config.js?v=20261224-02"></script>
+<script src="js/admin-session.js?v=20261224-02" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0"></head>
+<body class="admin-body">
+<div class="admin-layout">
+<aside class="admin-sidebar" id="adminSidebar">
+
+            <a href="index.html" class="brand" aria-label="MIZUMI Aquatics home">
+                <img
+                    src="../backend/img/logo/mizumi-logo-white.svg"
+                    alt="MIZUMI Aquatics"
+                    class="brand-logo"
+                >
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-label">STORE MANAGEMENT</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="index.html" class="sidebar-link">
+                    <span class="nav-symbol">dashboard</span><span>Overview</span>
+                </a>
+                <a href="products.html" class="sidebar-link">
+                    <span class="nav-symbol">inventory_2</span><span>Products</span>
+                </a>
+                <a href="specimens.html" class="sidebar-link"><span class="nav-symbol">water</span><span>Add Speciments</span></a>
+                <a href="orders.html" class="sidebar-link">
+                    <span class="nav-symbol">receipt_long</span><span>Orders</span>
+                </a>
+                <a href="calendar.html" class="sidebar-link">
+                    <span class="nav-symbol">calendar_month</span><span>Calendar</span>
+                </a>
+                <a href="messages.html" class="sidebar-link">
+                    <span class="nav-symbol">mail</span><span>Messages</span>
+                    <span class="messages-nav-count" id="sidebarNewMessages">0</span>
+                </a>
+                <div class="sidebar-group ">
+                    <button type="button" class="sidebar-group-toggle" aria-expanded="false">
+                        <span class="nav-symbol">edit_note</span><span>Update content</span><span class="sidebar-group-chevron material-symbols-outlined" aria-hidden="true">expand_more</span>
+                    </button>
+                    <div class="sidebar-subnav">
+                        <a href="announcement.html" class="sidebar-sublink">Announcement</a>
+                        <a href="index-manager.html" class="sidebar-sublink">Index Manager</a><a href="shop-manager.html" class="sidebar-sublink">Shop Page Manager</a>
+                        <a href="reviews.html" class="sidebar-sublink">Review Manager</a>
+<a href="about.html" class="sidebar-sublink">About Page Manager</a>
+                    </div>
+                </div>
+                <a href="#" class="sidebar-link disabled" aria-disabled="true">
+                    <span class="nav-symbol">groups</span><span>Customers</span><small>SOON</small>
+                </a>
+            </nav>
+
+            <div class="sidebar-label sidebar-label-secondary">
+                BUSINESS
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="analytics.html" class="sidebar-link">
+                    <span class="nav-symbol">analytics</span>
+                    <span>Analytics overview</span>
+                </a>
+                <a href="sales-analytics.html" class="sidebar-link">
+                    <span class="nav-symbol">monitoring</span>
+                    <span>Sales analytics</span>
+                </a>
+                <a href="customer-analytics.html" class="sidebar-link">
+                    <span class="nav-symbol">groups</span>
+                    <span>Customer analytics</span>
+                </a>
+
+
+            <a href="shipping-settings.html" class="sidebar-link active"><span class="nav-symbol">local_shipping</span><span>Shipping settings</span></a>
+            <a href="settings.html" class="sidebar-link"><span class="nav-symbol">settings</span><span>Settings</span></a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-store-card">
+                    <span class="store-status-dot"></span>
+
+                    <div>
+                        <strong>MIZUMI Store</strong>
+                        <small>Administration panel</small>
+                    </div>
+                </div>
+
+                <a href="../index.html" class="sidebar-website-link">
+                    <span>↗</span>
+                    View storefront
+                </a>
+
+            </div>
+
+        </aside>
+<main class="admin-main">
+<header class="admin-topbar"><div class="topbar-left"><button type="button" class="mobile-menu-button" id="mobileMenuButton" aria-label="Open navigation" aria-expanded="false"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button><div class="breadcrumb"><span>Administration</span><span class="breadcrumb-separator">/</span><strong>Shipping settings</strong></div></div><div class="topbar-right"><div class="admin-user"><div class="admin-avatar">A</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store Admin</small></div></div><button type="button" class="logout-button" id="logoutButton">Sign out <span>↗</span></button></div></header>
+<div class="shipping-settings-content">
+<section class="shipping-settings-heading">
+ <span class="section-eyebrow">FULFILMENT CONFIGURATION</span>
+ <h1>Shipping settings<span>.</span></h1>
+ <p>Manage delivery zones, carrier tariffs, seasonal surcharges and live-fish packaging. These settings are shared across checkout and product listings; you normally update them only when your routes, rates or packaging change.</p>
+</section>
+<section class="product-card shipping-admin-card" id="shippingConfigCard">
+                    <div class="shipping-admin-heading">
+                        <div><span class="panel-eyebrow">STORE-WIDE SHIPPING ENGINE</span><h2>Shipping rates &amp; routing</h2><p>These editable rates are shared by checkout quotes. They are not copied into individual products.</p></div>
+                        <span class="pricing-live-indicator">ADMIN CONFIGURATION</span>
+                    </div>
+                    <div class="shipping-config-intro">
+                        <label class="product-form-field shipping-origin-field"><span>Origin hub</span><input id="shippingOriginHub" type="text" maxlength="120" value="Ranaghat, Nadia, West Bengal"></label>
+                        <p>Local PIN lists override state routing. Regional states route by train unless a product is air-only. Other verified Indian PINs route by air. Add only destinations you have confirmed with your carriers.</p>
+                    </div>
+                    <div class="shipping-config-grid">
+                        <section class="shipping-config-panel">
+                            <span class="panel-eyebrow">01 · LOCAL DELIVERY</span><h3>Local courier / bus parcel</h3>
+                            <div class="shipping-rate-fields">
+                                <label class="product-form-field"><span>Local flat freight (₹)</span><input id="localFlatFee" type="number" min="0" step="0.01" value="150"></label>
+                                <label class="product-form-field"><span>Packaging fee (₹)</span><input id="localPackagingFee" type="number" min="0" step="0.01" value="150"></label>
+                            </div>
+                            <label class="product-form-field"><span>Local exact PIN codes</span><textarea id="shippingLocalPincodes" rows="2" placeholder="One six-digit PIN per line"></textarea></label>
+                            <label class="product-form-field"><span>Local districts (PIN lookup)</span><textarea id="shippingLocalDistricts" rows="2">Nadia, Kolkata, Hooghly</textarea><small>District-based local coverage is an approximation. Use exact PINs/prefixes for precise service areas.</small></label>
+                            <label class="product-form-field"><span>Local PIN prefixes</span><textarea id="shippingLocalPrefixes" rows="2" placeholder="Verified prefixes, e.g. 741"></textarea></label>
+                        </section>
+                        <section class="shipping-config-panel">
+                            <span class="panel-eyebrow">02 · TRAIN PARCEL</span><h3>Regional train + last mile</h3>
+                            <label class="shipping-config-enable"><input id="trainEnabled" type="checkbox" checked><span>Enable train routing</span></label>
+                            <div class="shipping-rate-fields">
+                                <label class="product-form-field"><span>Rate per kg (₹)</span><input id="trainRatePerKg" type="number" min="0" step="0.01" value="6"><small>₹6/kg = ₹60 per 10 kg slab.</small></label>
+                                <label class="product-form-field"><span>Minimum chargeable weight (kg)</span><input id="trainMinChargeableKg" type="number" min="0" step="0.1" value="10"></label>
+                                <label class="product-form-field"><span>Billing slab (kg)</span><input id="trainBillingSlabKg" type="number" min="0.1" step="0.1" value="10"></label>
+                                <label class="product-form-field"><span>Packaging fee (₹)</span><input id="trainPackagingFee" type="number" min="0" step="0.01" value="200"></label>
+                                <label class="product-form-field"><span>Terminal handling (₹)</span><input id="trainTerminalHandlingFee" type="number" min="0" step="0.01" value="150"></label>
+                                <label class="product-form-field"><span>Last-mile D2D (₹)</span><input id="trainLastMileD2dFee" type="number" min="0" step="0.01" value="150"></label>
+                                <label class="product-form-field"><span>Fuel surcharge (%)</span><input id="trainFuelSurchargePercent" type="number" min="0" max="100" step="0.1" value="5"></label>
+                                <label class="product-form-field"><span>Volumetric divisor</span><input id="trainVolumetricDivisor" type="number" min="1" step="1" value="6000"></label>
+                            </div>
+                            <label class="product-form-field"><span>Regional states routed by train</span><textarea id="shippingRegionalStates" rows="3">West Bengal, Odisha, Bihar, Jharkhand, Assam</textarea></label>
+                            <label class="product-form-field"><span>Regional PIN prefixes (optional override)</span><textarea id="shippingRegionalPrefixes" rows="2" placeholder="One prefix per line"></textarea></label>
+                        </section>
+                        <section class="shipping-config-panel">
+                            <span class="panel-eyebrow">03 · AIR CARGO D2D</span><h3>Long-distance / air-only delivery</h3>
+                            <label class="shipping-config-enable"><input id="airEnabled" type="checkbox" checked><span>Enable air cargo routing</span></label>
+                            <div class="shipping-rate-fields">
+                                <label class="product-form-field"><span>Rate per kg (₹)</span><input id="airRatePerKg" type="number" min="0" step="0.01" value="140"></label>
+                                <label class="product-form-field"><span>Minimum chargeable weight (kg)</span><input id="airMinChargeableKg" type="number" min="0" step="0.1" value="5"></label>
+                                <label class="product-form-field"><span>Billing slab (kg)</span><input id="airBillingSlabKg" type="number" min="0.1" step="0.1" value="1"></label>
+                                <label class="product-form-field"><span>Packaging fee (₹)</span><input id="airPackagingFee" type="number" min="0" step="0.01" value="300"></label>
+                                <label class="product-form-field"><span>Terminal / AWB handling (₹)</span><input id="airTerminalHandlingFee" type="number" min="0" step="0.01" value="400"></label>
+                                <label class="product-form-field"><span>Last-mile D2D (₹)</span><input id="airLastMileD2dFee" type="number" min="0" step="0.01" value="350"></label>
+                                <label class="product-form-field"><span>Fuel surcharge (%)</span><input id="airFuelSurchargePercent" type="number" min="0" max="100" step="0.1" value="18"></label>
+                                <label class="product-form-field"><span>Volumetric divisor</span><input id="airVolumetricDivisor" type="number" min="1" step="1" value="5000"></label>
+                            </div>
+                        </section>
+                        <section class="shipping-config-panel">
+                            <span class="panel-eyebrow">04 · DRY GOODS SURFACE</span><h3>Equipment / standard parcels</h3>
+                            <label class="shipping-config-enable"><input id="surfaceEnabled" type="checkbox"><span>Enable separate surface courier pricing</span></label>
+                            <div class="shipping-rate-fields">
+                                <label class="product-form-field"><span>Courier label</span><input id="surfaceCarrierLabel" type="text" maxlength="80" value="Standard surface courier"></label>
+                                <label class="product-form-field"><span>Base / booking fee (₹)</span><input id="surfaceFlatFee" type="number" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Rate per kg (₹)</span><input id="surfaceRatePerKg" type="number" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Minimum chargeable weight (kg)</span><input id="surfaceMinChargeableKg" type="number" min="0" step="0.1" value="1"></label>
+                                <label class="product-form-field"><span>Billing slab (kg)</span><input id="surfaceBillingSlabKg" type="number" min="0.1" step="0.1" value="1"></label>
+                                <label class="product-form-field"><span>Packaging fee (₹)</span><input id="surfacePackagingFee" type="number" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Last-mile fee (₹)</span><input id="surfaceLastMileD2dFee" type="number" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Fuel surcharge (%)</span><input id="surfaceFuelSurchargePercent" type="number" min="0" max="100" step="0.1" value="0"></label>
+                                <label class="product-form-field"><span>Volumetric divisor</span><input id="surfaceVolumetricDivisor" type="number" min="1" step="1" value="5000"></label>
+                            </div>
+                            <p class="product-shipping-note">Set these rates only when you have an agreed surface courier tariff. If disabled, the existing configured standard courier services remain the fallback.</p>
+                        </section>
+                        <section class="shipping-config-panel">
+                            <span class="panel-eyebrow">05 · SURCHARGES &amp; COVERAGE</span><h3>Weather and remote PINs</h3>
+                            <label class="shipping-config-enable"><input id="extremeWeatherEnabled" type="checkbox"><span>Summer / winter extreme-weather packaging</span></label>
+                            <div class="shipping-rate-fields">
+                                <label class="product-form-field"><span>Weather pack surcharge (₹)</span><input id="extremeWeatherSurcharge" type="number" min="0" step="0.01" value="60"></label>
+                                <label class="product-form-field"><span>Remote PIN surcharge (₹)</span><input id="remotePincodeSurcharge" type="number" min="0" step="0.01" value="0"></label>
+                            </div>
+                            <label class="product-form-field"><span>Remote exact PIN codes</span><textarea id="shippingRemotePincodes" rows="2" placeholder="Non-metro / remote destination PINs"></textarea></label>
+                            <label class="product-form-field"><span>Remote PIN prefixes</span><textarea id="shippingRemotePrefixes" rows="2" placeholder="Verified remote prefixes"></textarea></label>
+                        </section>
+                    </div>
+                    <section class="shipping-packaging-editor">
+                        <div class="shipping-packaging-heading"><div><span class="panel-eyebrow">05 · LIVE AQUATIC PACKAGING</span><h3>Automatic thermocol box profiles</h3><p>Checkout selects the smallest enabled box that fits both the cart's gross fish-and-water weight and the configured maximum item count.</p></div><button type="button" class="shipping-secondary-button" id="addShippingProfileButton">+ Add box size</button></div>
+                        <div id="shippingPackagingProfilesEditor" class="shipping-packaging-profiles"></div>
+                    </section>
+                    <div class="shipping-admin-actions">
+                        <p id="shippingConfigStatus" role="status" aria-live="polite">Shipping rates are saved separately from the product listing.</p>
+                        <button type="button" id="saveShippingConfigButton" class="product-save-button">Save shipping configuration</button>
+                    </div>
+                </section>
+<footer class="admin-footer"><span>© 2026 MIZUMI Aquatics. All rights reserved.</span><span>Made for aquatic enthusiasts.</span></footer>
+</div>
+</main></div>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<script>document.querySelectorAll(".sidebar-group-toggle").forEach(button=>button.addEventListener("click",()=>{const group=button.closest(".sidebar-group");const open=group.classList.toggle("is-open");button.setAttribute("aria-expanded",String(open));}));</script>
+</body></html>
