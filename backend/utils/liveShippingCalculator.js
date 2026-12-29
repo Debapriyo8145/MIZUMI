@@ -33,6 +33,17 @@ export function resolveLiveShippingMethod({ pin, stateName, districtName, routin
     return "air";
 }
 
+export function resolveAvailableLiveShippingMethod({ preferredMethod, rates = {}, requiresAirOnly = false }) {
+    if (rates[preferredMethod]?.enabled !== false) return preferredMethod;
+    if (requiresAirOnly) return null;
+    const fallbacks = preferredMethod === "local"
+        ? ["train", "air"]
+        : preferredMethod === "train"
+            ? ["air"]
+            : [];
+    return fallbacks.find(method => rates[method]?.enabled !== false) || null;
+}
+
 export function calculateSurfaceShipping({ actualWeightKg, dimensions, rate, packagingMaterialCost = 0 }) {
     const actual = Number(actualWeightKg);
     const length = Number(dimensions?.lengthCm);
