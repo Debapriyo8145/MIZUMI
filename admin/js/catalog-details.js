@@ -264,6 +264,7 @@ function renderSpecifications(category, values) {
 
             if (field.unit) {
                 const unitWrap = document.createElement("div");
+                unitWrap.className = "product-unit-wrap";
                 unitWrap.style.display = "grid";
                 unitWrap.style.gridTemplateColumns = "minmax(0,1fr) auto";
                 unitWrap.style.alignItems = "center";
@@ -405,8 +406,34 @@ function resultRow(label, value, kind) {
         '</span><strong>' + escapeHTML(value) + '</strong></div>';
 }
 
+function renderLiveProfitSummary() {
+    const basePrice = numberValue("websitePrice");
+    const gstRate = percentValue("gstPercent");
+    const productCost = numberValue("productCost");
+    const packagingCost = numberValue("packagingCost");
+    const mrp = numberValue("oldPrice");
+    const finalPrice = basePrice * (1 + gstRate / 100);
+    const netProfit = basePrice - productCost - packagingCost;
+    const margin = basePrice > 0 ? netProfit / basePrice * 100 : 0;
+    const discount = mrp > 0 && finalPrice < mrp ? (mrp - finalPrice) / mrp * 100 : 0;
+
+    const setText = (id, value) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = value;
+    };
+    setText("finalSellingPrice", money(finalPrice));
+    setText("discountPercent", mrp > 0 && finalPrice < mrp ? discount.toFixed(1) + "%" : "—");
+    setText("sidebarCustomerPrice", money(finalPrice));
+    setText("sidebarNetProfit", money(netProfit));
+    setText("sidebarProfitMargin", margin.toFixed(2) + "%");
+
+    const profitNode = document.getElementById("sidebarNetProfit");
+    if (profitNode) profitNode.classList.toggle("is-negative", netProfit < 0);
+}
+
 function renderPricing() {
     if (!elements.websiteResults) return;
+    renderLiveProfitSummary();
     const pricing = readPricing();
     const gstPercent = pricing.gstPercent;
     const productCost = pricing.productCost;
