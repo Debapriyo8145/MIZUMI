@@ -114,6 +114,7 @@ const normalizeTransportRate = (input, mode) => {
     const divisor = asNumber(input.volumetricDivisor ?? (mode === "air" ? 5000 : 6000), `${mode} volumetric divisor`, 1);
     const slab = asNumber(input.billingSlabKg ?? 1, `${mode} billing slab`, 0.001);
     return {
+        carrierLabel: typeof input.carrierLabel === "string" ? input.carrierLabel.trim().slice(0, 80) : "",
         enabled: input.enabled !== false,
         flatFee: asNumber(input.flatFee ?? 0, `${mode} flat fee`),
         ratePerKg: asNumber(input.ratePerKg ?? 0, `${mode} rate per kg`),
@@ -132,7 +133,8 @@ const normalizeTransportRates = input => {
     return {
         local: normalizeTransportRate(input.local || {}, "local"),
         train: normalizeTransportRate(input.train || {}, "train"),
-        air: normalizeTransportRate(input.air || {}, "air")
+        air: normalizeTransportRate(input.air || {}, "air"),
+        surface: normalizeTransportRate(input.surface || {}, "surface")
     };
 };
 
@@ -141,6 +143,7 @@ const normalizeShippingRouting = input => {
     return {
         originHub: typeof input.originHub === "string" ? input.originHub.trim().slice(0, 120) : "Ranaghat, Nadia, West Bengal",
         localPostalCodes: parseList(input.localPostalCodes, "local PIN codes", /^[1-9]\d{5}$/),
+        localDistricts: parseList(input.localDistricts, "local districts", /^[A-Za-z .-]{2,60}$/),
         localPostalCodePrefixes: parseList(input.localPostalCodePrefixes, "local PIN prefixes", /^[1-9]\d{1,5}$/),
         regionalStates: parseList(input.regionalStates, "regional states", /^[A-Za-z .'-]{2,60}$/),
         regionalPostalCodePrefixes: parseList(input.regionalPostalCodePrefixes, "regional PIN prefixes", /^[1-9]\d{1,5}$/),
