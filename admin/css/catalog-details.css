@@ -334,16 +334,4 @@
 }
 @media(max-width:650px) {
     .shipping-product-grid,.shipping-rate-fields,.shipping-config-grid,.shipping-packaging-profiles { grid-template-columns:1fr; }
-    .shipping-admin-card { padding:16px 13px; }
-    .shipping-admin-heading,.shipping-packaging-heading,.shipping-admin-actions { align-items:stretch; flex-direction:column; }
-    .shipping-admin-heading .pricing-live-indicator { align-self:flex-start; }
-    .shipping-admin-actions .product-save-button { width:100%; }
-    .shipping-secondary-button { align-self:flex-start; }
-}
-
-
-.shipping-standard-dimensions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-.shipping-standard-dimensions[hidden] { display:none !important; }
-.shipping-standard-dimensions .product-form-field > span { font-size:10px; }
-.shipping-standard-dimensions input { min-height:38px; padding:8px 9px; border:1px solid var(--border); border-radius:6px; font:11px var(--body); }
-@media(max-width:650px) { .shipping-standard-dimensions { grid-template-columns:1fr; } }
+    .shipping-standard-dimensions { grid-template-columns:1fr; } }
