@@ -503,8 +503,11 @@ async function saveShippingConfiguration() {
             if (numeric.some(value => !Number.isFinite(value) || value < 0) ||
                 (mode !== "local" && rate.enabled && rate.billingSlabKg <= 0) ||
                 (mode !== "local" && rate.enabled && rate.volumetricDivisor <= 0) ||
-                rate.fuelSurchargePercent > 100) {
-                throw new Error("Check the " + mode + " shipping rates. Values must be non-negative and percentages cannot exceed 100.");
+                rate.fuelSurchargePercent > 100 ||
+                (mode === "local" && rate.enabled && rate.flatFee <= 0) ||
+                ((mode === "train" || mode === "air") && rate.enabled && rate.ratePerKg <= 0) ||
+                (mode === "surface" && rate.enabled && rate.flatFee + rate.ratePerKg <= 0)) {
+                throw new Error("Check the " + mode + " shipping rates. Enabled delivery methods need a valid freight rate, non-negative fees and a valid billing setup.");
             }
         }
         const payload = {
