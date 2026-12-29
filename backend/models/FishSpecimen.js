@@ -61,6 +61,15 @@ const fishSpecimenSchema = new mongoose.Schema(
             required: [true, "Selling price is required."],
             min: 0
         },
+        shipping: {
+            shippingType: {
+                type: String,
+                enum: ["live_aquatic", "manual_quote"],
+                default: "live_aquatic"
+            },
+            packageWeightKg: { type: Number, min: 0, default: null },
+            requiresAirOnly: { type: Boolean, default: false }
+        },
         acquisitionCost: {
             type: Number,
             min: 0,

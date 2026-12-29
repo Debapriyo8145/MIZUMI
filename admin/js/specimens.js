@@ -1,6 +1,7 @@
 "use strict";
 
 const API = window.MIZUMI_API_BASE_URL + "/specimens";
+const SHIPPING_API = API.replace(/\/specimens\/?$/, "/shipping");
 const token = sessionStorage.getItem("mizumiAdminToken");
 if (!token) location.replace("login.html");
 
@@ -9,6 +10,7 @@ const IMAGE_KEYS = [
     "hero", "gallery2", "gallery3", "gallery4", "storySpecies", "storyProfile", "storyCare", "extra", "gallery5"
 ];
 let records = [];
+let shippingSettings = {};
 let selectedFiles = new Map();
 let objectUrls = new Map();
 let lastFocusedElement = null;
@@ -73,10 +75,56 @@ async function uploadImageToSlot(specimenId, section, file) {
     return data;
 }
 
+function livePackagingProfiles() {
+    return (Array.isArray(shippingSettings.packagingProfiles) ? shippingSettings.packagingProfiles : [])
+        .filter(profile =>
+            profile.profileType === "live_aquatic" &&
+            profile.enabled !== false &&
+            Number(profile.maxGrossWeightKg) > 0 &&
+            Number.isInteger(Number(profile.maxItems)) &&
+            Number(profile.maxItems) > 0
+        );
+}
+
+function renderShippingProfiles() {
+    const target = $("shippingProfilesReadiness");
+    if (!target) return;
+    const profiles = livePackagingProfiles();
+    if (!profiles.length) {
+        target.textContent = "No usable live-aquatic carton profile is configured. Add an enabled profile with a positive maximum gross weight and item capacity in Shipping Settings before accepting an automatic shipping estimate.";
+        target.classList.add("is-warning");
+        return;
+    }
+    target.classList.remove("is-warning");
+    target.textContent = "Automatic carton selection is available. " + profiles.map(profile =>
+        `${profile.name || profile.profileId}: ${profile.lengthCm} × ${profile.widthCm} × ${profile.heightCm} cm · up to ${profile.maxGrossWeightKg} kg gross · ${profile.maxItems} item(s)`
+    ).join("  |  ");
+}
+
+function updateSpecimenShippingUI() {
+    const live = $("specimenShippingType").value === "live_aquatic";
+    $("specimenShippingWeightWrap").hidden = !live;
+    $("specimenShippingWeightKg").disabled = !live;
+    $("specimenShippingWeightKg").required = live;
+    $("specimenAirOnlyWrap").hidden = !live;
+    $("specimenRequiresAirOnly").disabled = !live;
+    if (!live) $("specimenRequiresAirOnly").checked = false;
+    $("shippingProfilesReadiness").hidden = !live;
+}
+
 async function load() {
     try {
-        const data = await request(API + "/admin");
+        const [data, shippingData] = await Promise.all([
+            request(API + "/admin"),
+            request(SHIPPING_API).catch(error => {
+                console.warn("Shipping settings unavailable in specimen editor:", error);
+                return null;
+            })
+        ]);
         records = Array.isArray(data.specimens) ? data.specimens : [];
+        shippingSettings = shippingData?.settings || {};
+        renderShippingProfiles();
+        updateSpecimenShippingUI();
         render();
     } catch (error) {
         message(error.message || "Unable to load specimen inventory.", true);
@@ -310,6 +358,13 @@ function openForm(specimen) {
     $("sizeUnit").value = specimen?.size?.unit || "cm";
     $("price").value = specimen?.price ?? "";
     $("acquisitionCost").value = specimen?.acquisitionCost ?? "";
+    const shipping = specimen?.shipping || {};
+    $("specimenShippingType").value = ["live_aquatic", "manual_quote"].includes(shipping.shippingType)
+        ? shipping.shippingType
+        : "live_aquatic";
+    $("specimenShippingWeightKg").value = shipping.packageWeightKg ?? "";
+    $("specimenRequiresAirOnly").checked = shipping.requiresAirOnly === true;
+    updateSpecimenShippingUI();
     $("videoUrl").value = specimen?.videoUrl || "";
     $("description").value = specimen?.description || "";
     $("careNotes").value = specimen?.careNotes || "";
@@ -689,7 +744,15 @@ function collectPayload() {
         description: $("description").value.trim(),
         careNotes: $("careNotes").value.trim(),
         internalNotes: $("internalNotes").value.trim(),
-        isPublished: $("published").checked
+        isPublished: $("published").checked,
+        shipping: {
+            shippingType: $("specimenShippingType").value,
+            packageWeightKg: $("specimenShippingType").value === "live_aquatic"
+                ? $("specimenShippingWeightKg").value
+                : null,
+            requiresAirOnly: $("specimenShippingType").value === "live_aquatic" &&
+                $("specimenRequiresAirOnly").checked
+        }
     };
 }
 
@@ -699,6 +762,14 @@ async function saveSpecimen(event) {
 
     const recordId = $("recordId").value;
     const button = $("saveSpecimen");
+    const shippingType = $("specimenShippingType").value;
+    const grossWeight = $("specimenShippingWeightKg").value.trim();
+    if (shippingType === "live_aquatic" &&
+        (!grossWeight || !Number.isFinite(Number(grossWeight)) || Number(grossWeight) <= 0)) {
+        $("formError").textContent = "Enter the gross fish + water + transport-bag weight per specimen.";
+        $("specimenShippingWeightKg").focus();
+        return;
+    }
     button.disabled = true;
     button.textContent = "Saving…";
 
@@ -757,6 +828,7 @@ async function saveSpecimen(event) {
 $("newSpecimen").addEventListener("click", () => openForm());
 document.querySelectorAll("[data-close]").forEach(element => element.addEventListener("click", closeForm));
 $("specimenForm").addEventListener("submit", saveSpecimen);
+$("specimenShippingType").addEventListener("change", updateSpecimenShippingUI);
 
 $("previewSpecimenPage").addEventListener("click", openFullPreview);
 $("previewSpecimenPageSecondary").addEventListener("click", openFullPreview);

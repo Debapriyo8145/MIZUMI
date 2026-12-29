@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/admin-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01"><link rel="stylesheet" href="css/specimens.css?v=20261227-01"><link rel="stylesheet" href="../css/premium-specimen-details.css?v=20261227-01">
-<script src="../js/premium-specimen-presentation.js?v=20261227-02" defer></script><script src="js/specimens.js?v=20261227-02" defer></script><script src="js/admin-theme.js?v=20261224-02" defer></script>
+<link rel="stylesheet" href="css/dashboard.css?v=20261222-01"><link rel="stylesheet" href="css/admin-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01"><link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01"><link rel="stylesheet" href="css/specimens.css?v=20261229-01"><link rel="stylesheet" href="../css/premium-specimen-details.css?v=20261227-01">
+<script src="../js/premium-specimen-presentation.js?v=20261227-02" defer></script><script src="js/specimens.js?v=20261229-01" defer></script><script src="js/admin-theme.js?v=20261224-02" defer></script>
     <script src="../js/api-config.js?v=20261224-02"></script>
 <script src="js/admin-session.js?v=20261224-02" defer></script>
 <link rel="icon" type="image/png" href="backend/img/logo/mizumi_mark_white.png">
@@ -167,9 +167,35 @@
             </div>
           </section>
 
-          <section class="specimen-editor-section specimen-image-editor" aria-labelledby="specimenImagesTitle">
+          <section class="specimen-editor-section" aria-labelledby="specimenShippingTitle">
             <div class="specimen-editor-section-heading">
               <span class="specimen-step">03</span>
+              <div><h3 id="specimenShippingTitle">Shipping &amp; live handling</h3><p>Use the shared shipping routes, rates and automatic carton profiles configured in Shipping Settings.</p></div>
+            </div>
+            <div class="specimen-form-grid specimen-shipping-grid">
+              <label>Shipping method *
+                <select id="specimenShippingType">
+                  <option value="live_aquatic">Live aquatic delivery</option>
+                  <option value="manual_quote">Manual shipping quotation</option>
+                </select>
+                <small>Premium specimens are live aquatic animals. Standard surface parcel shipping is not available for this listing.</small>
+              </label>
+              <label id="specimenShippingWeightWrap">Gross fish + water + transport bag weight (kg / specimen) *
+                <input id="specimenShippingWeightKg" type="number" min="0" max="100000" step="0.01" placeholder="e.g. 1.25">
+                <small>Enter the packed fish, water and transport-bag weight. Do not include the empty thermocol carton; its tare weight is added automatically.</small>
+              </label>
+              <label class="wide specimen-check" id="specimenAirOnlyWrap">
+                <input id="specimenRequiresAirOnly" type="checkbox">
+                <span><strong>Air-only shipping</strong><small>Require Air Cargo D2D for this specimen, regardless of the normal destination route.</small></span>
+              </label>
+              <div class="wide specimen-shipping-profile-status" id="shippingProfilesReadiness" role="status" aria-live="polite">Loading live-fish carton profiles…</div>
+              <p class="wide specimen-shipping-settings-note">Origin hub, PIN routing, Train / Air / Surface rates, surcharges and box capacities are maintained centrally. <a href="shipping-settings.html" target="_blank" rel="noopener">Manage Shipping Settings ↗</a></p>
+            </div>
+          </section>
+
+          <section class="specimen-editor-section specimen-image-editor" aria-labelledby="specimenImagesTitle">
+            <div class="specimen-editor-section-heading">
+              <span class="specimen-step">04</span>
               <div><h3 id="specimenImagesTitle">Image placement studio</h3><p>Each upload has a fixed destination on the storefront page. Choose a slot, then crop the image to see exactly what will fill its frame.</p></div>
             </div>
             <div class="specimen-image-legend">
@@ -262,7 +288,7 @@
 
           <section class="specimen-editor-section" aria-labelledby="specimenCopyTitle">
             <div class="specimen-editor-section-heading">
-              <span class="specimen-step">04</span>
+              <span class="specimen-step">05</span>
               <div><h3 id="specimenCopyTitle">Story content & care notes</h3><p>These texts appear in the detail panel and the three editorial story sections.</p></div>
             </div>
             <div class="specimen-form-grid">

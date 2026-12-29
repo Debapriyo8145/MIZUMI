@@ -78,6 +78,35 @@ function getCurrentImageSections(specimen) {
     return normalizeImageSections(null, specimen.images || []);
 }
 
+export function normalizeSpecimenShipping(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+        throw new Error("Shipping settings are required for premium specimens.");
+    }
+
+    const shippingType = cleanText(value.shippingType, 30) || "live_aquatic";
+    if (!["live_aquatic", "manual_quote"].includes(shippingType)) {
+        throw new Error("Premium specimens can use live aquatic delivery or a manual shipping quotation.");
+    }
+
+    const rawWeight = value.packageWeightKg;
+    const packageWeightKg = rawWeight === "" || rawWeight === undefined || rawWeight === null
+        ? null
+        : Number(rawWeight);
+    if (packageWeightKg !== null &&
+        (!Number.isFinite(packageWeightKg) || packageWeightKg <= 0 || packageWeightKg > 100000)) {
+        throw new Error("Enter a valid gross fish + water + transport-bag weight.");
+    }
+    if (shippingType === "live_aquatic" && !(packageWeightKg > 0)) {
+        throw new Error("Live aquatic specimens require gross fish + water + transport-bag weight per specimen.");
+    }
+
+    return {
+        shippingType,
+        packageWeightKg: shippingType === "live_aquatic" ? packageWeightKg : null,
+        requiresAirOnly: shippingType === "live_aquatic" && value.requiresAirOnly === true
+    };
+}
+
 function normalizePayload(body, { creating = false } = {}) {
     const species = cleanText(body.species, 120);
     const title = cleanText(body.title, 160);
@@ -110,6 +139,11 @@ function normalizePayload(body, { creating = false } = {}) {
         careNotes: cleanText(body.careNotes, 2000),
         isPublished: body.isPublished === true
     };
+
+    if (creating && body.shipping === undefined) {
+        throw new Error("Shipping details are required for premium specimens.");
+    }
+    if (body.shipping !== undefined) payload.shipping = normalizeSpecimenShipping(body.shipping);
 
     payload.images = flattenImageSections(payload.imageSections);
     if (payload.images.length > 9) throw new Error("A specimen can have up to 9 assigned photographs.");

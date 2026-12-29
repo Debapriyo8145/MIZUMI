@@ -18,6 +18,11 @@ function createPayload(extra = {}) {
         species: "Goldfish",
         title: "Signature specimen",
         price: 4500,
+        shipping: {
+            shippingType: "live_aquatic",
+            packageWeightKg: 0.45,
+            requiresAirOnly: false
+        },
         ...extra
     };
 }
