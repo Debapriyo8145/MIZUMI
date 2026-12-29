@@ -4,7 +4,8 @@ import {
     calculateLiveShipping,
     calculateSurfaceShipping,
     matchesPin,
-    resolveLiveShippingMethod
+    resolveLiveShippingMethod,
+    selectLivePackagingProfile
 } from "../utils/liveShippingCalculator.js";
 
 test("air-only product overrides local and regional routing", () => {
@@ -111,4 +112,14 @@ test("dry equipment can be priced separately through surface courier", () => {
     assert.equal(quote.billableWeightKg, 16);
     assert.equal(quote.baseFreight, 370);
     assert.equal(quote.shippingFee, 473);
+});
+
+test("live carton selection considers both fish count and gross weight", () => {
+    const profiles = [
+        { profileId: "small", profileType: "live_aquatic", enabled: true, lengthCm: 30, widthCm: 20, heightCm: 20, tareWeightKg: 0.2, maxGrossWeightKg: 3, maxItems: 2 },
+        { profileId: "medium", profileType: "live_aquatic", enabled: true, lengthCm: 45, widthCm: 30, heightCm: 30, tareWeightKg: 0.4, maxGrossWeightKg: 8, maxItems: 6 }
+    ];
+    assert.equal(selectLivePackagingProfile(profiles, 1.5, 2).profileId, "small");
+    assert.equal(selectLivePackagingProfile(profiles, 1.5, 4).profileId, "medium");
+    assert.equal(selectLivePackagingProfile(profiles, 8, 2), null);
 });
