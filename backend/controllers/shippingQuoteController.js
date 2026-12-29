@@ -77,7 +77,7 @@ function chooseLivePackagingProfile(profiles, grossFishWeightKg) {
     return candidates.find(profile => {
         const max = Number(profile.maxGrossWeightKg || 0);
         const total = grossFishWeightKg + Number(profile.tareWeightKg || 0);
-        return max <= 0 || total <= max;
+        return max > 0 && total <= max;
     }) || null;
 }
 
@@ -264,7 +264,11 @@ export const estimateCheckoutShipping = async (req, res) => {
                 deliveryLabel: defaultRouteLabel(liveMethod),
                 productNames: aquaticItems.map(item => item.name),
                 itemCount: aquaticItems.reduce((sum, item) => sum + item.quantity, 0),
+                profileId: profile.profileId,
                 packagingProfile: profile.name,
+                lengthCm: Number(profile.lengthCm),
+                widthCm: Number(profile.widthCm),
+                heightCm: Number(profile.heightCm),
                 packagingDimensionsCm: { length: profile.lengthCm, width: profile.widthCm, height: profile.heightCm },
                 tareWeightKg: roundMoney(profile.tareWeightKg || 0),
                 ...quote
@@ -291,6 +295,12 @@ export const estimateCheckoutShipping = async (req, res) => {
                     deliveryMethod: "surface",
                     deliveryLabel: rates.surface.carrierLabel || "Standard surface courier",
                     productNames: group.productNames,
+                    profileId: group.profile?.profileId || "",
+                    packagingProfile: group.profile?.name || "",
+                    lengthCm: group.lengthCm,
+                    widthCm: group.widthCm,
+                    heightCm: group.heightCm,
+                    packagingDimensionsCm: { length: group.lengthCm, width: group.widthCm, height: group.heightCm },
                     ...surfaceQuote
                 });
                 continue;
@@ -325,7 +335,14 @@ export const estimateCheckoutShipping = async (req, res) => {
                 deliveryLabel: "Standard surface courier",
                 carrierName: selected.service.carrierName,
                 serviceName: selected.service.serviceName,
+                serviceId: selected.service.serviceId,
                 zoneCode: selected.rate.zoneCode,
+                profileId: group.profile?.profileId || "",
+                packagingProfile: group.profile?.name || "",
+                lengthCm: group.lengthCm,
+                widthCm: group.widthCm,
+                heightCm: group.heightCm,
+                packagingDimensionsCm: { length: group.lengthCm, width: group.widthCm, height: group.heightCm },
                 productNames: group.productNames,
                 actualWeightKg: roundMoney(selected.actualWeightKg),
                 volumetricWeightKg: roundMoney(selected.volumetric),
