@@ -75,6 +75,8 @@ const normalizeProfiles = input => {
         if (!["standard", "fragile", "live_aquatic", "oversized"].includes(profileType)) {
             throw new Error(`Invalid type for packaging profile ${index + 1}.`);
         }
+        const maxItems = asNumber(profile.maxItems ?? 1, "maximum package item count", 1);
+        if (!Number.isInteger(maxItems)) throw new Error(`Maximum item capacity for packaging profile ${index + 1} must be a whole number.`);
         return {
             profileId: typeof profile.profileId === "string" && profile.profileId.trim() ? profile.profileId.trim().slice(0, 80) : randomUUID(),
             name: asText(profile.name, "packaging profile name"),
@@ -85,6 +87,7 @@ const normalizeProfiles = input => {
             tareWeightKg: asNumber(profile.tareWeightKg ?? 0, "tare weight"),
             materialCost: asNumber(profile.materialCost ?? 0, "packaging material cost"),
             maxGrossWeightKg: asNumber(profile.maxGrossWeightKg ?? 0, "maximum gross weight"),
+            maxItems,
             enabled: profile.enabled !== false
         };
     });
