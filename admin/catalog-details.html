@@ -10,10 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/dashboard.css?v=20261222-01">
-    <link rel="stylesheet" href="css/catalog-details.css?v=20261229-02">
+    <link rel="stylesheet" href="css/catalog-details.css?v=20261229-03">
     <link rel="stylesheet" href="css/admin-theme.css?v=20261222-01">
 <link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01">
-    <script src="js/catalog-details.js?v=20261229-02" defer></script>
+    <script src="js/catalog-details.js?v=20261229-03" defer></script>
   <link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
 <script src="js/admin-theme.js?v=20261224-02" defer></script>
     <link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01">
@@ -148,10 +148,15 @@
                                             <option value="service">Service / no parcel</option>
                                         </select>
                                     </label>
-                                    <label class="product-form-field"><span>Gross fish + water + transport bag weight (kg / unit)</span>
+                                    <label class="product-form-field"><span id="packageWeightLabel">Gross fish + water + transport bag weight (kg / unit)</span>
                                         <input id="packageWeightKg" type="number" min="0" step="0.01" placeholder="Required for live-fish shipping">
                                         <small>Do not include the empty thermocol box weight; it is added from the selected carton profile.</small>
                                     </label>
+                                    <div class="shipping-standard-dimensions" id="packageMeasurements">
+                                        <label class="product-form-field"><span>Parcel length (cm)</span><input id="packageLengthCm" type="number" min="0" step="0.1" placeholder="Length"></label>
+                                        <label class="product-form-field"><span>Parcel width (cm)</span><input id="packageWidthCm" type="number" min="0" step="0.1" placeholder="Width"></label>
+                                        <label class="product-form-field"><span>Parcel height (cm)</span><input id="packageHeightCm" type="number" min="0" step="0.1" placeholder="Height"></label>
+                                    </div>
                                     <label class="shipping-air-only-toggle" for="requiresAirOnly">
                                         <input type="checkbox" id="requiresAirOnly">
                                         <span><strong>Air-only shipping</strong><small>Force Air Cargo D2D for this product, regardless of the destination route.</small></span>
@@ -163,9 +168,6 @@
                             <!-- Legacy parcel dimensions and saved profile references are retained for existing standard-product records. -->
                             <div hidden aria-hidden="true">
                                 <select id="packagingProfile"><option value="">Automatic carton selection</option></select>
-                                <div id="packageMeasurements">
-                                    <input id="packageLengthCm" type="number"><input id="packageWidthCm" type="number"><input id="packageHeightCm" type="number">
-                                </div>
                                 <p id="shippingHint"></p>
                             </div>
                         </section>
@@ -219,6 +221,7 @@
                                 <label class="product-form-field"><span>Packaging fee (₹)</span><input id="localPackagingFee" type="number" min="0" step="0.01" value="150"></label>
                             </div>
                             <label class="product-form-field"><span>Local exact PIN codes</span><textarea id="shippingLocalPincodes" rows="2" placeholder="One six-digit PIN per line"></textarea></label>
+                            <label class="product-form-field"><span>Local districts (PIN lookup)</span><textarea id="shippingLocalDistricts" rows="2">Nadia, Kolkata, Hooghly</textarea><small>District-based local coverage is an approximation. Use exact PINs/prefixes for precise service areas.</small></label>
                             <label class="product-form-field"><span>Local PIN prefixes</span><textarea id="shippingLocalPrefixes" rows="2" placeholder="Verified prefixes, e.g. 741"></textarea></label>
                         </section>
                         <section class="shipping-config-panel">
@@ -252,7 +255,23 @@
                             </div>
                         </section>
                         <section class="shipping-config-panel">
-                            <span class="panel-eyebrow">04 · SURCHARGES &amp; COVERAGE</span><h3>Weather and remote PINs</h3>
+                            <span class="panel-eyebrow">04 · DRY GOODS SURFACE</span><h3>Equipment / standard parcels</h3>
+                            <label class="shipping-config-enable"><input id="surfaceEnabled" type="checkbox"><span>Enable separate surface courier pricing</span></label>
+                            <div class="shipping-rate-fields">
+                                <label class="product-form-field"><span>Courier label</span><input id="surfaceCarrierLabel" type="text" maxlength="80" value="Standard surface courier"></label>
+                                <label class="product-form-field"><span>Base / booking fee (₹)</span><input id="surfaceFlatFee" type="number" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Rate per kg (₹)</span><input id="surfaceRatePerKg" type="number" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Minimum chargeable weight (kg)</span><input id="surfaceMinChargeableKg" type="number" min="0" step="0.1" value="1"></label>
+                                <label class="product-form-field"><span>Billing slab (kg)</span><input id="surfaceBillingSlabKg" type="number" min="0.1" step="0.1" value="1"></label>
+                                <label class="product-form-field"><span>Packaging fee (₹)</span><input id="surfacePackagingFee" type="number" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Last-mile fee (₹)</span><input id="surfaceLastMileD2dFee" type="number" min="0" step="0.01" value="0"></label>
+                                <label class="product-form-field"><span>Fuel surcharge (%)</span><input id="surfaceFuelSurchargePercent" type="number" min="0" max="100" step="0.1" value="0"></label>
+                                <label class="product-form-field"><span>Volumetric divisor</span><input id="surfaceVolumetricDivisor" type="number" min="1" step="1" value="5000"></label>
+                            </div>
+                            <p class="product-shipping-note">Set these rates only when you have an agreed surface courier tariff. If disabled, the existing configured standard courier services remain the fallback.</p>
+                        </section>
+                        <section class="shipping-config-panel">
+                            <span class="panel-eyebrow">05 · SURCHARGES &amp; COVERAGE</span><h3>Weather and remote PINs</h3>
                             <label class="shipping-config-enable"><input id="extremeWeatherEnabled" type="checkbox"><span>Summer / winter extreme-weather packaging</span></label>
                             <div class="shipping-rate-fields">
                                 <label class="product-form-field"><span>Weather pack surcharge (₹)</span><input id="extremeWeatherSurcharge" type="number" min="0" step="0.01" value="60"></label>
