@@ -494,7 +494,7 @@ export const createOrder = async (req, res) => {
                     profileId: item.profileId || "",
                     profileName: item.packagingProfile || "",
                     carrierServiceId: item.serviceId || item.deliveryMethod || "configured",
-                    carrierName: item.carrierName || item.deliveryLabel || "MIZUMI configured delivery",
+                    carrierName: item.carrierName || "MIZUMI configured delivery",
                     serviceName: item.serviceName || item.deliveryLabel || "Configured service",
                     packageType: item.packageType === "live_aquatic" ? "live_aquatic" : "standard",
                     zoneCode: item.zoneCode || "CONFIGURED",
