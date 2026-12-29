@@ -65,7 +65,8 @@ const orderItemSchema = new mongoose.Schema({
     packageLengthCm: { type: Number, default: null, min: 0 },
     packageWidthCm: { type: Number, default: null, min: 0 },
     packageHeightCm: { type: Number, default: null, min: 0 },
-    packagingProfileId: { type: String, default: "" }
+    packagingProfileId: { type: String, default: "" },
+    requiresAirOnly: { type: Boolean, default: false }
 }, { _id: false });
 
 
@@ -138,20 +139,28 @@ const shippingPackageSchema = new mongoose.Schema({
     packageId: { type: String, required: true },
     profileId: { type: String, default: "" },
     profileName: { type: String, default: "" },
-    carrierServiceId: { type: String, required: true },
-    carrierName: { type: String, required: true },
-    serviceName: { type: String, required: true },
+    carrierServiceId: { type: String, default: "" },
+    carrierName: { type: String, default: "" },
+    serviceName: { type: String, default: "" },
     packageType: { type: String, enum: ["standard", "live_aquatic"], default: "standard" },
-    zoneCode: { type: String, required: true },
-    lengthCm: { type: Number, required: true, min: 0 },
-    widthCm: { type: Number, required: true, min: 0 },
-    heightCm: { type: Number, required: true, min: 0 },
+    zoneCode: { type: String, default: "CONFIGURED" },
+    deliveryMethod: { type: String, enum: ["local", "train", "air", "surface", "legacy", ""], default: "" },
+    deliveryLabel: { type: String, default: "" },
+    productNames: { type: [String], default: [] },
+    lengthCm: { type: Number, default: 0, min: 0 },
+    widthCm: { type: Number, default: 0, min: 0 },
+    heightCm: { type: Number, default: 0, min: 0 },
     actualWeightKg: { type: Number, required: true, min: 0 },
     volumetricWeightKg: { type: Number, required: true, min: 0 },
     rawChargeableWeightKg: { type: Number, required: true, min: 0 },
     billableWeightKg: { type: Number, required: true, min: 0 },
     courierCharge: { type: Number, required: true, min: 0 },
-    packagingMaterialCost: { type: Number, default: 0, min: 0 }
+    packagingMaterialCost: { type: Number, default: 0, min: 0 },
+    terminalHandlingFee: { type: Number, default: 0, min: 0 },
+    lastMileD2dFee: { type: Number, default: 0, min: 0 },
+    remotePincodeSurcharge: { type: Number, default: 0, min: 0 },
+    fuelSurcharge: { type: Number, default: 0, min: 0 },
+    shippingFee: { type: Number, default: 0, min: 0 }
 }, { _id: false });
 
 /* -------------------- ORDER SCHEMA -------------------- */
@@ -221,9 +230,19 @@ const orderSchema = new mongoose.Schema({
         generatedAt: { type: Date, default: null }
     },
 
+    shippingDeliveryMethod: {
+        type: String,
+        enum: ["none", "local", "train", "air", "surface", "split", ""],
+        default: ""
+    },
+    shippingDeliveryLabel: { type: String, default: "", maxlength: 160 },
     shippingBreakdown: {
         courierCost: { type: Number, default: 0, min: 0 },
         packagingMaterialCost: { type: Number, default: 0, min: 0 },
+        terminalHandlingFee: { type: Number, default: 0, min: 0 },
+        lastMileD2dFee: { type: Number, default: 0, min: 0 },
+        remotePincodeSurcharge: { type: Number, default: 0, min: 0 },
+        fuelSurcharge: { type: Number, default: 0, min: 0 },
         specialHandlingFee: { type: Number, default: 0, min: 0 },
         manualQuoteAmount: { type: Number, default: 0, min: 0 },
         manualQuoteNote: { type: String, default: "", maxlength: 300 },
