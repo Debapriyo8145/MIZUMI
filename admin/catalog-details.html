@@ -165,10 +165,29 @@
                                 <p class="product-shipping-note">Dry equipment in a mixed cart is quoted separately using the configured surface courier. Live fish use the train / air / local route above.</p>
                             </section>
 
-                            <!-- Legacy parcel dimensions and saved profile references are retained for existing standard-product records. -->
+                            <!-- Hidden compatibility fields used by the existing product pricing and packaging code. -->
                             <div hidden aria-hidden="true">
-                                <select id="packagingProfile"><option value="">Automatic carton selection</option></select>
+                                <div id="packagingProfileWrap"><select id="packagingProfile"><option value="">Automatic carton selection</option></select></div>
                                 <p id="shippingHint"></p>
+                                <input id="websiteShippingCharge" type="number" value="0">
+                                <input id="websiteHandlingFee" type="number" value="0">
+                                <input id="websitePaymentFeePercent" type="number" value="0">
+                                <input id="websitePaymentFixedFee" type="number" value="0">
+                                <input id="websiteActualShippingCost" type="number" value="0">
+                                <input id="websiteOtherCosts" type="number" value="0">
+                                <div id="websiteHandlingWrap"></div>
+                                <div id="websitePricingResults"></div>
+                                <input id="marketplacePrice" type="number">
+                                <input id="marketplaceShippingCharge" type="number" value="0">
+                                <input id="marketplaceHandlingFee" type="number" value="0">
+                                <input id="marketplaceCommissionPercent" type="number" value="0">
+                                <input id="marketplaceFixedFee" type="number" value="0">
+                                <input id="marketplaceShippingDeduction" type="number" value="0">
+                                <input id="marketplaceCollectionFeePercent" type="number" value="0">
+                                <input id="marketplaceOtherDeductions" type="number" value="0">
+                                <input id="marketplaceTaxWithheld" type="number" value="0">
+                                <div id="marketplaceHandlingWrap"></div>
+                                <div id="marketplacePricingResults"></div>
                             </div>
                         </section>
                     </main>
