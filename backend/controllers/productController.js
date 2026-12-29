@@ -56,19 +56,19 @@ async function normalizeProductShipping(value, category = "") {
 
     const usesProductPackage = !["live_aquatic", "manual_quote", "service"].includes(shippingType);
     if (shippingType === "live_aquatic") {
-        // For live stock, packageWeightKg is the per-unit gross fish + water + transport bag weight.
-        // Cart dimensions and empty box tare are selected from the shared packaging profiles at checkout.
-        if (result.packageWeightKg !== null && !(result.packageWeightKg > 0)) {
-            throw new Error("Live aquatic gross weight per unit must be greater than zero.");
+        // Store gross fish + water + transport-bag weight per unit.
+        // Shared carton dimensions and empty-box tare are selected at checkout.
+        if (!(result.packageWeightKg > 0)) {
+            throw new Error("Live aquatic products require gross fish + water + transport-bag weight per unit.");
         }
         result.packageLengthCm = null;
         result.packageWidthCm = null;
         result.packageHeightCm = null;
     }
-    if (usesProductPackage && supplied > 0 && supplied !== fields.length) {
-        throw new Error("Enter packed weight and all three packed dimensions, or leave all four blank.");
+    if (usesProductPackage && supplied !== fields.length) {
+        throw new Error("Standard parcel products require packed gross weight and all three packed dimensions.");
     }
-    if (usesProductPackage && supplied === fields.length && fields.some(field => !(result[field] > 0))) {
+    if (usesProductPackage && fields.some(field => !(result[field] > 0))) {
         throw new Error("Packed weight and dimensions must all be greater than zero.");
     }
     return result;
