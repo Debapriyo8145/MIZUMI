@@ -62,6 +62,7 @@ const deliveryPoliciesSchema = new mongoose.Schema({
 }, { _id: false });
 
 const transportRateSchema = new mongoose.Schema({
+    carrierLabel: { type: String, trim: true, default: "", maxlength: 80 },
     enabled: { type: Boolean, default: true },
     flatFee: { type: Number, min: 0, default: 150 },
     ratePerKg: { type: Number, min: 0, default: 0 },
@@ -77,6 +78,7 @@ const transportRateSchema = new mongoose.Schema({
 const shippingRoutingSchema = new mongoose.Schema({
     originHub: { type: String, trim: true, default: "Ranaghat, Nadia, West Bengal", maxlength: 120 },
     localPostalCodes: { type: [String], default: [] },
+    localDistricts: { type: [String], default: [] },
     localPostalCodePrefixes: { type: [String], default: [] },
     regionalStates: { type: [String], default: ["West Bengal", "Odisha", "Bihar", "Jharkhand", "Assam"] },
     regionalPostalCodePrefixes: { type: [String], default: [] },
@@ -98,7 +100,8 @@ const shippingSettingsSchema = new mongoose.Schema({
     transportRates: {
         local: { type: transportRateSchema, default: () => ({ enabled: true, flatFee: 150, packagingFee: 150 }) },
         train: { type: transportRateSchema, default: () => ({ enabled: true, ratePerKg: 6, minChargeableKg: 10, billingSlabKg: 10, packagingFee: 200, terminalHandlingFee: 150, lastMileD2dFee: 150, fuelSurchargePercent: 5, volumetricDivisor: 6000 }) },
-        air: { type: transportRateSchema, default: () => ({ enabled: true, ratePerKg: 140, minChargeableKg: 5, billingSlabKg: 1, packagingFee: 300, terminalHandlingFee: 400, lastMileD2dFee: 350, fuelSurchargePercent: 18, volumetricDivisor: 5000 }) }
+        air: { type: transportRateSchema, default: () => ({ enabled: true, ratePerKg: 140, minChargeableKg: 5, billingSlabKg: 1, packagingFee: 300, terminalHandlingFee: 400, lastMileD2dFee: 350, fuelSurchargePercent: 18, volumetricDivisor: 5000 }) },
+        surface: { type: transportRateSchema, default: () => ({ carrierLabel: "Surface courier", enabled: false, ratePerKg: 0, minChargeableKg: 1, billingSlabKg: 1, packagingFee: 0, volumetricDivisor: 5000 }) }
     },
     shippingRouting: { type: shippingRoutingSchema, default: () => ({}) },
     weatherPackaging: { type: weatherPackagingSchema, default: () => ({}) },
