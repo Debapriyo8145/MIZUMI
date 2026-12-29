@@ -546,6 +546,16 @@ async function saveShippingConfiguration() {
 }
 
 function updateShippingUI() {
+    const liveCategory = defaultShippingType(state.category) === "live_aquatic";
+    Array.from(elements.shippingType.options).forEach(option => {
+        if (["standard", "fragile", "oversized"].includes(option.value)) {
+            option.hidden = liveCategory;
+            option.disabled = liveCategory;
+        }
+    });
+    if (liveCategory && ["standard", "fragile", "oversized"].includes(elements.shippingType.value)) {
+        elements.shippingType.value = "live_aquatic";
+    }
     const type = elements.shippingType.value;
     const isLive = type === "live_aquatic";
     const noProfile = type === "manual_quote" || type === "service";
