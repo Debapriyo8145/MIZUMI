@@ -27,7 +27,7 @@
 .services-feature-overlay { position:absolute; z-index:1; top:50%; left:7%; transform:translateY(-50%); color:#fff; }
 .services-feature-overlay>span,.services-feature-caption { font-size:9px; font-weight:700; letter-spacing:2px; }
 .services-feature-overlay p { margin:18px 0 0; font-family:var(--heading); font-size:clamp(36px,5vw,62px); line-height:.98; }
-.services-feature-overlay em { color:#c4d6b5; font-weight:500; }
+.services-feature-overlay em { color:#E9DFC9; font-weight:500; }
 .services-feature-caption { position:absolute; z-index:1; right:25px; bottom:22px; color:#fff; font-size:8px; }
 
 .services-overview { padding-top:75px; padding-bottom:85px; }
@@ -95,7 +95,7 @@
 .service-form-status { margin-top:10px; color:var(--forest); font-size:11px; }
 
 .services-page .footer-contact-link { display:inline-flex; align-items:center; margin-top:5px; padding-bottom:7px; border-bottom:1px solid var(--sage); color:#fff; font-size:11px; font-weight:700; letter-spacing:.5px; }
-.services-page .footer-contact-link:hover { color:#c5d6b6; }
+.services-page .footer-contact-link:hover { color:#E9DFC9; }
 
 @media (max-width: 991px) {
   .services-intro-grid { align-items:flex-start; }

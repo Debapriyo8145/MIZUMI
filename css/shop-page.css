@@ -91,7 +91,7 @@
 .shop-care-content .btn-primary-custom { font-size:9px; }
 .shop-toast { position:fixed; right:24px; bottom:24px; z-index:2000; display:flex; align-items:center; gap:10px; padding:13px 18px; background:var(--forest); color:#fff; font-size:11px; box-shadow:0 8px 24px rgba(0,0,0,.18); opacity:0; transform:translateY(8px); pointer-events:none; transition-property:opacity,transform,visibility;transition-duration:220ms,220ms,0ms;transition-timing-function:var(--motion-ease-standard),var(--motion-ease-standard),linear; }
 .shop-toast.show { opacity:1; transform:translateY(0); }
-.shop-toast i { color:#c4d6b5; }
+.shop-toast i { color:#E9DFC9; }
 .shop-cart-line { display:flex; gap:13px; padding:14px 0; border-bottom:1px solid var(--border); }
 .shop-cart-line img { width:72px; height:72px; object-fit:cover; background:var(--ivory); }
 .shop-cart-line-info { flex:1; min-width:0; }
@@ -173,7 +173,7 @@
     height: 16px;
     padding: 0 4px;
     border-radius: 20px;
-    background: #173d35;
+    background: #23452F;
     color: #fff;
     font-size: 9px;
     line-height: 1;
@@ -211,7 +211,7 @@
     min-height: 92px;
     margin: 0;
     padding: 18px 0;
-    background: #f8f7f1;
+    background: #F5EDDC;
     border-top: 1px solid #e8e9e1;
     animation: searchSlideDown 0.25s ease;
 }
@@ -220,7 +220,7 @@
     position: absolute;
     z-index: 1;
     left: max(calc((100% - 760px) / 2 + 20px), 20px);
-    color: #78947b;
+    color: #B4472F;
     font-size: 18px;
     pointer-events: none;
 }
@@ -235,7 +235,7 @@
     font-family: "DM Sans", sans-serif;
     font-size: 15px;
     font-weight: 400;
-    color: #25352f;
+    color: #1D3525;
     background: #fff;
     border: 1px solid #e1e5dc;
     border-radius: 50px;
@@ -255,7 +255,7 @@
 }
 
 #shopSearchPanel #shopSearchInput:focus {
-    border-color: #78947b;
+    border-color: #B4472F;
     background-color: #fff;
     box-shadow: 0 0 0 4px rgba(120, 148, 123, 0.12);
 }
@@ -278,7 +278,7 @@
 }
 
 #shopSearchPanel #shopSearchClear:hover {
-    color: #173d35;
+    color: #23452F;
     background: #f0f3ed;
 }
 
@@ -710,6 +710,6 @@
   text-decoration-color: #a3a99f;
 }
 .shop-page .shop-product-price .product-current-price {
-  display: block; color: #173d35 !important; font-size: 12px !important;
+  display: block; color: #23452F !important; font-size: 12px !important;
   font-weight: 800 !important; line-height: 1.25;
 }
