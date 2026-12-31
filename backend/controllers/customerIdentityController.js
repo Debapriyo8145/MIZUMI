@@ -2,6 +2,8 @@ import crypto from "crypto";
 import mongoose from "mongoose";
 import Customer from "../models/Customer.js";
 import Product from "../models/Product.js";
+import CustomerHelpfulEndorsement from "../models/CustomerHelpfulEndorsement.js";
+import { syncCustomerRecognition, getCustomerRecognitionPresentation } from "../services/customerRecognitionService.js";
 import {
     validateAquariumProfilePayload,
     validateAquariumShowcasePayload
@@ -13,10 +15,11 @@ const getActiveCustomer = customerId => Customer.findOne({
     emailVerified: true
 }).select("+publicShareToken");
 
-const serializeIdentity = customer => ({
+const serializeIdentity = (customer, recognition) => ({
     aquariumProfile: customer.aquariumProfile?.toObject?.() || {},
     aquariumShowcase: customer.aquariumShowcase || [],
     savedProductIds: (customer.savedProductIds || []).map(id => String(id)),
+    recognition: getCustomerRecognitionPresentation(recognition),
     shareToken: customer.aquariumProfile?.publicProfileEnabled
         ? customer.publicShareToken || null
         : null
@@ -28,7 +31,8 @@ export const getMyAquariumIdentity = async (req, res) => {
         if (!customer) {
             return res.status(404).json({ success: false, message: "Customer account not found." });
         }
-        return res.status(200).json({ success: true, ...serializeIdentity(customer) });
+        const recognition = await syncCustomerRecognition(customer._id);
+        return res.status(200).json({ success: true, ...serializeIdentity(customer, recognition) });
     } catch (error) {
         console.error("Get aquarium identity error:", error);
         return res.status(500).json({ success: false, message: "Unable to load your aquarium profile." });
@@ -181,14 +185,24 @@ export const getPublicAquariumProfile = async (req, res) => {
         const customer = await Customer.findOne({
             publicShareToken: token,
             "aquariumProfile.publicProfileEnabled": true,
-            accountStatus: "active"
-        }).select("aquariumProfile aquariumShowcase").lean();
+            accountStatus: "active",
+            emailVerified: true
+        }).select("_id aquariumProfile aquariumShowcase recognitionBadges").lean();
 
         if (!customer) {
             return res.status(404).json({ success: false, message: "This shared aquarium profile is unavailable." });
         }
 
         const profile = customer.aquariumProfile || {};
+        const helpfulEndorsements = await CustomerHelpfulEndorsement.countDocuments({
+            recipientCustomer: customer._id
+        });
+        const viewerHasEndorsed = req.customer
+            ? Boolean(await CustomerHelpfulEndorsement.exists({
+                endorserCustomer: req.customer._id,
+                recipientCustomer: customer._id
+            }))
+            : false;
         return res.status(200).json({
             success: true,
             profile: {
@@ -197,16 +211,192 @@ export const getPublicAquariumProfile = async (req, res) => {
                 experienceLevel: profile.experienceLevel || "",
                 favoriteCategories: profile.favoriteCategories || [],
                 aquariumStyles: profile.aquariumStyles || [],
-                showcase: (customer.aquariumShowcase || []).map(item => ({
-                    title: item.title,
-                    setupType: item.setupType,
-                    description: item.description || "",
-                    imageUrl: item.imageUrl || ""
-                }))
+                badges: customer.recognitionBadges || [],
+                helpfulEndorsements,
+                viewerCanEndorse: Boolean(req.customer && String(req.customer._id) !== String(customer._id)),
+                viewerHasEndorsed,
+                showcase: (customer.aquariumShowcase || [])
+                    .filter(item => item.verificationStatus === "approved" && item.verifiedAt)
+                    .map(item => ({
+                        title: item.title,
+                        setupType: item.setupType,
+                        description: item.description || "",
+                        imageUrl: item.imageUrl || "",
+                        verifiedAt: item.verifiedAt
+                    }))
             }
         });
     } catch (error) {
         console.error("Get shared aquarium profile error:", error);
         return res.status(500).json({ success: false, message: "Unable to load this aquarium profile." });
+    }
+};
+
+
+/* -------------------- VERIFIED COMMUNITY RECOGNITION -------------------- */
+
+export const endorsePublicAquariumProfile = async (req, res) => {
+    try {
+        const token = String(req.params.token || "");
+        if (!/^[a-f0-9]{48}$/i.test(token)) {
+            return res.status(404).json({ success: false, message: "This aquarium profile is unavailable." });
+        }
+
+        const recipient = await Customer.findOne({
+            publicShareToken: token,
+            "aquariumProfile.publicProfileEnabled": true,
+            accountStatus: "active",
+            emailVerified: true
+        }).select("_id");
+
+        if (!recipient) {
+            return res.status(404).json({ success: false, message: "This aquarium profile is unavailable." });
+        }
+        if (String(recipient._id) === String(req.customer._id)) {
+            return res.status(400).json({ success: false, message: "You cannot endorse your own aquarium profile." });
+        }
+
+        let created = false;
+        try {
+            await CustomerHelpfulEndorsement.create({
+                endorserCustomer: req.customer._id,
+                recipientCustomer: recipient._id
+            });
+            created = true;
+        } catch (error) {
+            if (error.code !== 11000) throw error;
+        }
+
+        const recognition = await syncCustomerRecognition(recipient._id);
+        const helpfulEndorsements = await CustomerHelpfulEndorsement.countDocuments({
+            recipientCustomer: recipient._id
+        });
+        return res.status(200).json({
+            success: true,
+            endorsed: true,
+            alreadyEndorsed: !created,
+            helpfulEndorsements,
+            badges: recognition?.badges || []
+        });
+    } catch (error) {
+        console.error("Endorse aquarium profile error:", error);
+        return res.status(500).json({ success: false, message: "Unable to record this helpful endorsement." });
+    }
+};
+
+export const removeAquariumProfileEndorsement = async (req, res) => {
+    try {
+        const token = String(req.params.token || "");
+        if (!/^[a-f0-9]{48}$/i.test(token)) {
+            return res.status(404).json({ success: false, message: "This aquarium profile is unavailable." });
+        }
+        const recipient = await Customer.findOne({
+            publicShareToken: token,
+            "aquariumProfile.publicProfileEnabled": true,
+            accountStatus: "active",
+            emailVerified: true
+        }).select("_id");
+        if (!recipient) {
+            return res.status(404).json({ success: false, message: "This aquarium profile is unavailable." });
+        }
+
+        await CustomerHelpfulEndorsement.deleteOne({
+            endorserCustomer: req.customer._id,
+            recipientCustomer: recipient._id
+        });
+        const recognition = await syncCustomerRecognition(recipient._id);
+        const helpfulEndorsements = await CustomerHelpfulEndorsement.countDocuments({
+            recipientCustomer: recipient._id
+        });
+        return res.status(200).json({
+            success: true,
+            endorsed: false,
+            helpfulEndorsements,
+            badges: recognition?.badges || []
+        });
+    } catch (error) {
+        console.error("Remove aquarium profile endorsement error:", error);
+        return res.status(500).json({ success: false, message: "Unable to remove this helpful endorsement." });
+    }
+};
+
+export const getAquariumShowcaseModerationQueue = async (req, res) => {
+    try {
+        const status = String(req.query.status || "pending");
+        if (!["pending", "approved", "rejected"].includes(status)) {
+            return res.status(400).json({ success: false, message: "Invalid showcase review status." });
+        }
+
+        const customers = await Customer.find({
+            "aquariumShowcase.verificationStatus": status
+        }).select("name email aquariumShowcase").sort({ updatedAt: -1 }).limit(100).lean();
+
+        const items = customers.flatMap(customer =>
+            (customer.aquariumShowcase || [])
+                .filter(item => item.verificationStatus === status)
+                .map(item => ({
+                    customerId: String(customer._id),
+                    customerName: customer.name,
+                    customerEmail: customer.email,
+                    showcaseId: String(item._id),
+                    title: item.title,
+                    setupType: item.setupType,
+                    description: item.description || "",
+                    imageUrl: item.imageUrl || "",
+                    submittedAt: item.createdAt,
+                    verificationStatus: item.verificationStatus,
+                    moderationNote: item.moderationNote || ""
+                }))
+        );
+
+        return res.status(200).json({ success: true, status, items });
+    } catch (error) {
+        console.error("Aquarium showcase moderation queue error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load aquarium contributions for review." });
+    }
+};
+
+export const reviewAquariumShowcaseItem = async (req, res) => {
+    try {
+        const { customerId, showcaseId } = req.params;
+        if (!mongoose.isValidObjectId(customerId) || !mongoose.isValidObjectId(showcaseId)) {
+            return res.status(400).json({ success: false, message: "Invalid customer or aquarium setup." });
+        }
+
+        const decision = String(req.body?.decision || "");
+        const note = typeof req.body?.note === "string" ? req.body.note.trim() : "";
+        if (!["approved", "rejected"].includes(decision) || note.length > 300) {
+            return res.status(400).json({ success: false, message: "Choose approve or reject and keep the note within 300 characters." });
+        }
+
+        const customer = await Customer.findById(customerId);
+        if (!customer) return res.status(404).json({ success: false, message: "Customer not found." });
+        const item = customer.aquariumShowcase.id(showcaseId);
+        if (!item) return res.status(404).json({ success: false, message: "Aquarium setup not found." });
+        if (item.verificationStatus !== "pending") {
+            return res.status(409).json({ success: false, message: "This aquarium setup has already been reviewed." });
+        }
+
+        item.verificationStatus = decision;
+        item.verifiedAt = decision === "approved" ? new Date() : null;
+        item.verifiedBy = decision === "approved" ? req.admin._id : null;
+        item.moderationNote = note;
+        await customer.save();
+
+        const recognition = await syncCustomerRecognition(customer._id);
+        return res.status(200).json({
+            success: true,
+            message: decision === "approved" ? "Aquarium setup approved." : "Aquarium setup rejected.",
+            item: {
+                _id: String(item._id),
+                verificationStatus: item.verificationStatus,
+                verifiedAt: item.verifiedAt,
+                moderationNote: item.moderationNote
+            },
+            recognition: recognition || getCustomerRecognitionPresentation(null)
+        });
+    } catch (error) {
+        console.error("Review aquarium showcase item error:", error);
+        return res.status(500).json({ success: false, message: "Unable to review this aquarium setup." });
     }
 };
