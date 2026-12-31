@@ -26,8 +26,8 @@
 .wishlist-live-note i { margin-right:7px; color:#829987; }
 .wishlist-feedback { position:fixed; z-index:1000; right:24px; bottom:24px; padding:13px 18px; background:#23452F; color:#fff; font-size:12px; opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s; }
 .wishlist-feedback.is-visible { opacity:1; transform:translateY(0); }
-.wishlist-nav-count { position:absolute; top:-5px; right:-7px; display:grid; place-items:center; min-width:16px; height:16px; padding:0 4px; border-radius:20px; background:#23452F; color:#fff; font-size:9px; line-height:1; }
-.nav-icon.wishlist-nav-button { position:relative; }
+
+
 @media(max-width:900px) { .wishlist-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .wishlist-hero { padding:25px 0 48px; } .wishlist-breadcrumb { margin-bottom:30px; } .wishlist-main { padding:42px 0 55px; } .wishlist-heading { align-items:start; flex-direction:column; } .wishlist-heading h2 { font-size:31px; } .wishlist-grid { grid-template-columns:1fr; gap:17px; } .wishlist-empty { padding:42px 16px; } }
 
