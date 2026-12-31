@@ -31,6 +31,8 @@ jobs:
           node --check backend/models/CustomerHelpfulEndorsement.js
           node --check backend/models/CustomerRecognitionCounter.js
           node --check backend/utils/customerRecognitionRules.js
+          node --check backend/utils/customerOnboarding.js
+          node --check backend/tests/customerOnboarding.test.js
           node --check backend/services/customerRecognitionService.js
           node --check backend/controllers/customerIdentityController.js
           node --check backend/routes/customerIdentityRoutes.js
@@ -40,6 +42,7 @@ jobs:
           node --check backend/tests/customerIdentityValidation.test.js
           node --check admin/js/customer-recognition.js
           node --check js/account.js
+          node --check js/checkout.js
           node --check js/aquarium-profile.js
       - name: Run backend tests
         working-directory: backend
