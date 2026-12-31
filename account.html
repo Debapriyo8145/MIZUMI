@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <link rel="stylesheet" href="css/style.css?v=20261224-02">
-    <link rel="stylesheet" href="css/account-page.css?v=20261224-03">
+    <link rel="stylesheet" href="css/account-page.css?v=20270101-01">
     <link rel="stylesheet" href="css/account-nav.css?v=20261222-01">
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -379,6 +379,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                                 <h2>My Profile</h2>
                                 <p>Manage your personal information.</p>
                             </div>
+
+                            <section class="customer-onboarding-panel" aria-labelledby="customerOnboardingTitle">
+                                <div class="customer-onboarding-top">
+                                    <div>
+                                        <span class="eyebrow">YOUR NEXT STEPS</span>
+                                        <h3 id="customerOnboardingTitle">Build your MIZUMI profile.</h3>
+                                        <p>Finish a few useful details now to make future visits and checkout smoother.</p>
+                                    </div>
+                                    <div class="customer-onboarding-score">
+                                        <strong id="profileCompletionPercent">0%</strong>
+                                        <span>profile complete</span>
+                                    </div>
+                                </div>
+                                <div class="customer-onboarding-progress" role="progressbar" aria-label="Profile completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="profileCompletionBar">
+                                    <span id="profileCompletionFill"></span>
+                                </div>
+                                <p class="customer-onboarding-progress-note" id="profileCompletionSummary">0 of 3 profile steps completed.</p>
+                                <div id="customerOnboardingChecklist" class="customer-onboarding-checklist" aria-live="polite">
+                                    <p class="customer-onboarding-loading">Loading your progress…</p>
+                                </div>
+                                <p class="customer-onboarding-footnote">Your progress is based on saved account details and verified activity. Optional steps do not reduce your profile completion.</p>
+                            </section>
 
                             <form id="profileForm" class="dashboard-form">
 
@@ -830,7 +852,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <script src="js/api-config.js?v=20261224-01"></script>
     <script src="js/customer-collection-sync.js?v=20270101-02"></script>
-    <script src="js/account.js?v=20270101-02"></script>
+    <script src="js/account.js?v=20270101-03"></script>
     <script src="js/wishlist-nav.js?v=20261222-01"></script>
     <script src="js/account-nav.js?v=20261224-02"></script>
 
