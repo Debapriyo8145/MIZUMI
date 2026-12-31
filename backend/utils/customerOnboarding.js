@@ -28,7 +28,7 @@ export function buildCustomerOnboarding(customer = {}, recognition = null) {
             title: "Choose your aquarium interests",
             description: "Select the fish, plants and aquarium styles you enjoy.",
             completed: interestsSelected,
-            action: "aquarium"
+            action: "interests"
         },
         {
             id: "address",
