@@ -4,8 +4,8 @@
    ========================================================= */
 
 .services-page { background: var(--white); }
-.services-page .main-nav { z-index: 1050; }
-.services-page .nav-links a.active { color: var(--sage); }
+
+
 .services-page .eyebrow { margin: 0 0 14px; color: var(--sage); }
 .services-page .eyebrow::before { background: currentColor; }
 .services-breadcrumb { display:flex; align-items:center; gap:10px; margin-bottom:27px; color:var(--muted); font-size:10px; }
