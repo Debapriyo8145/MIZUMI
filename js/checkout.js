@@ -764,12 +764,14 @@
     const pin = getField("postalCode").replace(/\D/g, "");
     const requestId = ++shippingQuoteRequest;
     shippingQuote = null;
+    updateCheckoutProgress();
     if (elements.shipping) elements.shipping.textContent = "Calculating...";
     elements.total.textContent = formatPrice(getCartSubtotal());
 
     if (!/^[1-9]\d{5}$/.test(pin) || !cart.length) {
       if (elements.shipping) elements.shipping.textContent = "Enter 6-digit PIN";
       if (elements.shippingMethod) elements.shippingMethod.textContent = "Enter your PIN to see the available delivery method.";
+      updateCheckoutProgress();
       return;
     }
 
@@ -843,7 +845,12 @@
         : "Your payment has been verified. You can follow this order from My Orders and keep building your aquarium journey.";
       elements.firstPurchase.hidden = false;
     }
-    document.querySelector(".checkout-hero").hidden = true;
+    const heroEyebrow = document.querySelector(".checkout-hero .eyebrow");
+    const heroTitle = document.querySelector(".checkout-hero h1");
+    const heroDescription = document.querySelector(".checkout-hero > .container-custom > p");
+    if (heroEyebrow) heroEyebrow.textContent = "ORDER CONFIRMATION";
+    if (heroTitle) heroTitle.textContent = "Your order is confirmed.";
+    if (heroDescription) heroDescription.textContent = "Your payment has been verified. Here are your order details.";
 
     window.scrollTo({
       top: 0,
