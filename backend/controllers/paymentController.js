@@ -1,6 +1,7 @@
 import Razorpay from "razorpay";
 import Order from "../models/Order.js";
 import PaymentTransaction from "../models/PaymentTransaction.js";
+import { syncCustomerRecognition } from "../services/customerRecognitionService.js";
 import { verifyRazorpayPaymentSignature, verifyRazorpayWebhookSignature } from "../utils/razorpaySecurity.js";
 
 const sendError = (res, status, message) => res.status(status).json({ success: false, message });
@@ -47,7 +48,17 @@ async function markCapturedPayment({ providerOrderId, payment }) {
         };
         await transaction.save();
     }
-    return { transaction, order: await Order.findById(order._id) };
+
+    const savedOrder = await Order.findById(order._id);
+    if (savedOrder?.customerAccount) {
+        try {
+            await syncCustomerRecognition(savedOrder.customerAccount, { assignEarlySupporter: true });
+        } catch (recognitionError) {
+            // Recognition must never make a successfully verified payment fail.
+            console.error("Customer recognition sync after payment failed:", recognitionError);
+        }
+    }
+    return { transaction, order: savedOrder };
 }
 
 export const verifyRazorpayPayment = async (req, res) => {
