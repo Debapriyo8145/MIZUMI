@@ -74,6 +74,7 @@
   let shippingQuoteRequest = 0;
   let paymentInProgress = false;
   let paymentVerified = false;
+  let isFirstPurchaseJourney = false;
 
   /* =========================================
      HELPERS
@@ -234,7 +235,8 @@
           identity.success === true &&
           identity.onboarding?.milestones?.firstPurchaseComplete === true;
 
-        if (elements.firstPurchase && !hasFirstPurchase) {
+        isFirstPurchaseJourney = !hasFirstPurchase;
+        if (elements.firstPurchase && isFirstPurchaseJourney) {
           elements.firstPurchaseTitle.textContent = "Your first MIZUMI order is within reach.";
           elements.firstPurchaseText.textContent = "After your payment is verified, this order will appear in My Orders and unlock your First Purchase milestone.";
           elements.firstPurchase.hidden = false;
@@ -831,6 +833,15 @@
     paymentInProgress = false;
     paymentVerified = true;
     updateCheckoutProgress();
+    if (isCustomerLoggedIn && elements.firstPurchase) {
+      elements.firstPurchaseTitle.textContent = isFirstPurchaseJourney
+        ? "Your first purchase is verified."
+        : "Your order is confirmed in your account.";
+      elements.firstPurchaseText.textContent = isFirstPurchaseJourney
+        ? "Your payment has been verified. Your First Purchase milestone will appear in My Aquarium when your account refreshes."
+        : "Your payment has been verified. You can follow this order from My Orders and keep building your aquarium journey.";
+      elements.firstPurchase.hidden = false;
+    }
     document.querySelector(".checkout-hero").hidden = true;
 
     window.scrollTo({
