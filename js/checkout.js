@@ -29,6 +29,13 @@
     placeOrderText: document.getElementById("placeOrderText"),
     placeOrderIcon: document.getElementById("placeOrderIcon"),
     policyAcceptance: document.getElementById("policyAcceptance"),
+    progressDetails: document.getElementById("checkoutProgressDetails"),
+    progressConfirmation: document.getElementById("checkoutProgressConfirmation"),
+    progressLineTwo: document.getElementById("checkoutProgressLineTwo"),
+    progressHint: document.getElementById("checkoutProgressHint"),
+    firstPurchase: document.getElementById("checkoutFirstPurchase"),
+    firstPurchaseTitle: document.getElementById("checkoutFirstPurchaseTitle"),
+    firstPurchaseText: document.getElementById("checkoutFirstPurchaseText"),
 
     confirmation: document.getElementById("orderConfirmation"),
     confirmationNumber: document.getElementById("confirmationOrderNumber"),
@@ -65,6 +72,8 @@
   let savingAddress = false;
   let shippingQuote = null;
   let shippingQuoteRequest = 0;
+  let paymentInProgress = false;
+  let paymentVerified = false;
 
   /* =========================================
      HELPERS
@@ -115,6 +124,129 @@
   function hideAlert() {
     elements.alert.textContent = "";
     elements.alert.hidden = true;
+  }
+
+  /* =========================================
+     CHECKOUT PROGRESS & FIRST-PURCHASE JOURNEY
+  ========================================= */
+
+  function getCheckoutProgressState() {
+    const name = getField("customerName");
+    const phone = getField("customerPhone").replace(/[\\s+-]/g, "");
+    const email = getField("customerEmail");
+    const addressLine1 = getField("addressLine1");
+    const city = getField("city");
+    const state = getField("state");
+    const postalCode = getField("postalCode").replace(/\\D/g, "");
+
+    const contactComplete = name.length >= 2 &&
+      /^\\d{10,15}$/.test(phone) &&
+      (!email || /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email));
+    const addressFieldsComplete = Boolean(addressLine1 && city && state && /^[1-9]\\d{5}$/.test(postalCode));
+    const deliveryComplete = addressFieldsComplete && Boolean(shippingQuote);
+    const paymentReady = deliveryComplete && elements.policyAcceptance.checked;
+
+    return { contactComplete, addressFieldsComplete, deliveryComplete, paymentReady };
+  }
+
+  function updateCheckoutProgress() {
+    const state = getCheckoutProgressState();
+    const parts = {
+      contact: document.querySelector('[data-checkout-part="contact"]'),
+      delivery: document.querySelector('[data-checkout-part="delivery"]'),
+      payment: document.querySelector('[data-checkout-part="payment"]')
+    };
+    const setPart = (element, complete, current) => {
+      if (!element) return;
+      element.classList.toggle("is-complete", complete);
+      element.classList.toggle("is-current", !complete && current);
+    };
+
+    setPart(parts.contact, state.contactComplete, !state.contactComplete);
+    setPart(parts.delivery, state.deliveryComplete, state.contactComplete && !state.deliveryComplete);
+    setPart(parts.payment, paymentVerified, paymentInProgress || state.paymentReady);
+
+    if (paymentVerified) {
+      elements.progressDetails?.classList.remove("active");
+      elements.progressDetails?.classList.add("completed");
+      elements.progressDetails?.removeAttribute("aria-current");
+      const detailNumber = elements.progressDetails?.querySelector("span");
+      if (detailNumber) detailNumber.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+      elements.progressConfirmation?.classList.add("active");
+      elements.progressConfirmation?.setAttribute("aria-current", "step");
+      elements.progressLineTwo?.classList.add("active");
+      if (elements.progressHint) elements.progressHint.textContent = "Payment verified. Your order confirmation is ready.";
+      return;
+    }
+
+    if (elements.progressDetails) {
+      elements.progressDetails.classList.add("active");
+      elements.progressDetails.classList.remove("completed");
+      elements.progressDetails.setAttribute("aria-current", "step");
+      const detailNumber = elements.progressDetails.querySelector("span");
+      if (detailNumber) detailNumber.textContent = "02";
+    }
+    elements.progressConfirmation?.classList.remove("active", "completed");
+    elements.progressConfirmation?.removeAttribute("aria-current");
+    elements.progressLineTwo?.classList.remove("active");
+
+    if (paymentInProgress) {
+      if (elements.progressHint) elements.progressHint.textContent = "Your secure payment window is opening. Complete payment to confirm your order.";
+    } else if (!state.contactComplete) {
+      if (elements.progressHint) elements.progressHint.textContent = "Step 2 of 3 · Add your name and a valid mobile number.";
+    } else if (!state.addressFieldsComplete) {
+      if (elements.progressHint) elements.progressHint.textContent = "Contact details saved · Complete your delivery address.";
+    } else if (!state.deliveryComplete) {
+      if (elements.progressHint) elements.progressHint.textContent = "Delivery details entered · Check delivery availability for your PIN code.";
+    } else if (!elements.policyAcceptance.checked) {
+      if (elements.progressHint) elements.progressHint.textContent = "Delivery is available · Review and accept the store policies to continue.";
+    } else if (elements.progressHint) {
+      elements.progressHint.textContent = "Everything is ready. Continue to secure payment.";
+    }
+  }
+
+  async function loadCheckoutCustomerJourney() {
+    try {
+      const response = await fetch(`${API_URL}/customer-auth/me`, {
+        credentials: "include",
+        headers: { Accept: "application/json" }
+      });
+      if (response.status === 401 || response.status === 403) return;
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success !== true || !result.customer) return;
+
+      isCustomerLoggedIn = true;
+      const customer = result.customer;
+      const nameField = document.getElementById("customerName");
+      const phoneField = document.getElementById("customerPhone");
+      const emailField = document.getElementById("customerEmail");
+      if (nameField && !nameField.value.trim()) nameField.value = customer.name || "";
+      if (phoneField && !phoneField.value.trim()) phoneField.value = customer.phone || "";
+      if (emailField && !emailField.value.trim()) emailField.value = customer.email || "";
+
+      try {
+        const identityResponse = await fetch(`${API_URL}/customer-identity/me`, {
+          credentials: "include",
+          headers: { Accept: "application/json" }
+        });
+        const identity = await identityResponse.json().catch(() => ({}));
+        const hasFirstPurchase = identityResponse.ok &&
+          identity.success === true &&
+          identity.onboarding?.milestones?.firstPurchaseComplete === true;
+
+        if (elements.firstPurchase && !hasFirstPurchase) {
+          elements.firstPurchaseTitle.textContent = "Your first MIZUMI order is within reach.";
+          elements.firstPurchaseText.textContent = "After your payment is verified, this order will appear in My Orders and unlock your First Purchase milestone.";
+          elements.firstPurchase.hidden = false;
+        }
+      } catch (identityError) {
+        console.warn("Customer onboarding status could not be loaded at checkout:", identityError);
+      }
+      updateCheckoutProgress();
+    } catch (error) {
+      // Guest checkout remains available when no customer session exists.
+      console.warn("Customer prefill is unavailable:", error);
+    }
   }
 
   /* =========================================
@@ -211,6 +343,7 @@
 
     document.getElementById("country").value =
       address.country || "India";
+    updateCheckoutProgress();
   }
 
   function getCurrentAddressPayload() {
@@ -526,6 +659,7 @@
     if (!shippingQuote) {
       await loadShippingQuote();
       if (!shippingQuote) {
+        updateCheckoutProgress();
         showAlert("Check delivery availability for your PIN before placing the order.");
         return;
       }
@@ -535,6 +669,8 @@
       return;
     }
     hideAlert();
+    paymentInProgress = true;
+    updateCheckoutProgress();
     setLoading(true);
     try {
       const response = await fetch(`${API_URL}/orders`, {
@@ -588,11 +724,15 @@
             showConfirmation(verification.order || order);
           } catch (verificationError) {
             console.error("Razorpay verification error:", verificationError);
+            paymentInProgress = false;
+            updateCheckoutProgress();
             showAlert(verificationError.message || "Payment verification is pending. Do not pay again; contact MIZUMI support.");
           } finally { setLoading(false); }
         },
         modal: {
           ondismiss: function () {
+            paymentInProgress = false;
+            updateCheckoutProgress();
             setLoading(false);
             showAlert("Payment was not completed. Your order remains pending; you can retry or contact MIZUMI support.");
           },
@@ -601,12 +741,16 @@
       });
       checkout.on("payment.failed", function (event) {
         console.error("Razorpay payment failed:", event?.error);
+        paymentInProgress = false;
+        updateCheckoutProgress();
         setLoading(false);
         showAlert("Payment could not be completed. Please try again using Razorpay.");
       });
       checkout.open();
     } catch (error) {
       console.error("Checkout error:", error);
+      paymentInProgress = false;
+      updateCheckoutProgress();
       showAlert(error.message || "Unable to start checkout. Please try again.");
       setLoading(false);
     }
@@ -650,12 +794,14 @@
         const routeText = packageRoutes.length > 1 ? " · " + packageRoutes.join(" · ") : "";
         elements.shippingMethod.textContent = [result.deliveryLabel, result.deliveryWindow].filter(Boolean).join(" — ") + routeText;
       }
+      updateCheckoutProgress();
     } catch (error) {
       if (requestId !== shippingQuoteRequest) return;
       shippingQuote = null;
       if (elements.shipping) elements.shipping.textContent = "Unavailable";
       if (elements.shippingMethod) elements.shippingMethod.textContent = error.message || "Live-fish delivery could not be confirmed for this PIN.";
       elements.total.textContent = formatPrice(getCartSubtotal());
+      updateCheckoutProgress();
       showAlert(error.message || "Shipping estimate unavailable. Check the PIN and try again.");
     }
   }
@@ -682,6 +828,9 @@
       "Your payment has been verified by MIZUMI. Your prepaid order is received and will be reviewed for processing." +
       deliverySummary + " Thank you for shopping with MIZUMI Aquatics.";
 
+    paymentInProgress = false;
+    paymentVerified = true;
+    updateCheckoutProgress();
     document.querySelector(".checkout-hero").hidden = true;
 
     window.scrollTo({
@@ -737,11 +886,16 @@
     renderCart();
     setupMobileNavigation();
     elements.policyAcceptance.addEventListener("change", () => {
-    if (elements.policyAcceptance.checked) {
-      elements.policyAcceptance
-        .closest(".checkout-policy")
-        .classList.remove("is-invalid");
-    }
+      if (elements.policyAcceptance.checked) {
+        elements.policyAcceptance.closest(".checkout-policy").classList.remove("is-invalid");
+      }
+      updateCheckoutProgress();
+    });
+
+    ["customerName", "customerPhone", "customerEmail", "addressLine1", "city", "state", "postalCode"].forEach(id => {
+      const field = document.getElementById(id);
+      field?.addEventListener("input", updateCheckoutProgress);
+      field?.addEventListener("change", updateCheckoutProgress);
     });
 
     if (elements.currentYear) {
@@ -770,6 +924,7 @@
     );
 
     elements.placeOrder.addEventListener("click", placeOrder);
+    updateCheckoutProgress();
     const postalCodeField = document.getElementById("postalCode");
     postalCodeField.addEventListener("change", loadShippingQuote);
     postalCodeField.addEventListener("blur", loadShippingQuote);
@@ -777,6 +932,7 @@
 
   initialize();
   loadSavedAddresses();
+  loadCheckoutCustomerJourney();
   const initialPinField = document.getElementById("postalCode");
   if (initialPinField.value.trim()) loadShippingQuote();
 })();
