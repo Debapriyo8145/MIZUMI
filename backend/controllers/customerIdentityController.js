@@ -9,6 +9,7 @@ import {
     countVerifiedCustomerEndorsements
 } from "../services/customerRecognitionService.js";
 import { serializeCustomerBadges } from "../utils/customerRecognitionRules.js";
+import { buildCustomerOnboarding } from "../utils/customerOnboarding.js";
 import {
     validateAquariumProfilePayload,
     validateAquariumShowcasePayload
@@ -25,6 +26,7 @@ const serializeIdentity = (customer, recognition) => ({
     aquariumShowcase: customer.aquariumShowcase || [],
     savedProductIds: (customer.savedProductIds || []).map(id => String(id)),
     recognition: getCustomerRecognitionPresentation(recognition),
+    onboarding: buildCustomerOnboarding(customer, recognition),
     shareToken: customer.aquariumProfile?.publicProfileEnabled
         ? customer.publicShareToken || null
         : null
@@ -70,10 +72,11 @@ export const updateMyAquariumIdentity = async (req, res) => {
         }
 
         await customer.save();
+        const recognition = await syncCustomerRecognition(customer._id);
         return res.status(200).json({
             success: true,
             message: "Your aquarium profile has been updated.",
-            ...serializeIdentity(customer)
+            ...serializeIdentity(customer, recognition)
         });
     } catch (error) {
         console.error("Update aquarium identity error:", error);
@@ -102,10 +105,13 @@ export const addAquariumShowcaseItem = async (req, res) => {
 
         customer.aquariumShowcase.push(validation.item);
         await customer.save();
+        const recognition = await syncCustomerRecognition(customer._id);
         return res.status(201).json({
             success: true,
-            message: "Aquarium setup added to your showcase.",
-            aquariumShowcase: customer.aquariumShowcase
+            message: "Aquarium setup added to your showcase. It will count toward verified recognition after review.",
+            aquariumShowcase: customer.aquariumShowcase,
+            recognition: recognition || getCustomerRecognitionPresentation(null),
+            onboarding: buildCustomerOnboarding(customer, recognition)
         });
     } catch (error) {
         console.error("Add aquarium showcase item error:", error);
@@ -136,7 +142,8 @@ export const deleteAquariumShowcaseItem = async (req, res) => {
             success: true,
             message: "Aquarium setup removed from your showcase.",
             aquariumShowcase: customer.aquariumShowcase,
-            recognition: recognition || getCustomerRecognitionPresentation(null)
+            recognition: recognition || getCustomerRecognitionPresentation(null),
+            onboarding: buildCustomerOnboarding(customer, recognition)
         });
     } catch (error) {
         console.error("Delete aquarium showcase item error:", error);
@@ -174,7 +181,8 @@ export const updateMySavedCollection = async (req, res) => {
         return res.status(200).json({
             success: true,
             savedProductIds: customer.savedProductIds.map(id => String(id)),
-            removedUnavailableCount: normalizedIds.length - customer.savedProductIds.length
+            removedUnavailableCount: normalizedIds.length - customer.savedProductIds.length,
+            onboarding: buildCustomerOnboarding(customer)
         });
     } catch (error) {
         console.error("Update saved aquarium collection error:", error);
