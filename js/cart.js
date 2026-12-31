@@ -107,10 +107,10 @@
     els.minimumTitle.textContent = satisfied ? 'Minimum purchase reached' : 'Minimum purchase requirement';
     els.minimumMessage.textContent = satisfied
       ? `Your product subtotal meets the ${moneyPrecise(minimumPurchaseAmount)} minimum.`
-      : `Your product subtotal must reach ${moneyPrecise(minimumPurchaseAmount)} to continue.`;
+      : `Add ${moneyPrecise(remaining)} in products to reach the ${moneyPrecise(minimumPurchaseAmount)} store minimum.`;
     els.minimumRemaining.textContent = satisfied
-      ? 'Shipping, handling and taxes are calculated separately.'
-      : `Add ${moneyPrecise(remaining)} more in products. Shipping, handling and taxes do not count toward the minimum.`;
+      ? 'You can review the delivery estimate at checkout.'
+      : 'Only the product subtotal counts toward the minimum; delivery and applicable taxes are shown separately.';
     els.minimumProgressFill.style.width = `${progress}%`;
     els.minimumProgress.setAttribute('aria-valuenow', String(Math.round(progress)));
     return satisfied;
@@ -121,7 +121,7 @@
     const amount = subtotal();
     els.navCount.textContent = count;
     els.countLabel.textContent = `(${count} ${count === 1 ? 'item' : 'items'})`;
-    els.subtotal.textContent = money(amount);
+    if (els.subtotal) els.subtotal.textContent = money(amount);
     // Shipping and taxes are intentionally not estimated until business rules are configured.
     els.total.textContent = money(amount);
     const minimumSatisfied = updateMinimumPurchaseUI(amount);

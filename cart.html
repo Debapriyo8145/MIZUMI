@@ -13,7 +13,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/style.css?v=20261224-02">
-  <link rel="stylesheet" href="css/cart-page.css?v=20261222-01">
+  <link rel="stylesheet" href="css/cart-page.css?v=20270101-01">
   <link rel="stylesheet" href="css/account-nav.css?v=20261222-01">
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -89,6 +89,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         <div class="cart-layout" id="cartLayout">
           <section class="cart-items-panel" aria-label="Items in your shopping bag">
+                        <div class="cart-saved-note" role="status">
+              <i class="fa-regular fa-floppy-disk" aria-hidden="true"></i>
+              <span><strong>Your bag is saved in this browser.</strong> Prices and availability are refreshed from the current catalogue when you return.</span>
+            </div>
             <div class="cart-table-head"><span>PRODUCT</span><span>PRICE</span><span>QUANTITY</span><span>TOTAL</span></div>
             <div id="cartItemsList" class="cart-items-list" aria-live="polite"></div>
             <div class="cart-panel-bottom">
@@ -99,29 +103,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
           <aside class="cart-summary-card" aria-label="Order summary">
             <div class="cart-summary-heading"><span class="eyebrow">THE DETAILS</span><h3>Order summary</h3></div>
-            <div class="cart-summary-row"><span>Subtotal</span><strong id="cartSubtotal">₹0</strong></div>
             <div class="cart-minimum-purchase" id="cartMinimumPurchase" hidden aria-live="polite">
               <div class="cart-minimum-purchase-copy"><strong id="cartMinimumPurchaseTitle">Minimum purchase requirement</strong><span id="cartMinimumPurchaseMessage"></span></div>
               <div class="cart-minimum-progress" role="progressbar" id="cartMinimumProgress" aria-label="Minimum purchase progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="cartMinimumProgressFill"></span></div>
               <small id="cartMinimumPurchaseRemaining"></small>
             </div>
-            <div class="cart-summary-row"><span>Shipping</span><span class="cart-summary-muted">Calculated later</span></div>
-            <div class="cart-summary-row"><span>Taxes</span><span class="cart-summary-muted">If applicable</span></div>
-            <div class="cart-summary-total"><span>Estimated total</span><strong id="cartEstimatedTotal">₹0</strong></div>
-            <p class="cart-summary-caption">Final delivery charges and applicable taxes will be confirmed with you before dispatch.</p>
+            <div class="cart-summary-row"><span>Delivery</span><span class="cart-summary-muted">Estimated at checkout</span></div>
+            <div class="cart-summary-row"><span>Taxes</span><span class="cart-summary-muted">Shown before payment, if applicable</span></div>
+            <div class="cart-summary-total"><span>Product subtotal</span><strong id="cartEstimatedTotal">₹0</strong></div>
+            <p class="cart-summary-caption">Enter your PIN at checkout to see the estimated delivery charge. Any applicable charges are shown before you pay.</p>
             <button type="button" class="cart-checkout-btn" id="cartCheckoutBtn" disabled>Continue to checkout <i class="fa-solid fa-arrow-right"></i></button>
-            <div class="cart-payment-note"><i class="fa-solid fa-lock"></i><span>Secure checkout will be available when online payments are connected.</span></div>
+            <div class="cart-payment-note"><i class="fa-solid fa-lock"></i><span>Pay online through Razorpay at checkout. Your order is confirmed after MIZUMI verifies the payment.</span></div>
             <div class="cart-summary-help"><i class="fa-regular fa-circle-question"></i><p>Need help choosing the right fish or equipment? <a href="contact.html">Talk to our team.</a></p></div>
           </aside>
         </div>
 
         <section class="cart-empty-state" id="cartEmptyState" hidden>
           <div class="cart-empty-icon"><i class="fa-solid fa-basket-shopping"></i></div>
-          <span class="eyebrow">NOTHING IN THE BAG — YET</span>
-          <h2>Your next aquatic favourite<br><em>is waiting to be found.</em></h2>
-          <p>Explore freshwater fish, aquatic plants and aquarium essentials selected for your setup.</p>
-          <a href="shop.html" class="cart-primary-link">Explore the shop <i class="fa-solid fa-arrow-right"></i></a>
-          <div class="cart-empty-footnote">A thoughtful aquarium begins with a thoughtful selection.</div>
+          <span class="eyebrow">YOUR NEXT AQUARIUM PROJECT</span>
+          <h2>Your aquarium’s next addition<br><em>starts here.</em></h2>
+          <p>Browse freshwater fish, aquatic plants and essentials, then add the pieces that suit your setup. Your selection will be gathered here for review.</p>
+          <a href="shop.html" class="cart-primary-link">Explore the collection <i class="fa-solid fa-arrow-right"></i></a>
+          <div class="cart-empty-footnote">Choose at your own pace. You can review or remove items before checkout.</div>
         </section>
 
         <div class="cart-live-note" id="cartLiveNote">
@@ -164,7 +167,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <div class="cart-feedback" id="cartFeedback" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="js/cart.js?v=20261224-02"></script>
+  <script src="js/cart.js?v=20270101-01"></script>
   <script src="js/wishlist-nav.js?v=20261222-01"></script>
   <script src="js/account-nav.js?v=20261224-02"></script>
 <script src="js/store-settings.js?v=20261224-02" defer></script>
