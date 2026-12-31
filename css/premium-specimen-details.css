@@ -25,7 +25,7 @@
 .premium-specimen-page [hidden]{display:none!important}
 
 /* Own collection navigation and footer */
-.premium-specimen-page>.ps-nav{position:relative;z-index:20}
+
 .premium-specimen-page>.footer{
   padding:65px 0 20px;
   border:0;
