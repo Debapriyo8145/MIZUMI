@@ -77,6 +77,20 @@ async function reserveEarlySupporterSequence(customerId) {
     }
 }
 
+export async function countVerifiedCustomerEndorsements(recipientCustomerId) {
+    const endorsements = await CustomerHelpfulEndorsement.find({
+        recipientCustomer: recipientCustomerId
+    }).select("endorserCustomer").lean();
+    const endorserIds = [...new Set(endorsements.map(item => String(item.endorserCustomer)).filter(Boolean))];
+    if (!endorserIds.length) return 0;
+
+    return Customer.countDocuments({
+        _id: { $in: endorserIds },
+        accountStatus: "active",
+        emailVerified: true
+    });
+}
+
 export async function syncCustomerRecognition(customerId, { assignEarlySupporter = false } = {}) {
     if (!customerId) return null;
 
@@ -121,9 +135,7 @@ export async function syncCustomerRecognition(customerId, { assignEarlySupporter
     const approvedAquariumContributions = (customer.aquariumShowcase || [])
         .filter(item => item.verificationStatus === "approved" && item.verifiedAt)
         .length;
-    const helpfulEndorsements = await CustomerHelpfulEndorsement.countDocuments({
-        recipientCustomer: customer._id
-    });
+    const helpfulEndorsements = await countVerifiedCustomerEndorsements(customer._id);
 
     const eligibleKeys = resolveCustomerBadgeKeys({
         hasQualifyingPurchase,
