@@ -2900,3 +2900,49 @@
         max-width: none;
     }
 }
+
+
+/* CUSTOMER AQUARIUM IDENTITY */
+.aquarium-profile-form{max-width:760px}
+.aquarium-profile-form textarea,.aquarium-showcase-form textarea{width:100%;min-height:82px;padding:12px 14px;border:1px solid var(--account-border);border-radius:10px;background:#fff;color:var(--account-ink);font:400 13px/1.6 var(--body)}
+.aquarium-profile-form textarea:focus,.aquarium-showcase-form textarea:focus{outline:0;border-color:var(--account-sage);box-shadow:0 0 0 3px rgba(120,148,123,.12)}
+.aquarium-choice-field{margin:20px 0 24px;padding:0;border:0}
+.aquarium-choice-field legend{margin-bottom:5px;color:var(--account-forest);font-size:13px;font-weight:800}
+.aquarium-choice-field>p{margin:0 0 12px;color:var(--account-muted);font-size:11px;line-height:1.6}
+.aquarium-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.aquarium-choice{display:flex;align-items:center;min-height:42px;padding:9px 11px;border:1px solid var(--account-border);border-radius:9px;background:#fff;color:var(--account-ink);font-size:11px;cursor:pointer}
+.aquarium-choice input{width:15px;height:15px;margin:0 9px 0 0;accent-color:var(--account-forest)}
+.aquarium-choice:has(input:checked){border-color:#91a992;background:#f2f6f0;color:var(--account-forest);font-weight:700}
+.aquarium-share-panel{margin:22px 0;padding:17px;border:1px solid #dfe7dc;border-radius:12px;background:#f7f9f5}
+.aquarium-share-toggle{display:flex;align-items:flex-start;gap:11px;cursor:pointer}
+.aquarium-share-toggle input{width:17px;height:17px;margin-top:3px;accent-color:var(--account-forest)}
+.aquarium-share-toggle span{display:grid;gap:4px}
+.aquarium-share-toggle strong{color:var(--account-forest);font-size:12px}
+.aquarium-share-toggle small,.aquarium-privacy-note{color:var(--account-muted);font-size:10px;line-height:1.65}
+.aquarium-share-link-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0 8px 28px}
+.aquarium-share-link-row a{color:var(--account-forest);font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.aquarium-privacy-note{display:block;margin-left:28px}
+.aquarium-secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:37px;padding:9px 13px;border:1px solid #cfd9cd;border-radius:999px;background:#fff;color:var(--account-forest);font-size:10px;font-weight:800;text-decoration:none}
+.aquarium-secondary-button:hover{border-color:var(--account-forest);background:#f0f4ed;color:var(--account-forest)}
+.aquarium-secondary-button:disabled{opacity:.45;cursor:not-allowed}
+.aquarium-collection-panel{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:30px 0;padding:19px 20px;border:1px solid var(--account-border);border-radius:13px;background:#fff}
+.aquarium-collection-panel h3,.aquarium-showcase-heading h3{margin:5px 0;color:var(--account-forest);font:600 26px/1.1 var(--heading)}
+.aquarium-collection-panel p,.aquarium-showcase-heading p{margin:6px 0 0;color:var(--account-muted);font-size:11px;line-height:1.65}
+.aquarium-showcase-section{margin-top:33px;padding-top:28px;border-top:1px solid var(--account-border)}
+.aquarium-showcase-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
+.aquarium-showcase-limit{padding:7px 10px;border-radius:999px;background:var(--account-sage-light);color:var(--account-forest);font-size:10px;font-weight:800;white-space:nowrap}
+.aquarium-showcase-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px;margin-bottom:24px;padding:18px;border:1px solid var(--account-border);border-radius:12px;background:#fbfcfa}
+.aquarium-showcase-form .account-field:nth-child(3),.aquarium-showcase-form .account-field:nth-child(4),.aquarium-showcase-form .account-message,.aquarium-showcase-form button{grid-column:1/-1}
+.aquarium-showcase-form .account-submit{width:max-content;min-width:150px}
+.aquarium-showcase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.aquarium-showcase-card{overflow:hidden;border:1px solid var(--account-border);border-radius:12px;background:#fff}
+.aquarium-showcase-image{width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--account-ivory)}
+.aquarium-showcase-card-body{padding:13px}
+.aquarium-showcase-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.aquarium-showcase-card h4{margin:0;color:var(--account-forest);font-size:13px;font-weight:800}
+.aquarium-showcase-type{display:inline-block;margin-top:5px;color:var(--account-sage);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.aquarium-showcase-card p{margin:8px 0 0;color:var(--account-muted);font-size:10px;line-height:1.65;white-space:pre-line}
+.aquarium-showcase-remove{flex:0 0 auto;padding:4px 7px;border:0;border-radius:7px;background:#f7efed;color:#9b655b;font-size:9px;font-weight:700}
+.aquarium-showcase-empty{grid-column:1/-1;padding:23px;border:1px dashed var(--account-border);border-radius:10px;color:var(--account-muted);font-size:11px;text-align:center}
+@media(max-width:700px){.aquarium-collection-panel{align-items:flex-start;flex-direction:column}.aquarium-showcase-form,.aquarium-showcase-grid{grid-template-columns:1fr}.aquarium-choice-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.aquarium-choice-grid{grid-template-columns:1fr}.aquarium-share-link-row,.aquarium-privacy-note{margin-left:0}.aquarium-showcase-heading{flex-direction:column}}

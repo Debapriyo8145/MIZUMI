@@ -307,6 +307,7 @@ function toggleHomepageWishlist(productId) {
         : [...wishlist, id];
 
     localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
+    window.mizumiCustomerCollection?.sync({ merge: false });
     if (!alreadySaved) window.mizumiAnalytics?.trackAddToWishlist(product);
     updateWishlistCount();
     renderHomepageSections();
@@ -324,6 +325,12 @@ window.addEventListener("storage", event => {
         updateWishlistCount();
         renderHomepageSections();
     }
+});
+
+window.addEventListener("mizumi:customer-collection-synced", () => {
+    wishlist = loadStoredWishlist();
+    updateWishlistCount();
+    renderHomepageSections();
 });
 
 

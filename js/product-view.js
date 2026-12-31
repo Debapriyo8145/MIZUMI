@@ -517,6 +517,7 @@ function toggleProductWishlist() {
         : [...wishlist, productId];
 
     saveWishlist(updated);
+    window.mizumiCustomerCollection?.sync({ merge: false });
     if (!alreadySaved) window.mizumiAnalytics?.trackAddToWishlist(currentProduct);
     renderWishlistState();
     showToast(alreadySaved ? "Removed from your wishlist." : "Saved to your wishlist.");
@@ -527,6 +528,8 @@ $("productWishlistButton").addEventListener("click", toggleProductWishlist);
 window.addEventListener("storage", event => {
     if (event.key === WISHLIST_KEY) renderWishlistState();
 });
+
+window.addEventListener("mizumi:customer-collection-synced", () => renderWishlistState());
 
 function addProductToCart() {
     if (!currentProduct || Number(currentProduct.stock) <= 0) return;

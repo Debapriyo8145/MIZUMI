@@ -341,6 +341,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                                 My Profile
                             </button>
 
+                            <button type="button" class="dashboard-menu-item" data-section="aquariumSection">
+                                <i class="fa-solid fa-fish-fins"></i> My Aquarium
+                            </button>
+
                             <button type="button" class="dashboard-menu-item" data-section="ordersSection">
                                 <i class="fa-solid fa-box"></i>
                                 My Orders
@@ -399,6 +403,120 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                                 </button>
 
                             </form>
+                        </section>
+
+                        <!-- CUSTOMER AQUARIUM IDENTITY -->
+                        <section class="dashboard-section hidden" id="aquariumSection">
+                            <div class="dashboard-heading">
+                                <span class="eyebrow">YOUR AQUARIUM SPACE</span>
+                                <h2>Make it yours.</h2>
+                                <p>Tell us what you enjoy keeping, save your favourite categories and share your aquarium setups when you are ready.</p>
+                            </div>
+                            <form id="aquariumProfileForm" class="dashboard-form aquarium-profile-form">
+                                <div class="account-field">
+                                    <label for="aquariumDisplayName">Aquarium display name</label>
+                                    <input type="text" id="aquariumDisplayName" maxlength="60" placeholder="How should other aquarists know you?">
+                                    <small>This name appears on your public aquarium profile if you enable sharing.</small>
+                                </div>
+                                <div class="account-field">
+                                    <label for="aquariumBio">A little about your aquarium interests</label>
+                                    <textarea id="aquariumBio" rows="3" maxlength="250" placeholder="Tell us about the aquariums you enjoy creating..."></textarea>
+                                </div>
+                                <div class="account-field">
+                                    <label for="aquariumExperience">Your experience level</label>
+                                    <select id="aquariumExperience">
+                                        <option value="">Choose an experience level</option>
+                                        <option value="beginner">Just getting started</option>
+                                        <option value="intermediate">Learning and experimenting</option>
+                                        <option value="experienced">Experienced aquarist</option>
+                                        <option value="advanced">Advanced hobbyist</option>
+                                    </select>
+                                </div>
+                                <fieldset class="aquarium-choice-field">
+                                    <legend>What do you enjoy browsing?</legend>
+                                    <p>Choose the categories that interest you. You can change these any time.</p>
+                                    <div class="aquarium-choice-grid">
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumFavoriteCategory" value="fish"><span>Freshwater fish</span></label>
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumFavoriteCategory" value="plants"><span>Aquatic plants</span></label>
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumFavoriteCategory" value="invertebrates"><span>Shrimp &amp; invertebrates</span></label>
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumFavoriteCategory" value="equipment"><span>Equipment</span></label>
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumFavoriteCategory" value="food"><span>Fish food</span></label>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="aquarium-choice-field">
+                                    <legend>Which aquarium styles feel like you?</legend>
+                                    <p>Select any that match your interests.</p>
+                                    <div class="aquarium-choice-grid">
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumStyle" value="planted"><span>Planted tanks</span></label>
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumStyle" value="community"><span>Community tanks</span></label>
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumStyle" value="goldfish"><span>Goldfish</span></label>
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumStyle" value="nano"><span>Nano aquariums</span></label>
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumStyle" value="aquascape"><span>Aquascaping</span></label>
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumStyle" value="shrimp"><span>Shrimp tanks</span></label>
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumStyle" value="biotope"><span>Biotope setups</span></label>
+                                        <label class="aquarium-choice"><input type="checkbox" name="aquariumStyle" value="other"><span>Other styles</span></label>
+                                    </div>
+                                </fieldset>
+                                <div class="aquarium-share-panel">
+                                    <label class="aquarium-share-toggle" for="aquariumPublicEnabled">
+                                        <input type="checkbox" id="aquariumPublicEnabled">
+                                        <span><strong>Make my aquarium profile public</strong><small>Anyone with your unique link can see the display name, bio, interests and showcase setups entered here.</small></span>
+                                    </label>
+                                    <div class="aquarium-share-link-row">
+                                        <a href="#" id="aquariumShareLink" class="hidden" target="_blank" rel="noopener noreferrer">Open my public aquarium profile</a>
+                                        <button type="button" id="copyAquariumShare" class="aquarium-secondary-button" disabled>Copy share link</button>
+                                    </div>
+                                    <small class="aquarium-privacy-note">Your email, mobile number, saved addresses, orders and account details are never included in the public profile. Turn sharing off to revoke the link.</small>
+                                </div>
+                                <div id="aquariumProfileMessage" class="account-message" role="status" aria-live="polite"></div>
+                                <button type="submit" class="account-submit" id="aquariumProfileSave">Save aquarium profile <i class="fa-solid fa-arrow-right"></i></button>
+                            </form>
+                            <section class="aquarium-collection-panel">
+                                <div>
+                                    <span class="eyebrow">YOUR SAVED COLLECTION</span>
+                                    <h3>Keep your favourites together.</h3>
+                                    <p id="aquariumSavedCount">Your saved products can sync with this account when you are signed in.</p>
+                                </div>
+                                <a href="wishlist.html" class="aquarium-secondary-button">View wishlist <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            </section>
+                            <section class="aquarium-showcase-section">
+                                <div class="aquarium-showcase-heading">
+                                    <div>
+                                        <span class="eyebrow">YOUR AQUARIUM SHOWCASE</span>
+                                        <h3>Setups you are proud of.</h3>
+                                        <p>Add up to six aquarium setups. Only visible on your public profile when sharing is enabled.</p>
+                                    </div>
+                                    <span class="aquarium-showcase-limit" id="aquariumShowcaseCount">0 / 6</span>
+                                </div>
+                                <form id="aquariumShowcaseForm" class="aquarium-showcase-form">
+                                    <div class="account-field">
+                                        <label for="aquariumSetupTitle">Setup name</label>
+                                        <input type="text" id="aquariumSetupTitle" maxlength="70" placeholder="For example, my planted community tank" required>
+                                    </div>
+                                    <div class="account-field">
+                                        <label for="aquariumSetupType">Setup style</label>
+                                        <select id="aquariumSetupType" required>
+                                            <option value="planted">Planted tank</option><option value="community">Community tank</option>
+                                            <option value="goldfish">Goldfish</option><option value="nano">Nano aquarium</option>
+                                            <option value="aquascape">Aquascape</option><option value="shrimp">Shrimp tank</option>
+                                            <option value="biotope">Biotope</option><option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="account-field">
+                                        <label for="aquariumSetupImage">Photo URL <span>(optional, HTTPS)</span></label>
+                                        <input type="url" id="aquariumSetupImage" maxlength="800" placeholder="https://...">
+                                    </div>
+                                    <div class="account-field">
+                                        <label for="aquariumSetupDescription">Short description <span>(optional)</span></label>
+                                        <textarea id="aquariumSetupDescription" rows="2" maxlength="280" placeholder="What would you like people to know about this setup?"></textarea>
+                                    </div>
+                                    <div id="aquariumShowcaseMessage" class="account-message" role="status" aria-live="polite"></div>
+                                    <button type="submit" id="aquariumShowcaseAdd" class="account-submit">Add setup <i class="fa-solid fa-plus"></i></button>
+                                </form>
+                                <div id="aquariumShowcaseList" class="aquarium-showcase-grid" aria-live="polite">
+                                    <p class="aquarium-showcase-empty">Your aquarium setups will appear here.</p>
+                                </div>
+                            </section>
                         </section>
 
                         <!-- CUSTOMER ORDER HISTORY -->
@@ -697,7 +815,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </footer>
 
     <script src="js/api-config.js?v=20261224-01"></script>
-    <script src="js/account.js?v=20261224-06"></script>
+    <script src="js/customer-collection-sync.js?v=20270101-02"></script>
+    <script src="js/account.js?v=20270101-02"></script>
     <script src="js/wishlist-nav.js?v=20261222-01"></script>
     <script src="js/account-nav.js?v=20261224-02"></script>
 

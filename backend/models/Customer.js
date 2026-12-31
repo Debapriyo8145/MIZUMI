@@ -62,6 +62,40 @@ const addressSchema = new mongoose.Schema(
 );
 
 
+/* -------------------- CUSTOMER AQUARIUM IDENTITY -------------------- */
+
+const aquariumProfileSchema = new mongoose.Schema({
+    displayName: { type: String, trim: true, maxlength: 60, default: "" },
+    bio: { type: String, trim: true, maxlength: 250, default: "" },
+    experienceLevel: {
+        type: String,
+        enum: ["", "beginner", "intermediate", "experienced", "advanced"],
+        default: ""
+    },
+    favoriteCategories: {
+        type: [String],
+        enum: ["fish", "plants", "invertebrates", "equipment", "food"],
+        default: []
+    },
+    aquariumStyles: {
+        type: [String],
+        enum: ["planted", "community", "goldfish", "nano", "aquascape", "shrimp", "biotope", "other"],
+        default: []
+    },
+    publicProfileEnabled: { type: Boolean, default: false }
+}, { _id: false });
+
+const aquariumShowcaseSchema = new mongoose.Schema({
+    title: { type: String, required: true, trim: true, minlength: 2, maxlength: 70 },
+    setupType: {
+        type: String,
+        required: true,
+        enum: ["planted", "community", "goldfish", "nano", "aquascape", "shrimp", "biotope", "other"]
+    },
+    description: { type: String, trim: true, maxlength: 280, default: "" },
+    imageUrl: { type: String, trim: true, maxlength: 800, default: "" }
+}, { timestamps: true });
+
 /* -------------------- CUSTOMER SCHEMA -------------------- */
 
 const customerSchema = new mongoose.Schema(
@@ -103,6 +137,37 @@ const customerSchema = new mongoose.Schema(
                 validator: addresses => addresses.length <= 2,
                 message: "A maximum of two delivery addresses is allowed."
             }
+        },
+
+        aquariumProfile: {
+            type: aquariumProfileSchema,
+            default: () => ({})
+        },
+
+        aquariumShowcase: {
+            type: [aquariumShowcaseSchema],
+            default: [],
+            validate: {
+                validator: items => items.length <= 6,
+                message: "You can add up to six aquarium showcase items."
+            }
+        },
+
+        savedProductIds: {
+            type: [{
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "Product"
+            }],
+            default: [],
+            validate: {
+                validator: ids => ids.length <= 100 && new Set(ids.map(id => String(id))).size === ids.length,
+                message: "A saved collection can contain up to 100 unique products."
+            }
+        },
+
+        publicShareToken: {
+            type: String,
+            select: false
         },
 
         accountStatus: {
@@ -180,6 +245,7 @@ const customerSchema = new mongoose.Schema(
         toJSON: {
             transform: (doc, ret) => {
                 delete ret.password;
+                delete ret.publicShareToken;
                 delete ret.__v;
                 return ret;
             }
@@ -187,6 +253,7 @@ const customerSchema = new mongoose.Schema(
         toObject: {
             transform: (doc, ret) => {
                 delete ret.password;
+                delete ret.publicShareToken;
                 delete ret.__v;
                 return ret;
             }
@@ -199,6 +266,7 @@ const customerSchema = new mongoose.Schema(
 
 customerSchema.index({ createdAt: -1 });
 customerSchema.index({ name: 1 });
+customerSchema.index({ publicShareToken: 1 }, { unique: true, sparse: true });
 
 
 /* -------------------- EXPORT MODEL -------------------- */

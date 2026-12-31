@@ -624,6 +624,24 @@ function updateShopWishlistCount() {
     });
 }
 
+window.addEventListener("mizumi:customer-collection-synced", event => {
+    const ids = Array.isArray(event.detail?.productIds)
+        ? event.detail.productIds.map(String)
+        : readShopStorage(MIZUMI_SHOP_CONFIG.wishlistStorageKey).map(String);
+    shopState.wishlist = ids;
+    updateShopWishlistCount();
+
+    document.querySelectorAll("[data-shop-wishlist]").forEach(button => {
+        const isSaved = ids.includes(String(button.dataset.shopWishlist));
+        button.classList.toggle("is-saved", isSaved);
+        button.setAttribute("aria-pressed", String(isSaved));
+        button.setAttribute("aria-label", isSaved ? "Remove from wishlist" : "Add to wishlist");
+        button.innerHTML = isSaved
+            ? '<i class="fa-solid fa-heart" aria-hidden="true"></i>'
+            : '<i class="fa-regular fa-heart" aria-hidden="true"></i>';
+    });
+});
+
 
 function renderShopCart() {
     try {
@@ -1148,6 +1166,7 @@ function initShopPage() {
                 MIZUMI_SHOP_CONFIG.wishlistStorageKey,
                 JSON.stringify(shopState.wishlist)
             );
+            window.mizumiCustomerCollection?.sync({ merge: false });
 
             if (shopState.wishlist.includes(id)) {
                 const wishProduct = shopProducts.find(item => item.id === id);
