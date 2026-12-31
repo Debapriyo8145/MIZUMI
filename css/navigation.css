@@ -1,0 +1,43 @@
+/* MIZUMI Aquatics — shared storefront navigation.
+   Homepage navigation is the visual source of truth. */
+.main-nav{position:sticky;top:0;z-index:1050;width:100%;background:rgba(245,237,220,.97);border-bottom:1px solid var(--border,#E5DCCB);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.main-nav .nav-inner{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.main-nav .brand{display:flex;align-items:center;flex:0 0 auto;gap:11px}
+.main-nav .brand-logo{display:block;width:clamp(100px,10vw,150px);max-height:60px;height:auto;object-fit:contain;object-position:left center}
+.main-nav .nav-links{display:flex;align-items:center;gap:29px;margin:0;padding:0;list-style:none}
+.main-nav .nav-links li{margin:0;padding:0}
+.main-nav .nav-links a{display:inline-flex;align-items:center;min-height:44px;color:#425149;font-size:12px;font-weight:600;line-height:1.3;text-decoration:none;transition:color 180ms ease}
+.main-nav .nav-links a:hover{color:var(--sage,#A83F27)}
+.main-nav .nav-links a.active,.main-nav .nav-links a[aria-current=page]{color:var(--forest,#23452F);font-weight:700;text-decoration:none}
+.main-nav .nav-actions{display:flex;align-items:center;gap:19px}
+.main-nav .nav-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;padding:5px;border:0;border-radius:50%;background:transparent;color:var(--forest,#23452F);font-size:17px;line-height:1;text-decoration:none;cursor:pointer;transition:color 180ms ease,background-color 180ms ease}
+.main-nav .nav-icon:hover,.main-nav .nav-icon.is-current{color:var(--forest,#23452F);background:rgba(35,69,47,.07)}
+.main-nav .cart-count,.main-nav .cart-nav-count,.main-nav .wishlist-nav-count{position:absolute;top:-3px;right:-4px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:50px;background:var(--mz-accent,#FF7A59);color:var(--forest-dark,#193724);font-size:9px;font-weight:700;line-height:1}
+.main-nav .mobile-toggle{display:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--forest,#23452F);font-size:21px}
+.main-nav .nav-icon:focus-visible,.main-nav .mobile-toggle:focus-visible,.main-nav .nav-links a:focus-visible{outline:2px solid var(--mz-accent,#FF7A59);outline-offset:3px}
+.main-nav .mobile-home-link{display:none}
+
+/* Premium specimens use a different legacy header structure but the same visual system. */
+.ps-nav{position:sticky;top:0;z-index:1050;min-height:82px;height:auto;padding:0 4%;background:rgba(245,237,220,.97);border-bottom:1px solid var(--border,#E5DCCB);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ps-nav nav{display:flex;align-items:center;gap:29px}
+.ps-nav nav a{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0!important;color:#425149;font-size:12px;font-weight:600;text-decoration:none}
+.ps-nav nav a:hover,.ps-nav nav a.active,.ps-nav nav a[aria-current=page]{color:var(--forest,#23452F)}
+.ps-nav .ps-brand img{width:clamp(100px,10vw,150px);max-height:60px}
+@media(max-width:991px){.main-nav .nav-links{gap:15px}.main-nav .nav-links a{font-size:10px}.main-nav .brand-logo{width:clamp(105px,14vw,130px);max-height:54px}}
+@media(max-width:767px){
+ .main-nav .nav-inner{min-height:70px;gap:8px}.main-nav .mobile-toggle{display:none}.main-nav .brand-logo{width:clamp(95px,26vw,115px);max-height:45px}.main-nav .nav-actions{gap:6px}.main-nav .nav-icon{width:40px;height:40px;font-size:15px}
+ .main-nav .nav-links,.main-nav .nav-links.show{position:fixed!important;top:auto!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;left:12px!important;z-index:3000!important;display:flex!important;flex-direction:row!important;align-items:stretch!important;justify-content:space-around!important;gap:2px!important;width:auto!important;max-width:620px;max-height:none!important;margin:0 auto!important;padding:8px 6px!important;overflow-x:auto!important;overflow-y:hidden!important;list-style:none!important;border:1px solid rgba(255,255,255,.95)!important;border-radius:21px!important;background:#edf1eb!important;box-shadow:8px 8px 20px rgba(37,53,47,.17),-8px -8px 20px rgba(255,255,255,.98)!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .main-nav .nav-links::-webkit-scrollbar{display:none}
+ .main-nav .nav-links li{display:flex!important;flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;border:0!important}
+ .main-nav .nav-links li a{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:0!important;min-height:58px!important;width:100%!important;padding:6px 3px!important;border:1px solid transparent!important;border-radius:14px!important;background:transparent!important;color:#5f6c61!important;font-size:8px!important;font-weight:600!important;line-height:1.15!important;text-align:center!important;text-decoration:none!important;white-space:normal!important;overflow-wrap:anywhere;box-shadow:none!important}
+ .main-nav .nav-links li a:before{display:block;flex:0 0 auto;font-family:"Font Awesome 6 Free";font-size:15px;font-weight:900;line-height:1;content:"\f015"}
+ .main-nav .nav-links a[href="shop.html"]:before{content:"\f54e"}.main-nav .nav-links a[href*="category=fish"]:before{content:"\f578"}.main-nav .nav-links a[href*="category=plants"]:before{content:"\f4d8"}.main-nav .nav-links a[href*="category=equipment"]:before{content:"\f013"}.main-nav .nav-links a[href*="category=food"]:before{content:"\f2e7"}.main-nav .nav-links a[href="premium-specimens.html"]:before{content:"\f3a5"}.main-nav .nav-links a[href="services.html"]:before,.main-nav .nav-links a[href="index.html#services"]:before{content:"\f0ad"}.main-nav .nav-links a[href="about.html"]:before{content:"\f05a"}.main-nav .nav-links a[href="contact.html"]:before,.main-nav .nav-links a[href="index.html#contact"]:before{content:"\f0e0"}.main-nav .nav-links a[href="account.html"]:before{content:"\f007"}.main-nav .nav-links a[href="wishlist.html"]:before{content:"\f004"}.main-nav .nav-links a[href="cart.html"]:before{content:"\f07a"}
+ .main-nav .nav-links li a.active,.main-nav .nav-links li a[aria-current=page]{color:#23452F!important;background:#e6ece4!important;border-color:rgba(255,255,255,.95)!important;box-shadow:inset 3px 3px 7px rgba(37,53,47,.15),inset -3px -3px 7px rgba(255,255,255,.98)!important}
+ .main-nav .mobile-home-link{display:flex!important}
+ .ps-nav{min-height:70px;padding:10px 4%}.ps-nav nav{order:3;width:100%;justify-content:space-around;gap:2px;margin:8px 0 0;padding:8px 6px;border:1px solid rgba(255,255,255,.95);border-radius:21px;background:#edf1eb}
+ .ps-nav nav a{flex:1 1 0;flex-direction:column;justify-content:center;gap:5px;min-width:0;min-height:58px;padding:6px 3px;border-radius:14px;color:#5f6c61;font-size:8px;line-height:1.15;text-align:center;white-space:normal}
+ .ps-nav nav a:before{font-family:"Font Awesome 6 Free";font-size:15px;font-weight:900;content:"\f015"}.ps-nav nav a[href="premium-specimens.html"]:before{content:"\f3a5"}.ps-nav nav a[href="shop.html"]:before{content:"\f54e"}.ps-nav nav a[href="services.html"]:before{content:"\f0ad"}.ps-nav nav a[href="contact.html"]:before{content:"\f0e0"}.ps-nav nav a.active,.ps-nav nav a[aria-current=page]{background:#e6ece4;color:#23452F}
+ body:has(.main-nav),body:has(.ps-nav){padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){.main-nav .nav-actions{gap:4px}.main-nav .brand-logo{width:95px;max-height:40px}}
+@media(prefers-reduced-motion:reduce){.main-nav .nav-links a,.main-nav .nav-icon,.ps-nav nav a{transition:none!important}}
