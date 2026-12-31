@@ -6,7 +6,7 @@
 html.admin-dark-theme {
     color-scheme: dark;
     --forest: #d5e7d8;
-    --forest-dark: #102e28;
+    --forest-dark: #193724;
     --sage: #a5bd9b;
     --sage-light: #263b31;
     --ivory: #151d19;
@@ -286,7 +286,7 @@ html.admin-dark-theme .sidebar-backdrop {
 
 .appearance-control-copy strong {
     display: block;
-    color: #173d35;
+    color: #23452F;
     font-size: 12px;
 }
 
@@ -306,9 +306,9 @@ html.admin-dark-theme .sidebar-backdrop {
     gap: 9px;
     min-height: 42px;
     padding: 0 16px;
-    border: 1px solid #173d35;
+    border: 1px solid #23452F;
     border-radius: 9px;
-    background: #173d35;
+    background: #23452F;
     color: #fff;
     font: 700 11px "DM Sans", sans-serif;
     cursor: pointer;
@@ -395,7 +395,7 @@ html.admin-dark-theme .business-insights-heading .insights-range-switch button {
 
 html.admin-dark-theme .business-insights-heading .insights-range-switch button.active {
     background: #dce8d5;
-    color: #173d35;
+    color: #23452F;
 }
 
 /* Announcement editor heading and utility buttons */

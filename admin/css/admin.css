@@ -4,17 +4,17 @@
 ===================================================== */
 
 :root {
-    --forest: #173d35;
-    --forest-dark: #102e28;
-    --sage: #78947b;
-    --sage-light: #e5ebdf;
-    --ivory: #f8f7f1;
-    --cream: #eeede2;
+    --forest: #23452F;
+    --forest-dark: #193724;
+    --sage: #B4472F;
+    --sage-light: #EBE2CF;
+    --ivory: #F5EDDC;
+    --cream: #EEE4CE;
     --white: #ffffff;
-    --ink: #25352f;
+    --ink: #1D3525;
     --muted: #78817a;
     --border: #e8e9e1;
-    --gold: #b59a68;
+    --gold: #FF7A59;
 
     --heading: "Cormorant Garamond", serif;
     --body: "DM Sans", sans-serif;
@@ -136,7 +136,7 @@ body {
     font-weight: 700;
     letter-spacing: 3px;
     text-transform: uppercase;
-    color: #c6d8b9;
+    color: #E9DFC9;
 }
 
 .eyebrow::before {
@@ -156,7 +156,7 @@ body {
 
 .visual-message h1 em {
     display: block;
-    color: #c4d6b5;
+    color: #E9DFC9;
     font-weight: 500;
 }
 

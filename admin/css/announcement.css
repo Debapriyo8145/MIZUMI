@@ -19,7 +19,7 @@
 
 .announcement-heading h1 {
     margin: 8px 0 8px;
-    color: var(--ink, #25352f);
+    color: var(--ink, #1D3525);
     font-family: "Cormorant Garamond", serif;
     font-size: clamp(42px, 5vw, 58px);
     font-weight: 600;
@@ -27,7 +27,7 @@
 }
 
 .announcement-heading h1 span {
-    color: var(--sage, #78947b);
+    color: var(--sage, #B4472F);
 }
 
 .announcement-heading p {
@@ -86,7 +86,7 @@
 
 .announcement-panel-heading h2 {
     margin: 7px 0 5px;
-    color: var(--ink, #25352f);
+    color: var(--ink, #1D3525);
     font-family: "Cormorant Garamond", serif;
     font-size: 31px;
     font-weight: 600;
@@ -102,7 +102,7 @@
     padding: 9px 13px;
     border: 1px solid var(--border, #e8e9e1);
     background: #fff;
-    color: var(--ink, #25352f);
+    color: var(--ink, #1D3525);
     font-family: inherit;
     font-size: 12px;
     cursor: pointer;
@@ -110,8 +110,8 @@
 }
 
 .announcement-refresh:hover {
-    border-color: var(--forest, #173d35);
-    color: var(--forest, #173d35);
+    border-color: var(--forest, #23452F);
+    color: var(--forest, #23452F);
 }
 
 .announcement-field {
@@ -121,7 +121,7 @@
 .announcement-field label {
     display: block;
     margin-bottom: 9px;
-    color: var(--ink, #25352f);
+    color: var(--ink, #1D3525);
     font-size: 12px;
     font-weight: 700;
 }
@@ -134,14 +134,14 @@
     border-radius: 2px;
     outline: none;
     background: #fff;
-    color: var(--ink, #25352f);
+    color: var(--ink, #1D3525);
     font-family: "DM Sans", sans-serif;
     font-size: 13px;
     transition: border-color .2s ease;
 }
 
 .announcement-field input:focus {
-    border-color: var(--forest, #173d35);
+    border-color: var(--forest, #23452F);
 }
 
 .announcement-field small {
@@ -165,7 +165,7 @@
 
 .announcement-toggle-row strong {
     display: block;
-    color: var(--ink, #25352f);
+    color: var(--ink, #1D3525);
     font-size: 13px;
 }
 
@@ -211,7 +211,7 @@
 }
 
 .announcement-switch input:checked + .announcement-switch-slider {
-    background: var(--forest, #173d35);
+    background: var(--forest, #23452F);
 }
 
 .announcement-switch input:checked + .announcement-switch-slider::before {
@@ -219,7 +219,7 @@
 }
 
 .announcement-switch input:focus-visible + .announcement-switch-slider {
-    outline: 2px solid var(--sage, #78947b);
+    outline: 2px solid var(--sage, #B4472F);
     outline-offset: 3px;
 }
 
@@ -236,7 +236,7 @@
     min-height: 58px;
     padding: 14px;
     margin-top: 12px;
-    background: var(--forest, #173d35);
+    background: var(--forest, #23452F);
     color: #fff;
     text-align: center;
     font-family: "DM Sans", sans-serif;
@@ -300,21 +300,21 @@
 .announcement-reset {
     border: 1px solid var(--border, #e8e9e1);
     background: #fff;
-    color: var(--ink, #25352f);
+    color: var(--ink, #1D3525);
 }
 
 .announcement-reset:hover {
-    border-color: var(--forest, #173d35);
+    border-color: var(--forest, #23452F);
 }
 
 .announcement-save {
-    border: 1px solid var(--forest, #173d35);
-    background: var(--forest, #173d35);
+    border: 1px solid var(--forest, #23452F);
+    background: var(--forest, #23452F);
     color: #fff;
 }
 
 .announcement-save:hover {
-    background: var(--forest-dark, #102e28);
+    background: var(--forest-dark, #193724);
 }
 
 .announcement-save:disabled {

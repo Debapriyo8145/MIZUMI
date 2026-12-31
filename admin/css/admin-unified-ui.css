@@ -7,17 +7,17 @@
    ========================================================================== */
 
 :root {
-  --admin-ui-bg: #f8f7f1;
+  --admin-ui-bg: #F5EDDC;
   --admin-ui-surface: #ffffff;
   --admin-ui-surface-muted: #f5f7f3;
   --admin-ui-border: #e4e9e4;
   --admin-ui-border-strong: #d7dfd7;
-  --admin-ui-ink: #25352f;
-  --admin-ui-heading: #173d35;
+  --admin-ui-ink: #1D3525;
+  --admin-ui-heading: #23452F;
   --admin-ui-muted: #78817a;
-  --admin-ui-green: #173d35;
+  --admin-ui-green: #23452F;
   --admin-ui-green-hover: #285849;
-  --admin-ui-sage: #78947b;
+  --admin-ui-sage: #B4472F;
   --admin-ui-radius: 10px;
   --admin-ui-radius-sm: 7px;
   --admin-ui-sidebar: 255px;
@@ -48,7 +48,7 @@ body.admin-body .admin-sidebar {
   width: var(--admin-ui-sidebar);
   min-width: var(--admin-ui-sidebar);
   flex: 0 0 var(--admin-ui-sidebar);
-  background: #102e28;
+  background: #193724;
 }
 body.admin-body .admin-main {
   min-width: 0;
@@ -701,8 +701,8 @@ html.admin-dark-theme body.admin-body .admin-main .admin-footer {
    MIZUMI ADMIN — VISUAL + INTERACTION QUALITY STANDARD
 ===================================================== */
 body.admin-body {
-  --admin-accent: #78947b;
-  --admin-accent-strong: #173d35;
+  --admin-accent: #B4472F;
+  --admin-accent-strong: #23452F;
   --admin-readable-muted: #65736a;
 }
 body.admin-body .admin-main :is(h1, h2, h3) { text-wrap: balance; }
@@ -810,7 +810,7 @@ body.admin-body :where(blockquote, .testimonial-quote, .pull-quote)::before {
   position: absolute;
   right: calc(100% + .12em);
   top: -.08em;
-  color: #78947b;
+  color: #B4472F;
   font-family: Georgia, serif;
   font-size: 1.7em;
   line-height: 1;

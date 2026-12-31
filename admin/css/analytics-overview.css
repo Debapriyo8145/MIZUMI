@@ -82,7 +82,7 @@
 .analytics-kpi>strong{
   position:relative;z-index:1;
   margin:12px 0 8px;
-  color:#25352f;
+  color:#1D3525;
   font:700 clamp(25px,2.3vw,31px)/1.1 var(--body);
   letter-spacing:-.8px;
 }
@@ -184,7 +184,7 @@
 }
 .target-progress-track div{
   border-radius:20px;
-  background:linear-gradient(90deg,#78947b,#4f8067);
+  background:linear-gradient(90deg,#B4472F,#4f8067);
 }
 .target-meta{font-size:9px}
 .target-form{
@@ -292,7 +292,7 @@ html.admin-dark-theme .analytics-kpi::after{background:rgba(165,189,155,.06)}
  font:600 10px "DM Sans",sans-serif;cursor:pointer;
  transition:background .18s,color .18s,box-shadow .18s;
 }
-.revenue-view-switch button:hover{color:#25352f}
+.revenue-view-switch button:hover{color:#1D3525}
 .revenue-view-switch button.active{
  background:#587ed0;color:#fff;
  box-shadow:0 2px 6px rgba(45,83,160,.2);

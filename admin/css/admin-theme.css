@@ -11,15 +11,15 @@
     --admin-surface-soft: #f8faf6;
     --admin-shadow: 0 12px 34px rgba(22, 55, 45, .055);
     --admin-shadow-hover: 0 16px 34px rgba(22, 55, 45, .09);
-    --admin-heading: #173d35;
+    --admin-heading: #23452F;
     --admin-muted: #78877b;
-    --admin-accent: #78947b;
+    --admin-accent: #B4472F;
 }
 
 /* Consistent page canvas and typography */
 body.admin-body {
-    background: #f8f7f1;
-    color: #25352f;
+    background: #F5EDDC;
+    color: #1D3525;
     font-family: "DM Sans", sans-serif;
     font-size: 14px;
     font-variant-numeric: tabular-nums lining-nums;
@@ -33,18 +33,18 @@ body.admin-body :is(input:not([type="checkbox"]):not([type="radio"]), select, te
     border-color: #e1e8df;
     border-radius: 9px;
     background-color: #fff;
-    color: #25352f;
+    color: #1D3525;
     transition: border-color .18s var(--motion-ease-standard), box-shadow .18s var(--motion-ease-standard);
 }
 
 body.admin-body :is(input, select, textarea):focus {
     outline: none;
-    border-color: #78947b;
+    border-color: #B4472F;
     box-shadow: 0 0 0 3px rgba(120, 148, 123, .14);
 }
 
 /* body.admin-body :is(h1, h2, h3) {
-    color: #173d35;
+    color: #23452F;
 } */
 
 body.admin-body :is(.analytics-heading h1, .orders-page-heading h1, .messages-heading h1,
@@ -117,7 +117,7 @@ body.admin-body :is(.analytics-kpi, .order-stat-card, .product-summary-card) {
 }
 
 body.admin-body :is(.analytics-kpi-value, .order-stat-value, .product-summary-value) {
-    color: #173d35;
+    color: #23452F;
     font-variant-numeric: tabular-nums lining-nums;
 }
 
@@ -271,7 +271,7 @@ body.admin-body .comparison-row > span {
 }
 
 body.admin-body .comparison-row > strong {
-    color: #173d35;
+    color: #23452F;
     font-size: 13px;
     font-weight: 700;
     white-space: nowrap;
@@ -317,9 +317,9 @@ body.admin-body .target-input-row input {
 body.admin-body .target-input-row button {
     min-height: 42px;
     padding: 0 17px;
-    border: 1px solid #173d35;
+    border: 1px solid #23452F;
     border-radius: 9px;
-    background: linear-gradient(120deg, #173d35, #285747);
+    background: linear-gradient(120deg, #23452F, #285747);
     color: #fff;
     font-size: 11px;
     font-weight: 700;
