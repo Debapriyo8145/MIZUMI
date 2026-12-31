@@ -57,7 +57,11 @@ export async function syncCustomerRecognition(customerId, { assignEarlySupporter
 
     if (assignEarlySupporter && hasQualifyingPurchase && !customer.earlySupporterEvaluatedAt) {
         const reservedSequence = await reserveEarlySupporterSequence(customer._id);
-        if (reservedSequence !== null) earlySupporterSequence = reservedSequence;
+        if (reservedSequence !== null) {
+            earlySupporterSequence = reservedSequence;
+            customer.earlySupporterSequence = reservedSequence;
+            customer.earlySupporterEvaluatedAt = new Date();
+        }
     }
 
     const approvedAquariumContributions = (customer.aquariumShowcase || [])
