@@ -29,11 +29,22 @@ async function reserveEarlySupporterSequence(customerId) {
 
     if (!claim) return null;
 
-    const counter = await CustomerRecognitionCounter.findOneAndUpdate(
-        { key: "early_supporter" },
-        { $inc: { value: 1 }, $setOnInsert: { key: "early_supporter" } },
-        { new: true, upsert: true, setDefaultsOnInsert: true }
-    );
+    let counter;
+    try {
+        counter = await CustomerRecognitionCounter.findOneAndUpdate(
+            { key: "early_supporter" },
+            { $inc: { value: 1 }, $setOnInsert: { key: "early_supporter" } },
+            { new: true, upsert: true, setDefaultsOnInsert: true }
+        );
+    } catch (error) {
+        // Two first-time claims can race while the singleton counter is being created.
+        if (error.code !== 11000) throw error;
+        counter = await CustomerRecognitionCounter.findOneAndUpdate(
+            { key: "early_supporter" },
+            { $inc: { value: 1 } },
+            { new: true }
+        );
+    }
 
     await Customer.updateOne(
         { _id: customerId, earlySupporterSequence: null },
@@ -61,6 +72,17 @@ export async function syncCustomerRecognition(customerId, { assignEarlySupporter
             earlySupporterSequence = reservedSequence;
             customer.earlySupporterSequence = reservedSequence;
             customer.earlySupporterEvaluatedAt = new Date();
+        } else {
+            // Another payment callback may have claimed the cohort position first.
+            const latestClaim = await Customer.findById(customer._id)
+                .select("+earlySupporterEvaluatedAt +earlySupporterSequence");
+            if (latestClaim) {
+                customer.earlySupporterSequence = latestClaim.earlySupporterSequence;
+                customer.earlySupporterEvaluatedAt = latestClaim.earlySupporterEvaluatedAt;
+                earlySupporterSequence = Number.isInteger(latestClaim.earlySupporterSequence)
+                    ? latestClaim.earlySupporterSequence
+                    : null;
+            }
         }
     }
 
