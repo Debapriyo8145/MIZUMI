@@ -22,6 +22,10 @@ test("awards the first purchase and early supporter only for a qualifying purcha
     }), ["early_supporter", "first_purchase"]);
     assert.deepEqual(resolveCustomerBadgeKeys({
         hasQualifyingPurchase: true,
+        earlySupporterSequence: EARLY_SUPPORTER_LIMIT
+    }), ["early_supporter", "first_purchase"]);
+    assert.deepEqual(resolveCustomerBadgeKeys({
+        hasQualifyingPurchase: true,
         earlySupporterSequence: EARLY_SUPPORTER_LIMIT + 1
     }), ["first_purchase"]);
 });
