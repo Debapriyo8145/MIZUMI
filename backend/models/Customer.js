@@ -93,8 +93,32 @@ const aquariumShowcaseSchema = new mongoose.Schema({
         enum: ["planted", "community", "goldfish", "nano", "aquascape", "shrimp", "biotope", "other"]
     },
     description: { type: String, trim: true, maxlength: 280, default: "" },
-    imageUrl: { type: String, trim: true, maxlength: 800, default: "" }
+    imageUrl: { type: String, trim: true, maxlength: 800, default: "" },
+    verificationStatus: {
+        type: String,
+        enum: ["pending", "approved", "rejected"],
+        default: "pending",
+        index: true
+    },
+    verifiedAt: { type: Date, default: null },
+    verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Admin", default: null },
+    moderationNote: { type: String, trim: true, maxlength: 300, default: "" }
 }, { timestamps: true });
+
+const recognitionBadgeSchema = new mongoose.Schema({
+    key: {
+        type: String,
+        enum: [
+            "early_supporter",
+            "first_purchase",
+            "aquarium_enthusiast",
+            "verified_aquarium_contributor",
+            "helpful_community_member"
+        ],
+        required: true
+    },
+    awardedAt: { type: Date, required: true, default: Date.now }
+}, { _id: false });
 
 /* -------------------- CUSTOMER SCHEMA -------------------- */
 
@@ -163,6 +187,24 @@ const customerSchema = new mongoose.Schema(
                 validator: ids => ids.length <= 100 && new Set(ids.map(id => String(id))).size === ids.length,
                 message: "A saved collection can contain up to 100 unique products."
             }
+        },
+
+        recognitionBadges: {
+            type: [recognitionBadgeSchema],
+            default: []
+        },
+
+        // Set once when the customer first qualifies for the limited early-supporter cohort.
+        earlySupporterEvaluatedAt: {
+            type: Date,
+            default: null,
+            select: false
+        },
+        earlySupporterSequence: {
+            type: Number,
+            min: 1,
+            default: null,
+            select: false
         },
 
         publicShareToken: {
