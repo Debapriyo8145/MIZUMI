@@ -2313,7 +2313,7 @@ document.getElementById("aquariumProfileForm")?.addEventListener("submit", async
         publicProfileEnabled: document.getElementById("aquariumPublicEnabled").checked
     };
     setAquariumMessage("aquariumProfileMessage", "");
-    setLoading(button, true, "Save aquarium profile");
+    setLoading(button, true, 'Save aquarium profile <i class="fa-solid fa-arrow-right"></i>');
     try {
         const result = await apiRequest("/customer-identity/me", { method:"PATCH", body:JSON.stringify(body) });
         aquariumIdentityLoaded = true;
@@ -2322,7 +2322,7 @@ document.getElementById("aquariumProfileForm")?.addEventListener("submit", async
     } catch (error) {
         setAquariumMessage("aquariumProfileMessage", error.message || "Unable to save your aquarium profile.");
     } finally {
-        setLoading(button, false, "Save aquarium profile");
+        setLoading(button, false, 'Save aquarium profile <i class="fa-solid fa-arrow-right"></i>');
     }
 });
 
@@ -2336,7 +2336,7 @@ document.getElementById("aquariumShowcaseForm")?.addEventListener("submit", asyn
         description: document.getElementById("aquariumSetupDescription").value.trim()
     };
     setAquariumMessage("aquariumShowcaseMessage", "");
-    setLoading(button, true, "Add setup");
+    setLoading(button, true, 'Add setup <i class="fa-solid fa-plus"></i>');
     try {
         const result = await apiRequest("/customer-identity/showcase", { method:"POST", body:JSON.stringify(body) });
         renderAquariumShowcase(result.aquariumShowcase || []);
@@ -2345,7 +2345,7 @@ document.getElementById("aquariumShowcaseForm")?.addEventListener("submit", asyn
     } catch (error) {
         setAquariumMessage("aquariumShowcaseMessage", error.message || "Unable to add this setup.");
     } finally {
-        setLoading(button, false, "Add setup");
+        setLoading(button, false, 'Add setup <i class="fa-solid fa-plus"></i>');
     }
 });
 
@@ -2361,6 +2361,15 @@ document.getElementById("aquariumShowcaseList")?.addEventListener("click", async
         button.disabled = false;
         setAquariumMessage("aquariumShowcaseMessage", error.message || "Unable to remove this setup.");
     }
+});
+
+window.addEventListener("mizumi:customer-collection-synced", event => {
+    const count = document.getElementById("aquariumSavedCount");
+    if (!count) return;
+    const savedCount = Array.isArray(event.detail?.productIds) ? event.detail.productIds.length : 0;
+    count.textContent = savedCount
+        ? `${savedCount} saved product${savedCount === 1 ? "" : "s"} in your account collection. Your wishlist is ready to revisit.`
+        : "No products are saved to this account yet. Add favourites from the shop or wishlist.";
 });
 
 document.getElementById("copyAquariumShare")?.addEventListener("click", async () => {

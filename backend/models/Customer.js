@@ -245,6 +245,7 @@ const customerSchema = new mongoose.Schema(
         toJSON: {
             transform: (doc, ret) => {
                 delete ret.password;
+                delete ret.publicShareToken;
                 delete ret.__v;
                 return ret;
             }
@@ -252,6 +253,7 @@ const customerSchema = new mongoose.Schema(
         toObject: {
             transform: (doc, ret) => {
                 delete ret.password;
+                delete ret.publicShareToken;
                 delete ret.__v;
                 return ret;
             }

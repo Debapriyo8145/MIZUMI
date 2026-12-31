@@ -307,6 +307,7 @@ function toggleHomepageWishlist(productId) {
         : [...wishlist, id];
 
     localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
+    window.mizumiCustomerCollection?.sync({ merge: false });
     if (!alreadySaved) window.mizumiAnalytics?.trackAddToWishlist(product);
     updateWishlistCount();
     renderHomepageSections();

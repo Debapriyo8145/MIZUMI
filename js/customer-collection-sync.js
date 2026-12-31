@@ -49,7 +49,8 @@
       if (merge) {
         const identity = await request("/customer-identity/me");
         const accountIds = Array.isArray(identity.savedProductIds) ? identity.savedProductIds.map(String) : [];
-        productIds = [...new Set([...accountIds, ...productIds])];
+        // Read after the network response so wishlist edits made during the request are included.
+        productIds = [...new Set([...accountIds, ...readLocal()])];
       }
       if (productIds.length > 100) {
         console.warn("MIZUMI saved collection contains more than 100 products; sync was skipped.");
