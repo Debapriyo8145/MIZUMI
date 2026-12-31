@@ -4,29 +4,19 @@
     :root {
       --forest: #23452F;
       --forest-dark: #193724;
-      --sage: #B4472F;
+      --sage: #A83F27;
       --sage-light: #EEE4CE;
       --ivory: #F5EDDC;
       --cream: #EEE4CE;
+      --white: #FFFCF5;
       --ink: #1D3525;
-      --muted: #5F6B61;
+      --muted: #59665D;
       --border: #E5DCCB;
       --gold: #FF7A59;
       --mz-primary: #23452F;
       --mz-secondary: #F5EDDC;
       --mz-accent: #FF7A59;
       --mz-accent-text: #A83F27;
-      --forest: #23452F;
-      --forest-dark: #193724;
-      --sage: #B4472F;
-      --sage-light: #EBE2CF;
-      --ivory: #F5EDDC;
-      --cream: #EEE4CE;
-      --white: #ffffff;
-      --ink: #1D3525;
-      --muted: #78817a;
-      --border: #e8e9e1;
-      --gold: #FF7A59;
       --heading: "Cormorant Garamond", serif;
       --body: "DM Sans", sans-serif;
     }
@@ -43,7 +33,7 @@
       margin: 0;
       font-family: var(--body);
       color: var(--ink);
-      background: var(--white);
+      background: var(--ivory);
       overflow-x: hidden;
     }
 
@@ -85,7 +75,7 @@
     /* NAVIGATION */
 
     .main-nav {
-      background: rgba(255,255,255,.97);
+      background: rgba(245,237,220,.97);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -3168,3 +3158,6 @@ body:not(.admin-body) .mz-skeleton::after {
     transition-duration: 1ms !important;
   }
 }
+
+/* Brand tokens for shared storefront components */
+:root { --mz-primary:#23452F; --mz-secondary:#F5EDDC; --mz-accent:#FF7A59; --mz-accent-text:#A83F27; }

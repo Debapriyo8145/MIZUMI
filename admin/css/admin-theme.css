@@ -13,7 +13,8 @@
     --admin-shadow-hover: 0 16px 34px rgba(22, 55, 45, .09);
     --admin-heading: #23452F;
     --admin-muted: #78877b;
-    --admin-accent: #B4472F;
+    --admin-accent: #A83F27;
+    --admin-accent-fill: #FF7A59;
 }
 
 /* Consistent page canvas and typography */

@@ -80,7 +80,7 @@ function chart(rows){
     ],
     dataLabels:{enabled:false},
     stroke:{curve:"smooth",width:2.5},
-    colors:["#2563eb","#0d9488"],
+    colors:["#23452F","#FF7A59"],
     fill:{
       type:"gradient",
       gradient:{shadeIntensity:1,opacityFrom:.4,opacityTo:.08,stops:[0,90,100]}
@@ -92,7 +92,7 @@ function chart(rows){
       labels:{style:{fontSize:"12px",colors:axisColor},hideOverlappingLabels:true},
       axisBorder:{show:false},
       axisTicks:{show:false},
-      crosshairs:{show:true,stroke:{color:"#9aa7b5",width:1,dashArray:4}}
+      crosshairs:{show:true,stroke:{color:"#B9C6B9",width:1,dashArray:4}}
     },
     yaxis:{
       min:0,

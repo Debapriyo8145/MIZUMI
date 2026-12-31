@@ -567,7 +567,7 @@
           contact: order.customer?.phone || getField("customerPhone")
         },
         notes: { mizumi_order_number: order.orderNumber },
-        theme: { color: "#173d35" },
+        theme: { color: "#23452F" },
         handler: async function (checkoutResponse) {
           try {
             const verifyResponse = await fetch(`${API_URL}/payments/razorpay/verify`, {

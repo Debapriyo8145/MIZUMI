@@ -8,16 +8,18 @@
 
 :root {
   --admin-ui-bg: #F5EDDC;
-  --admin-ui-surface: #ffffff;
-  --admin-ui-surface-muted: #f5f7f3;
-  --admin-ui-border: #e4e9e4;
-  --admin-ui-border-strong: #d7dfd7;
+  --admin-ui-surface: #FFFCF5;
+  --admin-ui-surface-muted: #EEE4CE;
+  --admin-ui-border: #E5DCCB;
+  --admin-ui-border-strong: #D5C9B4;
   --admin-ui-ink: #1D3525;
   --admin-ui-heading: #23452F;
-  --admin-ui-muted: #78817a;
+  --admin-ui-muted: #59665D;
   --admin-ui-green: #23452F;
   --admin-ui-green-hover: #285849;
-  --admin-ui-sage: #B4472F;
+  --admin-ui-sage: #A83F27;
+  --admin-ui-accent: #FF7A59;
+  --admin-ui-accent-text: #A83F27;
   --admin-ui-radius: 10px;
   --admin-ui-radius-sm: 7px;
   --admin-ui-sidebar: 255px;

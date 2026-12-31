@@ -21,7 +21,8 @@ html.admin-dark-theme {
     --admin-surface-soft: #26322b;
     --admin-heading: #e1ebe2;
     --admin-muted: #a0ada3;
-    --admin-accent: #a5bd9b;
+    --admin-accent: #FF9A7F;
+    --admin-accent-fill: #FF7A59;
     background: #151d19;
 }
 
