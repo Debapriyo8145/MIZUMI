@@ -346,6 +346,7 @@
     document.getElementById("country").value =
       address.country || "India";
     updateCheckoutProgress();
+    if (getField("postalCode") && cart.length) loadShippingQuote();
   }
 
   function getCurrentAddressPayload() {
