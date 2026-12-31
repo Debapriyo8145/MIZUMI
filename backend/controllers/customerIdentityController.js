@@ -332,13 +332,18 @@ export const getAquariumShowcaseModerationQueue = async (req, res) => {
             return res.status(400).json({ success: false, message: "Invalid showcase review status." });
         }
 
+        const showcaseMatch = status === "pending"
+            ? { $elemMatch: { $or: [{ verificationStatus: "pending" }, { verificationStatus: { $exists: false } }] } }
+            : { $elemMatch: { verificationStatus: status } };
         const customers = await Customer.find({
-            "aquariumShowcase.verificationStatus": status
+            aquariumShowcase: showcaseMatch
         }).select("name email aquariumShowcase").sort({ updatedAt: -1 }).limit(100).lean();
 
         const items = customers.flatMap(customer =>
             (customer.aquariumShowcase || [])
-                .filter(item => item.verificationStatus === status)
+                .filter(item => status === "pending"
+                    ? (!item.verificationStatus || item.verificationStatus === "pending")
+                    : item.verificationStatus === status)
                 .map(item => ({
                     customerId: String(customer._id),
                     customerName: customer.name,
@@ -349,7 +354,7 @@ export const getAquariumShowcaseModerationQueue = async (req, res) => {
                     description: item.description || "",
                     imageUrl: item.imageUrl || "",
                     submittedAt: item.createdAt,
-                    verificationStatus: item.verificationStatus,
+                    verificationStatus: item.verificationStatus || "pending",
                     moderationNote: item.moderationNote || ""
                 }))
         );
@@ -378,7 +383,7 @@ export const reviewAquariumShowcaseItem = async (req, res) => {
         if (!customer) return res.status(404).json({ success: false, message: "Customer not found." });
         const item = customer.aquariumShowcase.id(showcaseId);
         if (!item) return res.status(404).json({ success: false, message: "Aquarium setup not found." });
-        if (item.verificationStatus !== "pending") {
+        if (item.verificationStatus && item.verificationStatus !== "pending") {
             return res.status(409).json({ success: false, message: "This aquarium setup has already been reviewed." });
         }
 
