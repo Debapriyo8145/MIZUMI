@@ -3120,7 +3120,7 @@ body:not(.admin-body) .mz-skeleton::after {
   transform-origin: top left;
 }
 :where(.modal.is-closing, .drawer.is-closing, .popover.is-closing,
-       [role="dialog"][data-state="closed"], [role="menu"][data-state="closed]) {
+       [role="dialog"][data-state="closed"], [role="menu"][data-state="closed"] {
   pointer-events: none !important;
   transition-duration: 140ms !important;
   transition-timing-function: ease-in !important;
