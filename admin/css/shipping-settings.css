@@ -6,7 +6,7 @@
 .shipping-settings-heading { margin-bottom: 25px; }
 .shipping-settings-heading h1 {
     margin: 9px 0;
-    color: var(--forest, #25352f);
+    color: var(--forest, #1D3525);
     font: 600 48px/1.08 "Cormorant Garamond", Georgia, serif;
 }
 .shipping-settings-heading h1 span { color: var(--sage, #809681); }
@@ -126,7 +126,7 @@
     gap: 6px;
 }
 .shipping-config-panel .product-form-field > span {
-    color: var(--forest, #25352f);
+    color: var(--forest, #1D3525);
     font: 700 10px/1.4 "DM Sans", sans-serif;
 }
 .shipping-config-panel .product-form-field small {
@@ -147,7 +147,7 @@
     gap: 5px;
 }
 .shipping-profile-field-grid .product-form-field > span {
-    color: var(--forest, #25352f);
+    color: var(--forest, #1D3525);
     font: 700 9px/1.45 "DM Sans", sans-serif;
 }
 .shipping-settings-content .section-eyebrow {
@@ -159,9 +159,9 @@
 .shipping-admin-actions .product-save-button {
     min-height: 42px;
     padding: 0 19px;
-    border: 1px solid var(--forest, #25352f);
+    border: 1px solid var(--forest, #1D3525);
     border-radius: 6px;
-    background: var(--forest, #25352f);
+    background: var(--forest, #1D3525);
     color: #fff;
     font: 700 10px/1 "DM Sans", sans-serif;
     cursor: pointer;
