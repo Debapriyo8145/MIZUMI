@@ -1,10 +1,12 @@
 import Customer from "../models/Customer.js";
 import Order from "../models/Order.js";
+import PaymentTransaction from "../models/PaymentTransaction.js";
 import CustomerHelpfulEndorsement from "../models/CustomerHelpfulEndorsement.js";
 import CustomerRecognitionCounter from "../models/CustomerRecognitionCounter.js";
 import {
     CUSTOMER_BADGE_DEFINITIONS,
     resolveCustomerBadgeKeys,
+    isQualifyingPaymentTransaction,
     serializeCustomerBadges
 } from "../utils/customerRecognitionRules.js";
 
@@ -82,7 +84,16 @@ export async function syncCustomerRecognition(customerId, { assignEarlySupporter
         .select("accountStatus emailVerified aquariumShowcase recognitionBadges +earlySupporterEvaluatedAt +earlySupporterSequence");
     if (!customer || customer.accountStatus !== "active" || !customer.emailVerified) return null;
 
-    const hasQualifyingPurchase = Boolean(await Order.exists(QUALIFYING_ORDER_FILTER(customer._id)));
+    const qualifyingOrderIds = await Order.distinct("_id", QUALIFYING_ORDER_FILTER(customer._id));
+    const verifiedTransactions = qualifyingOrderIds.length
+        ? await PaymentTransaction.find({
+            order: { $in: qualifyingOrderIds },
+            status: { $in: ["success", "partially_refunded"] },
+            lastVerifiedAt: { $type: "date" }
+        }).select("status amount refundedAmount lastVerifiedAt").lean()
+        : [];
+    const hasQualifyingPurchase = verifiedTransactions.some(isQualifyingPaymentTransaction);
+
     let earlySupporterSequence = Number.isInteger(customer.earlySupporterSequence)
         ? customer.earlySupporterSequence
         : null;
