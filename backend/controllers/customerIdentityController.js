@@ -4,6 +4,7 @@ import Customer from "../models/Customer.js";
 import Product from "../models/Product.js";
 import CustomerHelpfulEndorsement from "../models/CustomerHelpfulEndorsement.js";
 import { syncCustomerRecognition, getCustomerRecognitionPresentation } from "../services/customerRecognitionService.js";
+import { serializeCustomerBadges } from "../utils/customerRecognitionRules.js";
 import {
     validateAquariumProfilePayload,
     validateAquariumShowcasePayload
@@ -211,7 +212,7 @@ export const getPublicAquariumProfile = async (req, res) => {
                 experienceLevel: profile.experienceLevel || "",
                 favoriteCategories: profile.favoriteCategories || [],
                 aquariumStyles: profile.aquariumStyles || [],
-                badges: customer.recognitionBadges || [],
+                badges: serializeCustomerBadges(customer.recognitionBadges || []),
                 helpfulEndorsements,
                 viewerCanEndorse: Boolean(req.customer && String(req.customer._id) !== String(customer._id)),
                 viewerHasEndorsed,
