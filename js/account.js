@@ -1973,6 +1973,7 @@ async function loadAddresses() {
 
 function renderAddresses() {
     addressList.replaceChildren();
+    renderCustomerOnboarding(onboardingSnapshot);
 
     document.getElementById("addressCount").textContent =
         `${savedAddresses.length} of 2 addresses saved`;
