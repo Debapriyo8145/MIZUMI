@@ -206,10 +206,10 @@ function renderProduct(product) {
         : "";
 
     $("productDescription").textContent =
-        product.description || "Discover this selection from MIZUMI Aquatics.";
+        product.description || "Review the available care details and specifications below to see whether this selection suits your setup.";
 
     $("productLongDescription").textContent =
-        product.description || "Product information will be updated soon.";
+        product.description || "Specifications and care details are shown where available. Contact MIZUMI if you need help checking suitability for your setup.";
 
     const sellingPrice = Math.max(0, Number(product.price) || 0);
     const mrp = Math.max(0, Number(product.oldPrice) || 0);
@@ -225,7 +225,7 @@ function renderProduct(product) {
     $("productMrp").textContent = hasDiscount ? money(mrp) : "";
 
     $("productAvailability").textContent = available
-        ? "Available to order"
+        ? "In stock and available to add to your cart"
         : "Currently unavailable";
 
     $("productStockPill").textContent = available
@@ -240,7 +240,7 @@ function renderProduct(product) {
 
     lowStockNotice.hidden = stockCount > 5 || stockCount <= 0;
     lowStockNotice.textContent = stockCount > 0 && stockCount <= 5
-        ? `Only ${stockCount} left!`
+        ? `Only ${stockCount} available`
         : "";
     lowStockNotice.classList.toggle("is-critical", stockCount <= 2);
     lowStockNotice.classList.toggle("is-warning", stockCount >= 3 && stockCount <= 5);
@@ -269,7 +269,7 @@ function renderProduct(product) {
 
     $("productAddToCart").disabled = !available;
     $("productAddToCart").innerHTML = available
-        ? '<i class="fa-solid fa-bag-shopping"></i> Add to bag'
+        ? '<i class="fa-solid fa-bag-shopping"></i> Add to cart'
         : "Currently unavailable";
 
     document.title = `${product.name} | MIZUMI Aquatics`;

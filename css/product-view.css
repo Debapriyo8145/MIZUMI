@@ -1741,3 +1741,10 @@ body.product-view-page .product-tab-panel .product-specification-empty{
     transition:none!important;
   }
 }
+
+
+/* Purchase guidance — helps customers check suitability before adding an item. */
+.product-purchase-guidance{margin:-10px 0 20px;color:#738076;font-size:10px;line-height:1.7}
+.product-purchase-guidance a{color:var(--forest);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.product-purchase-guidance a:hover{color:var(--sage)}
+@media(max-width:640px){.product-purchase-guidance{font-size:10px;margin:-8px 0 17px}}

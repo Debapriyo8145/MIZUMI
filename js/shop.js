@@ -206,6 +206,12 @@ function renderShopProduct(product) {
     const saved = shopState.wishlist.includes(product.id);
 
     const badgeClass = product.stock ? "" : "sold";
+    const stockQuantity = Math.max(0, Math.floor(Number(product.stockQuantity) || 0));
+    const availabilityText = !product.stock
+        ? "Currently unavailable"
+        : stockQuantity > 0 && stockQuantity <= 5
+            ? "Only " + stockQuantity + " available"
+            : "In stock";
 
     const productUrl = `product_view.html?id=${encodeURIComponent(product.id)}`;
 
@@ -280,11 +286,7 @@ function renderShopProduct(product) {
                             <span class="product-discount-badge">-${Math.round(((Number(product.oldPrice) - Number(product.price)) / Number(product.oldPrice)) * 100)}%</span>
                         ` : ""}
 
-                        <small>
-                            ${product.stock
-                                ? "Available to enquire"
-                                : "Currently unavailable"}
-                        </small>
+                        <small>${shopEscape(availabilityText)}</small>
                     </span>
 
                     <a class="shop-view-details" href="${productUrl}">Details <i class="fa-solid fa-arrow-right"></i></a>
@@ -297,7 +299,7 @@ function renderShopProduct(product) {
                     >
                         ${
                             product.stock
-                                ? '<i class="fa-solid fa-bag-shopping me-1"></i> Add'
+                                ? '<i class="fa-solid fa-bag-shopping me-1"></i> Add to cart'
                                 : "Sold out"
                         }
                     </button>

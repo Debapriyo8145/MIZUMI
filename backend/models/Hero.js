@@ -11,28 +11,28 @@ const heroSchema = new mongoose.Schema(
             type: String,
             trim: true,
             maxlength: 100,
-            default: "A WORLD BENEATH THE SURFACE"
+            default: "FRESHWATER AQUATICS, THOUGHTFULLY CHOSEN"
         },
 
         heading: {
             type: String,
             trim: true,
             maxlength: 180,
-            default: "Bring Nature Into Your Living Space."
+            default: "Create an Aquarium You'll Love Caring For."
         },
 
         description: {
             type: String,
             trim: true,
             maxlength: 500,
-            default: "Discover extraordinary freshwater fish, thoughtfully selected aquarium essentials and everything you need to create your own underwater world."
+            default: "Explore freshwater fish, aquatic plants and aquarium essentials, with clear product details to help you choose what suits your setup."
         },
 
         primaryButtonText: {
             type: String,
             trim: true,
             maxlength: 60,
-            default: "Explore Our Collection"
+            default: "Find Your Aquarium Essentials"
         },
 
         primaryButtonUrl: {
@@ -46,7 +46,7 @@ const heroSchema = new mongoose.Schema(
             type: String,
             trim: true,
             maxlength: 60,
-            default: "Our Services"
+            default: "Explore Our Services"
         },
 
         secondaryButtonUrl: {
@@ -60,7 +60,7 @@ const heroSchema = new mongoose.Schema(
             type: String,
             trim: true,
             maxlength: 150,
-            default: "INSPIRED BY NATURE. CREATED FOR AQUATIC LIFE."
+            default: "INSPIRED BY NATURE. THOUGHTFULLY CHOSEN FOR YOUR AQUARIUM."
         },
 
         imageUrl: {
@@ -85,15 +85,15 @@ const heroSchema = new mongoose.Schema(
         },
 
         shopEyebrow: { type: String, trim: true, maxlength: 100, default: "THE MIZUMI COLLECTION" },
-        shopHeading: { type: String, trim: true, maxlength: 180, default: "Find your underwater world." },
-        shopDescription: { type: String, trim: true, maxlength: 500, default: "Thoughtfully selected freshwater life and essentials for aquariums that feel closer to nature." },
-        shopNote: { type: String, trim: true, maxlength: 180, default: "Explore. Create. Keep aquatic life thriving." },
+        shopHeading: { type: String, trim: true, maxlength: 180, default: "Find the right pieces for your aquarium." },
+        shopDescription: { type: String, trim: true, maxlength: 500, default: "Browse freshwater fish, aquatic plants and aquarium essentials. Check current stock and product details before choosing." },
+        shopNote: { type: String, trim: true, maxlength: 180, default: "Explore with care. Build with confidence." },
         shopCollectionEyebrow: { type: String, trim: true, maxlength: 100, default: "BROWSE BY COLLECTION" },
-        shopCollectionHeading: { type: String, trim: true, maxlength: 120, default: "Explore the store" },
-        shopCollectionHint: { type: String, trim: true, maxlength: 180, default: "Choose a collection to get started" },
-        shopProductsEyebrow: { type: String, trim: true, maxlength: 100, default: "CURATED FOR AQUARISTS" },
-        shopProductsHeading: { type: String, trim: true, maxlength: 120, default: "Shop all products" },
-        shopProductsDescription: { type: String, trim: true, maxlength: 300, default: "Find the right additions for your aquatic environment." },
+        shopCollectionHeading: { type: String, trim: true, maxlength: 120, default: "Choose what your aquarium needs" },
+        shopCollectionHint: { type: String, trim: true, maxlength: 180, default: "Browse by category to find the right fit" },
+        shopProductsEyebrow: { type: String, trim: true, maxlength: 100, default: "CURRENTLY AVAILABLE" },
+        shopProductsHeading: { type: String, trim: true, maxlength: 120, default: "Explore the collection" },
+        shopProductsDescription: { type: String, trim: true, maxlength: 300, default: "Compare current products, stock and care details before adding to your setup." },
         shopCareEyebrow: { type: String, trim: true, maxlength: 100, default: "A LITTLE GUIDANCE GOES A LONG WAY" },
         shopCareHeading: { type: String, trim: true, maxlength: 180, default: "Healthy aquariums begin with thoughtful choices." },
         shopCareDescription: { type: String, trim: true, maxlength: 400, default: "Not sure which fish, plants or equipment are right for your setup? Talk to us before you buy." },

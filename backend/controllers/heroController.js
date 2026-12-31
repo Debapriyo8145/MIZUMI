@@ -13,15 +13,15 @@ const HERO_IMAGE_NAME = "homepage-hero.webp";
 
 const defaultHero = {
     _id: HERO_ID,
-    eyebrow: "A WORLD BENEATH THE SURFACE",
-    heading: "Bring Nature Into Your Living Space.",
+    eyebrow: "FRESHWATER AQUATICS, THOUGHTFULLY CHOSEN",
+    heading: "Create an Aquarium You'll Love Caring For.",
     description:
-        "Discover extraordinary freshwater fish, thoughtfully selected aquarium essentials and everything you need to create your own underwater world.",
-    primaryButtonText: "Explore Our Collection",
+        "Explore freshwater fish, aquatic plants and aquarium essentials, with clear product details to help you choose what suits your setup.",
+    primaryButtonText: "Find Your Aquarium Essentials",
     primaryButtonUrl: "shop.html",
-    secondaryButtonText: "Our Services",
+    secondaryButtonText: "Explore Our Services",
     secondaryButtonUrl: "#services",
-    heroNote: "INSPIRED BY NATURE. CREATED FOR AQUATIC LIFE.",
+    heroNote: "INSPIRED BY NATURE. THOUGHTFULLY CHOSEN FOR YOUR AQUARIUM.",
     imageUrl: "",
     imagePositionX: 50,
     imagePositionY: 48,
