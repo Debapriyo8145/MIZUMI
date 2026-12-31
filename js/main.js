@@ -327,6 +327,12 @@ window.addEventListener("storage", event => {
     }
 });
 
+window.addEventListener("mizumi:customer-collection-synced", () => {
+    wishlist = loadStoredWishlist();
+    updateWishlistCount();
+    renderHomepageSections();
+});
+
 
 /* -------------------- PRODUCT NORMALIZATION -------------------- */
 

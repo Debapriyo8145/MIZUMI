@@ -529,6 +529,8 @@ window.addEventListener("storage", event => {
     if (event.key === WISHLIST_KEY) renderWishlistState();
 });
 
+window.addEventListener("mizumi:customer-collection-synced", () => renderWishlistState());
+
 function addProductToCart() {
     if (!currentProduct || Number(currentProduct.stock) <= 0) return;
 
