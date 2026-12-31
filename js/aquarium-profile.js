@@ -56,9 +56,11 @@
     count.textContent=total+" helpful endorsement"+(total===1?"":"s");
     panel.hidden=false;
     button.hidden=!profile.viewerCanEndorse;
-    login.hidden=Boolean(profile.viewerSignedIn)||Boolean(profile.viewerIsOwner);
+    login.hidden=Boolean(profile.viewerSignedIn)||Boolean(profile.viewerIsOwner)||!profile.hasVerifiedShowcase;
     if(profile.viewerIsOwner){
       message.textContent="This is your aquarium profile.";
+    }else if(!profile.hasVerifiedShowcase){
+      message.textContent="Helpful endorsements become available after this aquarist has an approved aquarium setup.";
     }else if(!profile.viewerSignedIn){
       message.textContent="Found this aquarium profile helpful? Sign in to recognise its owner.";
     }else if(profile.viewerHasEndorsed){
