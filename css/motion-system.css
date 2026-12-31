@@ -1,5 +1,5 @@
 /* MIZUMI shared motion system
-   Intentional, interruptible motion. No transition: all. */
+   Intentional, interruptible motion with explicitly listed transition properties. */
 
 :root {
   --motion-duration-fast: 120ms;
