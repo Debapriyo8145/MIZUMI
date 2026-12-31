@@ -134,7 +134,7 @@
       font-size: 12px;
       font-weight: 600;
       color: #425149;
-      transition: .2s;
+      transition: color 180ms var(--motion-ease-standard);
     }
 
     .nav-links a:hover {
@@ -268,7 +268,7 @@
       font-weight: 700;
       letter-spacing: 1px;
       text-transform: uppercase;
-      transition: .3s;
+      transition: background-color 220ms var(--motion-ease-standard), border-color 220ms var(--motion-ease-standard), color 220ms var(--motion-ease-standard), transform 220ms var(--motion-ease-standard);
     }
 
     .btn-primary-custom:hover {
@@ -291,7 +291,7 @@
       letter-spacing: 1px;
       text-transform: uppercase;
       margin-left: 10px;
-      transition: .3s;
+      transition: background-color 220ms var(--motion-ease-standard), border-color 220ms var(--motion-ease-standard), color 220ms var(--motion-ease-standard);
     }
 
     .btn-outline-custom:hover {
@@ -398,14 +398,14 @@
       overflow: hidden;
       background: var(--ivory);
       border: 5px solid var(--ivory);
-      transition: .3s;
+      transition: border-color 180ms var(--motion-ease-standard), transform 180ms var(--motion-ease-standard);
     }
 
     .category-image img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: .5s;
+      transition: transform 260ms var(--motion-ease-standard);
     }
 
     .category-card:hover .category-image {
@@ -513,7 +513,7 @@
       font-size: 10px;
       color: var(--ink);
       cursor: pointer;
-      transition: .2s;
+      transition: background-color 180ms var(--motion-ease-standard), border-color 180ms var(--motion-ease-standard), color 180ms var(--motion-ease-standard);
     }
 
     .filter-btn.active,
@@ -583,7 +583,7 @@
       background: white;
       padding: 35px 27px;
       height: 100%;
-      transition: .3s;
+      transition: transform 220ms var(--motion-ease-standard), box-shadow 220ms var(--motion-ease-standard);
     }
 
     .service-card:hover {
@@ -681,7 +681,7 @@
     .footer-links a {
       color: #b9c7bd;
       font-size: 11px;
-      transition: .2s;
+      transition: color 180ms var(--motion-ease-standard);
     }
 
     .footer-links a:hover {
@@ -1110,23 +1110,24 @@
 /* MIZUMI — Shared cart notification */
 
 .shop-toast {
-  position: fixed;
-  z-index: 5000;
-  right: 24px;
-  bottom: 24px;
-  max-width: min(420px, calc(100% - 32px));
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 18px;
-  background: #173d35;
-  color: #fff;
-  font-size: 13px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
-  transition: 0.25s ease;
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  max-width:min(420px,calc(100% - 32px));
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:15px 18px;
+  background:#173d35;
+  color:#fff;
+  font-size:13px;
+  box-shadow:0 8px 28px rgba(0,0,0,.18);
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(8px);
+  transition-property:opacity,visibility,transform;
+  transition-duration:220ms,0ms,220ms;
+  transition-timing-function:var(--motion-ease-standard),linear,var(--motion-ease-standard);
 }
 
 .shop-toast.show {
@@ -1527,17 +1528,19 @@
     gap: 7px;
 }
 .order-process-dots button {
-    width: 7px;
+    width: 22px;
     height: 7px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: 8px;
     background: rgba(255, 255, 255, .55);
     cursor: pointer;
-    transition: width .25s ease, background .25s ease;
+    transform: scaleX(.32);
+    transform-origin: center;
+    transition: transform 180ms var(--motion-ease-standard), background-color 180ms var(--motion-ease-standard);
 }
 .order-process-dots button.is-active {
-    width: 22px;
+    transform: scaleX(1);
     border-radius: 8px;
     background: #fff;
 }
@@ -2712,3 +2715,270 @@ html body :is(strong, b) {
 }
 .product-current-price { color: #173d35; font-weight: 800; }
 .product-price-wrap .product-price { display: block; }
+
+/* =====================================================
+   CONSOLIDATED SHARED MOTION SYSTEM
+   ===================================================== */
+/* MIZUMI shared motion system
+   Intentional, interruptible motion with explicitly listed transition properties. */
+
+:root {
+  --motion-duration-fast: 120ms;
+  --motion-duration-small: 160ms;
+  --motion-duration-medium: 220ms;
+  --motion-duration-large: 300ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-duration: var(--motion-duration-medium);
+}
+
+[data-motion-size="small"],
+.motion-size-small { --motion-duration: var(--motion-duration-small); }
+
+[data-motion-size="medium"],
+.motion-size-medium { --motion-duration: var(--motion-duration-medium); }
+
+[data-motion-size="large"],
+.motion-size-large { --motion-duration: var(--motion-duration-large); }
+
+.motion-interruptible {
+  transition-property: opacity, transform, color, background-color, border-color, box-shadow;
+  transition-duration: var(--motion-duration);
+  transition-timing-function: var(--motion-ease-standard);
+  transition-delay: 0ms;
+}
+
+.motion-enter {
+  animation: mizumi-motion-enter var(--motion-duration-medium) var(--motion-ease-standard) both;
+}
+
+.motion-fade {
+  animation: mizumi-motion-fade var(--motion-duration-medium) linear both;
+}
+
+@keyframes mizumi-motion-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mizumi-motion-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Only explicit tooltips are delayed; ordinary hover feedback is unaffected. */
+[data-tooltip] { position: relative; }
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 10000;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  max-width: min(260px, 80vw);
+  padding: 7px 9px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 5px;
+  background: #1e2b24;
+  color: #f7f8f4;
+  font: 500 11px/1.45 "DM Sans", sans-serif;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition-property: opacity, transform, visibility;
+  transition-duration: 120ms, 120ms, 0ms;
+  transition-timing-function: var(--motion-ease-standard), var(--motion-ease-standard), linear;
+  transition-delay: 0ms, 0ms, 0ms;
+}
+
+[data-tooltip]:hover::after,
+[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-delay: 450ms, 450ms, 450ms;
+}
+
+/* Delay spinner visibility by 200ms while preserving each spinner's rotation. */
+@keyframes mizumi-spinner-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.fa-spinner.fa-spin {
+  animation-name: fa-spin, mizumi-spinner-reveal !important;
+  animation-duration: 2s, 100ms !important;
+  animation-timing-function: linear, linear !important;
+  animation-iteration-count: infinite, 1 !important;
+  animation-delay: 0ms, 200ms !important;
+  animation-fill-mode: none, both !important;
+}
+
+.spinner-border {
+  animation-name: spinner-border, mizumi-spinner-reveal !important;
+  animation-duration: 750ms, 100ms !important;
+  animation-timing-function: linear, linear !important;
+  animation-iteration-count: infinite, 1 !important;
+  animation-delay: 0ms, 200ms !important;
+  animation-fill-mode: none, both !important;
+}
+
+.product-loader {
+  animation-name: productSpin, mizumi-spinner-reveal !important;
+  animation-duration: 800ms, 100ms !important;
+  animation-timing-function: linear, linear !important;
+  animation-iteration-count: infinite, 1 !important;
+  animation-delay: 0ms, 200ms !important;
+  animation-fill-mode: none, both !important;
+}
+
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-motion-source="keyboard-shortcut"] *,
+html[data-motion-source="keyboard-shortcut"] *::before,
+html[data-motion-source="keyboard-shortcut"] *::after {
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+}
+
+/* Touchscreens should not inherit desktop-only lift and image-zoom effects. */
+@media (hover: none), (pointer: coarse) {
+  [data-tooltip]::after { display: none !important; }
+
+  .shop-product-card:hover,
+  .related-product-card:hover,
+  .wishlist-card:hover,
+  .ps-card:hover,
+  .product-card:hover,
+  .service-card:hover,
+  .category-card:hover,
+  .shop-category-card:hover,
+  .stat-card:hover,
+  .dashboard-todo-card:hover,
+  .insights-summary-card:hover,
+  .quick-action-button:hover,
+  .shop-toast-link:hover,
+  .home-social-follow:hover {
+    transform: none !important;
+  }
+
+  .category-card:hover .category-image,
+  .category-card:hover img,
+  .shop-category-card:hover img,
+  .shop-product-card:hover img,
+  .related-product-card:hover img,
+  .wishlist-card:hover img,
+  .ps-card:hover img,
+  .product-card:hover img,
+  .home-instagram-card:hover > img,
+  .home-youtube-card:hover .home-youtube-thumb > img {
+    transform: none !important;
+  }
+
+  .shop-product-card,
+  .related-product-card,
+  .wishlist-card,
+  .ps-card,
+  .product-card,
+  .service-card,
+  .category-card,
+  .shop-category-card,
+  .stat-card,
+  .dashboard-todo-card,
+  .insights-summary-card {
+    transition-property: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto !important; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .motion-enter,
+  .motion-fade {
+    animation: mizumi-motion-fade 120ms linear both !important;
+    transform: none !important;
+  }
+
+  [data-tooltip]::after { transition: none !important; }
+}
+
+
+/* Reset common sticky hover colour/surface states on touch-only input. */
+@media (hover: none), (pointer: coarse) {
+  .nav-links a:hover { color: #425149 !important; }
+  .btn-primary-custom:hover {
+    background: var(--forest) !important;
+    border-color: var(--sage) !important;
+    color: #fff !important;
+  }
+  .btn-outline-custom:hover {
+    background: transparent !important;
+    color: #fff !important;
+  }
+  .category-card:hover .category-image { border-color: var(--ivory) !important; }
+  .filter-btn:not(.active):hover {
+    background: transparent !important;
+    border-color: #d9ded5 !important;
+    color: var(--ink) !important;
+  }
+  .service-card:hover { box-shadow: none !important; }
+  .footer-links a:hover { color: #b9c7bd !important; }
+  .shop-category-card:not(.is-active):hover {
+    border-color: var(--border) !important;
+    box-shadow: none !important;
+  }
+  .product-add-button:hover {
+    background: var(--forest) !important;
+    border-color: var(--forest) !important;
+    color: #fff !important;
+  }
+  body.admin-body .sidebar-link:hover,
+  body.admin-body .sidebar-group-toggle:hover {
+    background: transparent !important;
+    color: #d0dbd2 !important;
+  }
+  body.admin-body .sidebar-sublink:hover {
+    background: transparent !important;
+    color: #bdcbbf !important;
+  }
+  body.admin-body .sidebar-website-link:hover { color: #b9c7bd !important; }
+  body.admin-body .logout-button:hover {
+    background: transparent !important;
+    border-color: var(--border) !important;
+    color: var(--forest) !important;
+  }
+  body.admin-body .quick-action-button:hover {
+    background: var(--forest) !important;
+    border-color: var(--forest) !important;
+    color: #fff !important;
+  }
+  body.admin-body .stat-card:hover,
+  body.admin-body .dashboard-todo-card:hover,
+  body.admin-body .insights-summary-card:hover {
+    border-color: var(--border) !important;
+    box-shadow: none !important;
+  }
+}
