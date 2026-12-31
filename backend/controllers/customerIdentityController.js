@@ -219,6 +219,7 @@ export const getPublicAquariumProfile = async (req, res) => {
                 aquariumStyles: profile.aquariumStyles || [],
                 badges: serializeCustomerBadges(customer.recognitionBadges || []),
                 helpfulEndorsements,
+                hasVerifiedShowcase,
                 viewerSignedIn: Boolean(req.customer),
                 viewerIsOwner: Boolean(req.customer && String(req.customer._id) === String(customer._id)),
                 viewerCanEndorse: Boolean(hasVerifiedShowcase && req.customer && String(req.customer._id) !== String(customer._id)),
