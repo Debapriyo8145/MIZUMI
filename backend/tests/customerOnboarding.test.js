@@ -13,10 +13,10 @@ const customer = overrides => ({
     ...overrides
 });
 
-test("new verified customer starts with zero profile completion and clear next steps", () => {
+test("new verified customer gets contact progress and clear next steps", () => {
     const result = buildCustomerOnboarding(customer());
-    assert.equal(result.profileCompletion.percentage, 0);
-    assert.equal(result.profileCompletion.completed, 0);
+    assert.equal(result.profileCompletion.percentage, 33);
+    assert.equal(result.profileCompletion.completed, 1);
     assert.equal(result.milestones.firstPurchaseComplete, false);
     assert.equal(result.checklist.find(step => step.id === "first_purchase").completed, false);
 });
