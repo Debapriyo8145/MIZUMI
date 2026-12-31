@@ -3076,3 +3076,81 @@ body:not(.admin-body) .mz-skeleton::after {
 @media (prefers-reduced-motion: reduce) {
   body:not(.admin-body) .mz-skeleton::after { animation: none; transform: none; }
 }
+
+
+/* =========================================================
+   MIZUMI UI POLISH — storefront-wide interaction safeguards
+   Forest / sage / ivory palette; preserve page-specific layouts.
+   ========================================================= */
+:root {
+  --mz-shadow-soft: 0 8px 24px rgba(23, 61, 53, .075);
+  --mz-shadow-popover: 0 12px 30px rgba(23, 61, 53, .12);
+  --mz-focus-ring: 0 0 0 3px rgba(120, 148, 123, .24);
+}
+:where(button, [role="button"], .btn, .btn-primary-custom, .btn-outline-custom) {
+  white-space: nowrap;
+}
+:where(button, a, [role="button"], input[type="checkbox"], input[type="radio"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, [role="button"], .nav-icon, .mobile-toggle) {
+  min-width: 44px;
+  min-height: 44px;
+}
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #52765c;
+  outline-offset: 3px;
+}
+:where(input, select, textarea) {
+  color: var(--ink, #25352f);
+}
+@media (max-width: 767px) {
+  :where(input, select, textarea, .form-control, .form-select) {
+    font-size: max(16px, 1rem) !important;
+  }
+}
+:where(.dropdown-menu, [role="menu"], [data-popover], .popover) {
+  max-width: min( calc(100vw - 24px), 420px);
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  z-index: 1080;
+}
+:where(.dropdown-menu, [role="menu"], [data-popover], .popover) {
+  transform-origin: top left;
+}
+:where(.modal.is-closing, .drawer.is-closing, .popover.is-closing,
+       [role="dialog"][data-state="closed"], [role="menu"][data-state="closed]) {
+  pointer-events: none !important;
+  transition-duration: 140ms !important;
+  transition-timing-function: ease-in !important;
+}
+:where(blockquote, .testimonial-quote, .pull-quote) {
+  position: relative;
+  hanging-punctuation: first;
+}
+:where(blockquote, .testimonial-quote, .pull-quote)::before {
+  content: "“";
+  position: absolute;
+  right: calc(100% + .12em);
+  top: -.08em;
+  color: var(--sage, #78947b);
+  font-family: Georgia, serif;
+  font-size: 1.7em;
+  line-height: 1;
+  pointer-events: none;
+}
+:where(img, video, iframe) {
+  max-width: 100%;
+}
+:where(video, iframe) {
+  display: block;
+}
+:where(.dropdown-menu, .popover, .tooltip, .modal-content, .offcanvas) {
+  box-shadow: var(--mz-shadow-popover);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.modal.is-closing, .drawer.is-closing, .popover.is-closing) {
+    transition-duration: 1ms !important;
+  }
+}

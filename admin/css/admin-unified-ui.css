@@ -762,3 +762,67 @@ html.admin-dark-theme body.admin-body .admin-main .mz-skeleton::after {
 @media (prefers-reduced-motion: reduce) {
   body.admin-body .admin-main .mz-skeleton::after { animation: none; transform: none; }
 }
+
+
+/* MIZUMI production polish — shared admin interaction safeguards */
+:root {
+  --admin-ui-shadow-soft: 0 8px 24px rgba(23, 61, 53, .075);
+  --admin-ui-shadow-popover: 0 12px 30px rgba(23, 61, 53, .12);
+}
+body.admin-body :where(button, [role="button"], .btn, .button) {
+  white-space: nowrap;
+}
+body.admin-body :where(button, a, [role="button"], input[type="checkbox"], input[type="radio"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+body.admin-body :where(button, [role="button"], .sidebar-link, .sidebar-sublink, .sidebar-group-toggle) {
+  min-height: 44px;
+}
+body.admin-body :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #52765c;
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  body.admin-body :where(input, select, textarea, .form-control, .form-select) {
+    font-size: max(16px, 1rem) !important;
+  }
+}
+body.admin-body :where(.dropdown-menu, [role="menu"], [data-popover], .popover) {
+  max-width: min(calc(100vw - 24px), 420px);
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  z-index: 1080;
+  transform-origin: top left;
+}
+body.admin-body :where(.modal.is-closing, .drawer.is-closing, .popover.is-closing,
+  [role="dialog"][data-state="closed"], [role="menu"][data-state="closed"]) {
+  pointer-events: none !important;
+  transition-duration: 140ms !important;
+  transition-timing-function: ease-in !important;
+}
+body.admin-body :where(blockquote, .testimonial-quote, .pull-quote) {
+  position: relative;
+  hanging-punctuation: first;
+}
+body.admin-body :where(blockquote, .testimonial-quote, .pull-quote)::before {
+  content: "“";
+  position: absolute;
+  right: calc(100% + .12em);
+  top: -.08em;
+  color: #78947b;
+  font-family: Georgia, serif;
+  font-size: 1.7em;
+  line-height: 1;
+  pointer-events: none;
+}
+body.admin-body :where(img, video, iframe) { max-width: 100%; }
+body.admin-body :where(video, iframe) { display: block; }
+body.admin-body :where(.dropdown-menu, .popover, .tooltip, .modal-content, .offcanvas) {
+  box-shadow: var(--admin-ui-shadow-popover);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.admin-body :where(.modal.is-closing, .drawer.is-closing, .popover.is-closing) {
+    transition-duration: 1ms !important;
+  }
+}

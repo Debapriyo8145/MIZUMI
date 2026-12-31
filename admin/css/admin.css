@@ -523,3 +523,17 @@ html body :is(strong, b) {
     font-family: var(--body, "DM Sans", sans-serif) !important;
     font-variant-numeric: tabular-nums lining-nums;
 }
+
+
+/* Login page interaction and mobile input safeguards */
+.login-page :where(button, .login-button, .password-toggle) {
+  white-space: nowrap;
+  min-height: 44px;
+}
+.login-page :where(input, select, textarea) {
+  font-size: 16px;
+}
+.login-page :where(button, a, input):focus-visible {
+  outline: 2px solid #52765c;
+  outline-offset: 3px;
+}
