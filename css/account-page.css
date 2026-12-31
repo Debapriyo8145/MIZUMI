@@ -2946,3 +2946,22 @@
 .aquarium-showcase-empty{grid-column:1/-1;padding:23px;border:1px dashed var(--account-border);border-radius:10px;color:var(--account-muted);font-size:11px;text-align:center}
 @media(max-width:700px){.aquarium-collection-panel{align-items:flex-start;flex-direction:column}.aquarium-showcase-form,.aquarium-showcase-grid{grid-template-columns:1fr}.aquarium-choice-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.aquarium-choice-grid{grid-template-columns:1fr}.aquarium-share-link-row,.aquarium-privacy-note{margin-left:0}.aquarium-showcase-heading{flex-direction:column}}
+
+
+/* CUSTOMER RECOGNITION — server-awarded badges and progress */
+.customer-recognition-panel{max-width:900px;margin:26px 0 30px;padding:22px;border:1px solid var(--account-border);border-radius:16px;background:linear-gradient(145deg,#fffdf8,#f7f9f5)}
+.customer-recognition-heading h3{margin:6px 0;color:var(--account-forest);font:600 27px/1.1 var(--heading)}
+.customer-recognition-heading p{max-width:650px;margin:8px 0 0;color:var(--account-muted);font-size:11px;line-height:1.7}
+.customer-recognition-badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.customer-recognition-badge{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:13px;border:1px solid #e4e9df;border-radius:12px;background:#fff}
+.customer-recognition-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#edf3eb;color:var(--account-forest);font-size:15px}
+.customer-recognition-badge strong{display:block;color:var(--account-forest);font-size:11px;font-weight:800}
+.customer-recognition-badge p{margin:4px 0 0;color:var(--account-muted);font-size:10px;line-height:1.55}
+.customer-recognition-empty{grid-column:1/-1;margin:0;padding:18px;border:1px dashed var(--account-border);border-radius:10px;color:var(--account-muted);font-size:11px;text-align:center}
+.customer-recognition-progress{display:grid;gap:6px;margin-top:15px;padding-top:13px;border-top:1px solid var(--account-border)}
+.customer-recognition-progress-item{margin:0;color:var(--account-muted);font-size:10px;line-height:1.6}
+.aquarium-showcase-status{display:inline-flex;margin-top:7px;padding:5px 8px;border-radius:999px;background:#f3f1e8;color:#7a6b43;font-size:8px;font-weight:800;letter-spacing:.02em}
+.aquarium-showcase-status.approved{background:#eaf4eb;color:#315f3c}
+.aquarium-showcase-status.rejected{background:#f8edeb;color:#98594e}
+.aquarium-showcase-moderation-note{padding:8px 10px;border-radius:8px;background:#fbf2ef;color:#93584c!important}
+@media(max-width:700px){.customer-recognition-panel{padding:16px}.customer-recognition-badges{grid-template-columns:1fr}.customer-recognition-heading h3{font-size:24px}}
