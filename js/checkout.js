@@ -236,7 +236,7 @@
           identity.onboarding?.milestones?.firstPurchaseComplete === true;
 
         isFirstPurchaseJourney = !hasFirstPurchase;
-        if (elements.firstPurchase && isFirstPurchaseJourney) {
+        if (elements.firstPurchase && isFirstPurchaseJourney && cart.length > 0) {
           elements.firstPurchaseTitle.textContent = "Your first MIZUMI order is within reach.";
           elements.firstPurchaseText.textContent = "After your payment is verified, this order will appear in My Orders and unlock your First Purchase milestone.";
           elements.firstPurchase.hidden = false;
