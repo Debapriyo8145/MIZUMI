@@ -1148,6 +1148,7 @@ function initShopPage() {
                 MIZUMI_SHOP_CONFIG.wishlistStorageKey,
                 JSON.stringify(shopState.wishlist)
             );
+            window.mizumiCustomerCollection?.sync({ merge: false });
 
             if (shopState.wishlist.includes(id)) {
                 const wishProduct = shopProducts.find(item => item.id === id);

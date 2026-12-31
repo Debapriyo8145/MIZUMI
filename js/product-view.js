@@ -517,6 +517,7 @@ function toggleProductWishlist() {
         : [...wishlist, productId];
 
     saveWishlist(updated);
+    window.mizumiCustomerCollection?.sync({ merge: false });
     if (!alreadySaved) window.mizumiAnalytics?.trackAddToWishlist(currentProduct);
     renderWishlistState();
     showToast(alreadySaved ? "Removed from your wishlist." : "Saved to your wishlist.");

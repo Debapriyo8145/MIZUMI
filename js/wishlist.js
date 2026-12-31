@@ -139,6 +139,7 @@
       const id = remove.dataset.wishlistRemove;
       localStorage.setItem(WISHLIST_KEY, JSON.stringify(readList(WISHLIST_KEY).filter(item => String(item) !== id)));
       loadWishlist();
+      window.mizumiCustomerCollection?.sync({ merge: false });
       feedback("Removed from your wishlist.");
       return;
     }
@@ -158,6 +159,8 @@
     updateCartCount();
     loadWishlist();
   });
+
+  window.addEventListener("mizumi:customer-collection-synced", () => loadWishlist());
 
   window.addEventListener("storage", event => {
     if (event.key === WISHLIST_KEY) { updateWishlistCount(); loadWishlist(); }
