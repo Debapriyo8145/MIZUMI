@@ -1,0 +1,37 @@
+.recognition-content{display:grid;gap:22px}
+.recognition-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:10px}
+.recognition-heading h1{margin:7px 0;color:var(--forest);font:600 clamp(32px,4vw,45px)/1.05 var(--heading)}
+.recognition-heading p{max-width:680px;margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.7}
+.recognition-heading-note{display:flex;align-items:center;gap:10px;max-width:280px;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--white);color:var(--muted);font-size:10px;line-height:1.55}
+.recognition-heading-note .material-symbols-outlined{color:var(--forest);font-size:22px}
+.recognition-alert{padding:12px 15px;border-radius:10px;background:#f9efec;color:#9b4d42;font-size:11px;line-height:1.5}
+.recognition-alert.success{background:#edf5ed;color:#315f3c}
+.recognition-alert[hidden]{display:none}
+.recognition-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;padding:17px 19px;border:1px solid var(--border);border-radius:13px;background:var(--white)}
+.recognition-toolbar>div{display:grid;gap:7px}
+.recognition-toolbar label{color:var(--muted);font-size:10px;font-weight:700}
+.recognition-toolbar select{min-width:210px;min-height:40px;padding:8px 12px;border:1px solid var(--border);border-radius:9px;background:var(--white);color:var(--ink);font:600 11px var(--body)}
+.recognition-queue-count{color:var(--muted);font-size:10px;font-weight:700}
+.recognition-queue{display:grid;gap:14px}
+.recognition-card{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);overflow:hidden;border:1px solid var(--border);border-radius:15px;background:var(--white)}
+.recognition-card-image{display:block;width:100%;height:100%;min-height:220px;max-height:310px;object-fit:cover;background:var(--cream)}
+.recognition-card-content{min-width:0;padding:19px}
+.recognition-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.recognition-setup-type{color:var(--sage);font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.recognition-card-title h2{margin:6px 0;color:var(--forest);font:600 27px/1.1 var(--heading)}
+.recognition-customer,.recognition-date{margin:6px 0;color:var(--muted);font-size:10px;line-height:1.5}
+.recognition-status{flex:0 0 auto;padding:7px 10px;border-radius:999px;background:#f3f1e8;color:#786b43;font-size:9px;font-weight:800}
+.recognition-status.approved{background:#eaf4eb;color:#315f3c}
+.recognition-status.rejected{background:#f8edeb;color:#98594e}
+.recognition-description{margin:15px 0;color:var(--ink);font-size:11px;line-height:1.7;white-space:pre-line}
+.recognition-note-label{display:grid;gap:6px;margin-top:15px;color:var(--muted);font-size:10px;font-weight:700}
+.recognition-note{width:100%;min-height:58px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--white);color:var(--ink);font:400 11px/1.5 var(--body);resize:vertical}
+.recognition-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.recognition-actions button{min-height:39px;padding:9px 14px;border:1px solid var(--forest);border-radius:999px;font:700 10px var(--body);cursor:pointer}
+.recognition-approve{background:var(--forest);color:#fff}
+.recognition-reject{background:transparent;color:#98594e;border-color:#d7b6af!important}
+.recognition-actions button:disabled{opacity:.55;cursor:wait}
+.recognition-review-note{margin:12px 0 0;padding:10px 12px;border-radius:9px;background:#f8edeb;color:#98594e;font-size:10px;line-height:1.6}
+.recognition-loading,.recognition-empty{padding:45px 20px;border:1px dashed var(--border);border-radius:13px;background:var(--white);color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:800px){.recognition-heading{align-items:stretch;flex-direction:column}.recognition-heading-note{max-width:none}.recognition-card{grid-template-columns:1fr}.recognition-card-image{height:210px;min-height:0}.recognition-card-content{padding:15px}}
+@media(max-width:480px){.recognition-toolbar{align-items:stretch;flex-direction:column}.recognition-toolbar select{width:100%;min-width:0}.recognition-card-top{flex-direction:column}.recognition-status{align-self:flex-start}}
