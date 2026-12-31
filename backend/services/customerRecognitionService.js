@@ -29,29 +29,50 @@ async function reserveEarlySupporterSequence(customerId) {
 
     if (!claim) return null;
 
-    let counter;
     try {
-        counter = await CustomerRecognitionCounter.findOneAndUpdate(
-            { key: "early_supporter" },
-            { $inc: { value: 1 }, $setOnInsert: { key: "early_supporter" } },
-            { new: true, upsert: true, setDefaultsOnInsert: true }
+        // The equality selector seeds the singleton key during an upsert.
+        // A unique key plus retry handles concurrent first-time claims.
+        let counter;
+        try {
+            counter = await CustomerRecognitionCounter.findOneAndUpdate(
+                { key: "early_supporter" },
+                { $inc: { value: 1 } },
+                { new: true, upsert: true, setDefaultsOnInsert: true }
+            );
+        } catch (error) {
+            if (error.code !== 11000) throw error;
+            counter = await CustomerRecognitionCounter.findOneAndUpdate(
+                { key: "early_supporter" },
+                { $inc: { value: 1 } },
+                { new: true }
+            );
+        }
+
+        if (!counter || !Number.isInteger(counter.value)) {
+            throw new Error("EARLY_SUPPORTER_SEQUENCE_UNAVAILABLE");
+        }
+
+        const update = await Customer.updateOne(
+            { _id: customerId, earlySupporterSequence: null },
+            { $set: { earlySupporterSequence: counter.value } }
         );
+        if (update.matchedCount !== 1) {
+            const existing = await Customer.findById(customerId)
+                .select("+earlySupporterSequence");
+            return Number.isInteger(existing?.earlySupporterSequence)
+                ? existing.earlySupporterSequence
+                : null;
+        }
+
+        return counter.value;
     } catch (error) {
-        // Two first-time claims can race while the singleton counter is being created.
-        if (error.code !== 11000) throw error;
-        counter = await CustomerRecognitionCounter.findOneAndUpdate(
-            { key: "early_supporter" },
-            { $inc: { value: 1 } },
-            { new: true }
-        );
+        // A failed sequence allocation must remain retryable on the next verified payment callback.
+        await Customer.updateOne(
+            { _id: customerId, earlySupporterSequence: null },
+            { $set: { earlySupporterEvaluatedAt: null } }
+        ).catch(() => {});
+        throw error;
     }
-
-    await Customer.updateOne(
-        { _id: customerId, earlySupporterSequence: null },
-        { $set: { earlySupporterSequence: counter.value } }
-    );
-
-    return counter.value;
 }
 
 export async function syncCustomerRecognition(customerId, { assignEarlySupporter = false } = {}) {
