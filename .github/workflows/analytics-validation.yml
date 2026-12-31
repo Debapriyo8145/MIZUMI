@@ -25,6 +25,11 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci
+      - name: Check storefront UX JavaScript syntax
+        run: |
+          node --check js/about.js
+          node --check js/main.js
+          node --check js/newsletter.js
       - name: Check customer recognition syntax
         run: |
           node --check backend/models/Customer.js
@@ -144,4 +149,5 @@ jobs:
           node --check js/services.js
           node --check js/shipping-policy.js
           node --check js/store-settings.js
+          node --check js/newsletter.js
           node --check js/wishlist.js

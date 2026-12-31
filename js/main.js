@@ -1168,37 +1168,6 @@ function setupMobileNavigation() {
     });
 }
 
-/* -------------------- NEWSLETTER -------------------- */
-
-function setupNewsletter() {
-    // Support both the homepage and older newsletter element IDs.
-    const form =
-        $("#newsletterForm") ||
-        $("#shopNewsletterForm");
-
-    const message =
-        $("#newsletterMessage") ||
-        $("#shopNewsletterMessage");
-
-    if (!form) return;
-
-    form.addEventListener("submit", event => {
-        event.preventDefault();
-
-        const email = $('input[type="email"]', form)?.value.trim();
-
-        if (!email) return;
-
-        // Newsletter API has not been implemented yet.
-        if (message) {
-            message.textContent =
-                "Newsletter sign-up is not available yet. Please check back soon.";
-        }
-
-        form.reset();
-    });
-}
-
 /* -------------------- FOOTER YEAR -------------------- */
 
 function updateFooterYear() {
@@ -1233,7 +1202,6 @@ function initializeHomepage() {
     setupSearch();
     setupCategoryFilters();
     setupCartEvents();
-    setupNewsletter();
     setupOrderProcessCarousel();
     setupHomepageInactivityScroll();
 

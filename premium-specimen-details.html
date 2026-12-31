@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="css/merchandising-consent.css?v=20261222-01">
   <link rel="stylesheet" href="/css/site-buttons.css?v=20261222-03">
 
+  <script src="js/api-config.js?v=20270101-01" defer></script>
+  <script src="js/newsletter.js?v=20270101-01" defer></script>
   <script src="js/merchandising-tracking.js?v=20261225-01" defer></script>
   <script src="js/premium-specimen-presentation.js?v=20261227-02" defer></script>
   <script src="js/premium-specimen.js?v=20261225-01" defer></script>
@@ -74,7 +76,6 @@
           <div class="social-links mt-4">
             <a href="https://www.instagram.com/mizumiaquatics_/" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
             <a href="https://www.facebook.com/profile.php?id=61596954680273" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
             <a href="https://wa.me/81453794358" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
           </div>
         </div>
@@ -92,7 +93,7 @@
         <div class="col-6 col-lg-2">
           <h4>Information</h4>
           <ul class="footer-links">
-            <li><a href="index.html#contact">About Us</a></li>
+            <li><a href="about.html">About Us</a></li>
             <li><a href="contact.html">Contact</a></li>
             <li><a href="shipping-policy.html">Shipping Policy</a></li>
             <li><a href="refund-policy.html">Return &amp; Refund Policy</a></li>
@@ -103,11 +104,11 @@
         <div class="col-lg-4">
           <h4>Join Our Aquatic Community</h4>
           <p class="footer-about">Get updates on new arrivals, aquarium inspiration and useful tips for your aquatic journey.</p>
-          <form class="newsletter-input" id="shopNewsletterForm">
-            <input type="email" placeholder="Your email address" aria-label="Email address" required>
+          <form class="newsletter-input" id="shopNewsletterForm" data-newsletter-source="premium-specimen-details">
+            <input type="email" placeholder="Your email address" aria-label="Email address" autocomplete="email" aria-describedby="shopNewsletterMessage" required>
             <button type="submit" aria-label="Subscribe"><i class="fa-solid fa-arrow-right"></i></button>
           </form>
-          <small id="shopNewsletterMessage" class="mt-2 d-block"></small>
+          <small id="shopNewsletterMessage" class="mt-2 d-block" role="status" aria-live="polite" aria-atomic="true"></small>
         </div>
       </div>
       <div class="footer-bottom">
@@ -121,15 +122,6 @@
     (() => {
       const year = document.getElementById("shopCurrentYear");
       if (year) year.textContent = new Date().getFullYear();
-      const form = document.getElementById("shopNewsletterForm");
-      const message = document.getElementById("shopNewsletterMessage");
-      if (form && message) {
-        form.addEventListener("submit", event => {
-          event.preventDefault();
-          message.textContent = "Newsletter sign-up is not available yet. Please check back soon.";
-          form.reset();
-        });
-      }
     })();
   </script>
 </body>

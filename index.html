@@ -688,11 +688,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="col-lg-4">
           <h4>Join Our Aquatic Community</h4>
           <p class="footer-about">Get updates on new arrivals, aquarium inspiration and useful tips for your aquatic journey.</p>
-          <form class="newsletter-input" id="shopNewsletterForm">
-            <input type="email" placeholder="Your email address" aria-label="Email address" required>
+          <form class="newsletter-input" id="shopNewsletterForm" data-newsletter-source="homepage">
+            <input type="email" placeholder="Your email address" aria-label="Email address" autocomplete="email" aria-describedby="shopNewsletterMessage" required>
             <button type="submit" aria-label="Subscribe"><i class="fa-solid fa-arrow-right"></i></button>
           </form>
-          <small id="shopNewsletterMessage" class="mt-2 d-block"></small>
+          <small id="shopNewsletterMessage" class="mt-2 d-block" role="status" aria-live="polite" aria-atomic="true"></small>
         </div>
       </div>
       <div class="footer-bottom">
@@ -705,6 +705,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/analytics.js?v=20261222-01"></script>
     <script src="js/api-config.js?v=20261224-01"></script>
+    <script src="js/newsletter.js?v=20270101-01"></script>
     <script src="js/customer-collection-sync.js?v=20270101-02"></script>
 <script src="js/merchandising-tracking.js?v=20261224-02"></script>
     <script src="js/customer-story-viewer.js?v=20261226-01"></script>
