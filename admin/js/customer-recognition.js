@@ -104,6 +104,14 @@ function renderQueue(items, status) {
             approve.type = "button";
             const reject = makeElement("button", "recognition-reject", "Reject contribution");
             reject.type = "button";
+            if (!item.imageUrl) {
+                approve.disabled = true;
+                content.appendChild(makeElement(
+                    "p",
+                    "recognition-evidence-note",
+                    "A setup photo is required before this contribution can be approved for recognition. Reject with a note asking the customer to resubmit with a photo."
+                ));
+            }
             approve.addEventListener("click", () => reviewItem(item, "approved", note, approve, reject));
             reject.addEventListener("click", () => reviewItem(item, "rejected", note, approve, reject));
             actions.append(approve, reject);
