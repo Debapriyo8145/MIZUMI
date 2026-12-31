@@ -10,8 +10,8 @@
 
 /* MIZUMI product details page */
 .product-view-page{background:#fff;color:var(--ink)}
-.product-view-page .main-nav{z-index:1050}
-.product-view-page .nav-links a.active{color:var(--sage)}
+
+
 .product-page-shell{padding-top:26px;padding-bottom:80px;min-height:65vh}
 .product-breadcrumb{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:10px;margin-bottom:30px;text-transform:capitalize}
 .product-breadcrumb a:hover{color:var(--forest)}.product-breadcrumb span:nth-child(even){color:#b6bdb5}
@@ -41,8 +41,8 @@
 .product-low-stock.is-warning{background:#fff3d9;color:#9a6500}
 .product-low-stock.is-critical{background:#fde8e7;color:#b42318}
 @media(max-width:420px){.product-stock-indicators{align-items:flex-start}.product-low-stock{font-size:9px}}
-.product-view-page .nav-icon.wishlist-nav-button{position:relative}
-.product-view-page .wishlist-nav-count{position:absolute;top:-5px;right:-7px;display:grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:20px;background:#23452F;color:#fff;font-size:9px;line-height:1}
+
+
 @media(max-width:900px){}
 @media(max-width:640px){}
 @media(max-width:380px){}
