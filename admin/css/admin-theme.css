@@ -1,3 +1,5 @@
+@import url("../../css/motion-system.css");
+
 /* =====================================================
    MIZUMI ADMIN — SHARED VISUAL THEME
    Shared styling layer for every authenticated admin page.
@@ -34,7 +36,7 @@ body.admin-body :is(input:not([type="checkbox"]):not([type="radio"]), select, te
     border-radius: 9px;
     background-color: #fff;
     color: #25352f;
-    transition: border-color .18s ease, box-shadow .18s ease;
+    transition: border-color .18s var(--motion-ease-standard), box-shadow .18s var(--motion-ease-standard);
 }
 
 body.admin-body :is(input, select, textarea):focus {
@@ -80,7 +82,7 @@ body.admin-body :is(
     .product-card, .index-edit-card, .about-edit-card,
     .review-upload-card, .catalog-category-picker-card
 ) {
-    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    transition: border-color .2s var(--motion-ease-standard), box-shadow .2s var(--motion-ease-standard), transform .2s var(--motion-ease-standard);
 }
 
 body.admin-body :is(
@@ -140,7 +142,7 @@ body.admin-body :is(.orders-table, .customer-table, .customer-history-table,
 
 body.admin-body :is(.orders-table, .customer-table, .customer-history-table,
     .sales-product-table, .catalogue-table) tbody tr {
-    transition: background .16s ease;
+    transition: background .16s var(--motion-ease-standard);
 }
 
 body.admin-body :is(.orders-table, .customer-table, .customer-history-table,
@@ -160,8 +162,8 @@ body.admin-body :is(
     .catalog-back-link, .orders-status-tabs button, .messages-tabs button
 ) {
     border-radius: 9px;
-    transition: background .18s ease, border-color .18s ease,
-        color .18s ease, box-shadow .18s ease, transform .18s ease;
+    transition: background .18s var(--motion-ease-standard), border-color .18s var(--motion-ease-standard),
+        color .18s var(--motion-ease-standard), box-shadow .18s var(--motion-ease-standard), transform .18s var(--motion-ease-standard);
 }
 
 body.admin-body :is(

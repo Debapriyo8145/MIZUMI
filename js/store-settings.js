@@ -1,4 +1,12 @@
 (() => {
+  if (window.MIZUMI_MOTION_LOADING || window.MIZUMI_MOTION_SYSTEM_READY) return;
+  window.MIZUMI_MOTION_LOADING = true;
+  const motionScript = document.createElement("script");
+  motionScript.src = "/js/motion-system.js?v=20261231-01";
+  motionScript.defer = true;
+  document.head.appendChild(motionScript);
+})();
+(() => {
   "use strict";
   const API_URL = ((window.MIZUMI_API_BASE_URL || document.querySelector('meta[name="mizumi-api-base-url"]')?.content?.trim() || (["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) ? `${window.location.protocol}//${window.location.hostname}:5000/api/v1` : `${window.location.origin}/api/v1`)).replace(/\/+$/, ""));
   const safeText = (selector, value) => {

@@ -134,7 +134,7 @@
       font-size: 12px;
       font-weight: 600;
       color: #425149;
-      transition: .2s;
+      transition: color 180ms var(--motion-ease-standard);
     }
 
     .nav-links a:hover {
@@ -268,7 +268,7 @@
       font-weight: 700;
       letter-spacing: 1px;
       text-transform: uppercase;
-      transition: .3s;
+      transition: background-color 220ms var(--motion-ease-standard), border-color 220ms var(--motion-ease-standard), color 220ms var(--motion-ease-standard), transform 220ms var(--motion-ease-standard);
     }
 
     .btn-primary-custom:hover {
@@ -291,7 +291,7 @@
       letter-spacing: 1px;
       text-transform: uppercase;
       margin-left: 10px;
-      transition: .3s;
+      transition: background-color 220ms var(--motion-ease-standard), border-color 220ms var(--motion-ease-standard), color 220ms var(--motion-ease-standard);
     }
 
     .btn-outline-custom:hover {
@@ -398,14 +398,14 @@
       overflow: hidden;
       background: var(--ivory);
       border: 5px solid var(--ivory);
-      transition: .3s;
+      transition: border-color 180ms var(--motion-ease-standard), transform 180ms var(--motion-ease-standard);
     }
 
     .category-image img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: .5s;
+      transition: transform 260ms var(--motion-ease-standard);
     }
 
     .category-card:hover .category-image {
@@ -513,7 +513,7 @@
       font-size: 10px;
       color: var(--ink);
       cursor: pointer;
-      transition: .2s;
+      transition: background-color 180ms var(--motion-ease-standard), border-color 180ms var(--motion-ease-standard), color 180ms var(--motion-ease-standard);
     }
 
     .filter-btn.active,
@@ -583,7 +583,7 @@
       background: white;
       padding: 35px 27px;
       height: 100%;
-      transition: .3s;
+      transition: transform 220ms var(--motion-ease-standard), box-shadow 220ms var(--motion-ease-standard);
     }
 
     .service-card:hover {
@@ -681,7 +681,7 @@
     .footer-links a {
       color: #b9c7bd;
       font-size: 11px;
-      transition: .2s;
+      transition: color 180ms var(--motion-ease-standard);
     }
 
     .footer-links a:hover {
@@ -1110,23 +1110,24 @@
 /* MIZUMI — Shared cart notification */
 
 .shop-toast {
-  position: fixed;
-  z-index: 5000;
-  right: 24px;
-  bottom: 24px;
-  max-width: min(420px, calc(100% - 32px));
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 18px;
-  background: #173d35;
-  color: #fff;
-  font-size: 13px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
-  transition: 0.25s ease;
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  max-width:min(420px,calc(100% - 32px));
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:15px 18px;
+  background:#173d35;
+  color:#fff;
+  font-size:13px;
+  box-shadow:0 8px 28px rgba(0,0,0,.18);
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(8px);
+  transition-property:opacity,visibility,transform;
+  transition-duration:220ms,0ms,220ms;
+  transition-timing-function:var(--motion-ease-standard),linear,var(--motion-ease-standard);
 }
 
 .shop-toast.show {
@@ -1527,17 +1528,19 @@
     gap: 7px;
 }
 .order-process-dots button {
-    width: 7px;
+    width: 22px;
     height: 7px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: 8px;
     background: rgba(255, 255, 255, .55);
     cursor: pointer;
-    transition: width .25s ease, background .25s ease;
+    transform: scaleX(.32);
+    transform-origin: center;
+    transition: transform 180ms var(--motion-ease-standard), background-color 180ms var(--motion-ease-standard);
 }
 .order-process-dots button.is-active {
-    width: 22px;
+    transform: scaleX(1);
     border-radius: 8px;
     background: #fff;
 }
