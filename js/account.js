@@ -2230,6 +2230,11 @@ function renderAquariumShowcase(items = []) {
         type.className = "aquarium-showcase-type";
         type.textContent = labels[item.setupType] || "Aquarium setup";
         copy.append(title, type);
+        const statusLabels = { pending: "Awaiting review", approved: "Verified contribution", rejected: "Not approved" };
+        const status = document.createElement("span");
+        status.className = "aquarium-showcase-status " + (item.verificationStatus || "pending");
+        status.textContent = statusLabels[item.verificationStatus] || "Awaiting review";
+        copy.appendChild(status);
         top.appendChild(copy);
         const remove = document.createElement("button");
         remove.type = "button";
@@ -2244,8 +2249,79 @@ function renderAquariumShowcase(items = []) {
             description.textContent = item.description;
             body.appendChild(description);
         }
+        if (item.verificationStatus === "rejected" && item.moderationNote) {
+            const moderationNote = document.createElement("p");
+            moderationNote.className = "aquarium-showcase-moderation-note";
+            moderationNote.textContent = "Review note: " + item.moderationNote;
+            body.appendChild(moderationNote);
+        }
         card.appendChild(body);
         list.appendChild(card);
+    });
+}
+
+function renderAquariumRecognition(recognition = {}) {
+    const badgeList = document.getElementById("aquariumRecognitionBadges");
+    const progressList = document.getElementById("aquariumRecognitionProgress");
+    if (!badgeList || !progressList) return;
+
+    const badges = Array.isArray(recognition.badges) ? recognition.badges : [];
+    const progress = recognition.progress || {};
+    const icons = {
+        early_supporter: "fa-seedling",
+        first_purchase: "fa-bag-shopping",
+        aquarium_enthusiast: "fa-fish-fins",
+        verified_aquarium_contributor: "fa-certificate",
+        helpful_community_member: "fa-heart"
+    };
+
+    badgeList.replaceChildren();
+    if (!badges.length) {
+        const empty = document.createElement("p");
+        empty.className = "customer-recognition-empty";
+        empty.textContent = "No badges earned yet. Start with your first verified purchase or share an aquarium setup for review.";
+        badgeList.appendChild(empty);
+    } else {
+        badges.forEach(badge => {
+            const card = document.createElement("article");
+            card.className = "customer-recognition-badge";
+            const icon = document.createElement("span");
+            icon.className = "customer-recognition-icon";
+            const glyph = document.createElement("i");
+            glyph.className = "fa-solid " + (icons[badge.key] || "fa-award");
+            glyph.setAttribute("aria-hidden", "true");
+            icon.appendChild(glyph);
+            const copy = document.createElement("div");
+            const name = document.createElement("strong");
+            name.textContent = badge.name || "MIZUMI badge";
+            const description = document.createElement("p");
+            description.textContent = badge.description || "";
+            copy.append(name, description);
+            card.append(icon, copy);
+            badgeList.appendChild(card);
+        });
+    }
+
+    progressList.replaceChildren();
+    const progressItems = [];
+    if (!progress.hasQualifyingPurchase) {
+        progressItems.push("Your first captured, non-cancelled purchase unlocks the First Purchase milestone.");
+    }
+    const approved = Math.max(0, Number(progress.approvedAquariumContributions) || 0);
+    if (approved < 1) {
+        progressItems.push("Submit an aquarium setup. One team-approved setup earns Aquarium Enthusiast.");
+    } else if (approved < 3) {
+        progressItems.push(approved + " of 3 approved aquarium setups toward Verified Aquarium Contributor.");
+    }
+    const helpful = Math.max(0, Number(progress.helpfulEndorsements) || 0);
+    if (helpful < 5) {
+        progressItems.push(helpful + " of 5 helpful endorsements toward Helpful Community Member.");
+    }
+    progressItems.forEach(message => {
+        const item = document.createElement("p");
+        item.className = "customer-recognition-progress-item";
+        item.textContent = message;
+        progressList.appendChild(item);
     });
 }
 
@@ -2291,6 +2367,7 @@ async function loadAquariumIdentity(force = false) {
                 : "No products are saved to this account yet. Add favourites from the shop or wishlist.";
         }
         renderAquariumShowcase(result.aquariumShowcase || []);
+        renderAquariumRecognition(result.recognition || {});
         renderAquariumShareState(result);
         window.mizumiCustomerCollection?.sync();
         setAquariumMessage("aquariumProfileMessage", "");
@@ -2356,6 +2433,7 @@ document.getElementById("aquariumShowcaseList")?.addEventListener("click", async
     try {
         const result = await apiRequest(`/customer-identity/showcase/${encodeURIComponent(button.dataset.aquariumShowcaseRemove)}`, { method:"DELETE" });
         renderAquariumShowcase(result.aquariumShowcase || []);
+        if (result.recognition) renderAquariumRecognition(result.recognition);
         setAquariumMessage("aquariumShowcaseMessage", result.message || "Setup removed.", "success");
     } catch (error) {
         button.disabled = false;
