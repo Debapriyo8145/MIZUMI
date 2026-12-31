@@ -501,6 +501,7 @@ function renderCustomer(customer) {
 
     showDashboardSection("profileSection");
     loadAddresses();
+    loadAquariumIdentity();
 }
 
 
@@ -533,6 +534,10 @@ function showDashboardSection(sectionId) {
         showOrderList();
         loadMyOrders(1);
         loadOrderOverview();
+    }
+
+    if (sectionId === "aquariumSection") {
+        loadAquariumIdentity();
     }
 }
 
@@ -2172,6 +2177,211 @@ document.getElementById("changePasswordForm")?.addEventListener("submit", async 
     }
 });
 
+
+
+/* =====================================================
+   CUSTOMER AQUARIUM IDENTITY & SHOWCASE
+===================================================== */
+let aquariumIdentityLoaded = false;
+let aquariumIdentityLoading = false;
+
+function setAquariumMessage(targetId, message, type = "error") {
+    const element = document.getElementById(targetId);
+    if (!element) return;
+    element.textContent = message || "";
+    element.className = message ? `account-message show ${type}` : "account-message";
+}
+
+function renderAquariumShowcase(items = []) {
+    const list = document.getElementById("aquariumShowcaseList");
+    const count = document.getElementById("aquariumShowcaseCount");
+    if (!list) return;
+    list.replaceChildren();
+    if (count) count.textContent = `${items.length} / 6`;
+    if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "aquarium-showcase-empty";
+        empty.textContent = "Your aquarium setups will appear here. Add one when you are ready.";
+        list.appendChild(empty);
+        return;
+    }
+    const labels = { planted:"Planted tank",community:"Community tank",goldfish:"Goldfish",nano:"Nano aquarium",aquascape:"Aquascape",shrimp:"Shrimp tank",biotope:"Biotope",other:"Other" };
+    items.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "aquarium-showcase-card";
+        if (item.imageUrl) {
+            const image = document.createElement("img");
+            image.className = "aquarium-showcase-image";
+            image.src = item.imageUrl;
+            image.alt = item.title || "Customer aquarium setup";
+            image.loading = "lazy";
+            image.referrerPolicy = "no-referrer";
+            image.onerror = () => image.remove();
+            card.appendChild(image);
+        }
+        const body = document.createElement("div");
+        body.className = "aquarium-showcase-card-body";
+        const top = document.createElement("div");
+        top.className = "aquarium-showcase-card-top";
+        const copy = document.createElement("div");
+        const title = document.createElement("h4");
+        title.textContent = item.title || "Aquarium setup";
+        const type = document.createElement("span");
+        type.className = "aquarium-showcase-type";
+        type.textContent = labels[item.setupType] || "Aquarium setup";
+        copy.append(title, type);
+        top.appendChild(copy);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "aquarium-showcase-remove";
+        remove.dataset.aquariumShowcaseRemove = String(item._id || "");
+        remove.textContent = "Remove";
+        remove.setAttribute("aria-label", `Remove ${item.title || "aquarium setup"}`);
+        top.appendChild(remove);
+        body.appendChild(top);
+        if (item.description) {
+            const description = document.createElement("p");
+            description.textContent = item.description;
+            body.appendChild(description);
+        }
+        card.appendChild(body);
+        list.appendChild(card);
+    });
+}
+
+function renderAquariumShareState(identity) {
+    const enabled = identity?.aquariumProfile?.publicProfileEnabled === true && Boolean(identity.shareToken);
+    const link = document.getElementById("aquariumShareLink");
+    const copy = document.getElementById("copyAquariumShare");
+    if (!link || !copy) return;
+    if (!enabled) {
+        link.classList.add("hidden");
+        link.removeAttribute("href");
+        copy.disabled = true;
+        return;
+    }
+    link.href = new URL(`aquarium-profile.html?token=${encodeURIComponent(identity.shareToken)}`, window.location.href).href;
+    link.textContent = "Open my public aquarium profile";
+    link.classList.remove("hidden");
+    copy.disabled = false;
+}
+
+async function loadAquariumIdentity(force = false) {
+    if (aquariumIdentityLoading || (aquariumIdentityLoaded && !force)) return;
+    aquariumIdentityLoading = true;
+    try {
+        const result = await apiRequest("/customer-identity/me");
+        const profile = result.aquariumProfile || {};
+        aquariumIdentityLoaded = true;
+        document.getElementById("aquariumDisplayName").value = profile.displayName || "";
+        document.getElementById("aquariumBio").value = profile.bio || "";
+        document.getElementById("aquariumExperience").value = profile.experienceLevel || "";
+        document.getElementById("aquariumPublicEnabled").checked = profile.publicProfileEnabled === true;
+        document.querySelectorAll('input[name="aquariumFavoriteCategory"]').forEach(input => {
+            input.checked = (profile.favoriteCategories || []).includes(input.value);
+        });
+        document.querySelectorAll('input[name="aquariumStyle"]').forEach(input => {
+            input.checked = (profile.aquariumStyles || []).includes(input.value);
+        });
+        const count = document.getElementById("aquariumSavedCount");
+        if (count) {
+            const savedCount = (result.savedProductIds || []).length;
+            count.textContent = savedCount
+                ? `${savedCount} saved product${savedCount === 1 ? "" : "s"} in your account collection. Your wishlist is ready to revisit.`
+                : "No products are saved to this account yet. Add favourites from the shop or wishlist.";
+        }
+        renderAquariumShowcase(result.aquariumShowcase || []);
+        renderAquariumShareState(result);
+        window.mizumiCustomerCollection?.sync();
+        setAquariumMessage("aquariumProfileMessage", "");
+    } catch (error) {
+        setAquariumMessage("aquariumProfileMessage", error.message || "Unable to load your aquarium profile.");
+    } finally {
+        aquariumIdentityLoading = false;
+    }
+}
+
+document.getElementById("aquariumProfileForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = document.getElementById("aquariumProfileSave");
+    const body = {
+        displayName: document.getElementById("aquariumDisplayName").value.trim(),
+        bio: document.getElementById("aquariumBio").value.trim(),
+        experienceLevel: document.getElementById("aquariumExperience").value,
+        favoriteCategories: [...document.querySelectorAll('input[name="aquariumFavoriteCategory"]:checked')].map(input => input.value),
+        aquariumStyles: [...document.querySelectorAll('input[name="aquariumStyle"]:checked')].map(input => input.value),
+        publicProfileEnabled: document.getElementById("aquariumPublicEnabled").checked
+    };
+    setAquariumMessage("aquariumProfileMessage", "");
+    setLoading(button, true, "Save aquarium profile");
+    try {
+        const result = await apiRequest("/customer-identity/me", { method:"PATCH", body:JSON.stringify(body) });
+        aquariumIdentityLoaded = true;
+        renderAquariumShareState(result);
+        setAquariumMessage("aquariumProfileMessage", result.message || "Aquarium profile saved.", "success");
+    } catch (error) {
+        setAquariumMessage("aquariumProfileMessage", error.message || "Unable to save your aquarium profile.");
+    } finally {
+        setLoading(button, false, "Save aquarium profile");
+    }
+});
+
+document.getElementById("aquariumShowcaseForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = document.getElementById("aquariumShowcaseAdd");
+    const body = {
+        title: document.getElementById("aquariumSetupTitle").value.trim(),
+        setupType: document.getElementById("aquariumSetupType").value,
+        imageUrl: document.getElementById("aquariumSetupImage").value.trim(),
+        description: document.getElementById("aquariumSetupDescription").value.trim()
+    };
+    setAquariumMessage("aquariumShowcaseMessage", "");
+    setLoading(button, true, "Add setup");
+    try {
+        const result = await apiRequest("/customer-identity/showcase", { method:"POST", body:JSON.stringify(body) });
+        renderAquariumShowcase(result.aquariumShowcase || []);
+        document.getElementById("aquariumShowcaseForm").reset();
+        setAquariumMessage("aquariumShowcaseMessage", result.message || "Setup added.", "success");
+    } catch (error) {
+        setAquariumMessage("aquariumShowcaseMessage", error.message || "Unable to add this setup.");
+    } finally {
+        setLoading(button, false, "Add setup");
+    }
+});
+
+document.getElementById("aquariumShowcaseList")?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-aquarium-showcase-remove]");
+    if (!button || !button.dataset.aquariumShowcaseRemove) return;
+    button.disabled = true;
+    try {
+        const result = await apiRequest(`/customer-identity/showcase/${encodeURIComponent(button.dataset.aquariumShowcaseRemove)}`, { method:"DELETE" });
+        renderAquariumShowcase(result.aquariumShowcase || []);
+        setAquariumMessage("aquariumShowcaseMessage", result.message || "Setup removed.", "success");
+    } catch (error) {
+        button.disabled = false;
+        setAquariumMessage("aquariumShowcaseMessage", error.message || "Unable to remove this setup.");
+    }
+});
+
+document.getElementById("copyAquariumShare")?.addEventListener("click", async () => {
+    const link = document.getElementById("aquariumShareLink");
+    if (!link?.href || link.classList.contains("hidden")) return;
+    try {
+        await navigator.clipboard.writeText(link.href);
+        setAquariumMessage("aquariumProfileMessage", "Your public profile link has been copied.", "success");
+    } catch {
+        const temporary = document.createElement("textarea");
+        temporary.value = link.href;
+        temporary.setAttribute("readonly", "");
+        temporary.style.position = "fixed";
+        temporary.style.opacity = "0";
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand("copy");
+        temporary.remove();
+        setAquariumMessage("aquariumProfileMessage", copied ? "Your public profile link has been copied." : "Copy this link from the address field.", copied ? "success" : "error");
+    }
+});
 
 /* =================================
    INITIALIZE CUSTOMER SESSION
