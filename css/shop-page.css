@@ -4,8 +4,8 @@
    ========================================================= */
 
 .shop-page { background: #fff; }
-.shop-page .main-nav { z-index: 1050; }
-.shop-page .nav-links a.active { color: var(--sage); }
+
+
 .shop-page .shop-intro { background: var(--ivory); padding: 27px 0 48px; }
 .shop-breadcrumb { display:flex; gap:10px; align-items:center; color:var(--muted); font-size:10px; margin-bottom:28px; }
 .shop-breadcrumb a:hover { color:var(--forest); }
@@ -162,22 +162,8 @@
 }
 
 /* Wishlist navigation count */
-.nav-icon.wishlist-nav-button { position: relative; }
-.wishlist-nav-count {
-    position: absolute;
-    top: -5px;
-    right: -7px;
-    display: grid;
-    place-items: center;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    border-radius: 20px;
-    background: #23452F;
-    color: #fff;
-    font-size: 9px;
-    line-height: 1;
-}
+
+
 
 
 /* Product search autocomplete */
