@@ -5,17 +5,17 @@
 ===================================================== */
 
 :root {
-    --forest: #173d35;
-    --forest-dark: #102e28;
-    --sage: #78947b;
-    --sage-light: #e5ebdf;
-    --ivory: #f8f7f1;
-    --cream: #eeede2;
+    --forest: #23452F;
+    --forest-dark: #193724;
+    --sage: #B4472F;
+    --sage-light: #EBE2CF;
+    --ivory: #F5EDDC;
+    --cream: #EEE4CE;
     --white: #ffffff;
-    --ink: #25352f;
+    --ink: #1D3525;
     --muted: #78817a;
     --border: #e8e9e1;
-    --gold: #b59a68;
+    --gold: #FF7A59;
     --heading: "Cormorant Garamond", serif;
     --body: "DM Sans", sans-serif;
 }
@@ -1418,7 +1418,7 @@ html body :is(strong, b) {
     background:
         radial-gradient(circle at 88% 18%, rgba(181, 154, 104, .24), transparent 24%),
         radial-gradient(circle at 72% 110%, rgba(120, 148, 123, .24), transparent 34%),
-        linear-gradient(118deg, #102e28 0%, #173d35 58%, #244d40 100%);
+        linear-gradient(118deg, #193724 0%, #23452F 58%, #244d40 100%);
 }
 
 .business-insights-heading::after {
@@ -1477,7 +1477,7 @@ html body :is(strong, b) {
 }
 
 .insights-range-switch button.active {
-    color: #173d35;
+    color: #23452F;
     background: #f3f0e5;
     box-shadow: 0 2px 8px rgba(0,0,0,.12);
 }
@@ -1498,7 +1498,7 @@ html body :is(strong, b) {
 .chart-dot {
     width: 9px;
     height: 9px;
-    background: #78947b;
+    background: #B4472F;
     box-shadow: 0 0 0 4px #eaf0e7;
 }
 
@@ -1595,7 +1595,7 @@ html body :is(strong, b) {
 
 .insights-summary-card strong {
     margin-top: 11px;
-    color: #173d35;
+    color: #23452F;
     font-size: clamp(19px, 2vw, 23px);
     font-weight: 700;
     letter-spacing: -.5px;
@@ -1763,7 +1763,7 @@ html body :is(strong, b) {
 }
 
 .quick-action-button {
-    background: linear-gradient(120deg, #173d35, #285747);
+    background: linear-gradient(120deg, #23452F, #285747);
     box-shadow: 0 4px 10px rgba(23, 61, 53, .13);
 }
 
