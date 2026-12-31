@@ -3,7 +3,11 @@ import mongoose from "mongoose";
 import Customer from "../models/Customer.js";
 import Product from "../models/Product.js";
 import CustomerHelpfulEndorsement from "../models/CustomerHelpfulEndorsement.js";
-import { syncCustomerRecognition, getCustomerRecognitionPresentation } from "../services/customerRecognitionService.js";
+import {
+    syncCustomerRecognition,
+    getCustomerRecognitionPresentation,
+    countVerifiedCustomerEndorsements
+} from "../services/customerRecognitionService.js";
 import { serializeCustomerBadges } from "../utils/customerRecognitionRules.js";
 import {
     validateAquariumProfilePayload,
@@ -200,9 +204,7 @@ export const getPublicAquariumProfile = async (req, res) => {
         const hasVerifiedShowcase = (customer.aquariumShowcase || []).some(item =>
             item.verificationStatus === "approved" && Boolean(item.verifiedAt)
         );
-        const helpfulEndorsements = await CustomerHelpfulEndorsement.countDocuments({
-            recipientCustomer: customer._id
-        });
+        const helpfulEndorsements = await countVerifiedCustomerEndorsements(customer._id);
         const viewerHasEndorsed = req.customer
             ? Boolean(await CustomerHelpfulEndorsement.exists({
                 endorserCustomer: req.customer._id,
@@ -280,9 +282,7 @@ export const endorsePublicAquariumProfile = async (req, res) => {
         }
 
         const recognition = await syncCustomerRecognition(recipient._id);
-        const helpfulEndorsements = await CustomerHelpfulEndorsement.countDocuments({
-            recipientCustomer: recipient._id
-        });
+        const helpfulEndorsements = await countVerifiedCustomerEndorsements(recipient._id);
         return res.status(200).json({
             success: true,
             endorsed: true,
@@ -398,6 +398,12 @@ export const reviewAquariumShowcaseItem = async (req, res) => {
         if (!item) return res.status(404).json({ success: false, message: "Aquarium setup not found." });
         if (item.verificationStatus && item.verificationStatus !== "pending") {
             return res.status(409).json({ success: false, message: "This aquarium setup has already been reviewed." });
+        }
+        if (decision === "approved" && !item.imageUrl) {
+            return res.status(409).json({
+                success: false,
+                message: "A setup photo is required before this contribution can be approved for recognition."
+            });
         }
 
         item.verificationStatus = decision;
