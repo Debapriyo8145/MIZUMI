@@ -1032,7 +1032,7 @@ function renderMyOrders(orders, totalOrders) {
             "",
             orderCurrentStatus
                 ? "No orders found for this status."
-                : "Your orders will appear here."
+                : "Your first MIZUMI order starts here."
         );
 
         const paragraph = createOrderElement(
@@ -1040,7 +1040,7 @@ function renderMyOrders(orders, totalOrders) {
             "",
             orderCurrentStatus
                 ? "Try selecting another order status."
-                : "Once you place an order, you can track its progress here."
+                : "Your first verified purchase will appear here with delivery updates and unlock the First Purchase milestone."
         );
 
         const shopLink = createOrderElement(
