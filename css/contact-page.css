@@ -1,8 +1,8 @@
 /* MIZUMI AQUATICS — CONTACT PAGE
    Uses design tokens defined in style.css */
 .contact-page { background:#fff; }
-.contact-page .main-nav { z-index:1050; }
-.contact-page .nav-links a.active { color:var(--sage); }
+
+
 .contact-breadcrumb { display:flex; gap:10px; align-items:center; color:rgba(255,255,255,.7); font-size:10px; margin-bottom:54px; }
 .contact-breadcrumb a:hover { color:#fff; }
 .contact-hero { min-height:540px; position:relative; display:flex; align-items:center; color:#fff; background:url('../backend/img/ststic_img/fishtank01.jpg') center 48%/cover no-repeat; }
