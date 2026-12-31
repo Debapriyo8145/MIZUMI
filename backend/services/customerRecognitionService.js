@@ -1,0 +1,115 @@
+import Customer from "../models/Customer.js";
+import Order from "../models/Order.js";
+import CustomerHelpfulEndorsement from "../models/CustomerHelpfulEndorsement.js";
+import CustomerRecognitionCounter from "../models/CustomerRecognitionCounter.js";
+import {
+    CUSTOMER_BADGE_DEFINITIONS,
+    resolveCustomerBadgeKeys,
+    serializeCustomerBadges
+} from "../utils/customerRecognitionRules.js";
+
+const QUALIFYING_ORDER_FILTER = customerId => ({
+    customerAccount: customerId,
+    paymentStatus: "paid",
+    orderStatus: { $ne: "cancelled" },
+    refundStatus: { $nin: ["queued", "processing", "refunded", "requires_review"] }
+});
+
+async function reserveEarlySupporterSequence(customerId) {
+    const claim = await Customer.findOneAndUpdate(
+        {
+            _id: customerId,
+            accountStatus: "active",
+            emailVerified: true,
+            earlySupporterEvaluatedAt: null
+        },
+        { $set: { earlySupporterEvaluatedAt: new Date() } },
+        { new: true }
+    ).select("_id");
+
+    if (!claim) return null;
+
+    const counter = await CustomerRecognitionCounter.findOneAndUpdate(
+        { key: "early_supporter" },
+        { $inc: { value: 1 }, $setOnInsert: { key: "early_supporter" } },
+        { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+
+    await Customer.updateOne(
+        { _id: customerId, earlySupporterSequence: null },
+        { $set: { earlySupporterSequence: counter.value } }
+    );
+
+    return counter.value;
+}
+
+export async function syncCustomerRecognition(customerId, { assignEarlySupporter = false } = {}) {
+    if (!customerId) return null;
+
+    const customer = await Customer.findById(customerId)
+        .select("accountStatus emailVerified aquariumShowcase recognitionBadges +earlySupporterEvaluatedAt +earlySupporterSequence");
+    if (!customer || customer.accountStatus !== "active" || !customer.emailVerified) return null;
+
+    const hasQualifyingPurchase = Boolean(await Order.exists(QUALIFYING_ORDER_FILTER(customer._id)));
+    let earlySupporterSequence = Number.isInteger(customer.earlySupporterSequence)
+        ? customer.earlySupporterSequence
+        : null;
+
+    if (assignEarlySupporter && hasQualifyingPurchase && !customer.earlySupporterEvaluatedAt) {
+        const reservedSequence = await reserveEarlySupporterSequence(customer._id);
+        if (reservedSequence !== null) earlySupporterSequence = reservedSequence;
+    }
+
+    const approvedAquariumContributions = (customer.aquariumShowcase || [])
+        .filter(item => item.verificationStatus === "approved" && item.verifiedAt)
+        .length;
+    const helpfulEndorsements = await CustomerHelpfulEndorsement.countDocuments({
+        recipientCustomer: customer._id
+    });
+
+    const eligibleKeys = resolveCustomerBadgeKeys({
+        hasQualifyingPurchase,
+        earlySupporterSequence,
+        approvedAquariumContributions,
+        helpfulEndorsements
+    });
+    const existing = new Map((customer.recognitionBadges || []).map(item => [item.key, item]));
+    const now = new Date();
+
+    customer.recognitionBadges = eligibleKeys.map(key => {
+        const previous = existing.get(key);
+        return previous || { key, awardedAt: now };
+    });
+
+    await customer.save();
+
+    const badgeProgress = {
+        approvedAquariumContributions,
+        aquariumEnthusiastRequired: 1,
+        verifiedAquariumContributorRequired: 3,
+        helpfulEndorsements,
+        helpfulCommunityMemberRequired: 5,
+        hasQualifyingPurchase
+    };
+
+    return {
+        badges: serializeCustomerBadges(customer.recognitionBadges),
+        progress: badgeProgress
+    };
+}
+
+export function getCustomerRecognitionPresentation(recognition) {
+    return {
+        badges: serializeCustomerBadges(recognition?.badges || []),
+        progress: recognition?.progress || {
+            approvedAquariumContributions: 0,
+            aquariumEnthusiastRequired: 1,
+            verifiedAquariumContributorRequired: 3,
+            helpfulEndorsements: 0,
+            helpfulCommunityMemberRequired: 5,
+            hasQualifyingPurchase: false
+        }
+    };
+}
+
+export const CUSTOMER_RECOGNITION_BADGE_KEYS = CUSTOMER_BADGE_DEFINITIONS.map(item => item.key);
