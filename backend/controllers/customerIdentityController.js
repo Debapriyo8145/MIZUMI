@@ -197,6 +197,9 @@ export const getPublicAquariumProfile = async (req, res) => {
         }
 
         const profile = customer.aquariumProfile || {};
+        const hasVerifiedShowcase = (customer.aquariumShowcase || []).some(item =>
+            item.verificationStatus === "approved" && Boolean(item.verifiedAt)
+        );
         const helpfulEndorsements = await CustomerHelpfulEndorsement.countDocuments({
             recipientCustomer: customer._id
         });
@@ -218,7 +221,7 @@ export const getPublicAquariumProfile = async (req, res) => {
                 helpfulEndorsements,
                 viewerSignedIn: Boolean(req.customer),
                 viewerIsOwner: Boolean(req.customer && String(req.customer._id) === String(customer._id)),
-                viewerCanEndorse: Boolean(req.customer && String(req.customer._id) !== String(customer._id)),
+                viewerCanEndorse: Boolean(hasVerifiedShowcase && req.customer && String(req.customer._id) !== String(customer._id)),
                 viewerHasEndorsed,
                 showcase: (customer.aquariumShowcase || [])
                     .filter(item => item.verificationStatus === "approved" && item.verifiedAt)
@@ -251,7 +254,10 @@ export const endorsePublicAquariumProfile = async (req, res) => {
             publicShareToken: token,
             "aquariumProfile.publicProfileEnabled": true,
             accountStatus: "active",
-            emailVerified: true
+            emailVerified: true,
+            aquariumShowcase: {
+                $elemMatch: { verificationStatus: "approved", verifiedAt: { $ne: null } }
+            }
         }).select("_id");
 
         if (!recipient) {
@@ -375,8 +381,14 @@ export const reviewAquariumShowcaseItem = async (req, res) => {
 
         const decision = String(req.body?.decision || "");
         const note = typeof req.body?.note === "string" ? req.body.note.trim() : "";
-        if (!["approved", "rejected"].includes(decision) || note.length > 300) {
-            return res.status(400).json({ success: false, message: "Choose approve or reject and keep the note within 300 characters." });
+        if (!["approved", "rejected"].includes(decision) || note.length > 300 ||
+            (decision === "rejected" && note.length < 5)) {
+            return res.status(400).json({
+                success: false,
+                message: decision === "rejected"
+                    ? "Add a short review note before rejecting this setup."
+                    : "Choose approve or reject and keep the note within 300 characters."
+            });
         }
 
         const customer = await Customer.findById(customerId);
