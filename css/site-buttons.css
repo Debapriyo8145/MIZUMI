@@ -46,7 +46,7 @@ body:not(.admin-body) .store-directions-button > i {
   margin: 0;
   border-radius: 50%;
   background: #dce8df;
-  color: #315c49;
+  color: #23452F;
   font-size: 10px;
   line-height: 1;
 }
@@ -130,7 +130,7 @@ body:not(.admin-body) .product-card-actions .homepage-details-link {
   justify-content: center;
   gap: 7px;
   background: var(--site-button-surface) !important;
-  color: #344b3d !important;
+  color: #23452F !important;
 }
 
 body:not(.admin-body) .product-card-actions .homepage-details-link i {
@@ -140,7 +140,7 @@ body:not(.admin-body) .product-card-actions .homepage-details-link i {
   height: 20px;
   border-radius: 50%;
   background: #dce8df;
-  color: #315c49;
+  color: #23452F;
   font-size: 9px;
 }
 
@@ -180,7 +180,7 @@ body:not(.admin-body) .nav-actions .nav-icon {
   border: 1px solid rgba(255,255,255,.85);
   border-radius: 50%;
   background: #edf1eb;
-  color: #344b3d;
+  color: #23452F;
   box-shadow: 4px 4px 9px rgba(37,53,47,.12),
               -4px -4px 9px rgba(255,255,255,.94);
   transition: transform .18s ease, box-shadow .18s ease;
@@ -208,7 +208,7 @@ body:not(.admin-body) #searchPanel button {
   border: 1px solid rgba(255,255,255,.88);
   border-radius: 50%;
   background: #edf1eb;
-  color: #315c49;
+  color: #23452F;
   box-shadow: 4px 4px 9px rgba(37,53,47,.13),
               -4px -4px 9px rgba(255,255,255,.18);
   transition: transform .18s ease, box-shadow .18s ease;
@@ -307,7 +307,7 @@ body:not(.admin-body) :is(
 .about-dynamic-button,.address-add-button,.order-retry-button,.order-details-button,#verifyButton
 )>i{
  display:inline-grid!important;place-items:center!important;flex:0 0 27px!important;width:27px!important;height:27px!important;
- margin:0!important;border-radius:50%!important;background:#dce8df!important;color:#315c49!important;font-size:10px!important;
+ margin:0!important;border-radius:50%!important;background:#dce8df!important;color:#23452F!important;font-size:10px!important;
 }
 body:not(.admin-body) :is(
 .product-primary-link,.product-add-button,.contact-submit,.enquiry-submit,.cart-primary-link,.cart-checkout-btn,
@@ -338,7 +338,7 @@ body:not(.admin-body) :is(.shop-product-bottom,.wishlist-card-bottom,.wishlist-c
 :is(.shop-view-details,.wishlist-details,.homepage-details-link){
  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
  min-height:34px!important;padding:7px 11px!important;border:1px solid rgba(255,255,255,.88)!important;
- border-radius:999px!important;background:#edf1eb!important;color:#344b3d!important;
+ border-radius:999px!important;background:#edf1eb!important;color:#23452F!important;
  font-size:9px!important;font-weight:700!important;letter-spacing:.02em!important;line-height:1.2!important;
  text-transform:none!important;text-decoration:none!important;box-shadow:none!important
 }
@@ -362,7 +362,7 @@ body:not(.admin-body) :is(.shop-filter-chip.active,.shop-filter-chip.is-active,.
 }
 body:not(.admin-body) :is(.shop-sidebar-heading button,.shop-cart-qty button,.cart-quantity-control button,
 .product-quantity button,.shop-pagination button,.orders-pagination button,.address-form-heading button,.account-switch button){
- border:1px solid rgba(255,255,255,.88)!important;border-radius:999px!important;background:#edf1eb!important;color:#344b3d!important;
+ border:1px solid rgba(255,255,255,.88)!important;border-radius:999px!important;background:#edf1eb!important;color:#23452F!important;
  box-shadow:3px 3px 7px rgba(37,53,47,.10),-3px -3px 7px rgba(255,255,255,.88);
  transition:transform .18s ease,box-shadow .18s ease,background .18s ease
 }

@@ -1176,7 +1176,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: #173f35;
+    color: #23452F;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.07em;
@@ -1259,7 +1259,7 @@
             rgba(48, 105, 91, 0.35) 0%,
             rgba(23, 63, 53, 0) 65%
         ),
-        #173F35;
+        #23452F;
 
     opacity: 1;
     visibility: visible;
@@ -2994,8 +2994,8 @@ html[data-motion-source="keyboard-shortcut"] *::after {
    clear actions, consistent icons and accessible states.
 ===================================================== */
 :root {
-  --mz-accent: #B4472F;
-  --mz-accent-strong: #23452F;
+  --mz-accent: #FF7A59;
+  --mz-accent-strong: #A83F27;
   --mz-surface: #F5EDDC;
   --mz-text: #1D3525;
   --mz-muted-readable: #65736a;
@@ -3161,3 +3161,7 @@ body:not(.admin-body) .mz-skeleton::after {
 
 /* Brand tokens for shared storefront components */
 :root { --mz-primary:#23452F; --mz-secondary:#F5EDDC; --mz-accent:#FF7A59; --mz-accent-text:#A83F27; }
+
+/* Coral is the brand accent; deep coral is reserved for readable text. */
+:root { --mz-accent:#FF7A59; --mz-accent-text:#A83F27; }
+.cart-count, .cart-nav-count, .wishlist-nav-count { background: var(--mz-accent); color: var(--forest-dark); }
