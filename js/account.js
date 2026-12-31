@@ -9,6 +9,9 @@ const registerTab = document.getElementById("registerTab");
 const accountMessage = document.getElementById("accountMessage");
 const loggedInPanel = document.getElementById("loggedInPanel");
 
+let onboardingSnapshot = null;
+let addressesLoaded = false;
+
 
 /* =================================
    GENERAL MESSAGES
@@ -462,6 +465,122 @@ loginForm.addEventListener("submit", async event => {
     }
 });
 
+
+/* =================================
+   CUSTOMER ONBOARDING PROGRESS
+================================= */
+
+function renderCustomerOnboarding(onboarding = null) {
+    if (!onboarding) return;
+    onboardingSnapshot = onboarding;
+
+    const completion = onboarding.profileCompletion || {};
+    const steps = Array.isArray(completion.steps) ? completion.steps.map(step => ({ ...step })) : [];
+    const checklist = Array.isArray(onboarding.checklist) ? onboarding.checklist.map(step => ({ ...step })) : [];
+
+    // Address changes are fetched independently from the identity endpoint.
+    if (addressesLoaded) {
+        const hasAddress = savedAddresses.length > 0;
+        const addressStep = steps.find(step => step.id === "address");
+        const checklistAddress = checklist.find(step => step.id === "address");
+        if (addressStep) addressStep.completed = hasAddress;
+        if (checklistAddress) checklistAddress.completed = hasAddress;
+    }
+
+    const completed = steps.filter(step => step.completed).length;
+    const total = steps.length || Number(completion.total) || 3;
+    const percentage = total ? Math.round((completed / total) * 100) : 0;
+    const percentElement = document.getElementById("profileCompletionPercent");
+    const fill = document.getElementById("profileCompletionFill");
+    const bar = document.getElementById("profileCompletionBar");
+    const summary = document.getElementById("profileCompletionSummary");
+    const list = document.getElementById("customerOnboardingChecklist");
+
+    if (percentElement) percentElement.textContent = percentage + "%";
+    if (fill) fill.style.width = percentage + "%";
+    if (bar) bar.setAttribute("aria-valuenow", String(percentage));
+    if (summary) summary.textContent = completed === total
+        ? "Your essential profile details are complete. You can keep building your aquarium space at your own pace."
+        : completed + " of " + total + " profile steps completed. Start with the next useful step below.";
+
+    if (!list) return;
+    list.replaceChildren();
+
+    const actionLabels = {
+        profile: "Edit details",
+        aquarium: "Open My Aquarium",
+        addresses: "Add address",
+        shop: "Explore shop"
+    };
+    const descriptions = checklist.length ? checklist : steps;
+
+    descriptions.forEach(step => {
+        const item = document.createElement("article");
+        item.className = "customer-onboarding-item" + (step.completed ? " is-complete" : "");
+        const icon = document.createElement("span");
+        icon.className = "customer-onboarding-status";
+        icon.setAttribute("aria-hidden", "true");
+        icon.innerHTML = step.completed
+            ? '<i class="fa-solid fa-check"></i>'
+            : '<i class="fa-regular fa-circle"></i>';
+
+        const copy = document.createElement("div");
+        copy.className = "customer-onboarding-copy";
+        const title = document.createElement("strong");
+        title.textContent = step.title || "Next step";
+        const detail = document.createElement("p");
+        detail.textContent = step.description || "";
+        copy.append(title, detail);
+        if (step.optional && !step.completed) {
+            const optional = document.createElement("span");
+            optional.className = "customer-onboarding-optional";
+            optional.textContent = "Optional";
+            copy.appendChild(optional);
+        }
+
+        item.append(icon, copy);
+        if (!step.completed && actionLabels[step.action]) {
+            const action = document.createElement(step.action === "shop" ? "a" : "button");
+            action.className = "customer-onboarding-action";
+            action.textContent = actionLabels[step.action];
+            if (step.action === "shop") {
+                action.href = "shop.html";
+            } else {
+                action.type = "button";
+                action.dataset.onboardingAction = step.action;
+            }
+            item.appendChild(action);
+        } else {
+            const completedLabel = document.createElement("span");
+            completedLabel.className = "customer-onboarding-done";
+            completedLabel.textContent = step.completed ? "Done" : "In progress";
+            item.appendChild(completedLabel);
+        }
+        list.appendChild(item);
+    });
+}
+
+document.getElementById("customerOnboardingChecklist")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-onboarding-action]");
+    if (!button) return;
+    const action = button.dataset.onboardingAction;
+    const sectionId = action === "addresses" ? "addressesSection"
+        : action === "aquarium" ? "aquariumSection"
+        : "profileSection";
+    showDashboardSection(sectionId);
+    const targetId = action === "profile" ? "profileName"
+        : action === "aquarium" ? "aquariumProfileForm"
+        : action === "addresses" ? "addAddressButton"
+        : "";
+    if (targetId) {
+        requestAnimationFrame(() => {
+            const target = document.getElementById(targetId);
+            target?.scrollIntoView({ behavior: "smooth", block: "center" });
+            if (action === "profile") target?.focus({ preventScroll: true });
+            if (action === "addresses") target?.focus({ preventScroll: true });
+        });
+    }
+});
 
 /* =================================
    RENDER CUSTOMER ACCOUNT
@@ -1832,8 +1951,10 @@ async function loadAddresses() {
         savedAddresses = Array.isArray(result.addresses)
             ? result.addresses
             : [];
+        addressesLoaded = true;
 
         renderAddresses();
+        renderCustomerOnboarding(onboardingSnapshot);
 
     } catch (error) {
         addressList.replaceChildren();
@@ -2368,6 +2489,7 @@ async function loadAquariumIdentity(force = false) {
         }
         renderAquariumShowcase(result.aquariumShowcase || []);
         renderAquariumRecognition(result.recognition || {});
+        renderCustomerOnboarding(result.onboarding || null);
         renderAquariumShareState(result);
         window.mizumiCustomerCollection?.sync();
         setAquariumMessage("aquariumProfileMessage", "");
@@ -2395,6 +2517,7 @@ document.getElementById("aquariumProfileForm")?.addEventListener("submit", async
         const result = await apiRequest("/customer-identity/me", { method:"PATCH", body:JSON.stringify(body) });
         aquariumIdentityLoaded = true;
         renderAquariumShareState(result);
+        renderCustomerOnboarding(result.onboarding || null);
         setAquariumMessage("aquariumProfileMessage", result.message || "Aquarium profile saved.", "success");
     } catch (error) {
         setAquariumMessage("aquariumProfileMessage", error.message || "Unable to save your aquarium profile.");
@@ -2417,6 +2540,7 @@ document.getElementById("aquariumShowcaseForm")?.addEventListener("submit", asyn
     try {
         const result = await apiRequest("/customer-identity/showcase", { method:"POST", body:JSON.stringify(body) });
         renderAquariumShowcase(result.aquariumShowcase || []);
+        renderCustomerOnboarding(result.onboarding || null);
         document.getElementById("aquariumShowcaseForm").reset();
         setAquariumMessage("aquariumShowcaseMessage", result.message || "Setup added.", "success");
     } catch (error) {
@@ -2434,6 +2558,7 @@ document.getElementById("aquariumShowcaseList")?.addEventListener("click", async
         const result = await apiRequest(`/customer-identity/showcase/${encodeURIComponent(button.dataset.aquariumShowcaseRemove)}`, { method:"DELETE" });
         renderAquariumShowcase(result.aquariumShowcase || []);
         if (result.recognition) renderAquariumRecognition(result.recognition);
+        renderCustomerOnboarding(result.onboarding || null);
         setAquariumMessage("aquariumShowcaseMessage", result.message || "Setup removed.", "success");
     } catch (error) {
         button.disabled = false;
@@ -2444,10 +2569,18 @@ document.getElementById("aquariumShowcaseList")?.addEventListener("click", async
 window.addEventListener("mizumi:customer-collection-synced", event => {
     const count = document.getElementById("aquariumSavedCount");
     if (!count) return;
-    const savedCount = Array.isArray(event.detail?.productIds) ? event.detail.productIds.length : 0;
+    const productIds = Array.isArray(event.detail?.productIds) ? event.detail.productIds : [];
+    const savedCount = productIds.length;
     count.textContent = savedCount
         ? `${savedCount} saved product${savedCount === 1 ? "" : "s"} in your account collection. Your wishlist is ready to revisit.`
         : "No products are saved to this account yet. Add favourites from the shop or wishlist.";
+
+    if (onboardingSnapshot?.checklist) {
+        const favouriteStep = onboardingSnapshot.checklist.find(step => step.id === "favourite");
+        if (favouriteStep) favouriteStep.completed = savedCount > 0;
+        if (onboardingSnapshot.milestones) onboardingSnapshot.milestones.firstFavouriteSaved = savedCount > 0;
+        renderCustomerOnboarding(onboardingSnapshot);
+    }
 });
 
 document.getElementById("copyAquariumShare")?.addEventListener("click", async () => {
