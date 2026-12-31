@@ -508,7 +508,8 @@ function renderCustomerOnboarding(onboarding = null) {
 
     const actionLabels = {
         profile: "Edit details",
-        aquarium: "Open My Aquarium",
+        interests: "Choose interests",
+        aquarium: "Add aquarium setup",
         addresses: "Add address",
         shop: "Explore shop"
     };
@@ -565,11 +566,12 @@ document.getElementById("customerOnboardingChecklist")?.addEventListener("click"
     if (!button) return;
     const action = button.dataset.onboardingAction;
     const sectionId = action === "addresses" ? "addressesSection"
-        : action === "aquarium" ? "aquariumSection"
+        : ["aquarium", "interests"].includes(action) ? "aquariumSection"
         : "profileSection";
     showDashboardSection(sectionId);
     const targetId = action === "profile" ? "profileName"
-        : action === "aquarium" ? "aquariumProfileForm"
+        : action === "interests" ? "aquariumProfileForm"
+        : action === "aquarium" ? "aquariumShowcaseForm"
         : action === "addresses" ? "addAddressButton"
         : "";
     if (targetId) {
