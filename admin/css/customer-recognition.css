@@ -35,3 +35,5 @@
 .recognition-loading,.recognition-empty{padding:45px 20px;border:1px dashed var(--border);border-radius:13px;background:var(--white);color:var(--muted);font-size:11px;text-align:center}
 @media(max-width:800px){.recognition-heading{align-items:stretch;flex-direction:column}.recognition-heading-note{max-width:none}.recognition-card{grid-template-columns:1fr}.recognition-card-image{height:210px;min-height:0}.recognition-card-content{padding:15px}}
 @media(max-width:480px){.recognition-toolbar{align-items:stretch;flex-direction:column}.recognition-toolbar select{width:100%;min-width:0}.recognition-card-top{flex-direction:column}.recognition-status{align-self:flex-start}}
+
+.recognition-evidence-note{margin:12px 0 0;padding:10px 12px;border-left:3px solid #b78a46;border-radius:7px;background:#f7f2e8;color:#77633f;font-size:10px;line-height:1.6}
