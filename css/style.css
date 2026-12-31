@@ -2689,7 +2689,7 @@ body:not(.admin-body) :is(.section-heading em, .hero h1 em, .feature-content em)
 }
 /* A restrained single accent; status colours remain meaningful. */
 body:not(.admin-body) :is(.text-accent, .section-heading .eyebrow, .shop-intro .eyebrow) {
-  color: var(--mz-accent-strong);
+  color: var(--sage-light,#A83F27);
 }
 /* Reusable loading and skeleton states for async content regions. */
 body:not(.admin-body) [aria-busy="true"] { cursor: progress; }

@@ -8,11 +8,11 @@
 .main-nav .nav-links li{margin:0;padding:0}
 .main-nav .nav-links a{display:inline-flex;align-items:center;min-height:44px;color:#425149;font-size:12px;font-weight:600;line-height:1.3;text-decoration:none;transition:color 180ms ease}
 .main-nav .nav-links a:hover{color:var(--sage,#A83F27)}
-.main-nav .nav-links a.active,.main-nav .nav-links a[aria-current=page]{color:var(--forest,#23452F);font-weight:700;text-decoration:none}
+.main-nav .nav-links a.active,.main-nav .nav-links a[aria-current=page]{color:var(--mz-accent,#FF7A59);font-weight:700;text-decoration:none}
 .main-nav .nav-actions{display:flex;align-items:center;gap:19px}
 .main-nav .nav-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;padding:5px;border:0;border-radius:50%;background:transparent;color:var(--forest,#23452F);font-size:17px;line-height:1;text-decoration:none;cursor:pointer;transition:color 180ms ease,background-color 180ms ease}
-.main-nav .nav-icon:hover,.main-nav .nav-icon.is-current{color:var(--forest,#23452F);background:rgba(35,69,47,.07)}
-.main-nav .cart-count,.main-nav .cart-nav-count,.main-nav .wishlist-nav-count{position:absolute;top:-3px;right:-4px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:50px;background:var(--mz-accent,#FF7A59);color:var(--forest-dark,#193724);font-size:9px;font-weight:700;line-height:1}
+.main-nav .nav-icon:hover,.main-nav .nav-icon.is-current{color:var(--mz-accent,#FF7A59);background:rgba(255,122,89,.07)}
+.main-nav .cart-count,.main-nav .cart-nav-count,.main-nav .wishlist-nav-count{position:absolute;top:-3px;right:-4px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:50px;background:var(--forest-dark,#193724);color:var(--forest-light,#EDF1EB);font-size:9px;font-weight:700;line-height:1}
 .main-nav .mobile-toggle{display:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--forest,#23452F);font-size:21px}
 .main-nav .nav-icon:focus-visible,.main-nav .mobile-toggle:focus-visible,.main-nav .nav-links a:focus-visible{outline:2px solid var(--mz-accent,#FF7A59);outline-offset:3px}
 .main-nav .mobile-home-link{display:none}
