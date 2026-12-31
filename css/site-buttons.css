@@ -360,12 +360,12 @@ body:not(.admin-body) .shop-filter-chip{
 body:not(.admin-body) :is(.shop-filter-chip.active,.shop-filter-chip.is-active,.shop-filter-chip[aria-pressed="true"]){
  background:#e7ede5!important;color:#23452F!important;box-shadow:var(--site-button-pressed)!important
 }
-body:not(.admin-body) :is(.shop-sidebar-heading button,.shop-cart-qty button,.cart-quantity-control button,
+/* body:not(.admin-body) :is(.shop-sidebar-heading button,.shop-cart-qty button,.cart-quantity-control button,
 .product-quantity button,.shop-pagination button,.orders-pagination button,.address-form-heading button,.account-switch button){
  border:1px solid rgba(255,255,255,.88)!important;border-radius:999px!important;background:#edf1eb!important;color:#23452F!important;
  box-shadow:3px 3px 7px rgba(37,53,47,.10),-3px -3px 7px rgba(255,255,255,.88);
  transition:transform .18s ease,box-shadow .18s ease,background .18s ease
-}
+} */
 body:not(.admin-body) :is(.shop-pagination button.active,.shop-pagination button[aria-current="page"],
 .orders-pagination button.active,.orders-pagination button[aria-current="page"]){
  background:#e7ede5!important;color:#23452F!important;box-shadow:var(--site-button-pressed)!important
