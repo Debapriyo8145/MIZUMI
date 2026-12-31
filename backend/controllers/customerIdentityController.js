@@ -127,10 +127,12 @@ export const deleteAquariumShowcaseItem = async (req, res) => {
 
         item.deleteOne();
         await customer.save();
+        const recognition = await syncCustomerRecognition(customer._id);
         return res.status(200).json({
             success: true,
             message: "Aquarium setup removed from your showcase.",
-            aquariumShowcase: customer.aquariumShowcase
+            aquariumShowcase: customer.aquariumShowcase,
+            recognition: recognition || getCustomerRecognitionPresentation(null)
         });
     } catch (error) {
         console.error("Delete aquarium showcase item error:", error);
