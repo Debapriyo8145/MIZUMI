@@ -25,6 +25,22 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci
+      - name: Check customer recognition syntax
+        run: |
+          node --check backend/models/Customer.js
+          node --check backend/models/CustomerHelpfulEndorsement.js
+          node --check backend/models/CustomerRecognitionCounter.js
+          node --check backend/utils/customerRecognitionRules.js
+          node --check backend/services/customerRecognitionService.js
+          node --check backend/controllers/customerIdentityController.js
+          node --check backend/routes/customerIdentityRoutes.js
+          node --check backend/controllers/paymentController.js
+          node --check backend/controllers/orderController.js
+          node --check backend/tests/customerRecognitionRules.test.js
+          node --check backend/tests/customerIdentityValidation.test.js
+          node --check admin/js/customer-recognition.js
+          node --check js/account.js
+          node --check js/aquarium-profile.js
       - name: Run backend tests
         working-directory: backend
         run: npm test
