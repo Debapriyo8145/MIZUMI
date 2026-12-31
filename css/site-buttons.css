@@ -6,7 +6,7 @@
 ========================================================= */
 body:not(.admin-body) {
   --site-button-surface: #edf1eb;
-  --site-button-ink: #25352f;
+  --site-button-ink: #1D3525;
   --site-button-pressed: inset 3px 3px 7px rgba(37,53,47,.14),
                          inset -3px -3px 7px rgba(255,255,255,.96);
 }
@@ -58,7 +58,7 @@ body:not(.admin-body) .store-directions-button:hover {
   transform: translateY(-2px);
   border-color: rgba(255,255,255,.96) !important;
   background: #f2f5f0 !important;
-  color: #173d35 !important;
+  color: #23452F !important;
 }
 
 body:not(.admin-body) .btn-primary-custom:active,
@@ -73,7 +73,7 @@ body:not(.admin-body) .btn-primary-custom:focus-visible,
 body:not(.admin-body) .btn-outline-custom:focus-visible,
 body:not(.admin-body) .order-process-button:focus-visible,
 body:not(.admin-body) .store-directions-button:focus-visible {
-  outline: 2px solid #78947b;
+  outline: 2px solid #B4472F;
   outline-offset: 4px;
 }
 
@@ -96,7 +96,7 @@ body:not(.admin-body) .filter-btn:hover {
   transform: translateY(-1px);
   border-color: rgba(255,255,255,.96) !important;
   background: #edf1eb !important;
-  color: #25352f !important;
+  color: #1D3525 !important;
 }
 
 body:not(.admin-body) .filter-btn.active,
@@ -104,11 +104,11 @@ body:not(.admin-body) .filter-btn.active:hover {
   transform: none;
   border-color: rgba(255,255,255,.95) !important;
   background: #e7ede5 !important;
-  color: #173d35 !important;
+  color: #23452F !important;
 }
 
 body:not(.admin-body) .filter-btn:focus-visible {
-  outline: 2px solid #78947b;
+  outline: 2px solid #B4472F;
   outline-offset: 3px;
 }
 
@@ -147,8 +147,8 @@ body:not(.admin-body) .product-card-actions .homepage-details-link i {
 body:not(.admin-body) .product-card-actions .add-cart {
   justify-content: center;
   gap: 6px;
-  background: #25352f !important;
-  color: #f8f7f1 !important;
+  background: #1D3525 !important;
+  color: #F5EDDC !important;
   box-shadow: 4px 4px 9px rgba(20,38,30,.22),
               -3px -3px 8px rgba(255,255,255,.86) !important;
 }
@@ -295,7 +295,7 @@ body:not(.admin-body) :is(
  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:11px!important;
  min-height:48px!important;padding:9px 20px 9px 22px!important;border:1px solid rgba(255,255,255,.82)!important;
  border-radius:999px!important;background:var(--site-button-surface,#edf1eb)!important;
- color:var(--site-button-ink,#25352f)!important;font-size:11px!important;font-weight:700!important;
+ color:var(--site-button-ink,#1D3525)!important;font-size:11px!important;font-weight:700!important;
  letter-spacing:.04em!important;line-height:1.2!important;text-decoration:none!important;text-transform:none!important;
  box-shadow:none!important;transition:transform .2s ease,box-shadow .2s ease,background .2s ease,color .2s ease!important;
 }
@@ -315,7 +315,7 @@ body:not(.admin-body) :is(
 .product-back-link,.cart-back-link,.cart-continue-link,.back-to-cart,.address-save-secondary,.order-back-button,
 .shipping-policy-back,.shop-filter-mobile-toggle,.ps-back,.about-hero-button,.about-light-button,.about-outline-button,
 .about-dynamic-button,.address-add-button,.order-retry-button,.order-details-button,#verifyButton
-):hover:not(:disabled){transform:translateY(-2px)!important;border-color:rgba(255,255,255,.96)!important;background:#f2f5f0!important;color:#173d35!important}
+):hover:not(:disabled){transform:translateY(-2px)!important;border-color:rgba(255,255,255,.96)!important;background:#f2f5f0!important;color:#23452F!important}
 body:not(.admin-body) :is(
 .product-primary-link,.product-add-button,.contact-submit,.enquiry-submit,.cart-primary-link,.cart-checkout-btn,
 .checkout-place-btn,.checkout-primary-btn,.account-submit,.wishlist-primary-link,.button-primary,.button-secondary,
@@ -329,7 +329,7 @@ body:not(.admin-body) :is(
 .product-back-link,.cart-back-link,.cart-continue-link,.back-to-cart,.address-save-secondary,.order-back-button,
 .shipping-policy-back,.shop-filter-mobile-toggle,.ps-back,.about-hero-button,.about-light-button,.about-outline-button,
 .about-dynamic-button,.address-add-button,.order-retry-button,.order-details-button,#verifyButton
-):focus-visible{outline:2px solid #78947b!important;outline-offset:4px!important}
+):focus-visible{outline:2px solid #B4472F!important;outline-offset:4px!important}
 body:not(.admin-body) :is(.product-add-button,.contact-submit,.enquiry-submit,.cart-checkout-btn,
 .checkout-place-btn,.checkout-primary-btn,.account-submit,.address-add-button):disabled{opacity:.48!important;cursor:not-allowed!important}
 
@@ -346,7 +346,7 @@ body:not(.admin-body) :is(.shop-product-bottom,.wishlist-card-bottom,.wishlist-c
 :is(.shop-add-btn,.wishlist-add,.add-cart){
  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
  min-height:34px!important;padding:7px 11px!important;border:1px solid rgba(255,255,255,.88)!important;
- border-radius:999px!important;background:#25352f!important;color:#f8f7f1!important;
+ border-radius:999px!important;background:#1D3525!important;color:#F5EDDC!important;
  font-size:9px!important;font-weight:700!important;line-height:1.2!important;text-transform:none!important
 }
 body:not(.admin-body) :is(.shop-add-btn,.wishlist-add):disabled{opacity:.48!important;cursor:not-allowed!important}
@@ -358,7 +358,7 @@ body:not(.admin-body) .shop-filter-chip{
  box-shadow:4px 4px 9px rgba(37,53,47,.11),-4px -4px 9px rgba(255,255,255,.93)
 }
 body:not(.admin-body) :is(.shop-filter-chip.active,.shop-filter-chip.is-active,.shop-filter-chip[aria-pressed="true"]){
- background:#e7ede5!important;color:#173d35!important;box-shadow:var(--site-button-pressed)!important
+ background:#e7ede5!important;color:#23452F!important;box-shadow:var(--site-button-pressed)!important
 }
 body:not(.admin-body) :is(.shop-sidebar-heading button,.shop-cart-qty button,.cart-quantity-control button,
 .product-quantity button,.shop-pagination button,.orders-pagination button,.address-form-heading button,.account-switch button){
@@ -368,7 +368,7 @@ body:not(.admin-body) :is(.shop-sidebar-heading button,.shop-cart-qty button,.ca
 }
 body:not(.admin-body) :is(.shop-pagination button.active,.shop-pagination button[aria-current="page"],
 .orders-pagination button.active,.orders-pagination button[aria-current="page"]){
- background:#e7ede5!important;color:#173d35!important;box-shadow:var(--site-button-pressed)!important
+ background:#e7ede5!important;color:#23452F!important;box-shadow:var(--site-button-pressed)!important
 }
 
 /* Special mobile policy dock retains its compact dock layout. */
@@ -427,7 +427,7 @@ body:not(.admin-body) :is(
   border: 1px solid rgba(255,255,255,.82) !important;
   border-radius: 999px !important;
   background: #edf1eb !important;
-  color: #25352f !important;
+  color: #1D3525 !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   letter-spacing: .04em !important;
@@ -445,7 +445,7 @@ body:not(.admin-body) :is(
 ):hover:not(:disabled) {
   transform: translateY(-2px) !important;
   background: #f2f5f0 !important;
-  color: #173d35 !important;
+  color: #23452F !important;
 }
 
 body:not(.admin-body) :is(
@@ -453,7 +453,7 @@ body:not(.admin-body) :is(
   .policy-page .policy-footer-nav .policy-back,
   .address-card-actions button:not(.delete-address)
 ):focus-visible {
-  outline: 2px solid #78947b !important;
+  outline: 2px solid #B4472F !important;
   outline-offset: 4px !important;
 }
 
@@ -468,3 +468,6 @@ body:not(.admin-body) :is(
     font-size: 7px !important;
   }
 }
+
+/* MIZUMI brand action colours */
+:root { --mz-primary:#23452F; --mz-secondary:#F5EDDC; --mz-accent:#FF7A59; --mz-accent-text:#A83F27; }
