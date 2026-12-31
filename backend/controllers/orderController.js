@@ -1,6 +1,7 @@
 
 import mongoose from "mongoose";
 import Order from "../models/Order.js";
+import { syncCustomerRecognition } from "../services/customerRecognitionService.js";
 import PaymentTransaction from "../models/PaymentTransaction.js";
 import Razorpay from "razorpay";
 import Product from "../models/Product.js";
@@ -1454,6 +1455,14 @@ export const updateOrderStatus = async (req, res) => {
                 return sendError(res, 409, "This order was updated by another admin. Refresh and try again.");
             }
 
+            if (updatedOrder.customerAccount) {
+                try {
+                    await syncCustomerRecognition(updatedOrder.customerAccount);
+                } catch (recognitionError) {
+                    console.error("Customer recognition sync after order status update failed:", recognitionError);
+                }
+            }
+
             return res.status(200).json({
                 success: true,
                 message: "Order status updated successfully.",
@@ -1494,6 +1503,14 @@ export const updateOrderStatus = async (req, res) => {
 
         if (transitionError === "ORDER_CHANGED") {
             return sendError(res, 409, "This order was updated by another admin. Refresh and try again.");
+        }
+
+        if (updatedOrder?.customerAccount) {
+            try {
+                await syncCustomerRecognition(updatedOrder.customerAccount);
+            } catch (recognitionError) {
+                console.error("Customer recognition sync after order cancellation failed:", recognitionError);
+            }
         }
 
         return res.status(200).json({
