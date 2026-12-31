@@ -471,3 +471,120 @@ body:not(.admin-body) :is(
 
 /* MIZUMI brand action colours */
 :root { --mz-primary:#23452F; --mz-secondary:#F5EDDC; --mz-accent:#FF7A59; --mz-accent-text:#A83F27; }
+
+/* =========================================================
+   MIZUMI CTA ACCENT — PRIMARY CONVERSION ACTIONS
+   Keep secondary navigation, filters, quantity controls and
+   back/cancel actions in their existing neutral treatment.
+========================================================= */
+body:not(.admin-body) :is(
+  .btn-primary-custom,
+  .btn-outline-custom,
+  .order-process-button,
+  .store-directions-button,
+  .product-card-actions .add-cart,
+  .product-primary-link,
+  .product-add-button,
+  .contact-submit,
+  .enquiry-submit,
+  .cart-primary-link,
+  .cart-checkout-btn,
+  .checkout-place-btn,
+  .checkout-primary-btn,
+  .account-submit,
+  .wishlist-primary-link,
+  .button-primary,
+  .about-hero-button,
+  .about-dynamic-button,
+  .address-add-button,
+  .order-retry-button,
+  #verifyButton,
+  .shop-add-btn,
+  .wishlist-add,
+  .shipping-policy-contact,
+  .newsletter-input button
+) {
+  background: #FF7A59 !important;
+  border-color: #FF7A59 !important;
+  color: #1D3525 !important;
+}
+
+body:not(.admin-body) :is(
+  .btn-primary-custom,
+  .btn-outline-custom,
+  .order-process-button,
+  .store-directions-button,
+  .product-card-actions .add-cart,
+  .product-primary-link,
+  .product-add-button,
+  .contact-submit,
+  .enquiry-submit,
+  .cart-primary-link,
+  .cart-checkout-btn,
+  .checkout-place-btn,
+  .checkout-primary-btn,
+  .account-submit,
+  .wishlist-primary-link,
+  .button-primary,
+  .about-hero-button,
+  .about-dynamic-button,
+  .address-add-button,
+  .order-retry-button,
+  #verifyButton,
+  .shop-add-btn,
+  .wishlist-add,
+  .shipping-policy-contact,
+  .newsletter-input button
+):hover:not(:disabled) {
+  background: #F36F4E !important;
+  border-color: #F36F4E !important;
+  color: #1D3525 !important;
+}
+
+body:not(.admin-body) :is(
+  .btn-primary-custom,
+  .btn-outline-custom,
+  .order-process-button,
+  .store-directions-button,
+  .product-card-actions .add-cart,
+  .product-primary-link,
+  .product-add-button,
+  .contact-submit,
+  .enquiry-submit,
+  .cart-primary-link,
+  .cart-checkout-btn,
+  .checkout-place-btn,
+  .checkout-primary-btn,
+  .account-submit,
+  .wishlist-primary-link,
+  .button-primary,
+  .about-hero-button,
+  .about-dynamic-button,
+  .address-add-button,
+  .order-retry-button,
+  #verifyButton,
+  .shop-add-btn,
+  .wishlist-add,
+  .shipping-policy-contact
+) > i {
+  background: rgba(29,53,37,.12) !important;
+  color: #1D3525 !important;
+}
+
+body:not(.admin-body) :is(
+  .product-add-button,
+  .contact-submit,
+  .enquiry-submit,
+  .cart-checkout-btn,
+  .checkout-place-btn,
+  .checkout-primary-btn,
+  .account-submit,
+  .address-add-button,
+  .shop-add-btn,
+  .wishlist-add,
+  .newsletter-input button
+):disabled {
+  opacity: .48 !important;
+  cursor: not-allowed !important;
+}
+
