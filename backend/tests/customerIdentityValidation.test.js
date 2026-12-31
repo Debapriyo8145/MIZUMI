@@ -66,3 +66,27 @@ test("rejects non-HTTPS showcase images and invalid setup types", () => {
     assert.ok(result.errors.some(error => error.includes("HTTPS")));
     assert.ok(result.errors.some(error => error.includes("setup type")));
 });
+
+
+test("customers cannot self-certify an aquarium showcase contribution", () => {
+    const result = validateAquariumShowcasePayload({
+        title: "My planted tank",
+        setupType: "planted",
+        description: "A planted tank I maintain.",
+        imageUrl: "https://images.example.com/tank.webp",
+        verificationStatus: "approved",
+        verifiedAt: "2027-01-01T00:00:00.000Z",
+        verifiedBy: "507f1f77bcf86cd799439011"
+    });
+
+    assert.equal(result.valid, true);
+    assert.deepEqual(result.item, {
+        title: "My planted tank",
+        setupType: "planted",
+        description: "A planted tank I maintain.",
+        imageUrl: "https://images.example.com/tank.webp"
+    });
+    assert.equal("verificationStatus" in result.item, false);
+    assert.equal("verifiedAt" in result.item, false);
+    assert.equal("verifiedBy" in result.item, false);
+});
