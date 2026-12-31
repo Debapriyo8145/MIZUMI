@@ -1,8 +1,8 @@
 /* MIZUMI AQUATICS — CART PAGE | Uses shared tokens from style.css */
 .mizumi-cart-page { background: var(--ivory); }
-.mizumi-cart-page .main-nav { position: sticky; top: 0; }
-.mizumi-cart-page .nav-icon.is-current { color: var(--forest); position: relative; }
-.cart-nav-count { position:absolute; top:-7px; right:-9px; min-width:17px; height:17px; padding:0 4px; display:grid; place-items:center; border-radius:50px; background:var(--sage); color:#fff; font-size:9px; font-weight:700; }
+
+
+
 .cart-hero { position:relative; overflow:hidden; padding:30px 0 68px; color:#F5EDDC; background:linear-gradient(105deg,rgba(16,46,40,.97),rgba(23,61,53,.92)),url('https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1800&q=85') center 48%/cover; }
 .cart-hero .container-custom { position:relative; }
 .cart-breadcrumb { display:flex; gap:11px; align-items:center; color:rgba(255,255,255,.58); font-size:10px; letter-spacing:.3px; }
@@ -101,22 +101,8 @@
 @media (max-width: 390px) { .cart-step { gap:5px; } .cart-step-rule { margin:0 5px; } .cart-step small { display:none; } .cart-product-image { width:72px; height:78px; flex-basis:72px; } }
 
 /* Wishlist navigation count */
-.nav-icon:has(.wishlist-nav-count) { position: relative; }
-.wishlist-nav-count {
-    position: absolute;
-    top: -5px;
-    right: -7px;
-    display: grid;
-    place-items: center;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    border-radius: 20px;
-    background: #23452F;
-    color: #fff;
-    font-size: 9px;
-    line-height: 1;
-}
+
+
 
 
 /* MINIMUM PURCHASE PROGRESS */
