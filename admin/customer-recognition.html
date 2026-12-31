@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Customer Recognition | MIZUMI Aquatics</title>
+  <script>try{if(localStorage.getItem("mizumiAdminTheme")==="dark")document.documentElement.classList.add("admin-dark-theme");}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/dashboard.css?v=20261222-01">
+  <link rel="stylesheet" href="css/admin-theme.css?v=20261222-01">
+  <link rel="stylesheet" href="css/admin-dark-theme.css?v=20261222-01">
+  <link rel="stylesheet" href="css/admin-unified-ui.css?v=20261222-01">
+  <link rel="stylesheet" href="css/customer-recognition.css?v=20270101-01">
+  <link rel="icon" type="image/png" href="../backend/img/logo/mizumi_mark_white.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0">
+  <script src="../js/api-config.js?v=20261224-02"></script>
+  <script src="js/admin-theme.js?v=20261224-02" defer></script>
+  <script src="js/admin-session.js?v=20261224-02" defer></script>
+  <script src="js/customer-recognition.js?v=20270101-01" defer></script>
+</head>
+<body class="admin-body">
+  <div class="admin-layout">
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="index.html" class="brand" aria-label="MIZUMI Aquatics home">
+        <img src="../backend/img/logo/mizumi-logo-white.svg" alt="MIZUMI Aquatics" class="brand-logo">
+      </a>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-label">STORE MANAGEMENT</div>
+      <nav class="sidebar-nav" aria-label="Store management">
+        <a href="index.html" class="sidebar-link"><span class="nav-symbol">dashboard</span><span>Overview</span></a>
+        <a href="products.html" class="sidebar-link"><span class="nav-symbol">inventory_2</span><span>Products</span></a>
+        <a href="orders.html" class="sidebar-link"><span class="nav-symbol">receipt_long</span><span>Orders</span></a>
+        <a href="messages.html" class="sidebar-link"><span class="nav-symbol">mail</span><span>Messages</span></a>
+        <a href="customer-analytics.html" class="sidebar-link"><span class="nav-symbol">groups</span><span>Customer analytics</span></a>
+        <a href="customer-recognition.html" class="sidebar-link active" aria-current="page"><span class="nav-symbol">verified</span><span>Customer recognition</span></a>
+      </nav>
+      <div class="sidebar-label sidebar-label-secondary">BUSINESS</div>
+      <nav class="sidebar-nav" aria-label="Business tools">
+        <a href="analytics.html" class="sidebar-link"><span class="nav-symbol">analytics</span><span>Analytics overview</span></a>
+        <a href="sales-analytics.html" class="sidebar-link"><span class="nav-symbol">monitoring</span><span>Sales analytics</span></a>
+        <a href="shipping-settings.html" class="sidebar-link"><span class="nav-symbol">local_shipping</span><span>Shipping settings</span></a>
+        <a href="settings.html" class="sidebar-link"><span class="nav-symbol">settings</span><span>Settings</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-store-card"><span class="store-status-dot"></span><div><strong>MIZUMI Store</strong><small>Administration panel</small></div></div>
+        <a href="../index.html" class="sidebar-website-link"><span>↗</span>View storefront</a>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation" aria-expanded="false"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
+          <div class="breadcrumb"><span>Customers</span><span class="breadcrumb-separator">/</span><strong>Recognition</strong></div>
+        </div>
+        <div class="topbar-right">
+          <div class="admin-user"><div class="admin-avatar">M</div><div class="admin-user-info"><strong id="adminEmail">Administrator</strong><small>Store administrator</small></div></div>
+          <button class="logout-button" id="logoutButton" type="button">Logout <span>↗</span></button>
+        </div>
+      </header>
+
+      <div class="dashboard-content recognition-content">
+        <section class="recognition-heading">
+          <div>
+            <span class="section-eyebrow">CUSTOMER TRUST & CONTRIBUTIONS</span>
+            <h1>Aquarium contribution review</h1>
+            <p>Approve genuine customer aquarium setups before they appear on public profiles or count toward recognition badges.</p>
+          </div>
+          <div class="recognition-heading-note"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span><span>Badges are earned from verified activity. Never award them manually.</span></div>
+        </section>
+
+        <div id="recognitionAlert" class="recognition-alert" role="status" aria-live="polite" hidden></div>
+
+        <section class="recognition-toolbar" aria-label="Contribution review filters">
+          <div>
+            <label for="recognitionStatus">Show contributions</label>
+            <select id="recognitionStatus">
+              <option value="pending" selected>Awaiting review</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Not approved</option>
+            </select>
+          </div>
+          <span id="recognitionQueueCount" class="recognition-queue-count">—</span>
+        </section>
+
+        <section id="recognitionQueue" class="recognition-queue" aria-live="polite">
+          <div class="recognition-loading">Loading aquarium contributions…</div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
