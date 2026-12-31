@@ -1,20 +1,40 @@
 import express from "express";
-import { protectCustomer } from "../middleware/customerAuthMiddleware.js";
+import { protectAdmin } from "../middleware/authMiddleware.js";
+import {
+    protectCustomer,
+    optionalProtectCustomer
+} from "../middleware/customerAuthMiddleware.js";
 import {
     getMyAquariumIdentity,
     updateMyAquariumIdentity,
     addAquariumShowcaseItem,
     deleteAquariumShowcaseItem,
     updateMySavedCollection,
-    getPublicAquariumProfile
+    getPublicAquariumProfile,
+    endorsePublicAquariumProfile,
+    removeAquariumProfileEndorsement,
+    getAquariumShowcaseModerationQueue,
+    reviewAquariumShowcaseItem
 } from "../controllers/customerIdentityController.js";
 
 const router = express.Router();
 
-// Public route returns only fields intentionally shared by the customer.
-router.get("/share/:token", getPublicAquariumProfile);
+// Public profile reads may also identify a signed-in, verified viewer for endorsement state.
+router.get("/share/:token", optionalProtectCustomer, getPublicAquariumProfile);
 
-// All personal identity and collection operations require an authenticated customer.
+// Admin-only moderation is intentionally mounted before customer authentication.
+router.get("/admin/showcase", protectAdmin, getAquariumShowcaseModerationQueue);
+router.patch(
+    "/admin/showcase/:customerId/:showcaseId",
+    protectAdmin,
+    reviewAquariumShowcaseItem
+);
+
+// Community endorsements require an active, email-verified customer session.
+router.post("/share/:token/helpful", protectCustomer, endorsePublicAquariumProfile);
+router.delete("/share/:token/helpful", protectCustomer, removeAquariumProfileEndorsement);
+
+// Personal identity and collection operations require an authenticated customer.
 router.use(protectCustomer);
 router.get("/me", getMyAquariumIdentity);
 router.patch("/me", updateMyAquariumIdentity);
