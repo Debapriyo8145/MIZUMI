@@ -72,134 +72,6 @@
       color: #E9DFC9;
     }
 
-    /* NAVIGATION */
-
-    .main-nav {
-      background: rgba(245,237,220,.97);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-    }
-
-    .nav-inner {
-      min-height: 82px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 25px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      flex-shrink: 0;
-    }
-
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      background: var(--forest);
-      border-radius: 50%;
-      color: white;
-      display: grid;
-      place-items: center;
-      font-size: 19px;
-    }
-
-    .brand-name {
-      font-family: var(--heading);
-      font-size: 27px;
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: .4px;
-      color: var(--forest);
-    }
-
-    .brand-subtitle {
-      font-size: 8px;
-      letter-spacing: 3px;
-      margin-top: 5px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 29px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .nav-links a {
-      font-size: 12px;
-      font-weight: 600;
-      color: #425149;
-      transition: color 180ms var(--motion-ease-standard);
-    }
-
-    .nav-links a:hover {
-      color: var(--sage);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 19px;
-    }
-
-    .nav-icon {
-      border: none;
-      background: transparent;
-      color: var(--forest);
-      font-size: 17px;
-      position: relative;
-      padding: 5px;
-    }
-
-    .cart-count {
-      position: absolute;
-      top: -5px;
-      right: -6px;
-      background: var(--sage);
-      color: white;
-      font-size: 9px;
-      height: 17px;
-      min-width: 17px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-    }
-
-    /* Shared shopping bag count badge (used on cart, wishlist and other pages) */
-    .cart-nav-count {
-      position: absolute;
-      top: -7px;
-      right: -9px;
-      min-width: 17px;
-      height: 17px;
-      padding: 0 4px;
-      display: grid;
-      place-items: center;
-      border-radius: 50px;
-      background: var(--sage);
-      color: #fff;
-      font-size: 9px;
-      font-weight: 700;
-      line-height: 1;
-    }
-
-    .mobile-toggle {
-      display: none;
-      background: transparent;
-      border: 0;
-      color: var(--forest);
-      font-size: 21px;
-    }
-
     /* HERO */
 
     .hero {
@@ -805,13 +677,9 @@
     /* RESPONSIVE */
 
     @media (max-width: 991px) {
-      .nav-links {
-        gap: 15px;
-      }
 
-      .nav-links a {
-        font-size: 10px;
-      }
+
+
 
       .hero {
         min-height: 510px;
@@ -823,49 +691,23 @@
     }
 
     @media (max-width: 767px) {
-      .nav-inner {
-        min-height: 70px;
-      }
 
-      .mobile-toggle {
-        display: block;
-      }
 
-      .nav-links {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        width: 100%;
-        background: white;
-        padding: 15px 5% 25px;
-        border-bottom: 1px solid var(--border);
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0;
-      }
 
-      .nav-links.show {
-        display: flex;
-      }
 
-      .nav-links li {
-        width: 100%;
-        border-bottom: 1px solid var(--border);
-        padding: 12px 0;
-      }
 
-      .nav-links a {
-        font-size: 12px;
-      }
+
+
+
+
+
+
 
       .brand-name {
         font-size: 23px;
       }
 
-      .nav-actions {
-        gap: 10px;
-      }
+
 
       .hero {
         min-height: 540px;
@@ -957,13 +799,9 @@
         font-size: 7px;
       }
 
-      .nav-actions {
-        gap: 6px;
-      }
 
-      .nav-icon {
-        font-size: 15px;
-      }
+
+
 
       .hero h1 {
         font-size: 48px;
@@ -1906,11 +1744,7 @@
 }
 
 /* Current primary navigation destination */
-.nav-links a.active {
-  color: var(--sage) !important;
-  font-weight: 700 !important;
-  text-decoration: none !important;
-}
+
 
 
 /* ====================================================
@@ -2078,51 +1912,16 @@ html body :is(strong, b) {
     padding-bottom: calc(94px + env(safe-area-inset-bottom)) !important;
   }
 
-  .main-nav .mobile-toggle {
-    display: none !important;
-  }
+
 
   .main-nav .nav-links,
-  .main-nav .nav-links.show {
-    position: fixed !important;
-    top: auto !important;
-    right: 12px !important;
-    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
-    left: 12px !important;
-    z-index: 3000 !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: stretch !important;
-    justify-content: space-around !important;
-    gap: 2px !important;
-    width: auto !important;
-    max-width: 620px;
-    max-height: none !important;
-    margin: 0 auto !important;
-    padding: 8px 6px !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    list-style: none !important;
-    border: 1px solid rgba(255,255,255,.95) !important;
-    border-radius: 21px !important;
-    background: #edf1eb !important;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
+
 
   .main-nav .nav-links::-webkit-scrollbar {
     display: none;
   }
 
-  .main-nav .nav-links li {
-    display: flex !important;
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-    width: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-  }
+
 
   .main-nav .nav-links li a {
     display: flex !important;
@@ -2932,7 +2731,7 @@ html[data-motion-source="keyboard-shortcut"] *::after {
 
 /* Reset common sticky hover colour/surface states on touch-only input. */
 @media (hover: none), (pointer: coarse) {
-  .nav-links a:hover { color: #425149 !important; }
+
   .btn-primary-custom:hover {
     background: var(--forest) !important;
     border-color: var(--sage) !important;
