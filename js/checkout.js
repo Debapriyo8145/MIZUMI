@@ -132,17 +132,17 @@
 
   function getCheckoutProgressState() {
     const name = getField("customerName");
-    const phone = getField("customerPhone").replace(/[\\s+-]/g, "");
+    const phone = getField("customerPhone").replace(/[\s+-]/g, "");
     const email = getField("customerEmail");
     const addressLine1 = getField("addressLine1");
     const city = getField("city");
     const state = getField("state");
-    const postalCode = getField("postalCode").replace(/\\D/g, "");
+    const postalCode = getField("postalCode").replace(/\D/g, "");
 
     const contactComplete = name.length >= 2 &&
-      /^\\d{10,15}$/.test(phone) &&
-      (!email || /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email));
-    const addressFieldsComplete = Boolean(addressLine1 && city && state && /^[1-9]\\d{5}$/.test(postalCode));
+      /^\d{10,15}$/.test(phone) &&
+      (!email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    const addressFieldsComplete = Boolean(addressLine1 && city && state && /^[1-9]\d{5}$/.test(postalCode));
     const deliveryComplete = addressFieldsComplete && Boolean(shippingQuote);
     const paymentReady = deliveryComplete && elements.policyAcceptance.checked;
 
