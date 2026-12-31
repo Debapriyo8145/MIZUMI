@@ -62,6 +62,22 @@ export function resolveCustomerBadgeKeys({
     return keys;
 }
 
+
+export function isQualifyingPaymentTransaction(transaction) {
+    const amount = Number(transaction?.amount);
+    const refundedAmount = Number(transaction?.refundedAmount ?? 0);
+    const verifiedAt = transaction?.lastVerifiedAt;
+
+    return ["success", "partially_refunded"].includes(transaction?.status) &&
+        verifiedAt instanceof Date &&
+        Number.isFinite(verifiedAt.getTime()) &&
+        Number.isFinite(amount) &&
+        amount > 0 &&
+        Number.isFinite(refundedAmount) &&
+        refundedAmount >= 0 &&
+        refundedAmount < amount;
+}
+
 export function serializeCustomerBadges(badges = []) {
     const definitions = new Map(CUSTOMER_BADGE_DEFINITIONS.map(item => [item.key, item]));
     return (Array.isArray(badges) ? badges : []).flatMap(badge => {
