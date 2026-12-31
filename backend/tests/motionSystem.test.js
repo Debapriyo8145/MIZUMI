@@ -42,3 +42,18 @@ test("theme changes suppress transitions only during the switch", () => {
 test("motion runtime remains valid standalone JavaScript", () => {
     assert.doesNotThrow(() => new Function(runtime));
 });
+
+test("storefront and admin motion bootstraps are syntactically valid", () => {
+    assert.doesNotThrow(() => new Function(read("../../admin/js/admin-theme.js")));
+    assert.doesNotThrow(() => new Function(read("../../js/store-settings.js")));
+});
+
+test("storefront toast entrances stay within 8px and dot indicators animate transforms", () => {
+    const storefront = read("../../css/style.css");
+    const shopPage = read("../../css/shop-page.css");
+    const productPage = read("../../css/product-view.css");
+    assert.match(storefront, /transform:\s*translateY\(8px\)/);
+    assert.match(shopPage, /transform:translateY\(8px\)/);
+    assert.match(productPage, /transform:translateY\(8px\)/);
+    assert.doesNotMatch(storefront, /transition:\s*width\b/);
+});
