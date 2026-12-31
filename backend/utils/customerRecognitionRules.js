@@ -7,7 +7,7 @@ export const CUSTOMER_BADGE_DEFINITIONS = Object.freeze([
     {
         key: "early_supporter",
         name: "Early Supporter",
-        description: "One of the first 100 verified customers to complete a paid purchase.",
+        description: "One of the first 100 verified customers to complete a paid purchase after the recognition program launched.",
         icon: "fa-seedling"
     },
     {
