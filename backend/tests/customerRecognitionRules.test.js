@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
     EARLY_SUPPORTER_LIMIT,
     resolveCustomerBadgeKeys,
+    isQualifyingPaymentTransaction,
     serializeCustomerBadges
 } from "../utils/customerRecognitionRules.js";
 
@@ -51,4 +52,37 @@ test("badge serialization exposes only known, server-defined badge metadata", ()
     ]);
     assert.equal(badges.length, 1);
     assert.equal(badges[0].name, "First Purchase");
+});
+
+
+test("requires a server-verified transaction with a remaining captured amount", () => {
+    assert.equal(isQualifyingPaymentTransaction({
+        status: "success",
+        amount: 1200,
+        refundedAmount: 0,
+        lastVerifiedAt: new Date("2027-01-01T00:00:00.000Z")
+    }), true);
+
+    assert.equal(isQualifyingPaymentTransaction({
+        status: "partially_refunded",
+        amount: 1200,
+        refundedAmount: 200,
+        lastVerifiedAt: new Date("2027-01-01T00:00:00.000Z")
+    }), true);
+});
+
+test("rejects pending, unverified, invalid and fully refunded payment records", () => {
+    const verifiedAt = new Date("2027-01-01T00:00:00.000Z");
+    assert.equal(isQualifyingPaymentTransaction({
+        status: "pending", amount: 1200, refundedAmount: 0, lastVerifiedAt: verifiedAt
+    }), false);
+    assert.equal(isQualifyingPaymentTransaction({
+        status: "success", amount: 1200, refundedAmount: 0, lastVerifiedAt: null
+    }), false);
+    assert.equal(isQualifyingPaymentTransaction({
+        status: "refunded", amount: 1200, refundedAmount: 1200, lastVerifiedAt: verifiedAt
+    }), false);
+    assert.equal(isQualifyingPaymentTransaction({
+        status: "success", amount: 1200, refundedAmount: 1200, lastVerifiedAt: verifiedAt
+    }), false);
 });
