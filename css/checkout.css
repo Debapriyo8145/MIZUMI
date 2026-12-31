@@ -850,3 +850,19 @@
 }
 
 #cashOnDeliveryOption[hidden]{display:none!important}
+
+/* CHECKOUT PROGRESSION */
+.checkout-progress-detail{display:flex;align-items:center;justify-content:center;gap:8px;margin:19px auto 0}
+.checkout-progress-part{display:inline-flex;align-items:center;justify-content:center;min-width:84px;min-height:27px;padding:5px 11px;border:1px solid #d9ded5;border-radius:999px;background:#f8f7f0;color:#8b938a;font-size:9px;font-weight:700}
+.checkout-progress-part.is-current{border-color:#23452F;background:#23452F;color:#fff}
+.checkout-progress-part.is-complete{border-color:#d5e3d3;background:#edf4eb;color:#315d39}
+.checkout-progress-hint{margin:9px 0 0;color:#78817a;font-size:10px;line-height:1.5;text-align:center}
+.checkout-first-purchase{display:flex;align-items:center;gap:13px;margin:0 0 22px;padding:15px 17px;border:1px solid #dfe7dc;border-radius:10px;background:#fffdf8}
+.checkout-first-purchase[hidden]{display:none!important}
+.checkout-first-purchase-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#edf3eb;color:#23452F;font-size:15px}
+.checkout-first-purchase>div{flex:1;min-width:0}
+.checkout-first-purchase strong{display:block;color:#23452F;font-size:11px;font-weight:800}
+.checkout-first-purchase p{margin:4px 0 0;color:#78817a;font-size:10px;line-height:1.55}
+.checkout-first-purchase>a{display:inline-flex;align-items:center;gap:7px;color:#23452F;font-size:9px;font-weight:800;white-space:nowrap}
+.checkout-first-purchase>a:hover{color:#B4472F}
+@media(max-width:520px){.checkout-progress-detail{gap:5px}.checkout-progress-part{min-width:0;flex:1;padding:5px 7px;font-size:8px}.checkout-first-purchase{align-items:flex-start;flex-wrap:wrap}.checkout-first-purchase>a{margin-left:51px}}
