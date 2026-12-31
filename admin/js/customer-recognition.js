@@ -125,8 +125,8 @@ async function reviewItem(item, decision, note, approveButton, rejectButton) {
             "/customer-identity/admin/showcase/" + encodeURIComponent(item.customerId) + "/" + encodeURIComponent(item.showcaseId),
             { method: "PATCH", body: JSON.stringify({ decision, note: note.value.trim() }) }
         );
-        showAlert(data.message || "Contribution review saved.", "success");
         await loadQueue();
+        showAlert(data.message || "Contribution review saved.", "success");
     } catch (error) {
         showAlert(error.message);
         approveButton.disabled = false;
