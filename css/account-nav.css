@@ -12,7 +12,7 @@
     height: 9px;
     right: 2px;
     bottom: 2px;
-    border: 2px solid var(--ivory, #f8f7f1);
+    border: 2px solid var(--ivory, #F5EDDC);
     border-radius: 50%;
     background: #4b9b63;
 }

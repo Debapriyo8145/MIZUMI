@@ -4,8 +4,8 @@
 ========================================= */
 
 .account-page {
-    --account-forest: var(--forest, #173d35);
-    --account-forest-dark: var(--forest-dark, #102e28);
+    --account-forest: var(--forest, #23452F);
+    --account-forest-dark: var(--forest-dark, #193724);
     --account-sage: var(--sage, #789487);
     --account-sage-light: var(--sage-light, #eaf0eb);
     --account-ivory: var(--ivory, #f7f6f0);
@@ -1811,9 +1811,9 @@
    ===================================================== */
 
 :root {
-    --order-forest: #173d35;
-    --order-forest-dark: #102e28;
-    --order-sage: #78947b;
+    --order-forest: #23452F;
+    --order-forest-dark: #193724;
+    --order-sage: #B4472F;
     --order-ivory: #f8f8f3;
     --order-border: #e7e9e1;
     --order-muted: #89918a;

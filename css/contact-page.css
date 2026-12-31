@@ -52,19 +52,19 @@
 .contact-details-panel { background:var(--forest); color:#fff; }
 .contact-details-image { height:205px; background:url('../backend/img/ststic_img/ram01.jpg') center/cover no-repeat; }
 .contact-details-content { padding:29px 30px 32px; }
-.contact-details-content .eyebrow { color:#c4d6b5; font-size:8px; letter-spacing:2px; }
+.contact-details-content .eyebrow { color:#E9DFC9; font-size:8px; letter-spacing:2px; }
 .contact-details-content h3 { color:#fff; font:600 36px/.98 var(--heading); margin:14px 0 12px; }
 .contact-details-content p { color:#d0ddd2; font-size: 12px; line-height:1.8; margin:0 0 22px; }
-.contact-details-content h3 em { color:#c4d6b5; }
+.contact-details-content h3 em { color:#E9DFC9; }
 .contact-detail-list { border-top:1px solid rgba(255,255,255,.16); }
 .contact-detail-item { display:flex; align-items:flex-start; gap:13px; padding:15px 0; border-bottom:1px solid rgba(255,255,255,.16); }
-.contact-detail-icon { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; background:rgba(255,255,255,.1); color:#c4d6b5; border-radius:50%; font-size:13px; }
+.contact-detail-icon { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; background:rgba(255,255,255,.1); color:#E9DFC9; border-radius:50%; font-size:13px; }
 .contact-detail-item div { display:flex; flex-direction:column; gap:3px; min-width:0; }
-.contact-detail-item small { color:#c4d6b5; font-size:8px; letter-spacing:1.3px; font-weight:700; }
+.contact-detail-item small { color:#E9DFC9; font-size:8px; letter-spacing:1.3px; font-weight:700; }
 .contact-detail-item strong { color:#fff; font-size:11px; font-weight:600; }
 .contact-detail-item span:not(.contact-detail-icon) { color:#b9c9bd; font-size:9px; }
-.contact-hours-note { display:flex; gap:12px; align-items:flex-start; padding-top:19px; color:#c4d6b5; font-size:12px; }
-.contact-hours-note span { color:#c4d6b5; font-size:9px; line-height:1.7; }
+.contact-hours-note { display:flex; gap:12px; align-items:flex-start; padding-top:19px; color:#E9DFC9; font-size:12px; }
+.contact-hours-note span { color:#E9DFC9; font-size:9px; line-height:1.7; }
 .contact-hours-note strong { color:#fff; font-size:10px; }
 .contact-visit-section { padding:75px 0; background:var(--ivory); }
 .contact-visit-grid { display:grid; grid-template-columns:.85fr 1.15fr; gap:65px; align-items:center; }
@@ -77,7 +77,7 @@
 .contact-visit-image { position:relative; min-height:350px; }
 .contact-visit-image img { width:100%; height:390px; object-fit:cover; }
 .contact-image-caption { position:absolute; bottom:20px; left:20px; display:flex; flex-direction:column; gap:5px; background:rgba(16,46,40,.88); color:#fff; padding:15px 19px; }
-.contact-image-caption span { color:#c4d6b5; font-size:8px; letter-spacing:1.5px; }
+.contact-image-caption span { color:#E9DFC9; font-size:8px; letter-spacing:1.5px; }
 .contact-image-caption strong { font:600 22px var(--heading); }
 .contact-faq-section { padding:82px 0 95px; }
 .contact-faq-section .contact-section-heading { margin-bottom:32px; }

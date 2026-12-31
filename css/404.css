@@ -1,14 +1,14 @@
 :root {
     color-scheme: dark;
-    --forest: #25352f;
+    --forest: #1D3525;
     --forest-deep: #192923;
     --forest-soft: #30443a;
-    --ivory: #f8f7f1;
-    --cream: #eeede2;
+    --ivory: #F5EDDC;
+    --cream: #EEE4CE;
     --sage: #9db498;
-    --sage-bright: #c5d6b6;
+    --sage-bright: #E9DFC9;
     --muted: #b4c0b4;
-    --gold: #b59a68;
+    --gold: #FF7A59;
     --body: "DM Sans", sans-serif;
     --heading: "Cormorant Garamond", serif;
 }
