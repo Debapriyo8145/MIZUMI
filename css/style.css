@@ -2982,3 +2982,97 @@ html[data-motion-source="keyboard-shortcut"] *::after {
     box-shadow: none !important;
   }
 }
+
+
+/* =====================================================
+   MIZUMI VISUAL + INTERACTION QUALITY STANDARD
+   Shared storefront rules: hierarchy, spacing, contrast,
+   clear actions, consistent icons and accessible states.
+===================================================== */
+:root {
+  --mz-accent: #78947b;
+  --mz-accent-strong: #173d35;
+  --mz-surface: #f8f7f1;
+  --mz-text: #25352f;
+  --mz-muted-readable: #65736a;
+  --mz-space-section: clamp(52px, 6vw, 88px);
+}
+body:not(.admin-body) {
+  color: var(--mz-text);
+}
+body:not(.admin-body) :is(.section, .shop-main-section, .account-main, .cart-main-section, .checkout-main) {
+  scroll-margin-top: 100px;
+}
+body:not(.admin-body) :is(.section-heading, .shop-section-heading, .page-section-heading) {
+  margin-bottom: clamp(24px, 3vw, 42px);
+}
+body:not(.admin-body) :is(.hero, .shop-intro, .cart-hero, .checkout-hero, .about-hero, .product-hero) {
+  isolation: isolate;
+}
+body:not(.admin-body) :is(.hero h1, .shop-intro h1, .cart-hero h1, .checkout-hero h1, .about-hero h1) {
+  max-width: 18ch;
+  text-wrap: balance;
+}
+body:not(.admin-body) :is(.hero, .shop-intro, .cart-hero, .checkout-hero, .about-hero) :is(h1, h2) {
+  line-height: 1.04;
+}
+body:not(.admin-body) :is(.hero-content, .shop-intro-content, .cart-hero-copy, .checkout-hero-copy) {
+  max-width: min(100%, 760px);
+}
+body:not(.admin-body) :is(.btn-primary-custom, .product-primary-link, .product-add-button, .contact-submit,
+.enquiry-submit, .cart-primary-link, .cart-checkout-btn, .checkout-place-btn, .checkout-primary-btn,
+.account-submit, .wishlist-primary-link, .button-primary, .about-hero-button, .about-dynamic-button) {
+  font-weight: 700;
+  min-height: 44px;
+  letter-spacing: .025em;
+}
+body:not(.admin-body) :is(.btn-primary-custom, .product-primary-link, .product-add-button, .contact-submit,
+.enquiry-submit, .cart-primary-link, .cart-checkout-btn, .checkout-place-btn, .checkout-primary-btn,
+.account-submit, .wishlist-primary-link, .button-primary, .about-hero-button, .about-dynamic-button):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mz-accent) 65%, white);
+  outline-offset: 3px;
+}
+body:not(.admin-body) :is(.section p, .shop-section p, .account-intro p, .cart-hero p, .checkout-hero p, .about-section p) {
+  color: var(--mz-muted-readable);
+}
+body:not(.admin-body) :is(.nav-icon, .mobile-toggle, .service-icon, .shop-filter-mobile-toggle, .product-primary-link i,
+.product-add-button i, .cart-primary-link i, .checkout-primary-btn i) {
+  flex-shrink: 0;
+}
+body:not(.admin-body) :is(.nav-icon i, .mobile-toggle i, .service-icon i, .shop-filter-mobile-toggle i) {
+  line-height: 1;
+  vertical-align: middle;
+}
+body:not(.admin-body) :is(.product-tag, .product-badge, .shop-badge, .wishlist-badge, .cart-badge, .eyebrow-badge) {
+  letter-spacing: .035em;
+  font-weight: 700;
+}
+/* Avoid turning semantic emphasis into decorative slanted text. */
+body:not(.admin-body) :is(.section-heading em, .hero h1 em, .feature-content em) {
+  font-style: normal;
+}
+/* A restrained single accent; status colours remain meaningful. */
+body:not(.admin-body) :is(.text-accent, .section-heading .eyebrow, .shop-intro .eyebrow) {
+  color: var(--mz-accent-strong);
+}
+/* Reusable loading and skeleton states for async content regions. */
+body:not(.admin-body) [aria-busy="true"] { cursor: progress; }
+body:not(.admin-body) .mz-skeleton {
+  position: relative;
+  overflow: hidden;
+  min-height: 1em;
+  border-radius: 6px;
+  background: #e8ece6;
+}
+body:not(.admin-body) .mz-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent);
+  animation: mz-skeleton-shimmer 1.25s ease-in-out infinite;
+}
+@keyframes mz-skeleton-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  body:not(.admin-body) .mz-skeleton::after { animation: none; transform: none; }
+}

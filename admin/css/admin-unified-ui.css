@@ -695,3 +695,70 @@ html.admin-dark-theme body.admin-body .admin-main .admin-footer {
     .customer-table td,.customer-history-table th,.customer-history-table td
   ) { padding: 9px 8px; }
 }
+
+
+/* =====================================================
+   MIZUMI ADMIN — VISUAL + INTERACTION QUALITY STANDARD
+===================================================== */
+body.admin-body {
+  --admin-accent: #78947b;
+  --admin-accent-strong: #173d35;
+  --admin-readable-muted: #65736a;
+}
+body.admin-body .admin-main :is(h1, h2, h3) { text-wrap: balance; }
+body.admin-body .admin-main :is(p, small, .field-hint, .form-hint, .help-text) {
+  color: var(--admin-readable-muted);
+}
+body.admin-body .admin-main :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid rgba(120,148,123,.58);
+  outline-offset: 3px;
+}
+body.admin-body .admin-main :is(button, .sidebar-link, .sidebar-sublink) {
+  -webkit-tap-highlight-color: transparent;
+}
+body.admin-body .admin-main :is(.admin-page-heading, .dashboard-heading, .products-page-heading,
+.orders-page-heading, .messages-heading, .settings-heading, .analytics-heading,
+.calendar-page-heading, .reviews-heading, .shipping-heading, .announcement-heading,
+.about-manager-heading, .index-manager-heading, .product-details-heading, .catalog-upload-heading) {
+  margin-bottom: clamp(18px, 2.5vw, 30px);
+}
+body.admin-body .admin-main :is(.analytics-kpi, .stat-card, .dashboard-kpi-card, .order-stat-card,
+.product-summary-card, .settings-card, .shipping-panel, .announcement-editor, .index-edit-card) {
+  min-width: 0;
+}
+body.admin-body .admin-main :is(.analytics-kpi, .stat-card, .dashboard-kpi-card, .order-stat-card,
+.product-summary-card, .settings-card, .shipping-panel, .announcement-editor, .index-edit-card,
+.review-upload-card, .catalogue-panel) {
+  transition-property: border-color, box-shadow, transform;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(.2,.7,.2,1);
+}
+body.admin-body .admin-main :is(.admin-primary-button, .button-primary, .save-button, .settings-save,
+.shipping-save-button, .announcement-save, .catalog-button-primary, .modal-save-button) {
+  min-height: 42px;
+  font-weight: 700;
+}
+body.admin-body .admin-main [aria-busy="true"] { cursor: progress; }
+body.admin-body .admin-main .mz-skeleton {
+  position: relative;
+  overflow: hidden;
+  min-height: 1em;
+  border-radius: 6px;
+  background: #e8ece6;
+}
+body.admin-body .admin-main .mz-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent);
+  animation: mz-admin-skeleton-shimmer 1.25s ease-in-out infinite;
+}
+@keyframes mz-admin-skeleton-shimmer { to { transform: translateX(100%); } }
+html.admin-dark-theme body.admin-body .admin-main .mz-skeleton { background: #29372e; }
+html.admin-dark-theme body.admin-body .admin-main .mz-skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.admin-body .admin-main .mz-skeleton::after { animation: none; transform: none; }
+}
