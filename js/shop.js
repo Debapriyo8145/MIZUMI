@@ -212,6 +212,10 @@ function renderShopProduct(product) {
         : stockQuantity > 0 && stockQuantity <= 5
             ? "Only " + stockQuantity + " available"
             : "In stock";
+    const sellingPrice = Math.max(0, Number(product.price) || 0);
+    const mrp = Math.max(0, Number(product.oldPrice) || 0);
+    const hasPrice = sellingPrice > 0;
+    const hasDiscount = hasPrice && mrp > sellingPrice;
 
     const productUrl = `product_view.html?id=${encodeURIComponent(product.id)}`;
 
@@ -281,13 +285,14 @@ function renderShopProduct(product) {
 
                 <div class="shop-product-bottom">
 
-                    <span class="shop-product-price">
-                        ${Number(product.oldPrice) > Number(product.price) ? `
-                            <span class="product-discount-badge">-${Math.round(((Number(product.oldPrice) - Number(product.price)) / Number(product.oldPrice)) * 100)}%</span>
+                    <div class="shop-product-price">
+                        ${hasDiscount ? `
+                            <span class="product-discount-badge">-${Math.round(((mrp - sellingPrice) / mrp) * 100)}%</span>
+                            <span class="product-old-price">${shopEscape(shopMoney(mrp))}</span>
                         ` : ""}
-
+                        <strong class="product-current-price">${hasPrice ? shopEscape(shopMoney(sellingPrice)) : "Price on request"}</strong>
                         <small>${shopEscape(availabilityText)}</small>
-                    </span>
+                    </div>
 
                     <a class="shop-view-details" href="${productUrl}">Details <i class="fa-solid fa-arrow-right"></i></a>
 

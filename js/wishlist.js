@@ -48,6 +48,10 @@
     const id = String(product._id || product.id);
     const productUrl = `product_view.html?id=${encodeURIComponent(id)}`;
     const inStock = Number(product.stock) > 0;
+    const sellingPrice = Math.max(0, Number(product.price) || 0);
+    const mrp = Math.max(0, Number(product.oldPrice) || 0);
+    const hasPrice = sellingPrice > 0;
+    const hasDiscount = hasPrice && mrp > sellingPrice;
     const image = product.image
       ? `<a class="shop-product-detail-link" href="${productUrl}" aria-label="View ${escapeHTML(product.name)} details"><img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy"></a>`
       : `<a class="shop-product-image-placeholder shop-product-detail-link" href="${productUrl}" aria-label="View ${escapeHTML(product.name)} details"><i class="fa-solid fa-fish"></i></a>`;
@@ -69,10 +73,14 @@
             <span><i class="fa-solid fa-seedling"></i> ${escapeHTML(product.care || "—")}</span>
           </div>
           <div class="shop-product-bottom wishlist-card-bottom">
-            <span class="shop-product-price">
-              ${Number(product.oldPrice) > Number(product.price) ? `<span class="product-discount-badge">-${Math.round(((Number(product.oldPrice) - Number(product.price)) / Number(product.oldPrice)) * 100)}%</span>` : ""}
+            <div class="shop-product-price">
+              ${hasDiscount ? `
+                <span class="product-discount-badge">-${Math.round(((mrp - sellingPrice) / mrp) * 100)}%</span>
+                <span class="product-old-price">${money(mrp)}</span>
+              ` : ""}
+              <strong class="product-current-price wishlist-price-value">${hasPrice ? money(sellingPrice) : "Price on request"}</strong>
               <small class="${inStock ? "is-available" : "is-unavailable"}">${inStock ? "Available to enquire" : "Currently unavailable"}</small>
-            </span>
+            </div>
             <a class="shop-view-details wishlist-details" href="${productUrl}">Details <i class="fa-solid fa-arrow-right"></i></a>
             <button type="button" class="shop-add-btn wishlist-add" data-wishlist-add="${escapeHTML(id)}" ${inStock ? "" : "disabled"}>${inStock ? '<i class="fa-solid fa-bag-shopping"></i> Add' : "Sold out"}</button>
           </div>

@@ -509,6 +509,10 @@ function createProductCard(product) {
         : "shop.html";
 
     const isAvailable = product.stock > 0;
+    const sellingPrice = Math.max(0, Number(product.price) || 0);
+    const mrp = Math.max(0, Number(product.oldPrice) || 0);
+    const hasPrice = sellingPrice > 0;
+    const hasDiscount = hasPrice && mrp > sellingPrice;
 
     return `
         <div class="col-6 col-md-3">
@@ -572,9 +576,11 @@ function createProductCard(product) {
 
                     <div class="product-bottom">
                         <div class="product-price-wrap">
-                            ${Number(product.oldPrice) > Number(product.price) ? `
-                                <span class="product-discount-badge">-${Math.round(((Number(product.oldPrice) - Number(product.price)) / Number(product.oldPrice)) * 100)}%</span>
+                            ${hasDiscount ? `
+                                <span class="product-discount-badge">-${Math.round(((mrp - sellingPrice) / mrp) * 100)}%</span>
+                                <span class="product-old-price">${formatPrice(mrp)}</span>
                             ` : ""}
+                            <strong class="product-current-price">${hasPrice ? formatPrice(sellingPrice) : "Price on request"}</strong>
                             <small class="product-availability ${isAvailable ? "is-available" : "is-unavailable"}">
                                 ${isAvailable ? "Available to enquire" : "Currently unavailable"}
                             </small>

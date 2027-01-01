@@ -2798,3 +2798,39 @@ body:not(.admin-body) .mz-skeleton::after {
 /* Coral is the brand accent; deep coral is reserved for readable text. */
 :root { --mz-accent:#FF7A59; --mz-accent-text:#A83F27; }
 .cart-count, .cart-nav-count, .wishlist-nav-count { background: var(--mz-accent); color: var(--forest-dark); }
+
+
+/* Visible selling price hierarchy shared by homepage and wishlist cards. */
+body:not(.admin-body) .product-price-wrap > .product-current-price,
+body:not(.admin-body) .shop-product-price > .product-current-price {
+  display: block;
+  margin: 1px 0 2px;
+  color: #23452F !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+body:not(.admin-body) .product-price-wrap > .product-old-price,
+body:not(.admin-body) .shop-product-price > .product-old-price {
+  display: block;
+  margin: 0 0 2px;
+  color: #8b9389 !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  line-height: 1.15;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+body:not(.admin-body) .product-price-wrap > .product-availability,
+body:not(.admin-body) .shop-product-price > small {
+  display: block;
+  margin-top: 3px;
+  line-height: 1.25;
+}
+@media (max-width: 600px) {
+  body:not(.admin-body) .product-price-wrap > .product-current-price,
+  body:not(.admin-body) .shop-product-price > .product-current-price {
+    font-size: 12px !important;
+  }
+}
