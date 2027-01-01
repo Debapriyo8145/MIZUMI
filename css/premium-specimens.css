@@ -50,3 +50,153 @@
 .ps-thumb:focus-visible{outline:2px solid #6f8f79;outline-offset:3px}
 .ps-card-image-placeholder,.ps-detail-image-placeholder{background:#eef0ea;min-height:270px}
 .ps-detail-image-placeholder{min-height:350px}
+
+
+/* =========================================================
+   PREMIUM SPECIMENS — EDITORIAL IMAGE HERO
+========================================================= */
+.ps-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(330px, 38vw, 450px);
+  overflow: hidden;
+  padding: clamp(58px, 7.5vw, 102px) 5%;
+  text-align: left;
+  background: #102d27;
+}
+
+.ps-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.ps-hero-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 43%;
+}
+
+.ps-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg,
+      rgba(8, 25, 18, .94) 0%,
+      rgba(8, 25, 18, .82) 34%,
+      rgba(8, 25, 18, .48) 65%,
+      rgba(8, 25, 18, .18) 100%),
+    linear-gradient(0deg, rgba(8, 25, 18, .28), transparent 58%);
+  content: "";
+}
+
+.ps-hero-inner {
+  position: relative;
+  z-index: 1;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+}
+
+.ps-hero-inner > span {
+  display: block;
+  margin-bottom: 13px;
+  color: #ff9b78;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+}
+
+.ps-hero h1 {
+  max-width: 760px;
+  margin: 0 0 13px;
+  color: #F5EDDC;
+  font: 500 clamp(48px, 7vw, 84px)/.98 "Cormorant Garamond", serif;
+  letter-spacing: -.025em;
+}
+
+.ps-hero h1 em {
+  color: #ffb08e;
+  font-style: normal;
+}
+
+.ps-hero p {
+  max-width: 530px;
+  margin: 0;
+  color: rgba(245, 237, 220, .86);
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.ps-hero .ps-hero-cta {
+  display: inline-flex;
+  margin-top: 23px;
+  box-shadow:
+    4px 5px 10px rgba(0, 0, 0, .25),
+    inset 1px 1px 2px rgba(255, 255, 255, .82),
+    inset -1px -1px 2px rgba(37, 53, 47, .08);
+}
+
+.ps-hero .ps-hero-cta:hover {
+  box-shadow:
+    6px 7px 13px rgba(0, 0, 0, .30),
+    inset 1px 1px 2px rgba(255, 255, 255, .88),
+    inset -1px -1px 2px rgba(37, 53, 47, .08);
+}
+
+.ps-hero-index {
+  position: absolute;
+  right: 5%;
+  bottom: 25px;
+  z-index: 1;
+  color: rgba(245, 237, 220, .66);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 1.55px;
+}
+
+@media (max-width: 800px) {
+  .ps-hero {
+    min-height: 350px;
+    padding: 70px 5%;
+  }
+
+  .ps-hero-media img {
+    object-position: 62% center;
+  }
+
+  .ps-hero::before {
+    background:
+      linear-gradient(90deg, rgba(8, 25, 18, .91), rgba(8, 25, 18, .55) 75%, rgba(8, 25, 18, .35)),
+      linear-gradient(0deg, rgba(8, 25, 18, .38), transparent 68%);
+  }
+}
+
+@media (max-width: 540px) {
+  .ps-hero {
+    min-height: 320px;
+    padding: 58px 22px 66px;
+  }
+
+  .ps-hero-media img {
+    object-position: 66% center;
+  }
+
+  .ps-hero h1 {
+    font-size: clamp(43px, 12vw, 60px);
+  }
+
+  .ps-hero p {
+    max-width: 32ch;
+    font-size: 12px;
+  }
+
+  .ps-hero-index {
+    display: none;
+  }
+}

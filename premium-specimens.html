@@ -6,7 +6,23 @@
   <link rel="stylesheet" href="css/navigation.css?v=20270101-01">
 </head>
 <body><header class="ps-nav"><a href="index.html" class="ps-brand"><img src="backend/img/logo/mizumi_logo_svg.svg" alt="MIZUMI Aquatics"></a><nav aria-label="Premium specimens navigation"><a class="active" aria-current="page" href="premium-specimens.html">Premium Specimens</a><a href="shop.html">Shop</a><a href="services.html">Care Services</a><a href="contact.html">Contact</a></nav><a class="ps-back" href="shop.html">Explore shop ↗</a></header>
-<main><section class="ps-hero"><span>THE MIZUMI SELECTION</span><h1>Premium <em>Specimens</em></h1><p>Individually selected fish. Their own identity. Their own story.</p></section><section class="ps-content"><div class="ps-toolbar"><div><span class="ps-kicker" id="collectionKicker">THE COLLECTION</span><h2 id="collectionTitle">Available specimens</h2><p id="collectionIntro">Every photograph represents the actual fish you are viewing.</p></div><input id="specimenSearch" type="search" placeholder="Search species or specimen ID"></div><div id="specimenDetail" class="ps-detail" hidden></div><div id="specimenGrid" class="ps-grid"><p class="ps-loading">Loading the collection…</p></div><p id="psMessage" class="ps-message" role="status"></p></section></main><footer class="footer" id="contact">
+<main>
+<section class="ps-hero" aria-labelledby="premiumSpecimensHeroTitle">
+  <div class="ps-hero-media" aria-hidden="true">
+    <img src="backend/img/ststic_img/discuss01.jpg" alt="" fetchpriority="high" decoding="async">
+  </div>
+  <div class="ps-hero-inner">
+    <span>THE MIZUMI SELECTION</span>
+    <h1 id="premiumSpecimensHeroTitle">Premium <em>Specimens</em></h1>
+    <p>Individually selected freshwater fish. Real photographs. Every specimen has its own identity.</p>
+    <a class="btn-primary-custom ps-hero-cta" href="#specimenGrid">
+      Explore the collection
+      <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+    </a>
+  </div>
+  <span class="ps-hero-index" aria-hidden="true">INDIVIDUALLY PHOTOGRAPHED · MIZUMI AQUATICS</span>
+</section>
+<section class="ps-content"><div class="ps-toolbar"><div><span class="ps-kicker" id="collectionKicker">THE COLLECTION</span><h2 id="collectionTitle">Available specimens</h2><p id="collectionIntro">Every photograph represents the actual fish you are viewing.</p></div><input id="specimenSearch" type="search" placeholder="Search species or specimen ID"></div><div id="specimenDetail" class="ps-detail" hidden></div><div id="specimenGrid" class="ps-grid"><p class="ps-loading">Loading the collection…</p></div><p id="psMessage" class="ps-message" role="status"></p></section></main><footer class="footer" id="contact">
     <div class="container-custom">
       <div class="row g-5">
         <div class="col-lg-4">
