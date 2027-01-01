@@ -107,3 +107,119 @@
 /* Preserve the filled state of active wishlist controls. */
 .fa-solid.fa-heart::before { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 20; }
 .fa-regular.fa-heart::before { font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20; }
+
+
+/* =========================================================
+   STOREFRONT ICON SCALE — LEGIBILITY PASS
+   Enlarge glyphs only; preserve existing button and hit-area dimensions.
+========================================================= */
+
+/* Header actions: search, account, wishlist and shopping bag. */
+body:not(.admin-body) .nav-actions .nav-icon,
+body:not(.admin-body) .nav-actions .nav-icon > i {
+  font-size: 22px !important;
+}
+
+/* Primary and secondary CTA icon medallions. */
+body:not(.admin-body) :is(
+  .btn-primary-custom,
+  .btn-outline-custom,
+  .order-process-button,
+  .store-directions-button
+) > i {
+  font-size: 16px !important;
+}
+
+/* Product cards: details arrows, add-to-bag and save-to-wishlist controls. */
+body:not(.admin-body) .product-card-actions .homepage-details-link > i {
+  font-size: 15px !important;
+}
+body:not(.admin-body) .product-card-actions .add-cart > i {
+  font-size: 15px !important;
+}
+body:not(.admin-body) :is(
+  .homepage-wishlist-button,
+  .shop-wishlist,
+  .wishlist-remove
+) > i {
+  font-size: 19px !important;
+}
+
+/* Homepage reassurance, service and order-process icons. */
+body:not(.admin-body) .benefit > i {
+  font-size: 22px !important;
+}
+body:not(.admin-body) .service-icon > i {
+  font-size: 24px !important;
+}
+body:not(.admin-body) .order-process-icon > i {
+  font-size: 25px !important;
+}
+
+/* Secondary page icons and contextual controls. */
+body:not(.admin-body) .home-social-arrow > i {
+  font-size: 18px !important;
+}
+body:not(.admin-body) .shop-filter-mobile-toggle > i {
+  font-size: 17px !important;
+}
+body:not(.admin-body) .cart-live-note-icon > i {
+  font-size: 20px !important;
+}
+body:not(.admin-body) .cart-empty-icon > i {
+  font-size: 28px !important;
+}
+body:not(.admin-body) .checkout-first-purchase-icon > i {
+  font-size: 19px !important;
+}
+body:not(.admin-body) :is(
+  .cart-payment-note,
+  .cart-summary-help
+) > i {
+  font-size: 15px !important;
+}
+body:not(.admin-body) .ps-card-bottom i,
+body:not(.admin-body) .ps-back i {
+  font-size: 15px !important;
+}
+
+/* Mobile: retain clear symbols while respecting compact controls. */
+@media (max-width: 767px) {
+  body:not(.admin-body) .nav-actions .nav-icon,
+  body:not(.admin-body) .nav-actions .nav-icon > i {
+    font-size: 20px !important;
+  }
+
+  body:not(.admin-body) :is(
+    .btn-primary-custom,
+    .btn-outline-custom,
+    .order-process-button,
+    .store-directions-button
+  ) > i {
+    font-size: 15px !important;
+  }
+
+  body:not(.admin-body) .order-process-icon > i {
+    font-size: 22px !important;
+  }
+
+  body:not(.admin-body) :is(
+    .homepage-wishlist-button,
+    .shop-wishlist,
+    .wishlist-remove
+  ) > i {
+    font-size: 18px !important;
+  }
+
+  body:not(.admin-body) .service-icon > i {
+    font-size: 22px !important;
+  }
+}
+
+/* Mobile bottom navigation pictograms. */
+@media (max-width: 767px) {
+  body:not(.admin-body) .main-nav .nav-links li a::before,
+  body:not(.admin-body) .ps-nav nav a::before {
+    font-size: 20px !important;
+  }
+}
