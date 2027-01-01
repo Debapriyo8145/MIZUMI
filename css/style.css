@@ -2834,3 +2834,64 @@ body:not(.admin-body) .shop-product-price > small {
     font-size: 12px !important;
   }
 }
+
+
+/* Product-card price alignment: discount and selling price share one row,
+   with the crossed-out MRP directly underneath. */
+body:not(.admin-body) .product-price-wrap,
+body:not(.admin-body) .shop-product-price {
+  display: grid !important;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 2px;
+  min-width: 0;
+  width: 100%;
+}
+body:not(.admin-body) .product-price-wrap > .product-discount-badge,
+body:not(.admin-body) .shop-product-price > .product-discount-badge {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  margin: 0 !important;
+}
+body:not(.admin-body) .product-price-wrap > .product-current-price,
+body:not(.admin-body) .shop-product-price > .product-current-price {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  margin: 0 !important;
+  text-align: right;
+}
+body:not(.admin-body) .product-price-wrap > .product-old-price,
+body:not(.admin-body) .shop-product-price > .product-old-price {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
+  margin: 0 !important;
+}
+body:not(.admin-body) .product-price-wrap > .product-availability,
+body:not(.admin-body) .shop-product-price > small {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 2px 0 0 !important;
+}
+body:not(.admin-body) .product-price-wrap:not(:has(.product-discount-badge)) > .product-current-price,
+body:not(.admin-body) .shop-product-price:not(:has(.product-discount-badge)) > .product-current-price {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: start;
+  text-align: left;
+}
+body:not(.admin-body) .product-price-wrap:not(:has(.product-discount-badge)) > .product-availability,
+body:not(.admin-body) .shop-product-price:not(:has(.product-discount-badge)) > small {
+  grid-row: 2;
+}
+@media (max-width: 600px) {
+  body:not(.admin-body) .product-price-wrap,
+  body:not(.admin-body) .shop-product-price {
+    column-gap: 7px;
+    row-gap: 2px;
+  }
+}
