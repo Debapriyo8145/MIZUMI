@@ -51,3 +51,66 @@
 .main-nav .nav-dropdown-menu a{display:flex;width:100%;min-height:40px;padding:9px 12px;border-radius:7px;color:#425149;font-size:12px;text-decoration:none}
 .main-nav .nav-dropdown-menu a:hover,.main-nav .nav-dropdown-menu a:focus-visible{background:rgba(35,69,47,.08);color:var(--forest,#23452F)}
 @media(max-width:767px){.main-nav .nav-dropdown-menu{position:static;min-width:0;border:0;box-shadow:none;background:transparent}.main-nav .nav-dropdown:hover>.nav-dropdown-menu,.main-nav .nav-dropdown:focus-within>.nav-dropdown-menu{display:block}}
+
+
+/* Mobile navigation must be fixed against the viewport, not the filtered header. */
+@media (max-width: 767px) {
+  .main-nav,
+  .ps-nav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+
+  .main-nav .nav-links,
+  .main-nav .nav-links.show {
+    position: fixed !important;
+    inset: auto 12px calc(10px + env(safe-area-inset-bottom, 0px)) 12px !important;
+    z-index: 3000 !important;
+    width: auto !important;
+    max-width: 620px !important;
+    margin: 0 auto !important;
+    border: 0 !important;
+    background: #edf1eb !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .main-nav .nav-links li a.active,
+  .main-nav .nav-links li a[aria-current="page"] {
+    border-color: transparent !important;
+    background: #e2eae1 !important;
+    box-shadow: none !important;
+  }
+
+  .ps-nav nav {
+    position: fixed !important;
+    inset: auto 12px calc(10px + env(safe-area-inset-bottom, 0px)) 12px !important;
+    z-index: 3000 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: space-around !important;
+    gap: 2px !important;
+    width: auto !important;
+    max-width: 620px !important;
+    margin: 0 auto !important;
+    padding: 8px 6px !important;
+    border: 0 !important;
+    border-radius: 21px !important;
+    background: #edf1eb !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .ps-nav nav a.active,
+  .ps-nav nav a[aria-current="page"] {
+    background: #e2eae1 !important;
+    box-shadow: none !important;
+  }
+
+  body:has(.main-nav),
+  body:has(.ps-nav) {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
