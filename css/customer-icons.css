@@ -1,0 +1,109 @@
+/* MIZUMI customer-facing icon system.
+   Standard interface icons use Google Material Symbols Rounded.
+   Font Awesome remains available for social-brand marks and specialist fish imagery. */
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0");
+
+:is(
+  .fa-bars, .fa-magnifying-glass, .fa-search, .fa-user, .fa-user-circle,
+  .fa-heart, .fa-bag-shopping, .fa-shopping-cart, .fa-cart-shopping,
+  .fa-arrow-right, .fa-arrow-left, .fa-arrow-up-right-from-square,
+  .fa-arrow-right-from-bracket, .fa-chevron-left, .fa-chevron-right,
+  .fa-chevron-down, .fa-xmark, .fa-plus, .fa-minus, .fa-check,
+  .fa-spinner, .fa-circle-notch, .fa-sliders, .fa-circle-info,
+  .fa-info-circle, .fa-grip, .fa-expand, .fa-credit-card, .fa-box,
+  .fa-box-open, .fa-location-dot, .fa-floppy-disk, .fa-circle-question,
+  .fa-question-circle, .fa-basket-shopping, .fa-hand-holding-heart,
+  .fa-droplet, .fa-lock, .fa-shield-halved, .fa-seedling, .fa-leaf,
+  .fa-water, .fa-house, .fa-truck-fast, .fa-eye, .fa-eye-slash,
+  .fa-user-shield, .fa-right-to-bracket, .fa-user-plus, .fa-envelope,
+  .fa-clock, .fa-comments, .fa-comment-dots, .fa-compass,
+  .fa-wand-magic-sparkles, .fa-ruler-combined, .fa-award,
+  .fa-certificate, .fa-circle-xmark, .fa-circle, .fa-check-circle,
+  .fa-arrow-rotate-right, .fa-rotate-right, .fa-share-nodes,
+  .fa-copy, .fa-trash, .fa-pen, .fa-pencil, .fa-filter, .fa-sort,
+  .fa-star, .fa-star-half-stroke, .fa-phone, .fa-phone-alt,
+  .fa-map-marker-alt, .fa-house-chimney, .fa-user-check,
+  .fa-clipboard-list, .fa-truck, .fa-shield
+)::before {
+  font-family: "Material Symbols Rounded" !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "liga";
+  -webkit-font-feature-settings: "liga";
+}
+
+.fa-bars::before { content: "menu" !important; }
+.fa-magnifying-glass::before, .fa-search::before { content: "search" !important; }
+.fa-user::before { content: "person" !important; }
+.fa-user-circle::before { content: "account_circle" !important; }
+.fa-heart::before { content: "favorite" !important; }
+.fa-bag-shopping::before { content: "shopping_bag" !important; }
+.fa-shopping-cart::before, .fa-cart-shopping::before { content: "shopping_cart" !important; }
+.fa-arrow-right::before { content: "arrow_forward" !important; }
+.fa-arrow-left::before { content: "arrow_back" !important; }
+.fa-arrow-up-right-from-square::before { content: "open_in_new" !important; }
+.fa-arrow-right-from-bracket::before { content: "logout" !important; }
+.fa-chevron-left::before { content: "chevron_left" !important; }
+.fa-chevron-right::before { content: "chevron_right" !important; }
+.fa-chevron-down::before { content: "expand_more" !important; }
+.fa-xmark::before { content: "close" !important; }
+.fa-plus::before { content: "add" !important; }
+.fa-minus::before { content: "remove" !important; }
+.fa-check::before { content: "check" !important; }
+.fa-spinner::before, .fa-circle-notch::before { content: "progress_activity" !important; }
+.fa-sliders::before { content: "tune" !important; }
+.fa-circle-info::before, .fa-info-circle::before { content: "info" !important; }
+.fa-grip::before { content: "grid_view" !important; }
+.fa-expand::before { content: "fullscreen" !important; }
+.fa-credit-card::before { content: "credit_card" !important; }
+.fa-box::before, .fa-box-open::before { content: "inventory_2" !important; }
+.fa-location-dot::before, .fa-map-marker-alt::before { content: "location_on" !important; }
+.fa-floppy-disk::before { content: "save" !important; }
+.fa-circle-question::before, .fa-question-circle::before { content: "help" !important; }
+.fa-basket-shopping::before { content: "shopping_basket" !important; }
+.fa-hand-holding-heart::before { content: "volunteer_activism" !important; }
+.fa-droplet::before { content: "water_drop" !important; }
+.fa-lock::before { content: "lock" !important; }
+.fa-shield-halved::before, .fa-shield::before { content: "verified_user" !important; }
+.fa-seedling::before, .fa-leaf::before { content: "eco" !important; }
+.fa-water::before { content: "water" !important; }
+.fa-house::before, .fa-house-chimney::before { content: "home" !important; }
+.fa-truck-fast::before, .fa-truck::before { content: "local_shipping" !important; }
+.fa-eye::before { content: "visibility" !important; }
+.fa-eye-slash::before { content: "visibility_off" !important; }
+.fa-user-shield::before { content: "admin_panel_settings" !important; }
+.fa-right-to-bracket::before { content: "login" !important; }
+.fa-user-plus::before { content: "person_add" !important; }
+.fa-envelope::before { content: "mail" !important; }
+.fa-clock::before { content: "schedule" !important; }
+.fa-comments::before, .fa-comment-dots::before { content: "forum" !important; }
+.fa-compass::before { content: "explore" !important; }
+.fa-wand-magic-sparkles::before { content: "auto_awesome" !important; }
+.fa-ruler-combined::before { content: "straighten" !important; }
+.fa-award::before { content: "workspace_premium" !important; }
+.fa-certificate::before { content: "verified" !important; }
+.fa-circle-xmark::before { content: "cancel" !important; }
+.fa-circle::before { content: "circle" !important; }
+.fa-check-circle::before { content: "check_circle" !important; }
+.fa-arrow-rotate-right::before, .fa-rotate-right::before { content: "refresh" !important; }
+.fa-share-nodes::before { content: "share" !important; }
+.fa-copy::before { content: "content_copy" !important; }
+.fa-trash::before { content: "delete" !important; }
+.fa-pen::before, .fa-pencil::before { content: "edit" !important; }
+.fa-filter::before { content: "filter_list" !important; }
+.fa-sort::before { content: "sort" !important; }
+.fa-star::before { content: "star" !important; }
+.fa-star-half-stroke::before { content: "star_half" !important; }
+.fa-phone::before, .fa-phone-alt::before { content: "call" !important; }
+.fa-user-check::before { content: "how_to_reg" !important; }
+.fa-clipboard-list::before { content: "assignment" !important; }
+
+/* Preserve the filled state of active wishlist controls. */
+.fa-solid.fa-heart::before { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 20; }
+.fa-regular.fa-heart::before { font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20; }
