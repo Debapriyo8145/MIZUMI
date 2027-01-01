@@ -286,11 +286,13 @@ function renderShopProduct(product) {
                 <div class="shop-product-bottom">
 
                     <div class="shop-product-price">
-                        ${hasDiscount ? `
-                            <span class="product-discount-badge">-${Math.round(((mrp - sellingPrice) / mrp) * 100)}%</span>
-                            <span class="product-old-price">${shopEscape(shopMoney(mrp))}</span>
-                        ` : ""}
-                        <strong class="product-current-price">${hasPrice ? shopEscape(shopMoney(sellingPrice)) : "Price on request"}</strong>
+                        <div class="product-price-line">
+                            <strong class="product-current-price">${hasPrice ? shopEscape(shopMoney(sellingPrice)) : "Price on request"}</strong>
+                            ${hasDiscount ? `
+                                <span class="product-old-price">${shopEscape(shopMoney(mrp))}</span>
+                                <span class="product-discount-badge">-${Math.round(((mrp - sellingPrice) / mrp) * 100)}%</span>
+                            ` : ""}
+                        </div>
                         <small>${shopEscape(availabilityText)}</small>
                     </div>
 

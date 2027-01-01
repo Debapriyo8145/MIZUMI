@@ -576,11 +576,13 @@ function createProductCard(product) {
 
                     <div class="product-bottom">
                         <div class="product-price-wrap">
-                            ${hasDiscount ? `
-                                <span class="product-discount-badge">-${Math.round(((mrp - sellingPrice) / mrp) * 100)}%</span>
-                                <span class="product-old-price">${formatPrice(mrp)}</span>
-                            ` : ""}
-                            <strong class="product-current-price">${hasPrice ? formatPrice(sellingPrice) : "Price on request"}</strong>
+                            <div class="product-price-line">
+                                <strong class="product-current-price">${hasPrice ? formatPrice(sellingPrice) : "Price on request"}</strong>
+                                ${hasDiscount ? `
+                                    <span class="product-old-price">${formatPrice(mrp)}</span>
+                                    <span class="product-discount-badge">-${Math.round(((mrp - sellingPrice) / mrp) * 100)}%</span>
+                                ` : ""}
+                            </div>
                             <small class="product-availability ${isAvailable ? "is-available" : "is-unavailable"}">
                                 ${isAvailable ? "Available to enquire" : "Currently unavailable"}
                             </small>

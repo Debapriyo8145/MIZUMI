@@ -74,11 +74,13 @@
           </div>
           <div class="shop-product-bottom wishlist-card-bottom">
             <div class="shop-product-price">
-              ${hasDiscount ? `
-                <span class="product-discount-badge">-${Math.round(((mrp - sellingPrice) / mrp) * 100)}%</span>
-                <span class="product-old-price">${money(mrp)}</span>
-              ` : ""}
-              <strong class="product-current-price wishlist-price-value">${hasPrice ? money(sellingPrice) : "Price on request"}</strong>
+              <div class="product-price-line">
+                <strong class="product-current-price wishlist-price-value">${hasPrice ? money(sellingPrice) : "Price on request"}</strong>
+                ${hasDiscount ? `
+                  <span class="product-old-price">${money(mrp)}</span>
+                  <span class="product-discount-badge">-${Math.round(((mrp - sellingPrice) / mrp) * 100)}%</span>
+                ` : ""}
+              </div>
               <small class="${inStock ? "is-available" : "is-unavailable"}">${inStock ? "Available to enquire" : "Currently unavailable"}</small>
             </div>
             <a class="shop-view-details wishlist-details" href="${productUrl}">Details <i class="fa-solid fa-arrow-right"></i></a>

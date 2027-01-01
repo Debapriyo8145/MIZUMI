@@ -2836,62 +2836,100 @@ body:not(.admin-body) .shop-product-price > small {
 }
 
 
-/* Product-card price alignment: discount and selling price share one row,
-   with the crossed-out MRP directly underneath. */
+/* Product card pricing follows the new reference:
+   current price → MRP → discount badge, all on one line.
+   Availability is a separate line below. */
 body:not(.admin-body) .product-price-wrap,
 body:not(.admin-body) .shop-product-price {
-  display: grid !important;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: baseline;
-  column-gap: 10px;
-  row-gap: 2px;
-  min-width: 0;
+  display: block !important;
   width: 100%;
+  min-width: 0;
 }
-body:not(.admin-body) .product-price-wrap > .product-discount-badge,
-body:not(.admin-body) .shop-product-price > .product-discount-badge {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: center;
+
+body:not(.admin-body) .product-price-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+body:not(.admin-body) .product-price-line > .product-current-price {
+  order: 1;
+  display: inline-block;
+  flex: 0 0 auto;
   margin: 0 !important;
+  color: #23452F !important;
+  font-size: clamp(16px, 1.65vw, 22px) !important;
+  font-weight: 800 !important;
+  line-height: 1.08;
+  white-space: nowrap;
 }
-body:not(.admin-body) .product-price-wrap > .product-current-price,
-body:not(.admin-body) .shop-product-price > .product-current-price {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-  align-self: center;
+
+body:not(.admin-body) .product-price-line > .product-old-price {
+  order: 2;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: auto;
   margin: 0 !important;
-  text-align: right;
+  color: #8b9389 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
-body:not(.admin-body) .product-price-wrap > .product-old-price,
-body:not(.admin-body) .shop-product-price > .product-old-price {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  justify-self: start;
+
+body:not(.admin-body) .product-price-line > .product-discount-badge {
+  order: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 0;
+  width: auto;
   margin: 0 !important;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #FCE8E7;
+  color: #B44749;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
 }
+
 body:not(.admin-body) .product-price-wrap > .product-availability,
 body:not(.admin-body) .shop-product-price > small {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  margin: 2px 0 0 !important;
+  display: block;
+  margin: 7px 0 0 !important;
+  color: #747e76;
+  font-size: 10px;
+  line-height: 1.35;
 }
-body:not(.admin-body) .product-price-wrap:not(:has(.product-discount-badge)) > .product-current-price,
-body:not(.admin-body) .shop-product-price:not(:has(.product-discount-badge)) > .product-current-price {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  justify-self: start;
-  text-align: left;
-}
-body:not(.admin-body) .product-price-wrap:not(:has(.product-discount-badge)) > .product-availability,
-body:not(.admin-body) .shop-product-price:not(:has(.product-discount-badge)) > small {
-  grid-row: 2;
-}
+
 @media (max-width: 600px) {
-  body:not(.admin-body) .product-price-wrap,
-  body:not(.admin-body) .shop-product-price {
-    column-gap: 7px;
-    row-gap: 2px;
+  body:not(.admin-body) .product-price-line {
+    gap: 5px 8px;
+  }
+
+  body:not(.admin-body) .product-price-line > .product-current-price {
+    font-size: 17px !important;
+  }
+
+  body:not(.admin-body) .product-price-line > .product-old-price {
+    font-size: 12px !important;
+  }
+
+  body:not(.admin-body) .product-price-line > .product-discount-badge {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  body:not(.admin-body) .product-price-wrap > .product-availability,
+  body:not(.admin-body) .shop-product-price > small {
+    margin-top: 6px !important;
   }
 }
