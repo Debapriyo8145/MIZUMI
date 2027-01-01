@@ -354,10 +354,10 @@
 .spl-top-promo{
   display:flex;align-items:center;justify-content:center;gap:7px;
   min-height:25px;padding:5px 14px;
-  background:#e7eee5;color:#536c56;
+  background:#193724;color:#EEE4CE;
   font-size:9px;font-weight:500;letter-spacing:.025em;text-align:center;
 }
-.spl-top-promo a{color:#365a3d!important;font-weight:700}
+.spl-top-promo a{color:#EEE4CE!important;font-weight:700}
 .spl-top-promo a:hover{text-decoration:underline}
 .spl-top-promo a span{margin-left:3px;font-size:12px}
 @media(max-width:420px){
